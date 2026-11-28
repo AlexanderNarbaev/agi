@@ -1,0 +1,49 @@
+{
+  "domain": "rsg",
+  "notes": "The structure links four rules over the rooftop solar array corpus. The first rule derives a loss of energy from soiling, and the second rule takes that rule's conclusion as one of its own premises to derive the restoration of the yield by cleaning; this is the chain that makes the structure non-flat. The third and the fourth rule reach the same conclusion, that a chimney-shaded array delivers less energy than the same array without the shade, by two different routes: the third rule uses a single premise about the effect of shade on the whole array, and the fourth rule combines two premises about strings and about shading over the year. The remaining sentences of the four documents are not named by any rule; among them are the incidental sentences about inspection methods, monitoring, module defects, string faults, the inverter and the cleaning schedule, one conflicting pair about what an electroluminescence test reveals, and one superseding pair about how the inspection interval is set. The rules name nine distinct sentences in all.",
+  "rules": [
+    {
+      "id": "rsg-rule-1",
+      "name": "why a soiled array delivers less energy than a clean array",
+      "connective": "AND",
+      "conclusion": "A rooftop solar array with dirty modules produces less energy than a clean array of the same size.",
+      "premises": [
+        "Dirt on the modules of a rooftop solar array reduces the light that reaches the cells of those modules.",
+        "Less light that reaches the cells of a solar module reduces the electrical energy that the module delivers."
+      ],
+      "why": "Dirt on the modules reduces the light that reaches the cells and less light on the cells reduces the energy that each module delivers, so an array with dirty modules produces less energy than a clean array of the same size."
+    },
+    {
+      "id": "rsg-rule-2",
+      "name": "why cleaning restores the yield when dirt caused the loss",
+      "connective": "AND",
+      "conclusion": "Cleaning the modules of a rooftop solar array restores the energy yield of that array when dirt is the cause of the loss.",
+      "premises": [
+        "A rooftop solar array with dirty modules produces less energy than a clean array of the same size.",
+        "Cleaning the modules of a rooftop solar array causes the dirt that covers them to be removed from the glass."
+      ],
+      "why": "A dirty array produces less energy than a clean one and cleaning causes the dirt to be removed from the modules, so cleaning restores the energy yield of the array whenever dirt is the cause of the loss."
+    },
+    {
+      "id": "rsg-rule-3",
+      "name": "why a chimney-shaded array delivers less energy than the same array without the shade",
+      "connective": "AND",
+      "conclusion": "A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade.",
+      "premises": [
+        "Shade on any module of a rooftop solar array reduces the energy delivered by the whole array."
+      ],
+      "why": "Shade on any module of the array reduces the energy that the whole array delivers, so a chimney that shades the modules leaves the array delivering less energy than the same array without that shade."
+    },
+    {
+      "id": "rsg-rule-4",
+      "name": "the second account of the energy loss caused by a chimney shade",
+      "connective": "AND",
+      "conclusion": "A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade.",
+      "premises": [
+        "The modules of a rooftop solar array are connected in strings and a shaded module limits the current that its string carries.",
+        "The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day."
+      ],
+      "why": "A shaded module limits the current that its string carries and shading the modules for part of the day lowers the energy that the array delivers over a year, so the chimney-shaded array delivers less energy than the same array without that shade."
+    }
+  ]
+}

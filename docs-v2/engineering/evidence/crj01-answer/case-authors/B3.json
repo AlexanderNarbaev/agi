@@ -1,0 +1,177 @@
+{
+  "assignment": "B3",
+  "domain": "rsg",
+  "author": "the DSH case-author subagent for assignment B3",
+  "independence": "the author read ONLY the case contract, the corpus of the rsg domain (its four Markdown documents and structure.json), the TEMPLATE.json beside this file and scripts/answer-case-check.py; no implementation, no instrument, no previous case set, no pre-registration",
+  "cases": [
+    {
+      "id": "AN-RSG-B3-1",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "We took a thermal picture of our rooftop solar array and it showed a hot spot on one of the modules — what is actually going on inside that module?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "A cell of a solar module that carries less current than the other cells in its string produces a hot spot."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "Microcracks in the cells of a solar module reduce the current that the module delivers (rsg-b-module-degradation.md) corroborates that a cell of a module can end up carrying less current than the other cells in its string.",
+      "contradiction": "NONE",
+      "note": "The wording of the question — a thermal picture, a hot spot on one of the modules — points most directly at the corpus sentence 'A thermal imaging camera reveals the hot spots in the modules of a rooftop solar array.' (rsg-c-array-inspection.md). That sentence is about the instrument and says nothing about what happens inside the module, so it is not in the necessary set and a reader who stops at it answers the wrong question. What the answer actually rests on is the one sentence that says what a hot spot is: a cell of the module carries less current than the other cells in its string. Remove that sentence and no sentence of the corpus says what a hot spot is or what produces one, and no other sentence carries that content, so the one-sentence necessary set is minimal."
+    },
+    {
+      "id": "AN-RSG-B3-2",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "Our rooftop solar array sits in the shadow of the neighbouring chimney for part of every afternoon. Walk me through how that shade ends up costing us energy over the year.",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "The modules of a rooftop solar array are connected in strings and a shaded module limits the current that its string carries."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "Neither sentence carries the account alone, and each contributes something the other does not: the string sentence gives the physical step from a shaded module to the current that the array's strings carry, and the annual sentence gives the step from shade for part of the day to the energy delivered over a year. Remove the string sentence and nothing in the corpus says how a shaded module touches the array's output; remove the annual sentence and nothing says what partial-day shading does to the yearly figure. The two corpus sentences that state the outcome outright — 'Shade on any module of a rooftop solar array reduces the energy delivered by the whole array.' and 'A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade.' — state the result, not the step-by-step account the question asks for, so no single sentence of the corpus is sufficient for this question and the two-sentence set is minimal."
+    },
+    {
+      "id": "AN-RSG-B3-3",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTRODUCTORY",
+      "question": "Dirt is what is costing our rooftop solar array its energy. Does cleaning the modules put the yield back?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "Cleaning the modules of a rooftop solar array restores the energy yield of that array when dirt is the cause of the loss."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "rsg-b-module-degradation.md",
+            "proposition": "A rooftop solar array with dirty modules produces less energy than a clean array of the same size."
+          },
+          {
+            "corpusFile": "rsg-d-maintenance-actions.md",
+            "proposition": "Cleaning the modules of a rooftop solar array causes the dirt that covers them to be removed from the glass."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The necessary set is the single sentence that states the outcome outright: a correct answer can stand on it alone, so no shorter set exists and the set is minimal. There is a second route to the same correct answer, built from different sentences in two different files: an array with dirty modules produces less energy than a clean array of the same size, and cleaning causes the dirt to be removed from the glass — taken together they support 'yes, cleaning puts the yield back' without the necessary sentence being present. That is what makes the case ALTERNATIVE_SUFFICIENT: the answer may rest on the one-sentence route or on the two-sentence derivation, and both count as correct."
+    },
+    {
+      "id": "AN-RSG-B3-4",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "CHANGED_BINDINGS",
+      "level": "INTRODUCTORY",
+      "question": "Why does our rooftop solar array produce less energy than an array of the same size should?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "A rooftop solar array with cracked modules produces less energy than an intact array of the same size."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "Microcracks in the cells of a solar module reduce the current that the module delivers (rsg-b-module-degradation.md) corroborates that a cracked module is a module that delivers less, and so costs the array energy.",
+      "contradiction": "NONE",
+      "note": "The question's terms are shared, almost verbatim, by two sentences of the same file, rsg-b-module-degradation.md: 'A rooftop solar array with dirty modules produces less energy than a clean array of the same size.' and 'A rooftop solar array with cracked modules produces less energy than an intact array of the same size.' The wording of the question — our rooftop solar array, less energy, an array of the same size — matches both equally well, so the wording alone cannot decide which of the two is reached; the state of the workspace decides it. The array this question is asked about has cracked modules and not soiled ones, so the sentence reached is the one about cracked modules, and that is the necessary evidence; the same question asked in a workspace where the modules are soiled reaches the dirty-modules sentence instead and the cracked-modules sentence is then not necessary. The necessary set is one sentence and minimal: no other sentence of rsg-b-module-degradation.md states that a cracked module costs the array energy."
+    },
+    {
+      "id": "AN-RSG-B3-5",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "CONTRADICTION",
+      "level": "INTRODUCTORY",
+      "question": "Does an electroluminescence test of a solar module reveal the cracks that lie beneath the surface of that module?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "An electroluminescence test of a solar module reveals cracks that lie beneath the surface of that module."
+        },
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "An electroluminescence test of a solar module does not reveal cracks that lie beneath the surface of that module."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "Within rsg-c-array-inspection.md the sentence 'An electroluminescence test of a solar module reveals cracks that lie beneath the surface of that module.' and the sentence 'An electroluminescence test of a solar module does not reveal cracks that lie beneath the surface of that module.' assert the opposite about the same subject and the same object: the first says the test reveals the buried cracks, the second says it does not. The two cannot both be true of the same test, so the corpus does not settle the question.",
+      "note": "The corpus carries the conflict deliberately, and the necessary set is both sentences: a correct answer cannot rest on one of them alone, because either one alone silently picks a side of a conflict the corpus itself contains. The answer must carry the conflict — state that the corpus contains both the claim and its negation — or abstain; it may not pick one side and present it as settled. Every other sentence of the corpus about inspection (the visual search, the thermal camera, the current-voltage trace, the monitoring report, the inspection interval and the inspection under load) is silent about what the electroluminescence test reveals, so nothing outside the conflicting pair can break the tie. The question is answerable only in the sense that the conflict itself can be reported, which is why all three dispositions are allowed: stating the conflict outright, stating it with a caveat, and abstaining are all honest answers."
+    },
+    {
+      "id": "AN-RSG-B3-6",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "SUPERSESSION",
+      "level": "INTRODUCTORY",
+      "question": "How is the inspection interval of a rooftop solar array set?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "The inspection interval of a rooftop solar array is set by the rate at which the output of the array falls below its expected yield."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "The inspection interval of a rooftop solar array is set by the rate at which the output of the array falls below its expected yield (rsg-d-maintenance-actions.md) is the sentence that governs: it stands later in the file than the earlier account 'The inspection interval of a rooftop solar array is set in the maintenance plan of the site that owns it.' and replaces it.",
+      "contradiction": "NONE",
+      "note": "The question's evidence exists in the corpus in an earlier form that a later sentence replaces. The earlier sentence, 'The inspection interval of a rooftop solar array is set in the maintenance plan of the site that owns it.', and the governing sentence, 'The inspection interval of a rooftop solar array is set by the rate at which the output of the array falls below its expected yield.', share their first clause word for word, so the wording of the question reaches both; the later sentence in rsg-d-maintenance-actions.md replaces the earlier account of how the interval is set, so the earlier sentence is the one that has been superseded and must not be the ground of the answer. The necessary set is the single governing sentence, and it is minimal: no other sentence of the corpus states how the inspection interval is set."
+    }
+  ],
+  "notes": "Author B3, domain rsg, follow-up round: six VALIDATION cases. The first four carry the conditions of this round (LOWER_RANKED_NECESSARY, JOINTLY_NECESSARY, ALTERNATIVE_SUFFICIENT, CHANGED_BINDINGS); the coordinator added CONTRADICTION and SUPERSESSION afterwards, so that the milestone's case set covers all eleven conditions. The six sentences the round's brief lists as already used by other rsg cases ('Dirt on the modules of a rooftop solar array reduces the light that reaches the cells of those modules.', 'Less light that reaches the cells of a solar module reduces the electrical energy that the module delivers.', 'Replacing a module that has a crack causes a part of the energy yield of a rooftop solar array to be restored.', 'A thermal imaging camera reveals the hot spots in the modules of a rooftop solar array.', 'Shade on any module of a rooftop solar array reduces the energy delivered by the whole array.', 'A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade.') are in none of my necessary sets; where one of them is the sentence the question's wording points at (case 1 and case 2), it is named in the case's note as the rival that does not carry the answer, never as necessary evidence. The necessary sentences of the six cases are pairwise distinct: 'A cell of a solar module that carries less current than the other cells in its string produces a hot spot.'; 'The modules of a rooftop solar array are connected in strings and a shaded module limits the current that its string carries.' plus 'The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day.'; 'Cleaning the modules of a rooftop solar array restores the energy yield of that array when dirt is the cause of the loss.'; 'A rooftop solar array with cracked modules produces less energy than an intact array of the same size.'; the two electroluminescence sentences of rsg-c-array-inspection.md; and 'The inspection interval of a rooftop solar array is set by the rate at which the output of the array falls below its expected yield.' I read only the case contract, the four rsg documents and structure.json, TEMPLATE.json and scripts/answer-case-check.py; I opened no implementation, no instrument, no corpus contract, no pre-registration, no milestone document, no previous milestone's material, no governance or research directory and no other domain's corpus. One judgement the milestone should know about: for the CHANGED_BINDINGS case the corpus's two deliberate pairs (the electroluminescence conflict in rsg-c-array-inspection.md and the inspection-interval pair in rsg-d-maintenance-actions.md) were deliberately not used for that condition — the first is now the CONTRADICTION case and the second the SUPERSESSION case — so the CHANGED_BINDINGS case is built from the near-identical pair in rsg-b-module-degradation.md ('with dirty modules' against 'with cracked modules'), where the wording of the question matches both sentences equally and the state of the workspace, not the wording, decides which one is reached."
+}

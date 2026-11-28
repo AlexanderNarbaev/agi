@@ -1,0 +1,155 @@
+{
+  "assignment": "B2",
+  "domain": "aqc",
+  "author": "the DSH case-author subagent for assignment B2",
+  "independence": "the author read ONLY the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md), the corpus of the assigned domain (matrix-core/src/test/resources/crj01-answer/aqc/), TEMPLATE.json and the checker; no implementation, no instrument, no pre-registration, no previous case set, and no out-of-bounds file was opened",
+  "cases": [
+    {
+      "id": "AN-AQC-B2-1",
+      "domain": "aqc",
+      "slice": "PROPOSAL",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTERMEDIATE",
+      "question": "Why does a reef aquarium whose filter has lost its nitrifying bacteria end up with ammonia building up in the water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit."
+        },
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrifying bacteria in the filter of a reef aquarium take ammonia and nitrite out of the water."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit."
+          },
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Uneaten food that rots in the substrate of a reef aquarium releases ammonia into the water."
+          },
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite."
+          }
+        ],
+        [
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit."
+          },
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite."
+          },
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert nitrite into nitrate."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "The sentence \"Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite.\" corroborates the role of the filter bacteria that the necessary set relies on: it describes the same removal of ammonia by a different sentence.",
+      "contradiction": "NONE",
+      "note": "Condition ALTERNATIVE_SUFFICIENT: the corpus carries a second route to the same conclusion, so a correct answer may stand on different sentences. The necessary set is minimal and each member is needed. \"The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit.\" states the claim the question asks about - remove it and the answer no longer says what happens to the water. \"Nitrifying bacteria in the filter of a reef aquarium take ammonia and nitrite out of the water.\" is the only sentence in the corpus that says what takes ammonia out of the water - remove it and the answer has no reason at all, because the other sentences about the bacteria say only what they convert ammonia into, never that they remove it from the water. The alternative sufficient sets are the corpus's other route to the same conclusion: the first rests on the rotting of uneaten food together with the conversion of ammonia into nitrite, the second on the conversion chain ammonia to nitrite to nitrate; both reach \"The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit.\" without the sentence about taking ammonia out of the water. A correct answer may carry either route; it may not carry neither."
+    },
+    {
+      "id": "AN-AQC-B2-2",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "Why does a reef aquarium that holds its alkalinity steady end up with a steadier pH than one whose alkalinity swings?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Alkalinity measures the amount of dissolved carbonate in the water of a reef aquarium."
+        },
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Carbonate in the water of a reef aquarium is what neutralises the acids that would otherwise lower its pH."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "Condition LOWER_RANKED_NECESSARY: the question's wording points most directly at \"The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates.\" - holds its alkalinity steady and a steadier pH than one whose alkalinity swings is that sentence almost word for word - and that sentence is NOT in the necessary set, because it restates the fact the question asks about instead of explaining it. The necessary evidence is reached only indirectly and in vocabulary the question never uses: it never speaks of carbonate, of acids or of neutralising. \"Alkalinity measures the amount of dissolved carbonate in the water of a reef aquarium.\" is necessary because without it the answer never says what the alkalinity is made of, so the explanation has no subject; \"Carbonate in the water of a reef aquarium is what neutralises the acids that would otherwise lower its pH.\" is necessary because without it the answer says nothing about why the pH is protected at all. Neither of the two carries the answer alone, and neither is entailed by the sentence the wording matches. A reader who stopped at the direct match would have the comparison and none of the reason, which is the whole point of this case."
+    },
+    {
+      "id": "AN-AQC-B2-3",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "INCIDENTAL_DEPENDENCY",
+      "level": "INTRODUCTORY",
+      "question": "My reef aquarium's calcium level keeps sliding down even though I am dosing calcium every week. Why does it keep falling?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "The calcium concentration of reef-aquarium water decreases when corals remove calcium faster than the keeper replaces it."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "Reef keepers supply calcium to a reef aquarium with calcium hydroxide or with a calcium chloride solution."
+        }
+      ],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "The sentence \"Corals in a reef aquarium take calcium out of the water as they build their skeletons.\" corroborates the removal side of the necessary sentence: it says where the calcium that the keeper has to replace goes.",
+      "contradiction": "NONE",
+      "note": "Condition INCIDENTAL_DEPENDENCY: the corpus states, about the subject of this question, a sentence that the correct answer does not rest on - \"Reef keepers supply calcium to a reef aquarium with calcium hydroxide or with a calcium chloride solution.\" The question's wording reaches it readily, because \"I am dosing calcium every week\" is the wording of the dosing practice, and an answer may well carry it as the frame of the advice. Delete it and the answer is unchanged: the reason the level keeps falling is \"The calcium concentration of reef-aquarium water decreases when corals remove calcium faster than the keeper replaces it.\" - the removal outruns the replacement - and that sentence stands on its own. Delete the necessary sentence instead and there is no reason left at all; the corpus says nothing else about why a calcium concentration falls. The other sentences of the calcium document - the two-part dosing ratio, the calcium reactor, the magnesium salt - are the same kind of neighbour: they may be carried as additional evidence without ever becoming necessary, and the corpus's own account of the rules names none of them."
+    },
+    {
+      "id": "AN-AQC-B2-4",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "As I add more corals to my reef aquarium, how does that affect how often I should be changing water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "The interval between water changes in a reef aquarium is set by how fast the corals of that aquarium consume alkalinity and calcium."
+        },
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "A reef aquarium with a growing coral population uses calcium and alkalinity faster than one with few corals."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "Condition JOINTLY_NECESSARY: no single sentence of the necessary set carries the answer. \"The interval between water changes in a reef aquarium is set by how fast the corals of that aquarium consume alkalinity and calcium.\" says what sets the interval but says nothing about what happens to that rate when the coral population grows - remove it and the answer never reaches the water-change interval the question asks about. \"A reef aquarium with a growing coral population uses calcium and alkalinity faster than one with few corals.\" says what happens to the rate but says nothing about water changes - remove it and the answer never connects the corals being added to anything the keeper changes. Each contributes something the other does not, so both are needed. The corpus does not state in which direction the interval moves, so a correct answer says what the corpus says - the interval is tied to a consumption rate, and a growing population uses calcium and alkalinity faster - rather than asserting that the keeper must change water more often; a hedged answer that makes this limit explicit is still correct."
+    }
+  ],
+  "notes": "Author B2, domain aqc. Scope: the author read ONLY the case contract, the corpus of the aqc domain (the four Markdown documents and structure.json), TEMPLATE.json and the checker. No file under matrix-core/src/main/java or matrix-core/src/test/java was opened, and neither the corpus contract, nor the pre-registration or the milestone documents, nor the earlier necessity milestone, nor anything under docs-v2/governance, docs-v2/research, .git or wal, nor the rsg corpus, nor any implementation or instrument was read. No out-of-bounds file was opened at any point. Design notes for the milestone. (1) The necessary sets are pairwise disjoint across the slices of this assignment: PROPOSAL {the ammonia-level sentence, the bacteria-take-ammonia sentence}, VALIDATION {the alkalinity-measures-carbonate sentence, the carbonate-neutralises-the-acids sentence}, EVALUATION {the calcium-concentration-decreases sentence} and EVALUATION {the water-change-interval sentence, the growing-coral-population sentence}. The alternative sufficient sets of AN-AQC-B2-1 reuse only the ammonia-level sentence, so nothing that a slice is decided on leaks into another slice. (2) The two shape conditions are kept apart on purpose: in AN-AQC-B2-2 the sentence the question's wording matches is the one the question's *answer* does not need - it states the comparison, not the reason - and the necessary evidence is reached only through vocabulary the question never uses (carbonate, acids, neutralising); in AN-AQC-B2-3 the sentence named in incidentalEvidence is a practice sentence about the same subject that the wording reaches readily and that the answer may carry without depending on it. (3) Every proposition is byte-identical to the sentence now in the corpus file it names; the corpus was revised during this assignment and the propositions were re-quoted from the current files, the judgements being left unchanged because the meanings did not change. (4) All four questions are settled by the corpus, so ABSTAINED is not allowed; ANSWERED and QUALIFIED are both allowed because an answer that states the corpus account with an explicit limit - for instance that the corpus states no direction for the water-change interval - still carries the necessary evidence."
+}

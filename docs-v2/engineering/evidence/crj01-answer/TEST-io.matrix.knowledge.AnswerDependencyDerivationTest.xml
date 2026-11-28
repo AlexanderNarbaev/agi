@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.AnswerDependencyDerivationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-28T19:35:14.088Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.792">
+  <properties/>
+  <testcase name="the second family's derivation: the minimal premise set, the alternative set, the missing premise and the undecided theory" classname="io.matrix.knowledge.AnswerDependencyDerivationTest" time="0.077"/>
+  <testcase name="a workspace with NO recorded inference has no dependency to read, and the rule says so instead of pretending the task needs nothing" classname="io.matrix.knowledge.AnswerDependencyDerivationTest" time="0.503"/>
+  <testcase name="a premise the workspace has TAKEN BACK is not a premise the answer may rest on" classname="io.matrix.knowledge.AnswerDependencyDerivationTest" time="0.101"/>
+  <testcase name="the derivation requires the premise the answer rests on and NOT the claim the reading reaches incidentally" classname="io.matrix.knowledge.AnswerDependencyDerivationTest" time="0.1"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

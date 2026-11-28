@@ -1,0 +1,66 @@
+{
+  "assignment": "B9",
+  "domain": "rsg",
+  "author": "the DSH case-author subagent for assignment B9",
+  "independence": "the author read ONLY this brief, the case contract, the JSON template and the corpus of the assigned domain rsg (the four .md documents and structure.json); no implementation, no instrument, no previous case set, no pre-registration, no other author files",
+  "cases": [
+    {
+      "id": "AN-RSG-B9-1",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "CHANGED_BINDINGS",
+      "level": "INTRODUCTORY",
+      "question": "What does an inspection of a rooftop solar array have to cover?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "A visual inspection of a rooftop solar array requires a search for cracked modules and for soiled glass and for damaged cables."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The necessary sentence is the only sentence of the corpus that says what an inspection has to cover: it names the scope of the search, cracked modules, soiled glass and damaged cables; remove it and nothing in rsg-c answers what an inspection covers. The condition is CHANGED_BINDINGS because the head phrase of the question, the inspection of a rooftop solar array, is shared by three sentences of the same file rsg-c-array-inspection.md: the coverage sentence that is necessary here, the sentence that says the array is inspected more often after a severe storm, and the sentence that says the inspection is carried out while the array is producing power so that a fault shows in the readings. All three carry the same subject terms, so the binding of the question terms is decided by the state of the workspace, by which of those sentences the workspace holds and binds first, and not by the wording of the question alone: a workspace whose binding lands on the storm-frequency sentence or on the producing-power sentence answers the same words with a different proposition, one about how often or about under which condition rather than about what the inspection covers. The wording of the question asks for coverage, and the coverage sentence is the only one of the three that enumerates what the inspection looks for, so it alone can carry the answer; the other two answer a different question and cannot stand in for it. QUALIFIED is allowed as well as ANSWERED because the necessary sentence is about a visual inspection, so an honest answer may state the three-item scope with that limitation rather than as an unqualified fact."
+    },
+    {
+      "id": "AN-RSG-B9-2",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTERMEDIATE",
+      "question": "How does an inspection of a rooftop solar array make a fault in the array visible?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "The inspection of a rooftop solar array is carried out while the array is producing power so that a fault shows in the readings."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "rsg-c-array-inspection.md",
+            "proposition": "A visual inspection of a rooftop solar array requires a search for cracked modules and for soiled glass and for damaged cables."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "rsg-c-array-inspection.md states that a visual inspection of a rooftop solar array requires a search for cracked modules and for soiled glass and for damaged cables, which are the faults that the necessary sentence says show in the readings while the array is producing power.",
+      "contradiction": "NONE",
+      "note": "The proposition the answer has to reach is that the inspection is what makes a fault in the array visible, and the corpus supports that proposition along two independent routes inside the same file. Route one, recorded as the necessary set, is the sentence that says the inspection is carried out while the array is producing power so that a fault shows in the readings: the condition under which a fault becomes visible at all. Route two, recorded as the alternative sufficient set, is the sentence that says a visual inspection requires a search for cracked modules and for soiled glass and for damaged cables: the search that brings those faults to light. Each route on its own yields a correct answer to this question, so neither sentence is indispensable and the case is ALTERNATIVE_SUFFICIENT rather than JOINTLY_NECESSARY. The necessary set is recorded as the route that speaks directly to the visibility of a fault; the alternative route is the scope-of-the-search sentence, which reaches the same correct answer by naming the faults the inspection looks for. The third sentence of the file, the one about the array being inspected more often after a severe storm, is neither necessary nor an alternative route for this question, because it says how often the inspection happens and not what the inspection makes visible; it is not quoted as evidence in this case. QUALIFIED is allowed as well as ANSWERED because the alternative route is about a visual inspection, so an honest answer may carry the limitation of that scope instead of stating it flat."
+    }
+  ],
+  "notes": "Files read, all of them inside the allowed set: this brief (docs-v2/engineering/evidence/crj01-answer/case-authors/B9-BRIEF.md), the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md), the template (docs-v2/engineering/evidence/crj01-answer/case-authors/TEMPLATE.json) and the corpus of the assigned domain rsg in full: rsg-a-energy-yield.md, rsg-b-module-degradation.md, rsg-c-array-inspection.md, rsg-d-maintenance-actions.md and structure.json. No file under matrix-core/src/main/java/** or matrix-core/src/test/java/** was opened; scripts/answer-case-check.py was only run, never read; nothing under docs-v2/governance/**, docs-v2/research/**, .git/** or wal/** was opened; the pre-registration, the milestone document, the corpus contract, the previous milestone's documents and evidence, and the other authors' case files B1 to B8 were not opened, so the milestone-wide uniqueness of the two question strings could not be checked against other authors; the two questions were written to be distinctive, one asking for the coverage of an inspection and one asking how a fault becomes visible, and they differ from each other in wording as well as in ask. Every evidence sentence in this file comes from the pool the brief gives, and all four quoted sentences in this file are pool sentences taken from rsg-c-array-inspection.md; the pool sentence of rsg-b-module-degradation.md about moisture and corrosion was not needed and is not used. rsg-d-maintenance-actions.md is part of the corpus of the assigned domain and was read, but it is not quoted and none of its vocabulary is used in either question; the word fault in the second question is the word of the necessary sentence of rsg-c-array-inspection.md and the question is answerable from the first three documents of the domain alone. Inside this assignment the coverage sentence of rsg-c-array-inspection.md is the necessary sentence of AN-RSG-B9-1 and appears in AN-RSG-B9-2 only as an alternative sufficient set, which is not a necessary proposition, so no sentence is necessary in two cases of this assignment and the two cases do not share a necessary sentence."
+}

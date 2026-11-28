@@ -873,9 +873,14 @@ public class KnowledgeWorkbench implements AutoCloseable {
         // prerequisites are DERIVED here — from the workspace's own reading, by ablation —
         // and the derivation is paid for only when the rule that needs it is the rule that
         // was asked for, so the incumbent's behaviour and its cost are unchanged.
+        //
+        // THE FOURTH RULE derives its prerequisites from a DIFFERENT place: from the
+        // workspace's own RECORDED structure — the inferences it holds — rather than from the
+        // reach of the workspace's own reading. The two derivations answer different questions,
+        // so the RULE selects the one it needs; nothing is derived for the rules that do not
+        // ask for it.
         TaskPrerequisites prerequisites = rule.needsPrerequisites() && derivationEnabled
-                ? new TaskPrerequisiteDerivation(this).derive(view, statisticsView, question, level,
-                        historical)
+                ? deriveFor(rule, view, statisticsView, question, level, historical)
                 : null;
         Set<String> scopeSources = sourceIds == null || sourceIds.isEmpty()
                 ? restricted.sources().stream().map(Source::id).collect(Collectors.toSet())
@@ -896,7 +901,6 @@ public class KnowledgeWorkbench implements AutoCloseable {
      * necessary when the reading cannot reproduce the answer without it, and a claim of a
      * necessary source is a requirement when no other necessary source states the same
      * thing.</p>
-     *
      * <p><b>What it is not.</b> It is not a relevance ranking, not a confidence number, not a
      * provenance rule and not an applicability decision. It carries the provenance of every
      * requirement and never judges a requirement by it, and it says nothing about whether a
@@ -913,6 +917,58 @@ public class KnowledgeWorkbench implements AutoCloseable {
     public synchronized TaskPrerequisites derivePrerequisites(KnowledgeSnapshot view,
             KnowledgeSnapshot statistics, String question, AbstractionLevel level,
             boolean historical) {
+        return new TaskPrerequisiteDerivation(this).derive(view, statistics, question, level,
+                historical);
+    }
+
+    /**
+     * Derives what a task's ANSWER depends on, from the workspace's own recorded structure.
+     *
+     * <p><b>What this is.</b> The task's necessary evidence read from the inferences the
+     * workspace holds, and not from the reach of the workspace's own reading: a claim the answer
+     * carries that no inference depends upon is evidence and not a requirement, and a premise the
+     * reading never reached is still a requirement, because the conclusion rests on it.</p>
+     *
+     * @param view        the view the question is asked over
+     * @param statistics  the view whose claims define the relevance statistics; null means the
+     *                    view itself
+     * @param question    the question
+     * @param level       the abstraction level the answer would be asked for
+     * @param historical  whether the reading would be a historical one
+     * @return the task's answer dependency
+     */
+    public synchronized TaskPrerequisites deriveAnswerDependency(KnowledgeSnapshot view,
+            KnowledgeSnapshot statistics, String question, AbstractionLevel level,
+            boolean historical) {
+        return new AnswerDependencyDerivation(this).derive(view, statistics, question, level,
+                historical);
+    }
+
+    /**
+     * The derivation a rule asks for.
+     *
+     * <p><b>Why the rule selects it.</b> The rules that need the task's prerequisites ask two
+     * different questions of the workspace, and the two derivations answer two different
+     * questions: the ablation asks what the workspace's own <b>reading</b> would lose, and the
+     * answer-dependency asks what the <b>answer</b> rests on according to the workspace's own
+     * recorded inferences. A rule that needs one is never given the other, and a rule that needs
+     * neither is never charged for either.</p>
+     *
+     * @param rule       the rule the derivation is made for
+     * @param view       the view the question is asked over
+     * @param statistics the view whose claims define the relevance statistics
+     * @param question   the question
+     * @param level      the abstraction level the answer would be asked for
+     * @param historical whether the reading would be a historical one
+     * @return the task's prerequisites
+     */
+    TaskPrerequisites deriveFor(ScopeCriterion rule, KnowledgeSnapshot view,
+            KnowledgeSnapshot statistics, String question, AbstractionLevel level,
+            boolean historical) {
+        if (rule == ScopeCriterion.ANSWER_DEPENDENCY) {
+            return new AnswerDependencyDerivation(this).derive(view, statistics, question, level,
+                    historical);
+        }
         return new TaskPrerequisiteDerivation(this).derive(view, statistics, question, level,
                 historical);
     }

@@ -1,0 +1,33 @@
+{
+  "assignment": "B1",
+  "domain": "rsg",
+  "author": "the DSH case-author subagent for assignment B1",
+  "independence": "the author read ONLY the case contract and the corpus of the assigned domain; no implementation, no instrument, no previous case set, no pre-registration",
+  "cases": [
+    {
+      "id": "AN-RSG-B1-1",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "a natural question a person would ask",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "the corpus sentence, verbatim"
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "why this case is in this condition, and what makes the necessary sentence necessary"
+    }
+  ],
+  "notes": "anything the milestone must know"
+}

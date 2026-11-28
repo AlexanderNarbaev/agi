@@ -198,6 +198,65 @@ public enum ScopeCriterion {
                     + "of the " + prerequisites.necessary().size() + " the workspace's own reading "
                     + "cannot do without (" + String.join(", ", missing) + ")", missing);
         }
+    },
+
+    /**
+     * The fourth rule: the scope must carry <b>a sufficient set of the evidence the answer
+     * depends on</b>.
+     *
+     * <p><b>What it adds to the third rule.</b> The third rule derives the task's evidence from
+     * the <b>reach of the workspace's own reading</b>, by ablation. That derivation can only see
+     * what the reading would lose, so it makes two mistakes: an <b>incidental</b> claim the
+     * reading reaches although the answer does not rest on it is kept as a requirement, and a
+     * necessary premise the reading never reached is not required at all.</p>
+     *
+     * <p>This rule derives the evidence from the workspace's own <b>recorded structure</b> — the
+     * inferences it holds. A conclusion the answer carries rests on its premises; a claim of the
+     * answer that no inference depends upon is evidence and not a requirement; and a premise the
+     * reading never reached is still a requirement, because the conclusion rests on it whatever
+     * the reading reached.</p>
+     *
+     * <p><b>Where the dependency comes from.</b> From the workspace's recorded derivations, each
+     * of which is re-checked against the workspace's established claims, so a rule whose premise
+     * has been taken back is not a rule the answer may rest on. Nothing here knows a word, a
+     * concept, a domain or an oracle label, and nothing here reads the text of a claim.</p>
+     *
+     * <p><b>What it costs.</b> The dependency is derived once per assessment, and the derivation
+     * re-checks every recorded inference. The refusal it produces falls back to the reference
+     * path, exactly as the other rules' refusals do.</p>
+     */
+    ANSWER_DEPENDENCY {
+        @Override
+        public Decision judge(KnowledgeRetriever.Relevance workspace,
+                KnowledgeRetriever.Relevance support, double supportBestCoverage, double floor,
+                TaskPrerequisites prerequisites, Set<String> scopeSourceIds) {
+            if (prerequisites == null || prerequisites.necessary().isEmpty()) {
+                // NO DEPENDENCY — the rule cannot decide, and it says so instead of silently
+                // answering for another rule. The incumbent's verdict is the only one
+                // available, so it stands, and the reason says which verdict it is.
+                Decision incumbent = ANCHOR.judge(workspace, support, supportBestCoverage, floor,
+                        null, scopeSourceIds);
+                return new Decision(incumbent.applicable(),
+                        "the answer's dependency was NOT derived, so this rule could not decide "
+                                + "and the incumbent's verdict stands: " + incumbent.reason(),
+                        incumbent.missingClaimIds());
+            }
+            PrerequisiteAssessment assessment = PrerequisiteAssessment.of(
+                    prerequisites, scopeSourceIds);
+            if (assessment.satisfied()) {
+                return Decision.allowed("the support set carries a sufficient set of the evidence "
+                        + "the answer depends on: " + assessment.satisfiedBy().size()
+                        + " requirement(s) of the " + prerequisites.necessary().size()
+                        + " the answer's conclusions cannot do without", List.of());
+            }
+            List<String> missing = assessment.missing().stream()
+                    .map(EvidenceRequirement::claimId).toList();
+            return Decision.refused("the support set does not carry a sufficient set of the "
+                    + "evidence the answer depends on: it is missing " + missing.size()
+                    + " requirement(s) of the " + prerequisites.necessary().size()
+                    + " the answer's conclusions cannot do without (" + String.join(", ", missing)
+                    + ")", missing);
+        }
     };
 
     /**
@@ -272,7 +331,7 @@ public enum ScopeCriterion {
      * @return whether the rule needs the prerequisites
      */
     public boolean needsPrerequisites() {
-        return this == NECESSARY_PREREQUISITE;
+        return this == NECESSARY_PREREQUISITE || this == ANSWER_DEPENDENCY;
     }
 
     /**
