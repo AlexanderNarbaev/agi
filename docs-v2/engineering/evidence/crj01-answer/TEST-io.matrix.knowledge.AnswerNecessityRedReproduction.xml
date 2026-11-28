@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.AnswerNecessityRedReproduction" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-11-28T19:35:09.664Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="1.568">
+  <properties/>
+  <testcase name="the scope is REFUSED and the missing premise is NAMED — and the reproduction fails when the derivation is switched off, which is the defect" classname="io.matrix.knowledge.AnswerNecessityRedReproduction" time="1.558">
+    <failure message="java.lang.AssertionError: [the two rules disagree on some question and scope — found by asking both rules, with no oracle label read] &#10;Expecting actual not to be null" type="java.lang.AssertionError">java.lang.AssertionError: [the two rules disagree on some question and scope — found by asking both rules, with no oracle label read] 
+Expecting actual not to be null
+	at io.matrix.knowledge.AnswerNecessityRedReproduction.theScopeIsRefusedAndTheMissingPrerequisiteIsNamed(AnswerNecessityRedReproduction.java:122)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

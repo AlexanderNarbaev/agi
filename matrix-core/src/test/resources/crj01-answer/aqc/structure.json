@@ -1,0 +1,49 @@
+{
+  "domain": "aqc",
+  "notes": "Four rules over the reef-aquarium corpus, spread over two of the four documents; the rules name nine distinct sentences. The first two rules are chained inside document a: a stable alkalinity holds the pH steady (aqc-rule-1), and the pH of a reef aquarium whose alkalinity falls is therefore no longer steady (aqc-rule-2, whose single premise is the conclusion of aqc-rule-1). The last two rules reach the same conclusion by different premises, so that conclusion has more than one sufficient set: rotting food releases ammonia and the filter bacteria convert it away (aqc-rule-3), while the bacteria are what take ammonia out of the water and a reef aquarium with no rock, no sand and no media gives them nowhere to settle (aqc-rule-4). Document b carries the nitrogen cycle, document c the salinity and the temperature of the water and how they are measured, document d the calcium and magnesium that corals consume. Most of those sentences are incidental: they are topically close to the subject and share its vocabulary, but no rule rests on them, so a question phrased in the words of salinity, of testing, of dosing or of the water-change schedule can reach one of them without the answer depending on it. Two deliberate pairs live among the incidental sentences: document c holds a superseding pair (the sentence about measuring the salinity of a reef aquarium with a hydrometer is replaced by the sentence about measuring it with a refractometer rather than with a hydrometer), and document a holds a conflicting pair, one sentence saying that aeration raises the pH of a reef aquarium and the other saying that aeration does not change the pH of that aquarium. Every sentence of this corpus declares: it names a subject and asserts with a verb the acquisition path recognises, so the workspace holds all thirty-two of them and the measurement is not blind to any of them.",
+  "rules": [
+    {
+      "id": "aqc-rule-1",
+      "name": "why a stable alkalinity holds the pH of a reef aquarium steady",
+      "connective": "AND",
+      "conclusion": "The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates.",
+      "premises": [
+        "Alkalinity measures the amount of dissolved carbonate in the water of a reef aquarium.",
+        "Carbonate in the water of a reef aquarium is what neutralises the acids that would otherwise lower its pH."
+      ],
+      "why": "Because alkalinity is the carbonate that neutralises the acids which would otherwise lower the pH, a reef aquarium with a stable alkalinity holds a more stable pH than one whose alkalinity fluctuates, while a fluctuating alkalinity lets the pH move."
+    },
+    {
+      "id": "aqc-rule-2",
+      "name": "why a falling alkalinity lets the pH of a reef aquarium drift",
+      "connective": "AND",
+      "conclusion": "The pH of a reef aquarium whose alkalinity falls is no longer steady.",
+      "premises": [
+        "The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates."
+      ],
+      "why": "A reef aquarium with a stable alkalinity holds a more stable pH than one whose alkalinity fluctuates, so a reef aquarium whose alkalinity falls is one whose alkalinity is not steady and whose pH is therefore no longer steady."
+    },
+    {
+      "id": "aqc-rule-3",
+      "name": "why a reef aquarium without nitrifying bacteria accumulates ammonia",
+      "connective": "AND",
+      "conclusion": "The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit.",
+      "premises": [
+        "Uneaten food that rots in the substrate of a reef aquarium releases ammonia into the water.",
+        "Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite."
+      ],
+      "why": "Ammonia enters the water as uneaten food rots, and the nitrifying bacteria of the filter are what take it out again by converting it to nitrite, so a filter without them lets the ammonia level increase without limit."
+    },
+    {
+      "id": "aqc-rule-4",
+      "name": "the second route to the same conclusion about ammonia",
+      "connective": "AND",
+      "conclusion": "The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit.",
+      "premises": [
+        "Nitrifying bacteria in the filter of a reef aquarium take ammonia and nitrite out of the water.",
+        "A reef aquarium that contains no rock, no sand and no filter media provides no surface on which nitrifying bacteria can settle, so the ammonia of its fish waste stays in the water."
+      ],
+      "why": "Nitrifying bacteria are what take ammonia out of the water, and a reef aquarium with no rock, no sand and no filter media provides no surface on which they can settle, so nothing removes the ammonia and its level increases without limit."
+    }
+  ]
+}

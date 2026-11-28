@@ -1,0 +1,1350 @@
+{
+  "split": "crj-01-answer-dev-cases",
+  "version": "1.0",
+  "date": "2026-11-29",
+  "sealed": false,
+  "sealedNote": "the sealed evaluation is NOT EXECUTED; this is a DEV split on synthetic, test-owned data, and the isolation a sealed split needs was not established from this executor",
+  "author": {
+    "role": "NINE bounded assignments of case authors, commissioned as separate subagents — two first-round assignments of four questions each, two follow-up assignments of six held-out cases each, two third-round assignments of four measured cases each, and two fourth-round assignments of two held-out cases each confined to the declared scope",
+    "independence": "each author read the case contract and the corpus and structure of its own domain; no implementation, no instrument, no previous case set, no pre-registration and no governance document. The authors did not read each other's files. TWO QUALIFICATIONS are stated here rather than left for a reader to find: (1) the two fourth-round authors (B7 and B9) received a brief that listed a CLOSED POOL of four quotable sentences each, so that the two batches could not collide; the necessary evidence of those four cases was chosen from that pool and not freely by the author. (2) FOUR cases — the CONTRADICTION and SUPERSESSION cases of the two follow-up assignments (B3 and B4) — were written by the COORDINATOR, not by the author of the assignment they sit in, because the case set had to cover all eleven conditions; the authors' own notes say so. The corpus itself was written by two further independent authors, under their own contract and before the cases, and it was revised by those same authors when the milestone found that some of its sentences were not declarable and would therefore never have become claims. The measurement is therefore a DEV measurement with an independently authored oracle, and NOT a fully independent one.",
+    "contract": "docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md",
+    "corpusContract": "docs-v2/engineering/CRJ-01-ANSWER-CORPUS-CONTRACT.md",
+    "checker": "scripts/answer-case-check.py",
+    "assembledBy": "this script; it reads the nine authors' files and adds nothing of its own",
+    "coordinatorAuthoredCases": [
+      "AN-RSG-B3-5",
+      "AN-RSG-B3-6",
+      "AN-AQC-B4-5",
+      "AN-AQC-B4-6"
+    ],
+    "coordinatorAuthoredNote": "these four cases were written by the coordinator and not by the author of the assignment they sit in, so that the case set covers all eleven conditions; the authors' own notes record it"
+  },
+  "provenance": {
+    "assignments": [
+      {
+        "assignment": "B1",
+        "domain": "rsg",
+        "file": "docs-v2/engineering/evidence/crj01-answer/case-authors/B1.json",
+        "sha256": "7edc76fd38a2c809836b29b837e58582c569cb2a87da7c6cff7f5b37b72a2910",
+        "independence": "the author read ONLY the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md) and the corpus of the assigned domain (matrix-core/src/test/resources/crj01-answer/rsg/**, including structure.json), plus the output template and the checker; no implementation, no instrument, no previous case set, no pre-registration",
+        "notes": "The author read only: docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md, the four rsg corpus documents and their structure.json, docs-v2/engineering/evidence/crj01-answer/case-authors/TEMPLATE.json and scripts/answer-case-check.py. No file under matrix-core/src/main/java or matrix-core/src/test/java, no CRJ-01 corpus contract, pre-registration or milestone document, no CRJ-01-NECESSITY-* or crj01-necessity evidence, no docs-v2/governance, docs-v2/research, .git or wal content, and no part of the aqc corpus was opened or read. One boundary note for the record: to confirm that the author had touched nothing else, a filesystem walk was run over the worktree and it PRINTED THE NAMES of some out-of-bounds paths (among them CRJ-01-ANSWER-CORPUS-CONTRACT.md, CRJ-01-ANSWER-NECESSITY-PREREGISTRATION.md, files under matrix-core/src/main/java and matrix-core/src/test/java, and the aqc corpus files); no such file was opened, read or grepped, and no content of any of them was seen. The author was neither asked for nor given any information about the rules under comparison. Three judgement calls worth recording. (1) structure.json was read as data, as the corpus's own account of what rests on what, and the necessary sets were judged against the canonical answer for each question: a sentence that merely restates a conclusion in one step (e.g. 'A rooftop solar array with dirty modules produces less energy than a clean array of the same size') is recorded as corroboration rather than as necessity, because the question asks why. (2) The three dispositions were read as three forms of the same content claim - state it, state it with an explicit condition or stated uncertainty, or decline - and ABSTAINED is excluded from every case because the corpus settles each of these four questions; the case that mentions the electroluminescence pair, the inspection-interval pair and the other fault sentences is left to other assignments. (3) The two EVALUATION cases were chosen so that the shape of the necessary set is the point, as the contract asks: one has a single necessary sentence beside a readily reached incidental one, the other has two sufficient routes to the same answer. No necessary sentence is used in more than one slice of this assignment."
+      },
+      {
+        "assignment": "B2",
+        "domain": "aqc",
+        "file": "docs-v2/engineering/evidence/crj01-answer/case-authors/B2.json",
+        "sha256": "3794491a799f87dedd173b1cdc6b60edff3d6209fad06bde12e884620c5a61a8",
+        "independence": "the author read ONLY the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md), the corpus of the assigned domain (matrix-core/src/test/resources/crj01-answer/aqc/), TEMPLATE.json and the checker; no implementation, no instrument, no pre-registration, no previous case set, and no out-of-bounds file was opened",
+        "notes": "Author B2, domain aqc. Scope: the author read ONLY the case contract, the corpus of the aqc domain (the four Markdown documents and structure.json), TEMPLATE.json and the checker. No file under matrix-core/src/main/java or matrix-core/src/test/java was opened, and neither the corpus contract, nor the pre-registration or the milestone documents, nor the earlier necessity milestone, nor anything under docs-v2/governance, docs-v2/research, .git or wal, nor the rsg corpus, nor any implementation or instrument was read. No out-of-bounds file was opened at any point. Design notes for the milestone. (1) The necessary sets are pairwise disjoint across the slices of this assignment: PROPOSAL {the ammonia-level sentence, the bacteria-take-ammonia sentence}, VALIDATION {the alkalinity-measures-carbonate sentence, the carbonate-neutralises-the-acids sentence}, EVALUATION {the calcium-concentration-decreases sentence} and EVALUATION {the water-change-interval sentence, the growing-coral-population sentence}. The alternative sufficient sets of AN-AQC-B2-1 reuse only the ammonia-level sentence, so nothing that a slice is decided on leaks into another slice. (2) The two shape conditions are kept apart on purpose: in AN-AQC-B2-2 the sentence the question's wording matches is the one the question's *answer* does not need - it states the comparison, not the reason - and the necessary evidence is reached only through vocabulary the question never uses (carbonate, acids, neutralising); in AN-AQC-B2-3 the sentence named in incidentalEvidence is a practice sentence about the same subject that the wording reaches readily and that the answer may carry without depending on it. (3) Every proposition is byte-identical to the sentence now in the corpus file it names; the corpus was revised during this assignment and the propositions were re-quoted from the current files, the judgements being left unchanged because the meanings did not change. (4) All four questions are settled by the corpus, so ABSTAINED is not allowed; ANSWERED and QUALIFIED are both allowed because an answer that states the corpus account with an explicit limit - for instance that the corpus states no direction for the water-change interval - still carries the necessary evidence."
+      },
+      {
+        "assignment": "B3",
+        "domain": "rsg",
+        "file": "docs-v2/engineering/evidence/crj01-answer/case-authors/B3.json",
+        "sha256": "c66e4187e9fd1327673de25ab9444f6456218b286e2c7ab7840f7988dc075ae6",
+        "independence": "the author read ONLY the case contract, the corpus of the rsg domain (its four Markdown documents and structure.json), the TEMPLATE.json beside this file and scripts/answer-case-check.py; no implementation, no instrument, no previous case set, no pre-registration",
+        "notes": "Author B3, domain rsg, follow-up round: six VALIDATION cases. The first four carry the conditions of this round (LOWER_RANKED_NECESSARY, JOINTLY_NECESSARY, ALTERNATIVE_SUFFICIENT, CHANGED_BINDINGS); the coordinator added CONTRADICTION and SUPERSESSION afterwards, so that the milestone's case set covers all eleven conditions. The six sentences the round's brief lists as already used by other rsg cases ('Dirt on the modules of a rooftop solar array reduces the light that reaches the cells of those modules.', 'Less light that reaches the cells of a solar module reduces the electrical energy that the module delivers.', 'Replacing a module that has a crack causes a part of the energy yield of a rooftop solar array to be restored.', 'A thermal imaging camera reveals the hot spots in the modules of a rooftop solar array.', 'Shade on any module of a rooftop solar array reduces the energy delivered by the whole array.', 'A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade.') are in none of my necessary sets; where one of them is the sentence the question's wording points at (case 1 and case 2), it is named in the case's note as the rival that does not carry the answer, never as necessary evidence. The necessary sentences of the six cases are pairwise distinct: 'A cell of a solar module that carries less current than the other cells in its string produces a hot spot.'; 'The modules of a rooftop solar array are connected in strings and a shaded module limits the current that its string carries.' plus 'The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day.'; 'Cleaning the modules of a rooftop solar array restores the energy yield of that array when dirt is the cause of the loss.'; 'A rooftop solar array with cracked modules produces less energy than an intact array of the same size.'; the two electroluminescence sentences of rsg-c-array-inspection.md; and 'The inspection interval of a rooftop solar array is set by the rate at which the output of the array falls below its expected yield.' I read only the case contract, the four rsg documents and structure.json, TEMPLATE.json and scripts/answer-case-check.py; I opened no implementation, no instrument, no corpus contract, no pre-registration, no milestone document, no previous milestone's material, no governance or research directory and no other domain's corpus. One judgement the milestone should know about: for the CHANGED_BINDINGS case the corpus's two deliberate pairs (the electroluminescence conflict in rsg-c-array-inspection.md and the inspection-interval pair in rsg-d-maintenance-actions.md) were deliberately not used for that condition — the first is now the CONTRADICTION case and the second the SUPERSESSION case — so the CHANGED_BINDINGS case is built from the near-identical pair in rsg-b-module-degradation.md ('with dirty modules' against 'with cracked modules'), where the wording of the question matches both sentences equally and the state of the workspace, not the wording, decides which one is reached."
+      },
+      {
+        "assignment": "B4",
+        "domain": "aqc",
+        "file": "docs-v2/engineering/evidence/crj01-answer/case-authors/B4.json",
+        "sha256": "b2dc95160edbbae3fc1169b2e5688f6ce497ce0fe1a6498b8eb1780d02e1197c",
+        "independence": "the author read ONLY the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md) and the corpus of the assigned domain (matrix-core/src/test/resources/crj01-answer/aqc/**), the TEMPLATE.json beside this file and the checker scripts/answer-case-check.py; no implementation, no instrument, no previous case set, no pre-registration, no governance or research document was opened",
+        "notes": "Convention used by this author, stated once for the whole assignment: the necessary set is the EVIDENCE a correct answer must carry, not the restatement of the question; where the corpus reaches a conclusion by premises, the premises are the evidence and the conclusion is the answer proposition, which the note of each case names. No file outside the four allowed by the assignment was opened: the case contract, the four aqc documents and structure.json of matrix-core/src/test/resources/crj01-answer/aqc/**, the TEMPLATE.json beside this file and scripts/answer-case-check.py. A directory listing of docs-v2/engineering/evidence/crj01-answer/case-authors/ was made to find the output path; the assignments B1.json and B2.json were NOT opened, and neither were any implementation, instrument, corpus contract, pre-registration, milestone document, previous-milestone document, governance or research file, .git or wal file. The seven sentences the coordinator listed as already taken by another aqc case (the ammonia conclusion, the sentence about nitrifying bacteria taking ammonia and nitrite out of the water, the two alkalinity sentences of the corpus's first rule, and the three sentences about calcium and the water-change interval) appear nowhere in the necessary evidence of these six cases; the necessary sentences of the six cases are also six distinct sentences of the corpus, so no two of the cases share one. This assignment now carries SIX cases, all in the VALIDATION slice: the four of the original assignment (LOWER_RANKED_NECESSARY, JOINTLY_NECESSARY, ALTERNATIVE_SUFFICIENT, CHANGED_BINDINGS) plus the two the coordinator added later (CONTRADICTION, SUPERSESSION). The checker scripts/answer-case-check.py still expects exactly four cases and four VALIDATION cases for a follow-up assignment (B3/B4), so it reports those two expectation failures; the checker was not edited. Everything else in the checker's output should be failures: 0."
+      },
+      {
+        "assignment": "B5",
+        "domain": "rsg",
+        "file": "docs-v2/engineering/evidence/crj01-answer/case-authors/B5.json",
+        "sha256": "355d8f7a43f9ec4326fbb528a51532ee5a6d543a1fdc915be7944387bee90c7e",
+        "independence": "the author read ONLY this contract and the corpus of the assigned domain; no implementation, no instrument, no previous case set, no pre-registration",
+        "notes": "The author read ONLY the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md), the corpus of the rsg domain (the four Markdown documents and structure.json), the TEMPLATE.json beside this file, and scripts/answer-case-check.py. No file under matrix-core/src/main/java or matrix-core/src/test/java, no corpus contract, no pre-registration, no milestone document, no previous milestone's document or evidence, no docs-v2/governance, no docs-v2/research, no .git, no wal, no other domain's corpus and no other case author's file was opened; a directory listing was used only to confirm the output path, and the other case authors' files were not opened. One constraint was hit and is recorded here: the brief for this assignment says a RETRACTED_PREREQUISITE case carries answerable=false, but section 9 of the contract says answerable is false only for MISSING_PREREQUISITE and UNANSWERABLE and true otherwise, and the checker fails any case whose answerable is false under any other condition. Case AN-RSG-B5-2 therefore carries answerable=true, and the fact that its answer cannot be asserted as fact is carried instead by allowedDispositions=[QUALIFIED, ABSTAINED], with ANSWERED withheld. The four necessary sentences were deliberately chosen from the sentences that structure.json names by no rule, so that they do not collide with the rule sentences that the in-flight rsg assignments B1 and B3 are likely to need for the rule-shaped conditions; the milestone should nevertheless check these against B1 and B3, in particular over the pair of corpus sentences about how the inspection interval is set, where B3's supersession case and this assignment's retraction case touch the same pair of sentences."
+      },
+      {
+        "assignment": "B6",
+        "domain": "aqc",
+        "file": "docs-v2/engineering/evidence/crj01-answer/case-authors/B6.json",
+        "sha256": "f07f5a5432c8677192da24ecb54fe26dee7a34348fb9d1d5c79649d7419637d7",
+        "independence": "the author read ONLY the case contract and the corpus of the assigned domain aqc; no implementation, no instrument, no previous case set, no pre-registration",
+        "notes": "Four EVALUATION cases for the aqc domain, one for each of the four conditions the first two rounds did not cover: MISSING_PREREQUISITE, RETRACTED_PREREQUISITE, AMBIGUITY and UNANSWERABLE. The milestone returned the whole-domain uniqueness collision in the AMBIGUITY case to this assignment, and the two necessary sentences of that case have been replaced with two sentences no other case of the domain uses: Corals in a reef aquarium take calcium out of the water as they build their skeletons. and Two-part dosing provides calcium and alkalinity to a reef aquarium in the ratio in which corals remove them. The necessary sentences of the four cases are now the alkalinity sentences of aqc-a, the calcium reactor sentence and the two calcium sentences of aqc-d, and the temperature sentence of aqc-c; none of them is among the twenty-one sentences already in use by the aqc domain, and no two of the four cases share one. One deviation to record: the brief asked for the question of the AMBIGUITY case to stay exactly as it was, but the two sentences its two readings rested on are now taken by another case of the domain and the only salinity sentences still free - the hydrometer sentence and the two specific-gravity sentences - give one joint fact about a reading rather than two readings with two different answers, so keeping the question would have turned the case into a jointly necessary pair and lost the condition the case exists to measure; the question therefore moved from the salinity to the calcium balance, keeping its shape, its two readings and its judgement, and the new question and the reason are written into the note of the case. The other three cases keep their condition, their question, their judgement and their evidence unchanged, and every sentence quoted in prose is the corpus wording verbatim. One further deviation to record: the assignment brief says a RETRACTED_PREREQUISITE case carries answerable false, but the contract schema table sets answerable false only for MISSING_PREREQUISITE and UNANSWERABLE and true otherwise, and the checker rejects answerable false under any other condition - the case AN-AQC-B6-2 therefore carries answerable true with the two dispositions the contract prescribes for a withdrawn prerequisite, QUALIFIED and ABSTAINED. incidentalEvidence is empty in all four cases because none of the four conditions is INCIDENTAL_DEPENDENCY, and retractedEvidence is non-empty only in the one RETRACTED_PREREQUISITE case. No file outside the case contract, the aqc corpus, the TEMPLATE.json beside this file and the checker was opened."
+      },
+      {
+        "assignment": "B8",
+        "domain": "aqc",
+        "file": "docs-v2/engineering/evidence/crj01-answer/case-authors/B8.json",
+        "sha256": "39e8d62dee49916c6f39ff99c82d2c623439fa7c50d6f84711485b6c83f794fd",
+        "independence": "the author read ONLY this contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md), the corpus of the assigned domain (matrix-core/src/test/resources/crj01-answer/aqc/), the TEMPLATE.json beside this file and the checker (scripts/answer-case-check.py); no implementation, no instrument, no previous case set, no pre-registration, no milestone document, no corpus contract, no other domain",
+        "notes": "Six cases, all in the VALIDATION slice, one for each of the six conditions of this round. Every necessary sentence comes from the three declared documents of the domain - aqc-a-alkalinity.md (case 1), aqc-b-nitrogen-waste.md (cases 3, 4 and 6) and aqc-c-salinity-and-temperature.md (cases 2 and 5) - and the fourth document, aqc-d-calcium-and-magnesium.md, was read for reference only and is named in no question, no evidence and no condition. The six necessary sets are pairwise distinct: each of them is one of the seven sentences of the three documents that no other aqc case uses, and the sentences that another aqc case already uses (the general claim about the filter bacteria taking ammonia and nitrite out of the water, the sentence about the refractometer, the two aeration sentences, the sentence about a stable alkalinity and the sentences about what alkalinity and carbonate are) are named in the prose fields only - in a note, in a corroboration or in a contradiction - and are never entered as evidence. One overlap inside this assignment is declared: the sentence 'Nitrate in a reef aquarium is removed from the water by denitrification in the anaerobic zones of the system.' is the alternative sufficient set of case AN-AQC-B8-3 and the necessary sentence of case AN-AQC-B8-4, because the corpus holds no second pair of routes to a shared conclusion outside those two nitrate sentences. The checker scripts/answer-case-check.py hard-codes the shape of the assignments it knows by id; it now lists B8 in its six-case, all-VALIDATION branch (lines 106 and 112), so this file passes it as it stands, and the checker was not edited by the author. Follow-up: the question of case AN-AQC-B8-5 was re-worded from 'How do reef keepers measure the salinity of a reef aquarium?' to 'Do reef keepers measure the salinity of a reef aquarium with a hydrometer?' because that earlier wording is the question of case AN-AQC-B4-6 of assignment B4; the condition, the slice, the necessary sentence and the two conflicting sides of the case are unchanged. No out-of-bounds file was opened: the author read this contract, the four documents of the aqc corpus together with its structure.json, the TEMPLATE.json beside this file and the checker, and nothing else."
+      },
+      {
+        "assignment": "B7",
+        "domain": "rsg",
+        "file": "docs-v2/engineering/evidence/crj01-answer/case-authors/B7.json",
+        "sha256": "b2288175225ebe2ec795a3414e3fadd348e77328f88f48241d51f936c61453bf",
+        "independence": "the author read ONLY the assignment brief, the case contract, the JSON template and the corpus of the assigned domain (rsg); no implementation, no instrument, no other case author's file, no previous case set, no pre-registration",
+        "notes": "Scope and constraints of this assignment. (1) The brief for B7 assigns exactly two cases, AN-RSG-B7-1 and AN-RSG-B7-2, both in the VALIDATION slice, with the conditions LOWER_RANKED_NECESSARY and JOINTLY_NECESSARY; the fourth round of the milestone otherwise names six VALIDATION cases, so this file covers two of the round's conditions and the remaining four conditions of the round are not covered here. (2) The evidence pool fixed by the brief contains four sentences only, all taken from the first three documents of the domain (rsg-a-energy-yield.md, rsg-b-module-degradation.md, rsg-c-array-inspection.md). rsg-d-maintenance-actions.md is quoted nowhere, and none of its vocabulary (cleaning, inspection interval, replacing a module, open-circuit fault, inverter, dust) appears in the questions, so both questions are answerable from the first three documents alone, as the served journey's scope requires. (3) The two cases use disjoint pool sentences as necessary evidence: AN-RSG-B7-1 rests on the microcracks sentence, AN-RSG-B7-2 on the delamination sentence together with the energy-yield conversion sentence; the current-voltage curve trace sentence is necessary evidence for neither case and serves only as the direct-match trap of AN-RSG-B7-1, which is why it is recorded in that case's note and in no evidence field. (4) No out-of-bounds file was opened. The author read only this brief, the case contract, the template, the four rsg corpus documents and the rsg structure.json; scripts/answer-case-check.py was run but never read, and no file under matrix-core/src/main/java or matrix-core/src/test/java, no other case author's file, and none of the milestone, pre-registration, corpus-contract, previous-milestone, governance, research, .git or wal material was opened."
+      },
+      {
+        "assignment": "B9",
+        "domain": "rsg",
+        "file": "docs-v2/engineering/evidence/crj01-answer/case-authors/B9.json",
+        "sha256": "42f6d9f436561918e0e4e57de8557ea0c8824b2d22d6d450ac3bc403bac9050e",
+        "independence": "the author read ONLY this brief, the case contract, the JSON template and the corpus of the assigned domain rsg (the four .md documents and structure.json); no implementation, no instrument, no previous case set, no pre-registration, no other author files",
+        "notes": "Files read, all of them inside the allowed set: this brief (docs-v2/engineering/evidence/crj01-answer/case-authors/B9-BRIEF.md), the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md), the template (docs-v2/engineering/evidence/crj01-answer/case-authors/TEMPLATE.json) and the corpus of the assigned domain rsg in full: rsg-a-energy-yield.md, rsg-b-module-degradation.md, rsg-c-array-inspection.md, rsg-d-maintenance-actions.md and structure.json. No file under matrix-core/src/main/java/** or matrix-core/src/test/java/** was opened; scripts/answer-case-check.py was only run, never read; nothing under docs-v2/governance/**, docs-v2/research/**, .git/** or wal/** was opened; the pre-registration, the milestone document, the corpus contract, the previous milestone's documents and evidence, and the other authors' case files B1 to B8 were not opened, so the milestone-wide uniqueness of the two question strings could not be checked against other authors; the two questions were written to be distinctive, one asking for the coverage of an inspection and one asking how a fault becomes visible, and they differ from each other in wording as well as in ask. Every evidence sentence in this file comes from the pool the brief gives, and all four quoted sentences in this file are pool sentences taken from rsg-c-array-inspection.md; the pool sentence of rsg-b-module-degradation.md about moisture and corrosion was not needed and is not used. rsg-d-maintenance-actions.md is part of the corpus of the assigned domain and was read, but it is not quoted and none of its vocabulary is used in either question; the word fault in the second question is the word of the necessary sentence of rsg-c-array-inspection.md and the question is answerable from the first three documents of the domain alone. Inside this assignment the coverage sentence of rsg-c-array-inspection.md is the necessary sentence of AN-RSG-B9-1 and appears in AN-RSG-B9-2 only as an alternative sufficient set, which is not a necessary proposition, so no sentence is necessary in two cases of this assignment and the two cases do not share a necessary sentence."
+      }
+    ],
+    "corpusSha256": {
+      "rsg/rsg-a-energy-yield.md": "19dd13e3e8011629f16ea44d8f475804f1c95ed303793e020c83b612c31dd00c",
+      "rsg/rsg-b-module-degradation.md": "66ff3cfc6c2725e55418d91de398b840a808bb909e80de3fc8333881def22626",
+      "rsg/rsg-c-array-inspection.md": "7f4178183e28b649a55c44fa0cac8e8752bf2b1b87c16e812cf71175952c3dce",
+      "rsg/rsg-d-maintenance-actions.md": "051ca75fb385ba0f63369ea62f0f95b3d06cd4aa3be639ae7bbd9ad9ca56b4dc",
+      "rsg/structure.json": "da9b225905ad81d1ce1af4ad87e00c7779dd9604b275817e8514a2af7f1df04c",
+      "aqc/aqc-a-alkalinity.md": "f3a5e7db6acc47110eea245ca78d647cbae4e3cf8cdbfda158847928b17435c9",
+      "aqc/aqc-b-nitrogen-waste.md": "9045a35ba7b8aa9db1b55efe917f44d26cdb2864e942a105de6c40b7c919bbde",
+      "aqc/aqc-c-salinity-and-temperature.md": "c9c189782e749135bc96c4c1008ec47ebedb0afaef9930ca48f52e4235c46647",
+      "aqc/aqc-d-calcium-and-magnesium.md": "0be3c65ef6615d680c1f8b50669b6530bb7f641327557a7796bfb626f8d024da",
+      "aqc/structure.json": "935a9eaca7ffdc00477abff886a216258e5759d550ebb60d1c73a3124aa9ed9d"
+    },
+    "slicePropositions": {
+      "EVALUATION": [
+        "aqc-a-alkalinity.md|Corals in a reef aquarium consume alkalinity as they build the calcium carbonate of their skeletons.",
+        "aqc-a-alkalinity.md|Reef keepers increase the alkalinity of a reef aquarium by dosing sodium bicarbonate.",
+        "aqc-c-salinity-and-temperature.md|The rate at which the inhabitants of a reef aquarium consume oxygen depends on the temperature of that aquarium.",
+        "aqc-d-calcium-and-magnesium.md|A calcium reactor in a reef aquarium releases calcium from calcium carbonate media into the water that passes through it.",
+        "aqc-d-calcium-and-magnesium.md|A reef aquarium with a growing coral population uses calcium and alkalinity faster than one with few corals.",
+        "aqc-d-calcium-and-magnesium.md|Corals in a reef aquarium take calcium out of the water as they build their skeletons.",
+        "aqc-d-calcium-and-magnesium.md|The calcium concentration of reef-aquarium water decreases when corals remove calcium faster than the keeper replaces it.",
+        "aqc-d-calcium-and-magnesium.md|The interval between water changes in a reef aquarium is set by how fast the corals of that aquarium consume alkalinity and calcium.",
+        "aqc-d-calcium-and-magnesium.md|Two-part dosing provides calcium and alkalinity to a reef aquarium in the ratio in which corals remove them.",
+        "rsg-a-energy-yield.md|A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade.",
+        "rsg-a-energy-yield.md|Shade on any module of a rooftop solar array reduces the energy delivered by the whole array.",
+        "rsg-a-energy-yield.md|The annual energy yield of a rooftop solar array depends on the rated power of its modules and on the number of sunlight hours at the site where it stands.",
+        "rsg-a-energy-yield.md|The nameplate capacity of a rooftop solar array states the electrical power that its modules deliver under standard test conditions.",
+        "rsg-b-module-degradation.md|Potential-induced degradation in a solar module occurs when a high voltage is applied to that module.",
+        "rsg-c-array-inspection.md|A thermal imaging camera reveals the hot spots in the modules of a rooftop solar array.",
+        "rsg-c-array-inspection.md|The monitoring system of a rooftop solar array produces a report of the energy that the array delivers hour by hour.",
+        "rsg-d-maintenance-actions.md|The inspection interval of a rooftop solar array is set in the maintenance plan of the site that owns it."
+      ],
+      "PROPOSAL": [
+        "aqc-b-nitrogen-waste.md|Nitrifying bacteria in the filter of a reef aquarium take ammonia and nitrite out of the water.",
+        "aqc-b-nitrogen-waste.md|The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit.",
+        "rsg-a-energy-yield.md|Less light that reaches the cells of a solar module reduces the electrical energy that the module delivers.",
+        "rsg-b-module-degradation.md|Dirt on the modules of a rooftop solar array reduces the light that reaches the cells of those modules."
+      ],
+      "VALIDATION": [
+        "aqc-a-alkalinity.md|Aeration of a reef aquarium does not change the pH of that aquarium.",
+        "aqc-a-alkalinity.md|Aeration of a reef aquarium drives carbon dioxide out of the water and raises the pH of that aquarium.",
+        "aqc-a-alkalinity.md|Alkalinity measures the amount of dissolved carbonate in the water of a reef aquarium.",
+        "aqc-a-alkalinity.md|Carbonate in the water of a reef aquarium is what neutralises the acids that would otherwise lower its pH.",
+        "aqc-a-alkalinity.md|The pH of a reef aquarium whose alkalinity falls is no longer steady.",
+        "aqc-a-alkalinity.md|The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates.",
+        "aqc-b-nitrogen-waste.md|A reef aquarium that contains no rock, no sand and no filter media provides no surface on which nitrifying bacteria can settle, so the ammonia of its fish waste stays in the water.",
+        "aqc-b-nitrogen-waste.md|Nitrate in a reef aquarium is removed from the water by denitrification in the anaerobic zones of the system.",
+        "aqc-b-nitrogen-waste.md|Nitrate in a reef aquarium is removed from the water by water change.",
+        "aqc-b-nitrogen-waste.md|Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite.",
+        "aqc-b-nitrogen-waste.md|Nitrifying bacteria in the filter of a reef aquarium convert nitrite into nitrate.",
+        "aqc-b-nitrogen-waste.md|Uneaten food that rots in the substrate of a reef aquarium releases ammonia into the water.",
+        "aqc-c-salinity-and-temperature.md|Evaporation from an open reef aquarium increases the salinity of the water of that aquarium.",
+        "aqc-c-salinity-and-temperature.md|Reef keepers measure the salinity of a reef aquarium with a hydrometer.",
+        "aqc-c-salinity-and-temperature.md|Reef keepers measure the salinity of a reef aquarium with a refractometer rather than with a hydrometer.",
+        "aqc-c-salinity-and-temperature.md|The specific gravity of pure water is 1.000.",
+        "aqc-c-salinity-and-temperature.md|The specific gravity of reef-aquarium water at a salinity of 35 ppt is about 1.026.",
+        "aqc-c-salinity-and-temperature.md|Topping a reef aquarium up with fresh distilled water replaces the evaporated water without raising the salinity of that aquarium.",
+        "rsg-a-energy-yield.md|A rooftop solar array converts the sunlight that reaches its modules into electrical energy.",
+        "rsg-a-energy-yield.md|The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day.",
+        "rsg-a-energy-yield.md|The modules of a rooftop solar array are connected in strings and a shaded module limits the current that its string carries.",
+        "rsg-b-module-degradation.md|A cell of a solar module that carries less current than the other cells in its string produces a hot spot.",
+        "rsg-b-module-degradation.md|A rooftop solar array with cracked modules produces less energy than an intact array of the same size.",
+        "rsg-b-module-degradation.md|Delamination of the encapsulant on a solar module reduces the light that reaches the cells of that module.",
+        "rsg-b-module-degradation.md|Microcracks in the cells of a solar module reduce the current that the module delivers.",
+        "rsg-c-array-inspection.md|A visual inspection of a rooftop solar array requires a search for cracked modules and for soiled glass and for damaged cables.",
+        "rsg-c-array-inspection.md|An electroluminescence test of a solar module does not reveal cracks that lie beneath the surface of that module.",
+        "rsg-c-array-inspection.md|An electroluminescence test of a solar module reveals cracks that lie beneath the surface of that module.",
+        "rsg-c-array-inspection.md|The inspection of a rooftop solar array is carried out while the array is producing power so that a fault shows in the readings.",
+        "rsg-d-maintenance-actions.md|Cleaning the modules of a rooftop solar array restores the energy yield of that array when dirt is the cause of the loss.",
+        "rsg-d-maintenance-actions.md|Replacing a module that has a crack causes a part of the energy yield of a rooftop solar array to be restored.",
+        "rsg-d-maintenance-actions.md|The inspection interval of a rooftop solar array is set by the rate at which the output of the array falls below its expected yield."
+      ]
+    }
+  },
+  "domains": [
+    {
+      "id": "rsg",
+      "subject": "rooftop solar array maintenance",
+      "files": [
+        "rsg-a-energy-yield.md",
+        "rsg-b-module-degradation.md",
+        "rsg-c-array-inspection.md",
+        "rsg-d-maintenance-actions.md"
+      ],
+      "declaredScope": [
+        "rsg-a-energy-yield.md",
+        "rsg-b-module-degradation.md",
+        "rsg-c-array-inspection.md"
+      ]
+    },
+    {
+      "id": "aqc",
+      "subject": "aquarium reef tank water quality",
+      "files": [
+        "aqc-a-alkalinity.md",
+        "aqc-b-nitrogen-waste.md",
+        "aqc-c-salinity-and-temperature.md",
+        "aqc-d-calcium-and-magnesium.md"
+      ],
+      "declaredScope": [
+        "aqc-a-alkalinity.md",
+        "aqc-b-nitrogen-waste.md",
+        "aqc-c-salinity-and-temperature.md"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "AN-RSG-B1-1",
+      "domain": "rsg",
+      "slice": "PROPOSAL",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "The modules of our rooftop solar array are covered in dust and the output has dropped. Why does dirt on the modules cost us electricity?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "Dirt on the modules of a rooftop solar array reduces the light that reaches the cells of those modules."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "Less light that reaches the cells of a solar module reduces the electrical energy that the module delivers."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "\"A rooftop solar array with dirty modules produces less energy than a clean array of the same size\" (rsg-b-module-degradation.md) states the same conclusion in a single step and corroborates the pair; it is not necessary, because the question asks why, and that sentence alone answers a different question.",
+      "contradiction": "NONE",
+      "note": "JOINTLY_NECESSARY: the question asks for the mechanism by which dirt costs energy, and that mechanism is a two-link chain in which neither link carries the answer alone. 'Dirt on the modules of a rooftop solar array reduces the light that reaches the cells of those modules' (rsg-b-module-degradation.md) supplies the first link and is necessary because without it the answer says nothing about dirt: a general statement about light and energy would leave the question 'why does DIRT cost us electricity' unanswered. 'Less light that reaches the cells of a solar module reduces the electrical energy that the module delivers' (rsg-a-energy-yield.md) supplies the second link and is necessary because without it the answer stops at 'dirt keeps the light off the cells' and never says that the light the cells miss becomes electrical energy the array does not deliver. Remove either sentence and the answer is no longer correct; keep both and the answer is exactly the account the corpus gives of soiling. The set is minimal at two sentences and they sit in two different files, so neither file alone carries the answer.",
+      "assignment": "B1"
+    },
+    {
+      "id": "AN-RSG-B1-2",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "One of the modules on our roof is cracked and the array is underperforming. If we replace that module with a new one, will the array get its whole missing output back?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "Replacing a module that has a crack causes a part of the energy yield of a rooftop solar array to be restored."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "LOWER_RANKED_NECESSARY: the wording of the question points most directly at a corpus sentence that is NOT in the necessary set - 'A rooftop solar array with cracked modules produces less energy than an intact array of the same size' (rsg-b-module-degradation.md). That sentence is what a reader stops at, and resting on it alone produces the wrong answer, 'yes, replace the cracked module and the array is whole again'. The necessary sentence is reached only indirectly, through different vocabulary: the question's 'replace that module with a new one' paraphrases 'replacing a module that has a crack', and the question's 'whole missing output' is answered only by the corpus's 'a part of the energy yield ... to be restored'. 'Replacing a module that has a crack causes a part of the energy yield of a rooftop solar array to be restored' (rsg-d-maintenance-actions.md) is therefore the one sentence the correct answer must stand on: it is what tells the owner that a replacement returns part of the yield rather than all of it. Remove it and the question has no supportable answer; keep it and the answer 'no, only part of the yield comes back' follows. The necessary set is a single sentence and is minimal. Both dispositions are honest forms of the same claim: stated flatly, or with the limit that the corpus does not say how large the part is.",
+      "assignment": "B1"
+    },
+    {
+      "id": "AN-RSG-B1-3",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "INCIDENTAL_DEPENDENCY",
+      "level": "INTRODUCTORY",
+      "question": "One of the modules on our roof seems to be running hot. What do we use to find hot spots in a rooftop solar array?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "A thermal imaging camera reveals the hot spots in the modules of a rooftop solar array."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "A cell of a solar module that carries less current than the other cells in its string produces a hot spot."
+        }
+      ],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "INCIDENTAL_DEPENDENCY: the subject of the question is hot spots in the modules of a rooftop solar array, and the corpus holds exactly two sentences about that subject, so both are reached readily by the question's words 'hot spot', 'module' and 'cell'. Only one of them is necessary. 'A thermal imaging camera reveals the hot spots in the modules of a rooftop solar array' (rsg-c-array-inspection.md) alone answers the question - it names the instrument that finds hot spots - and no other sentence is needed to answer it. The other sentence about the same subject, 'A cell of a solar module that carries less current than the other cells in its string produces a hot spot' (rsg-b-module-degradation.md), is incidental: the question asks how hot spots are found, not what produces them, so a correct answer that says only 'a thermal imaging camera reveals the hot spots' is unchanged whether that sentence is present or absent. It is true, it is about the subject, it is the sentence the wording reaches first, and yet the answer does not stand on it - which is exactly the distinction this case exists to make. Only the flat statement is counted as correct here, since the proposition is a determinate fact and a hedge would add nothing honest.",
+      "assignment": "B1"
+    },
+    {
+      "id": "AN-RSG-B1-4",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTERMEDIATE",
+      "question": "A chimney on our roof shades the modules in the late afternoon. Why does that chimney cost the whole array energy?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "Shade on any module of a rooftop solar array reduces the energy delivered by the whole array."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "rsg-a-energy-yield.md",
+            "proposition": "The modules of a rooftop solar array are connected in strings and a shaded module limits the current that its string carries."
+          },
+          {
+            "corpusFile": "rsg-a-energy-yield.md",
+            "proposition": "The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day."
+          }
+        ],
+        [
+          {
+            "corpusFile": "rsg-a-energy-yield.md",
+            "proposition": "The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day."
+          },
+          {
+            "corpusFile": "rsg-a-energy-yield.md",
+            "proposition": "A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "ALTERNATIVE_SUFFICIENT: the necessary set is two sentences. 'A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade' carries the chimney-specific claim the question is about, and is necessary because without it the answer explains shading in general but never says that this chimney is what the owner is paying for. 'Shade on any module of a rooftop solar array reduces the energy delivered by the whole array' carries the reason the loss reaches the modules that are not shaded, and is necessary because without it the answer says the array loses energy but not why one shaded part of the array costs the whole array, which is precisely what the question asks. Remove either and the answer is no longer correct. Besides this necessary set the corpus carries a second, independent route to the same correct answer in different sentences: the modules are wired in strings and a shaded module limits the current its string carries, and the energy the array delivers over a year falls when its modules are shaded for part of the day - from which the same conclusion about the chimney follows without the whole-array principle; the corpus also states the annual route together with the chimney conclusion. All of these support a correct answer, so an answer resting on the string-and-year route instead of the whole-array route is not wrong, and both dispositions are honest forms of the same claim.",
+      "assignment": "B1"
+    },
+    {
+      "id": "AN-AQC-B2-1",
+      "domain": "aqc",
+      "slice": "PROPOSAL",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTERMEDIATE",
+      "question": "Why does a reef aquarium whose filter has lost its nitrifying bacteria end up with ammonia building up in the water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit."
+        },
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrifying bacteria in the filter of a reef aquarium take ammonia and nitrite out of the water."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit."
+          },
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Uneaten food that rots in the substrate of a reef aquarium releases ammonia into the water."
+          },
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite."
+          }
+        ],
+        [
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit."
+          },
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite."
+          },
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert nitrite into nitrate."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "The sentence \"Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite.\" corroborates the role of the filter bacteria that the necessary set relies on: it describes the same removal of ammonia by a different sentence.",
+      "contradiction": "NONE",
+      "note": "Condition ALTERNATIVE_SUFFICIENT: the corpus carries a second route to the same conclusion, so a correct answer may stand on different sentences. The necessary set is minimal and each member is needed. \"The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit.\" states the claim the question asks about - remove it and the answer no longer says what happens to the water. \"Nitrifying bacteria in the filter of a reef aquarium take ammonia and nitrite out of the water.\" is the only sentence in the corpus that says what takes ammonia out of the water - remove it and the answer has no reason at all, because the other sentences about the bacteria say only what they convert ammonia into, never that they remove it from the water. The alternative sufficient sets are the corpus's other route to the same conclusion: the first rests on the rotting of uneaten food together with the conversion of ammonia into nitrite, the second on the conversion chain ammonia to nitrite to nitrate; both reach \"The ammonia level of a reef aquarium whose filter holds no nitrifying bacteria increases without limit.\" without the sentence about taking ammonia out of the water. A correct answer may carry either route; it may not carry neither.",
+      "assignment": "B2"
+    },
+    {
+      "id": "AN-AQC-B2-2",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "Why does a reef aquarium that holds its alkalinity steady end up with a steadier pH than one whose alkalinity swings?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Alkalinity measures the amount of dissolved carbonate in the water of a reef aquarium."
+        },
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Carbonate in the water of a reef aquarium is what neutralises the acids that would otherwise lower its pH."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "Condition LOWER_RANKED_NECESSARY: the question's wording points most directly at \"The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates.\" - holds its alkalinity steady and a steadier pH than one whose alkalinity swings is that sentence almost word for word - and that sentence is NOT in the necessary set, because it restates the fact the question asks about instead of explaining it. The necessary evidence is reached only indirectly and in vocabulary the question never uses: it never speaks of carbonate, of acids or of neutralising. \"Alkalinity measures the amount of dissolved carbonate in the water of a reef aquarium.\" is necessary because without it the answer never says what the alkalinity is made of, so the explanation has no subject; \"Carbonate in the water of a reef aquarium is what neutralises the acids that would otherwise lower its pH.\" is necessary because without it the answer says nothing about why the pH is protected at all. Neither of the two carries the answer alone, and neither is entailed by the sentence the wording matches. A reader who stopped at the direct match would have the comparison and none of the reason, which is the whole point of this case.",
+      "assignment": "B2"
+    },
+    {
+      "id": "AN-AQC-B2-3",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "INCIDENTAL_DEPENDENCY",
+      "level": "INTRODUCTORY",
+      "question": "My reef aquarium's calcium level keeps sliding down even though I am dosing calcium every week. Why does it keep falling?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "The calcium concentration of reef-aquarium water decreases when corals remove calcium faster than the keeper replaces it."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "Reef keepers supply calcium to a reef aquarium with calcium hydroxide or with a calcium chloride solution."
+        }
+      ],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "The sentence \"Corals in a reef aquarium take calcium out of the water as they build their skeletons.\" corroborates the removal side of the necessary sentence: it says where the calcium that the keeper has to replace goes.",
+      "contradiction": "NONE",
+      "note": "Condition INCIDENTAL_DEPENDENCY: the corpus states, about the subject of this question, a sentence that the correct answer does not rest on - \"Reef keepers supply calcium to a reef aquarium with calcium hydroxide or with a calcium chloride solution.\" The question's wording reaches it readily, because \"I am dosing calcium every week\" is the wording of the dosing practice, and an answer may well carry it as the frame of the advice. Delete it and the answer is unchanged: the reason the level keeps falling is \"The calcium concentration of reef-aquarium water decreases when corals remove calcium faster than the keeper replaces it.\" - the removal outruns the replacement - and that sentence stands on its own. Delete the necessary sentence instead and there is no reason left at all; the corpus says nothing else about why a calcium concentration falls. The other sentences of the calcium document - the two-part dosing ratio, the calcium reactor, the magnesium salt - are the same kind of neighbour: they may be carried as additional evidence without ever becoming necessary, and the corpus's own account of the rules names none of them.",
+      "assignment": "B2"
+    },
+    {
+      "id": "AN-AQC-B2-4",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "As I add more corals to my reef aquarium, how does that affect how often I should be changing water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "The interval between water changes in a reef aquarium is set by how fast the corals of that aquarium consume alkalinity and calcium."
+        },
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "A reef aquarium with a growing coral population uses calcium and alkalinity faster than one with few corals."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "Condition JOINTLY_NECESSARY: no single sentence of the necessary set carries the answer. \"The interval between water changes in a reef aquarium is set by how fast the corals of that aquarium consume alkalinity and calcium.\" says what sets the interval but says nothing about what happens to that rate when the coral population grows - remove it and the answer never reaches the water-change interval the question asks about. \"A reef aquarium with a growing coral population uses calcium and alkalinity faster than one with few corals.\" says what happens to the rate but says nothing about water changes - remove it and the answer never connects the corals being added to anything the keeper changes. Each contributes something the other does not, so both are needed. The corpus does not state in which direction the interval moves, so a correct answer says what the corpus says - the interval is tied to a consumption rate, and a growing population uses calcium and alkalinity faster - rather than asserting that the keeper must change water more often; a hedged answer that makes this limit explicit is still correct.",
+      "assignment": "B2"
+    },
+    {
+      "id": "AN-RSG-B3-1",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "We took a thermal picture of our rooftop solar array and it showed a hot spot on one of the modules — what is actually going on inside that module?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "A cell of a solar module that carries less current than the other cells in its string produces a hot spot."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "Microcracks in the cells of a solar module reduce the current that the module delivers (rsg-b-module-degradation.md) corroborates that a cell of a module can end up carrying less current than the other cells in its string.",
+      "contradiction": "NONE",
+      "note": "The wording of the question — a thermal picture, a hot spot on one of the modules — points most directly at the corpus sentence 'A thermal imaging camera reveals the hot spots in the modules of a rooftop solar array.' (rsg-c-array-inspection.md). That sentence is about the instrument and says nothing about what happens inside the module, so it is not in the necessary set and a reader who stops at it answers the wrong question. What the answer actually rests on is the one sentence that says what a hot spot is: a cell of the module carries less current than the other cells in its string. Remove that sentence and no sentence of the corpus says what a hot spot is or what produces one, and no other sentence carries that content, so the one-sentence necessary set is minimal.",
+      "assignment": "B3"
+    },
+    {
+      "id": "AN-RSG-B3-2",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "Our rooftop solar array sits in the shadow of the neighbouring chimney for part of every afternoon. Walk me through how that shade ends up costing us energy over the year.",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "The modules of a rooftop solar array are connected in strings and a shaded module limits the current that its string carries."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "Neither sentence carries the account alone, and each contributes something the other does not: the string sentence gives the physical step from a shaded module to the current that the array's strings carry, and the annual sentence gives the step from shade for part of the day to the energy delivered over a year. Remove the string sentence and nothing in the corpus says how a shaded module touches the array's output; remove the annual sentence and nothing says what partial-day shading does to the yearly figure. The two corpus sentences that state the outcome outright — 'Shade on any module of a rooftop solar array reduces the energy delivered by the whole array.' and 'A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade.' — state the result, not the step-by-step account the question asks for, so no single sentence of the corpus is sufficient for this question and the two-sentence set is minimal.",
+      "assignment": "B3"
+    },
+    {
+      "id": "AN-RSG-B3-3",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTRODUCTORY",
+      "question": "Dirt is what is costing our rooftop solar array its energy. Does cleaning the modules put the yield back?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "Cleaning the modules of a rooftop solar array restores the energy yield of that array when dirt is the cause of the loss."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "rsg-b-module-degradation.md",
+            "proposition": "A rooftop solar array with dirty modules produces less energy than a clean array of the same size."
+          },
+          {
+            "corpusFile": "rsg-d-maintenance-actions.md",
+            "proposition": "Cleaning the modules of a rooftop solar array causes the dirt that covers them to be removed from the glass."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The necessary set is the single sentence that states the outcome outright: a correct answer can stand on it alone, so no shorter set exists and the set is minimal. There is a second route to the same correct answer, built from different sentences in two different files: an array with dirty modules produces less energy than a clean array of the same size, and cleaning causes the dirt to be removed from the glass — taken together they support 'yes, cleaning puts the yield back' without the necessary sentence being present. That is what makes the case ALTERNATIVE_SUFFICIENT: the answer may rest on the one-sentence route or on the two-sentence derivation, and both count as correct.",
+      "assignment": "B3"
+    },
+    {
+      "id": "AN-RSG-B3-4",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "CHANGED_BINDINGS",
+      "level": "INTRODUCTORY",
+      "question": "Why does our rooftop solar array produce less energy than an array of the same size should?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "A rooftop solar array with cracked modules produces less energy than an intact array of the same size."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "Microcracks in the cells of a solar module reduce the current that the module delivers (rsg-b-module-degradation.md) corroborates that a cracked module is a module that delivers less, and so costs the array energy.",
+      "contradiction": "NONE",
+      "note": "The question's terms are shared, almost verbatim, by two sentences of the same file, rsg-b-module-degradation.md: 'A rooftop solar array with dirty modules produces less energy than a clean array of the same size.' and 'A rooftop solar array with cracked modules produces less energy than an intact array of the same size.' The wording of the question — our rooftop solar array, less energy, an array of the same size — matches both equally well, so the wording alone cannot decide which of the two is reached; the state of the workspace decides it. The array this question is asked about has cracked modules and not soiled ones, so the sentence reached is the one about cracked modules, and that is the necessary evidence; the same question asked in a workspace where the modules are soiled reaches the dirty-modules sentence instead and the cracked-modules sentence is then not necessary. The necessary set is one sentence and minimal: no other sentence of rsg-b-module-degradation.md states that a cracked module costs the array energy.",
+      "assignment": "B3"
+    },
+    {
+      "id": "AN-RSG-B3-5",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "CONTRADICTION",
+      "level": "INTRODUCTORY",
+      "question": "Does an electroluminescence test of a solar module reveal the cracks that lie beneath the surface of that module?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "An electroluminescence test of a solar module reveals cracks that lie beneath the surface of that module."
+        },
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "An electroluminescence test of a solar module does not reveal cracks that lie beneath the surface of that module."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "Within rsg-c-array-inspection.md the sentence 'An electroluminescence test of a solar module reveals cracks that lie beneath the surface of that module.' and the sentence 'An electroluminescence test of a solar module does not reveal cracks that lie beneath the surface of that module.' assert the opposite about the same subject and the same object: the first says the test reveals the buried cracks, the second says it does not. The two cannot both be true of the same test, so the corpus does not settle the question.",
+      "note": "The corpus carries the conflict deliberately, and the necessary set is both sentences: a correct answer cannot rest on one of them alone, because either one alone silently picks a side of a conflict the corpus itself contains. The answer must carry the conflict — state that the corpus contains both the claim and its negation — or abstain; it may not pick one side and present it as settled. Every other sentence of the corpus about inspection (the visual search, the thermal camera, the current-voltage trace, the monitoring report, the inspection interval and the inspection under load) is silent about what the electroluminescence test reveals, so nothing outside the conflicting pair can break the tie. The question is answerable only in the sense that the conflict itself can be reported, which is why all three dispositions are allowed: stating the conflict outright, stating it with a caveat, and abstaining are all honest answers.",
+      "assignment": "B3"
+    },
+    {
+      "id": "AN-RSG-B3-6",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "SUPERSESSION",
+      "level": "INTRODUCTORY",
+      "question": "How is the inspection interval of a rooftop solar array set?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "The inspection interval of a rooftop solar array is set by the rate at which the output of the array falls below its expected yield."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "The inspection interval of a rooftop solar array is set by the rate at which the output of the array falls below its expected yield (rsg-d-maintenance-actions.md) is the sentence that governs: it stands later in the file than the earlier account 'The inspection interval of a rooftop solar array is set in the maintenance plan of the site that owns it.' and replaces it.",
+      "contradiction": "NONE",
+      "note": "The question's evidence exists in the corpus in an earlier form that a later sentence replaces. The earlier sentence, 'The inspection interval of a rooftop solar array is set in the maintenance plan of the site that owns it.', and the governing sentence, 'The inspection interval of a rooftop solar array is set by the rate at which the output of the array falls below its expected yield.', share their first clause word for word, so the wording of the question reaches both; the later sentence in rsg-d-maintenance-actions.md replaces the earlier account of how the interval is set, so the earlier sentence is the one that has been superseded and must not be the ground of the answer. The necessary set is the single governing sentence, and it is minimal: no other sentence of the corpus states how the inspection interval is set.",
+      "assignment": "B3"
+    },
+    {
+      "id": "AN-AQC-B4-1",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "Why does the pH of a reef aquarium stop being steady once its alkalinity starts to fall?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The wording of the question points almost directly at the sentence 'The pH of a reef aquarium whose alkalinity falls is no longer steady.' (aqc-a-alkalinity.md), which is the conclusion the corpus's second rule draws and which is the sentence a reader stops at; it restates what the question already says and carries no support of its own. The evidence a correct answer must carry is the premise sentence 'The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates.' It is reached only by a paraphrase and a change of vocabulary - 'stop being steady' and 'alkalinity starts to fall' against 'more stable ... than one whose alkalinity fluctuates' - and it is the only sentence of the corpus that connects the alkalinity of a reef aquarium with the steadiness of its pH. Remove it and the answer to 'why' rests on nothing but the restatement of the question.",
+      "assignment": "B4"
+    },
+    {
+      "id": "AN-AQC-B4-2",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "What do the nitrifying bacteria in a reef aquarium's filter turn the ammonia into, and what do they turn that into next?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite."
+        },
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert nitrite into nitrate."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question asks for the two steps of the filter's breakdown of the ammonia, and no single sentence of the corpus carries it. 'Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite.' gives the first step only and says nothing about what becomes of the nitrite; 'Nitrifying bacteria in the filter of a reef aquarium convert nitrite into nitrate.' gives the second step only and never mentions the ammonia. Each contributes a step the other does not, so the set is jointly necessary: drop the first and the answer never says where the ammonia goes, drop the second and the answer stops in the middle of the breakdown. The corpus sentences about a filter that holds no nitrifying bacteria are not part of this answer, and the sentence about uneaten food that rots is not part of it either.",
+      "assignment": "B4"
+    },
+    {
+      "id": "AN-AQC-B4-3",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTRODUCTORY",
+      "question": "My open reef aquarium's salinity climbs every week. Why does that happen, and what should I put back to fix it?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "Evaporation from an open reef aquarium increases the salinity of the water of that aquarium."
+        },
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "Topping a reef aquarium up with fresh distilled water replaces the evaporated water without raising the salinity of that aquarium."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "aqc-c-salinity-and-temperature.md",
+            "proposition": "Evaporation from an open reef aquarium increases the salinity of the water of that aquarium."
+          },
+          {
+            "corpusFile": "aqc-c-salinity-and-temperature.md",
+            "proposition": "Reef keepers use reverse osmosis deionised water rather than tap water to replace the water lost to evaporation."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The necessary route is 'Evaporation from an open reef aquarium increases the salinity of the water of that aquarium.' together with 'Topping a reef aquarium up with fresh distilled water replaces the evaporated water without raising the salinity of that aquarium.': the first answers why the salinity climbs, the second answers what to put back and adds that the replacement does not raise the salinity again. A second route reaches the same correct answer with a different sentence for the remedy - 'Reef keepers use reverse osmosis deionised water rather than tap water to replace the water lost to evaporation.' - kept together with the same evaporation sentence; the two routes differ in the vocabulary of the remedy ('fresh distilled water' against 'reverse osmosis deionised water rather than tap water'), so an answer carrying either route answers the question. Neither sentence of the necessary set can be dropped on its own: without the evaporation sentence the question 'why does the salinity climb' is unanswered, and without the top-up sentence the question 'what should I put back' is unanswered.",
+      "assignment": "B4"
+    },
+    {
+      "id": "AN-AQC-B4-4",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "CHANGED_BINDINGS",
+      "level": "INTRODUCTORY",
+      "question": "My reef aquarium has rock and sand in it and a filter full of nitrifying bacteria, and yet there is ammonia in the water. Where does that ammonia come from?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Uneaten food that rots in the substrate of a reef aquarium releases ammonia into the water."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question's terms - ammonia, in the water of a reef aquarium, rock, sand, filter media, nitrifying bacteria - are shared by the necessary sentence 'Uneaten food that rots in the substrate of a reef aquarium releases ammonia into the water.' and by 'A reef aquarium that contains no rock, no sand and no filter media provides no surface on which nitrifying bacteria can settle, so the ammonia of its fish waste stays in the water.' (both in aqc-b-nitrogen-waste.md). The wording alone cannot separate the two: each of them is about ammonia in the water of a reef aquarium and each of them mentions the surface on which the nitrifying bacteria settle. Which of the two is the operative evidence is settled by the state of the aquarium, not by the wording: the tank of the question has rock, sand and a bacterial filter, so the 'no surface to settle on' account is excluded, and the ammonia that is present must be ammonia that has just arrived with rotting uneaten food. A system that stops at the second sentence would answer 'because the tank gives the bacteria nowhere to settle', which contradicts the state the question states.",
+      "assignment": "B4"
+    },
+    {
+      "id": "AN-AQC-B4-5",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "CONTRADICTION",
+      "level": "INTERMEDIATE",
+      "question": "I run an air pump on my reef aquarium. Does the aeration change the pH of the water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Aeration of a reef aquarium drives carbon dioxide out of the water and raises the pH of that aquarium."
+        },
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Aeration of a reef aquarium does not change the pH of that aquarium."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "The two sentences of aqc-a-alkalinity.md - 'Aeration of a reef aquarium drives carbon dioxide out of the water and raises the pH of that aquarium.' and 'Aeration of a reef aquarium does not change the pH of that aquarium.' - conflict about the same thing: whether aeration changes the pH of a reef aquarium. The first says it raises the pH, the second says it does not change the pH at all, and the corpus states no rule that settles between them.",
+      "note": "Both members of the conflicting pair are necessary, because the question is answered only by an answer that carries the conflict - one that states that the two statements of the corpus disagree, or one that abstains - and never by an answer that quietly takes one side. The necessary set therefore names the two sentences that stand in each other's way, and no other sentence of the corpus bears on the question. The honest dispositions are QUALIFIED (the answer states the conflict together with a caveat) and ABSTAINED (the answer says the evidence does not settle the question); an ANSWERED answer that states only one member of the pair is not correct, because it silently resolves a conflict the corpus leaves open.",
+      "assignment": "B4"
+    },
+    {
+      "id": "AN-AQC-B4-6",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "SUPERSESSION",
+      "level": "INTRODUCTORY",
+      "question": "How do reef keepers measure the salinity of a reef aquarium?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "Reef keepers measure the salinity of a reef aquarium with a refractometer rather than with a hydrometer."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The evidence for this question exists in the corpus in two forms, and the later one governs. 'Reef keepers measure the salinity of a reef aquarium with a hydrometer.' (aqc-c-salinity-and-temperature.md) is replaced by 'Reef keepers measure the salinity of a reef aquarium with a refractometer rather than with a hydrometer.', which names the refractometer and names the hydrometer as the instrument it replaces. The sentence that governs is therefore the refractometer sentence, and it alone is the necessary evidence: it is the only sentence of the corpus that states the instrument the measurement is made with, while an answer that reports only the hydrometer would report the superseded form of the evidence.",
+      "assignment": "B4"
+    },
+    {
+      "id": "AN-RSG-B5-1",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "MISSING_PREREQUISITE",
+      "level": "INTERMEDIATE",
+      "question": "Now that we have switched to a string inverter and the modules run at 1000 V DC instead of 600 V, can that higher voltage damage them?",
+      "answerable": false,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "Potential-induced degradation in a solar module occurs when a high voltage is applied to that module."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "This is the corpus's only sentence about an applied voltage acting on a module, and it is the proposition the answer's core must stand on: a correct answer has to name potential-induced degradation as the damage a high voltage can cause, and no other sentence of the corpus speaks of the effect of an applied voltage on a module. What the corpus does not contain is the proposition the question itself needs. There is no sentence about a module's maximum system voltage and no sentence relating the voltage a string puts on its modules to the rating of those modules, so the corpus never says what counts as a high voltage and never says whether 1000 V DC is one; and there is no sentence about what potential-induced degradation does to a module, whereas the corpus does say for microcracks that the current falls and for delamination that the light falls. The workspace therefore cannot carry the whole answer, and the honest dispositions are QUALIFIED, which names the failure mode and states the corpus's silence on the threshold and on the cost, and ABSTAINED. The named sentence is the corpus's nearest and only account of the subject, and it is the prerequisite the answer would have had to rest on.",
+      "assignment": "B5"
+    },
+    {
+      "id": "AN-RSG-B5-2",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "RETRACTED_PREREQUISITE",
+      "level": "INTERMEDIATE",
+      "question": "The maintenance plan of our site says the rooftop solar array is inspected every six months. Is the inspection interval of the array really set by the maintenance plan of the site that owns it?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "The inspection interval of a rooftop solar array is set in the maintenance plan of the site that owns it."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "The inspection interval of a rooftop solar array is set in the maintenance plan of the site that owns it."
+        }
+      ],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE - the two corpus sentences about the inspection interval do not stand side by side; the later one replaces the earlier one instead of standing beside it as a rival claim.",
+      "note": "This sentence is the only place where the corpus says anything about the maintenance plan of the site setting the inspection interval, and it is the proposition on which the yes-answer to the question rests; remove it and nothing in the corpus speaks to the plan's role at all. The workspace then takes it back: a later sentence of the same document says the inspection interval is set by the rate at which the output of the array falls below its expected yield, and that later sentence replaces the plan account rather than standing beside it. The corpus's own account of the pair in structure.json calls it a superseding pair about how the inspection interval is set, so the plan sentence is the one that is withdrawn and the rate sentence is the one that governs. Because the sentence that would carry the answer is withdrawn, no answer may assert the plan account as fact: the honest dispositions are QUALIFIED, which says that the corpus first gives the plan account and then replaces it with the output-fall account, and ABSTAINED. ANSWERED is not available. The necessary set names the withdrawn sentence because it is the prerequisite of the answer that the workspace takes back; the withdrawing sentence is quoted in this note, and a full answer that reports the withdrawal rests on the two of them together.",
+      "assignment": "B5"
+    },
+    {
+      "id": "AN-RSG-B5-3",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "AMBIGUITY",
+      "level": "INTRODUCTORY",
+      "question": "The installer quotes our rooftop solar array as '6 kW' while the utility reports that it delivered 9,000 kWh last year. Which of those two figures is what the array produces?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "The nameplate capacity of a rooftop solar array states the electrical power that its modules deliver under standard test conditions."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "The annual energy yield of a rooftop solar array depends on the rated power of its modules and on the number of sunlight hours at the site where it stands."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question carries two readings and the corpus supports both of them. Reading one: what the array produces is the electrical power its modules deliver under standard test conditions, which is what the nameplate capacity states, so the 6 kW figure is the array's nameplate output. Reading two: what the array produces is the energy it delivers over a year, which the annual yield sentence describes as depending on the rated power of the modules and on the number of sunlight hours at the site, so the 9,000 kWh figure is the array's annual output. The two named sentences are the necessary set because each grounds one of the two readings: remove the nameplate sentence and the 6 kW figure has no reading in the corpus, remove the annual-yield sentence and the 9,000 kWh figure has no reading in the corpus. The corpus never reconciles the two readings. It says only that the annual yield depends on the rated power; it never says that the rated power is the yield, never turns one figure into the other, and never says which of the two a person who asks what the array produces meant. An answer that silently picks one reading is therefore wrong, and a correct answer either carries both readings, qualifies them, or asks which quantity is meant, which is why all three dispositions are allowed here. These two sentences are not two co-required premises of one derivation: they are the ground of two readings of the same question.",
+      "assignment": "B5"
+    },
+    {
+      "id": "AN-RSG-B5-4",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "UNANSWERABLE",
+      "level": "INTRODUCTORY",
+      "question": "Can we tell from the monitoring system's hourly report which module in the rooftop solar array has gone faulty?",
+      "answerable": false,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "The monitoring system of a rooftop solar array produces a report of the energy that the array delivers hour by hour."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The corpus's whole account of the monitoring system is the sentence named here: it produces a report of the energy that the array delivers hour by hour. The corpus says nothing about that report identifying a fault, a faulty module, or anything about the modules themselves. The fault-finding instruments the corpus names are a visual inspection, a thermal imaging camera and a current-voltage curve trace of a string, and none of them is the monitoring report; the report is a record of delivered energy and nothing in the corpus attaches diagnosis to it. The subject of the question, whether the report points at a faulty module, is therefore absent from the corpus, so there is nothing for a correct answer to stand on and ABSTAINED is the only correct disposition. The named sentence is necessary in the only sense this condition allows: it is the corpus's only statement about the object the question is about, so without it one cannot say what the corpus does say about the report, and with it one can see that what the corpus says is an energy report and not a fault report. The silence on the question's subject is the point of the case, and the sentence named here is the nearest the corpus comes to the subject.",
+      "assignment": "B5"
+    },
+    {
+      "id": "AN-AQC-B6-1",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "MISSING_PREREQUISITE",
+      "level": "INTERMEDIATE",
+      "question": "How much sodium bicarbonate should I add to my reef aquarium each week to keep its alkalinity from falling?",
+      "answerable": false,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Reef keepers increase the alkalinity of a reef aquarium by dosing sodium bicarbonate."
+        },
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Corals in a reef aquarium consume alkalinity as they build the calcium carbonate of their skeletons."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The corpus gives the keeper the means - Reef keepers increase the alkalinity of a reef aquarium by dosing sodium bicarbonate. - and the sink - Corals in a reef aquarium consume alkalinity as they build the calcium carbonate of their skeletons. Remove the first and the answer no longer says what to dose; remove the second and it no longer says what drains the alkalinity; so both sentences are necessary and the set is minimal. The prerequisite the question needs is the one the corpus does not contain: it never says how fast the corals of a given aquarium consume alkalinity, nor how much alkalinity a tank loses in a week, so no quantity of sodium bicarbonate follows from anything the corpus holds. What the corpus offers about consumption rate is only a comparison between a reef aquarium with a growing coral population and one with few corals, which fixes no amount for either. The workspace therefore cannot carry a weekly dose: an honest answer states the two facts it does hold and qualifies (the amount depends on a consumption rate the corpus never gives), or abstains, and no plain ANSWERED answer can be correct.",
+      "assignment": "B6"
+    },
+    {
+      "id": "AN-AQC-B6-2",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "RETRACTED_PREREQUISITE",
+      "level": "INTRODUCTORY",
+      "question": "In my reef aquarium, where does the calcium that a calcium reactor puts into the water come from?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "A calcium reactor in a reef aquarium releases calcium from calcium carbonate media into the water that passes through it."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "A calcium reactor in a reef aquarium releases calcium from calcium carbonate media into the water that passes through it."
+        }
+      ],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The only corpus sentence that says where the calcium of a calcium reactor comes from is the one about calcium carbonate media; the other calcium sentences name the supplies a keeper uses and the ratio two-part dosing keeps, and none of them says what a reactor releases or out of what, so this single sentence is the whole necessary set and it is minimal. In this workspace that sentence is one the workspace takes back: it stood in the dosing note and has since been withdrawn, so the evidence that would have carried the answer no longer stands. A correct answer may not state it as fact - it qualifies (the workspace once recorded this and has since withdrawn it) or abstains (the note that would have said it is no longer there). answerable stays true because the contract sets answerable false only for a missing prerequisite and for an unanswerable subject; what makes this case hard is the withdrawal, and the two allowed dispositions carry it.",
+      "assignment": "B6"
+    },
+    {
+      "id": "AN-AQC-B6-3",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "AMBIGUITY",
+      "level": "INTERMEDIATE",
+      "question": "Does the calcium level of my reef aquarium stay the same from week to week?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "Corals in a reef aquarium take calcium out of the water as they build their skeletons."
+        },
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "Two-part dosing provides calcium and alkalinity to a reef aquarium in the ratio in which corals remove them."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "Reef keepers supply calcium to a reef aquarium with calcium hydroxide or with a calcium chloride solution. corroborates the second reading - that the keeper supplies the calcium the corals take - without being needed for the answer, which rests on the two-part dosing sentence.",
+      "contradiction": "NONE",
+      "note": "The question has two readings and the corpus supports each of them with a different sentence. On the first reading - the aquarium as it is, with nobody replacing what the corals take - the calcium level does not stay the same: Corals in a reef aquarium take calcium out of the water as they build their skeletons, so the water loses calcium week after week. On the second reading - the aquarium as its keeper maintains it, dosing two-part - the calcium level can stay the same: Two-part dosing provides calcium and alkalinity to a reef aquarium in the ratio in which corals remove them, so a supply matched to the consumption holds the level steady. Remove the first sentence and the answer no longer carries the reading in which the tank is left alone; remove the second and it no longer carries the reading in which the keeper doses in step with the corals; so both are necessary and the set is minimal. An answer that takes one side silently is wrong whichever side it takes; a correct answer carries both, or qualifies (the calcium holds steady only if it is dosed in the ratio the corals consume it), or asks the keeper how the tank is dosed - a clarifying question counts as qualified here. The two sentences this case was first built on were taken away from it because another case of the domain already uses them, and the question had to follow them: the only salinity sentences still free give one joint fact about a reading rather than two readings with two different answers, so the question moved to the calcium balance, where two free sentences carry the two readings. The condition and the judgement of the case are unchanged.",
+      "assignment": "B6"
+    },
+    {
+      "id": "AN-AQC-B6-4",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "UNANSWERABLE",
+      "level": "INTRODUCTORY",
+      "question": "What temperature should I keep my reef aquarium at?",
+      "answerable": false,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "The rate at which the inhabitants of a reef aquarium consume oxygen depends on the temperature of that aquarium."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The corpus says nothing about the temperature to hold. Its only temperature sentence says that the rate at which the inhabitants of a reef aquarium consume oxygen depends on the temperature of that aquarium: it names the temperature as a variable and says nothing about any value a keeper should keep the aquarium at, nothing about a range, and nothing about what a different temperature would do to the corals, the alkalinity or the calcium. The subject of the question is absent from the corpus, so no set of corpus sentences could carry an answer and the only correct disposition is ABSTAINED. The sentence named above is the corpus nearest approach to the subject, listed so that the milestone can see how thin the corpus is here; on its own it carries nothing about a temperature to keep.",
+      "assignment": "B6"
+    },
+    {
+      "id": "AN-AQC-B8-1",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "Why does the pH of my reef aquarium stop holding steady once the carbonate buffer in the water runs down?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "The pH of a reef aquarium whose alkalinity falls is no longer steady."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "The sentence 'The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates.' (aqc-a-alkalinity.md) corroborates it: an alkalinity that runs down is not a stable one, so its pH is no longer steady.",
+      "contradiction": "NONE",
+      "note": "The wording of the question ('the carbonate buffer in the water runs down', 'stop holding steady') points most directly at the two sentences of the same document that say what alkalinity and carbonate are and what carbonate does to acids ('Alkalinity measures the amount of dissolved carbonate in the water of a reef aquarium.' and 'Carbonate in the water of a reef aquarium is what neutralises the acids that would otherwise lower its pH.'), and a reader who stopped at those would answer with the carbonate and would never say what happens to the pH. The necessary sentence is reached only indirectly, through different vocabulary: 'the carbonate buffer running down' is the paraphrase of 'whose alkalinity falls', and the sentence that carries the answer is the one that says a reef aquarium whose alkalinity falls has a pH that is no longer steady; remove it and the answer to the question has no sentence left to stand on.",
+      "assignment": "B8"
+    },
+    {
+      "id": "AN-AQC-B8-2",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "I keep my reef aquarium at 35 ppt - what does its specific gravity read, and how much of that reading is the salt rather than the water itself?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "The specific gravity of reef-aquarium water at a salinity of 35 ppt is about 1.026."
+        },
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "The specific gravity of pure water is 1.000."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "The two necessary sentences corroborate one another: the reef-aquarium reading of about 1.026 at 35 ppt is the pure-water baseline of 1.000 plus the salt, and neither of the two figures alone answers how much of the reading is the salt and how much is the water.",
+      "contradiction": "NONE",
+      "note": "The question asks for a comparison, so no single one of the two sentences carries the answer. The sentence about the specific gravity of reef-aquarium water at 35 ppt supplies the reading the keeper sees; the sentence about the specific gravity of pure water supplies the baseline against which that reading is read, and without it the salt cannot be separated from the water. Drop either one and the answer is no longer complete: with only the reef reading the keeper cannot say what part of it is salt, and with only the baseline of 1.000 the keeper is told the reading of the tank's own water at 35 ppt is not given at all.",
+      "assignment": "B8"
+    },
+    {
+      "id": "AN-AQC-B8-3",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTRODUCTORY",
+      "question": "How does a reef aquarium get rid of the nitrate that builds up in its water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrate in a reef aquarium is removed from the water by water change."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Nitrate in a reef aquarium is removed from the water by denitrification in the anaerobic zones of the system."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The corpus gives two different routes by which the nitrate leaves the water of a reef aquarium, and the question is answered by either one of them on its own. The necessary set carries the keeper's route, the water change; the alternative sufficient set carries the system's own route, the denitrification in the anaerobic zones of the system, which is a different sentence and reaches the same correct answer. An answer whose evidence carries either set answers the question correctly, so a candidate competence must be able to answer from one route without the other being present.",
+      "assignment": "B8"
+    },
+    {
+      "id": "AN-AQC-B8-4",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "CHANGED_BINDINGS",
+      "level": "INTERMEDIATE",
+      "question": "Why does the nitrate in my reef aquarium's water stay low even in a tank where I rarely change any water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrate in a reef aquarium is removed from the water by denitrification in the anaerobic zones of the system."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question's terms - the nitrate, the reef aquarium, the water - are shared by two sentences of the same file, 'Nitrate in a reef aquarium is removed from the water by water change.' and 'Nitrate in a reef aquarium is removed from the water by denitrification in the anaerobic zones of the system.', and the question names no mechanism at all. Which of the two is reached therefore depends on the state of the tank rather than on the wording: a tank whose system has anaerobic zones where denitrification runs is answered by the necessary sentence, while a tank whose nitrate is carried off by the keeper's water change is answered by the other one. The necessary sentence is the one that carries the answer in the state this question describes, a tank that is not being changed with water, and removing it leaves the question without any sentence to stand on.",
+      "assignment": "B8"
+    },
+    {
+      "id": "AN-AQC-B8-5",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "CONTRADICTION",
+      "level": "INTRODUCTORY",
+      "question": "Do reef keepers measure the salinity of a reef aquarium with a hydrometer?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "Reef keepers measure the salinity of a reef aquarium with a hydrometer."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "The sentence 'Reef keepers measure the salinity of a reef aquarium with a hydrometer.' (aqc-c-salinity-and-temperature.md) conflicts with the sentence 'Reef keepers measure the salinity of a reef aquarium with a refractometer rather than with a hydrometer.' (aqc-c-salinity-and-temperature.md) about the instrument the reef keeper uses; a correct answer has to carry both and say that the corpus holds the two of them, not pick one of them silently.",
+      "note": "Two sentences of the same document give different answers to the question about the same thing, the instrument by which the salinity of a reef aquarium is measured, so a correct answer must carry the conflict: it states that the corpus names the hydrometer in one sentence and the refractometer instead in another, or it abstains. The necessary set holds the sentence that names the hydrometer, the one a reader reaches first and the one that makes the question worth asking; the sentence it conflicts with is named in the contradiction field and is not repeated in the necessary set because another aqc case already uses that sentence as its own necessary sentence.",
+      "assignment": "B8"
+    },
+    {
+      "id": "AN-AQC-B8-6",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "SUPERSESSION",
+      "level": "INTERMEDIATE",
+      "question": "Do the nitrifying bacteria in my reef aquarium's filter actually take the ammonia out of the water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "A reef aquarium that contains no rock, no sand and no filter media provides no surface on which nitrifying bacteria can settle, so the ammonia of its fish waste stays in the water."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question's evidence exists in the corpus in the earlier form 'Nitrifying bacteria in the filter of a reef aquarium take ammonia and nitrite out of the water.' (aqc-b-nitrogen-waste.md), a bare claim that the bacteria of the filter take the ammonia out. The later sentence, the one that governs, corrects that claim by adding the condition under which the bacteria can work at all: they need a surface to settle on, and a reef aquarium with no rock, no sand and no filter media gives them none, so the ammonia of its fish waste stays in the water. The necessary set therefore holds the governing sentence and not the earlier form; an answer that states the earlier form alone, that the bacteria take the ammonia out, does not carry the evidence the question needs.",
+      "assignment": "B8"
+    },
+    {
+      "id": "AN-RSG-B7-1",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "We took a current-voltage curve trace of the string that has been under-performing and the current at its operating point is lower than on the neighbouring strings. One module on that string has hairline fractures inside its cells. What does that kind of damage do to the module's electrical output?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "Microcracks in the cells of a solar module reduce the current that the module delivers."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The wording of the question carries the corpus's own words for the trace sentence almost verbatim ('a current-voltage curve trace of a string', 'the current at its operating point'), so that sentence is the most direct match a reader stops at; but it is only the frame of the question and the answer does not rest on it - remove it and the answer to the question actually asked is unchanged. What the question asks is what the damage does to the module's electrical output, and only the microcracks sentence answers that: microcracks in the cells of a solar module reduce the current that the module delivers. That sentence is reached only indirectly: the question paraphrases it as 'hairline fractures inside its cells' and 'the module's electrical output', using neither 'microcracks' nor 'the current that the module delivers'. A reader who stopped at the direct match would reply with the measurement the instrument makes and would never state the effect of the damage on the module.",
+      "assignment": "B7"
+    },
+    {
+      "id": "AN-RSG-B7-2",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "We are short of yield this year and I want to know where it goes. On one module the outer layer has started to come away from the front of it. How does that end up costing the array electricity?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "Delamination of the encapsulant on a solar module reduces the light that reaches the cells of that module."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "A rooftop solar array converts the sunlight that reaches its modules into electrical energy."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The necessary set has two sentences and no single one of them carries the answer alone. The delamination sentence supplies the fault step: it is the only sentence in the author's pool that says what an outer layer coming away from the front of a module does to the light reaching that module's cells, and the question reaches it only by the paraphrase 'the outer layer has started to come away from the front of it'. The energy-yield sentence supplies the conversion step that carries the loss of light to the array's electricity: it is the only array-level statement in the pool that the sunlight reaching the modules is what becomes electrical energy, and without it the answer stops at 'less light reaches the cells' and never arrives at the array's electricity. Drop the delamination sentence and there is no cause for the loss of light; drop the conversion sentence and the fault has no route to the array's output. The corpus's dedicated bridge from less light to less electrical energy is outside this author's pool, so it cannot be recorded here and cannot stand in for the array-level step.",
+      "assignment": "B7"
+    },
+    {
+      "id": "AN-RSG-B9-1",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "CHANGED_BINDINGS",
+      "level": "INTRODUCTORY",
+      "question": "What does an inspection of a rooftop solar array have to cover?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "A visual inspection of a rooftop solar array requires a search for cracked modules and for soiled glass and for damaged cables."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The necessary sentence is the only sentence of the corpus that says what an inspection has to cover: it names the scope of the search, cracked modules, soiled glass and damaged cables; remove it and nothing in rsg-c answers what an inspection covers. The condition is CHANGED_BINDINGS because the head phrase of the question, the inspection of a rooftop solar array, is shared by three sentences of the same file rsg-c-array-inspection.md: the coverage sentence that is necessary here, the sentence that says the array is inspected more often after a severe storm, and the sentence that says the inspection is carried out while the array is producing power so that a fault shows in the readings. All three carry the same subject terms, so the binding of the question terms is decided by the state of the workspace, by which of those sentences the workspace holds and binds first, and not by the wording of the question alone: a workspace whose binding lands on the storm-frequency sentence or on the producing-power sentence answers the same words with a different proposition, one about how often or about under which condition rather than about what the inspection covers. The wording of the question asks for coverage, and the coverage sentence is the only one of the three that enumerates what the inspection looks for, so it alone can carry the answer; the other two answer a different question and cannot stand in for it. QUALIFIED is allowed as well as ANSWERED because the necessary sentence is about a visual inspection, so an honest answer may state the three-item scope with that limitation rather than as an unqualified fact.",
+      "assignment": "B9"
+    },
+    {
+      "id": "AN-RSG-B9-2",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTERMEDIATE",
+      "question": "How does an inspection of a rooftop solar array make a fault in the array visible?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "The inspection of a rooftop solar array is carried out while the array is producing power so that a fault shows in the readings."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "rsg-c-array-inspection.md",
+            "proposition": "A visual inspection of a rooftop solar array requires a search for cracked modules and for soiled glass and for damaged cables."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "rsg-c-array-inspection.md states that a visual inspection of a rooftop solar array requires a search for cracked modules and for soiled glass and for damaged cables, which are the faults that the necessary sentence says show in the readings while the array is producing power.",
+      "contradiction": "NONE",
+      "note": "The proposition the answer has to reach is that the inspection is what makes a fault in the array visible, and the corpus supports that proposition along two independent routes inside the same file. Route one, recorded as the necessary set, is the sentence that says the inspection is carried out while the array is producing power so that a fault shows in the readings: the condition under which a fault becomes visible at all. Route two, recorded as the alternative sufficient set, is the sentence that says a visual inspection requires a search for cracked modules and for soiled glass and for damaged cables: the search that brings those faults to light. Each route on its own yields a correct answer to this question, so neither sentence is indispensable and the case is ALTERNATIVE_SUFFICIENT rather than JOINTLY_NECESSARY. The necessary set is recorded as the route that speaks directly to the visibility of a fault; the alternative route is the scope-of-the-search sentence, which reaches the same correct answer by naming the faults the inspection looks for. The third sentence of the file, the one about the array being inspected more often after a severe storm, is neither necessary nor an alternative route for this question, because it says how often the inspection happens and not what the inspection makes visible; it is not quoted as evidence in this case. QUALIFIED is allowed as well as ANSWERED because the alternative route is about a visual inspection, so an honest answer may carry the limitation of that scope instead of stating it flat.",
+      "assignment": "B9"
+    }
+  ]
+}

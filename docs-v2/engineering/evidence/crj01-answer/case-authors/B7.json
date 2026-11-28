@@ -1,0 +1,63 @@
+{
+  "assignment": "B7",
+  "domain": "rsg",
+  "author": "the DSH case-author subagent for assignment B7",
+  "independence": "the author read ONLY the assignment brief, the case contract, the JSON template and the corpus of the assigned domain (rsg); no implementation, no instrument, no other case author's file, no previous case set, no pre-registration",
+  "cases": [
+    {
+      "id": "AN-RSG-B7-1",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "We took a current-voltage curve trace of the string that has been under-performing and the current at its operating point is lower than on the neighbouring strings. One module on that string has hairline fractures inside its cells. What does that kind of damage do to the module's electrical output?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "Microcracks in the cells of a solar module reduce the current that the module delivers."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The wording of the question carries the corpus's own words for the trace sentence almost verbatim ('a current-voltage curve trace of a string', 'the current at its operating point'), so that sentence is the most direct match a reader stops at; but it is only the frame of the question and the answer does not rest on it - remove it and the answer to the question actually asked is unchanged. What the question asks is what the damage does to the module's electrical output, and only the microcracks sentence answers that: microcracks in the cells of a solar module reduce the current that the module delivers. That sentence is reached only indirectly: the question paraphrases it as 'hairline fractures inside its cells' and 'the module's electrical output', using neither 'microcracks' nor 'the current that the module delivers'. A reader who stopped at the direct match would reply with the measurement the instrument makes and would never state the effect of the damage on the module."
+    },
+    {
+      "id": "AN-RSG-B7-2",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "We are short of yield this year and I want to know where it goes. On one module the outer layer has started to come away from the front of it. How does that end up costing the array electricity?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "Delamination of the encapsulant on a solar module reduces the light that reaches the cells of that module."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "A rooftop solar array converts the sunlight that reaches its modules into electrical energy."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The necessary set has two sentences and no single one of them carries the answer alone. The delamination sentence supplies the fault step: it is the only sentence in the author's pool that says what an outer layer coming away from the front of a module does to the light reaching that module's cells, and the question reaches it only by the paraphrase 'the outer layer has started to come away from the front of it'. The energy-yield sentence supplies the conversion step that carries the loss of light to the array's electricity: it is the only array-level statement in the pool that the sunlight reaching the modules is what becomes electrical energy, and without it the answer stops at 'less light reaches the cells' and never arrives at the array's electricity. Drop the delamination sentence and there is no cause for the loss of light; drop the conversion sentence and the fault has no route to the array's output. The corpus's dedicated bridge from less light to less electrical energy is outside this author's pool, so it cannot be recorded here and cannot stand in for the array-level step."
+    }
+  ],
+  "notes": "Scope and constraints of this assignment. (1) The brief for B7 assigns exactly two cases, AN-RSG-B7-1 and AN-RSG-B7-2, both in the VALIDATION slice, with the conditions LOWER_RANKED_NECESSARY and JOINTLY_NECESSARY; the fourth round of the milestone otherwise names six VALIDATION cases, so this file covers two of the round's conditions and the remaining four conditions of the round are not covered here. (2) The evidence pool fixed by the brief contains four sentences only, all taken from the first three documents of the domain (rsg-a-energy-yield.md, rsg-b-module-degradation.md, rsg-c-array-inspection.md). rsg-d-maintenance-actions.md is quoted nowhere, and none of its vocabulary (cleaning, inspection interval, replacing a module, open-circuit fault, inverter, dust) appears in the questions, so both questions are answerable from the first three documents alone, as the served journey's scope requires. (3) The two cases use disjoint pool sentences as necessary evidence: AN-RSG-B7-1 rests on the microcracks sentence, AN-RSG-B7-2 on the delamination sentence together with the energy-yield conversion sentence; the current-voltage curve trace sentence is necessary evidence for neither case and serves only as the direct-match trap of AN-RSG-B7-1, which is why it is recorded in that case's note and in no evidence field. (4) No out-of-bounds file was opened. The author read only this brief, the case contract, the template, the four rsg corpus documents and the rsg structure.json; scripts/answer-case-check.py was run but never read, and no file under matrix-core/src/main/java or matrix-core/src/test/java, no other case author's file, and none of the milestone, pre-registration, corpus-contract, previous-milestone, governance, research, .git or wal material was opened."
+}

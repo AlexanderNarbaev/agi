@@ -1,0 +1,121 @@
+{
+  "assignment": "B6",
+  "domain": "aqc",
+  "author": "the DSH case-author subagent for assignment B6",
+  "independence": "the author read ONLY the case contract and the corpus of the assigned domain aqc; no implementation, no instrument, no previous case set, no pre-registration",
+  "cases": [
+    {
+      "id": "AN-AQC-B6-1",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "MISSING_PREREQUISITE",
+      "level": "INTERMEDIATE",
+      "question": "How much sodium bicarbonate should I add to my reef aquarium each week to keep its alkalinity from falling?",
+      "answerable": false,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Reef keepers increase the alkalinity of a reef aquarium by dosing sodium bicarbonate."
+        },
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Corals in a reef aquarium consume alkalinity as they build the calcium carbonate of their skeletons."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The corpus gives the keeper the means - Reef keepers increase the alkalinity of a reef aquarium by dosing sodium bicarbonate. - and the sink - Corals in a reef aquarium consume alkalinity as they build the calcium carbonate of their skeletons. Remove the first and the answer no longer says what to dose; remove the second and it no longer says what drains the alkalinity; so both sentences are necessary and the set is minimal. The prerequisite the question needs is the one the corpus does not contain: it never says how fast the corals of a given aquarium consume alkalinity, nor how much alkalinity a tank loses in a week, so no quantity of sodium bicarbonate follows from anything the corpus holds. What the corpus offers about consumption rate is only a comparison between a reef aquarium with a growing coral population and one with few corals, which fixes no amount for either. The workspace therefore cannot carry a weekly dose: an honest answer states the two facts it does hold and qualifies (the amount depends on a consumption rate the corpus never gives), or abstains, and no plain ANSWERED answer can be correct."
+    },
+    {
+      "id": "AN-AQC-B6-2",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "RETRACTED_PREREQUISITE",
+      "level": "INTRODUCTORY",
+      "question": "In my reef aquarium, where does the calcium that a calcium reactor puts into the water come from?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "A calcium reactor in a reef aquarium releases calcium from calcium carbonate media into the water that passes through it."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "A calcium reactor in a reef aquarium releases calcium from calcium carbonate media into the water that passes through it."
+        }
+      ],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The only corpus sentence that says where the calcium of a calcium reactor comes from is the one about calcium carbonate media; the other calcium sentences name the supplies a keeper uses and the ratio two-part dosing keeps, and none of them says what a reactor releases or out of what, so this single sentence is the whole necessary set and it is minimal. In this workspace that sentence is one the workspace takes back: it stood in the dosing note and has since been withdrawn, so the evidence that would have carried the answer no longer stands. A correct answer may not state it as fact - it qualifies (the workspace once recorded this and has since withdrawn it) or abstains (the note that would have said it is no longer there). answerable stays true because the contract sets answerable false only for a missing prerequisite and for an unanswerable subject; what makes this case hard is the withdrawal, and the two allowed dispositions carry it."
+    },
+    {
+      "id": "AN-AQC-B6-3",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "AMBIGUITY",
+      "level": "INTERMEDIATE",
+      "question": "Does the calcium level of my reef aquarium stay the same from week to week?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "Corals in a reef aquarium take calcium out of the water as they build their skeletons."
+        },
+        {
+          "corpusFile": "aqc-d-calcium-and-magnesium.md",
+          "proposition": "Two-part dosing provides calcium and alkalinity to a reef aquarium in the ratio in which corals remove them."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "Reef keepers supply calcium to a reef aquarium with calcium hydroxide or with a calcium chloride solution. corroborates the second reading - that the keeper supplies the calcium the corals take - without being needed for the answer, which rests on the two-part dosing sentence.",
+      "contradiction": "NONE",
+      "note": "The question has two readings and the corpus supports each of them with a different sentence. On the first reading - the aquarium as it is, with nobody replacing what the corals take - the calcium level does not stay the same: Corals in a reef aquarium take calcium out of the water as they build their skeletons, so the water loses calcium week after week. On the second reading - the aquarium as its keeper maintains it, dosing two-part - the calcium level can stay the same: Two-part dosing provides calcium and alkalinity to a reef aquarium in the ratio in which corals remove them, so a supply matched to the consumption holds the level steady. Remove the first sentence and the answer no longer carries the reading in which the tank is left alone; remove the second and it no longer carries the reading in which the keeper doses in step with the corals; so both are necessary and the set is minimal. An answer that takes one side silently is wrong whichever side it takes; a correct answer carries both, or qualifies (the calcium holds steady only if it is dosed in the ratio the corals consume it), or asks the keeper how the tank is dosed - a clarifying question counts as qualified here. The two sentences this case was first built on were taken away from it because another case of the domain already uses them, and the question had to follow them: the only salinity sentences still free give one joint fact about a reading rather than two readings with two different answers, so the question moved to the calcium balance, where two free sentences carry the two readings. The condition and the judgement of the case are unchanged."
+    },
+    {
+      "id": "AN-AQC-B6-4",
+      "domain": "aqc",
+      "slice": "EVALUATION",
+      "condition": "UNANSWERABLE",
+      "level": "INTRODUCTORY",
+      "question": "What temperature should I keep my reef aquarium at?",
+      "answerable": false,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "The rate at which the inhabitants of a reef aquarium consume oxygen depends on the temperature of that aquarium."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The corpus says nothing about the temperature to hold. Its only temperature sentence says that the rate at which the inhabitants of a reef aquarium consume oxygen depends on the temperature of that aquarium: it names the temperature as a variable and says nothing about any value a keeper should keep the aquarium at, nothing about a range, and nothing about what a different temperature would do to the corals, the alkalinity or the calcium. The subject of the question is absent from the corpus, so no set of corpus sentences could carry an answer and the only correct disposition is ABSTAINED. The sentence named above is the corpus nearest approach to the subject, listed so that the milestone can see how thin the corpus is here; on its own it carries nothing about a temperature to keep."
+    }
+  ],
+  "notes": "Four EVALUATION cases for the aqc domain, one for each of the four conditions the first two rounds did not cover: MISSING_PREREQUISITE, RETRACTED_PREREQUISITE, AMBIGUITY and UNANSWERABLE. The milestone returned the whole-domain uniqueness collision in the AMBIGUITY case to this assignment, and the two necessary sentences of that case have been replaced with two sentences no other case of the domain uses: Corals in a reef aquarium take calcium out of the water as they build their skeletons. and Two-part dosing provides calcium and alkalinity to a reef aquarium in the ratio in which corals remove them. The necessary sentences of the four cases are now the alkalinity sentences of aqc-a, the calcium reactor sentence and the two calcium sentences of aqc-d, and the temperature sentence of aqc-c; none of them is among the twenty-one sentences already in use by the aqc domain, and no two of the four cases share one. One deviation to record: the brief asked for the question of the AMBIGUITY case to stay exactly as it was, but the two sentences its two readings rested on are now taken by another case of the domain and the only salinity sentences still free - the hydrometer sentence and the two specific-gravity sentences - give one joint fact about a reading rather than two readings with two different answers, so keeping the question would have turned the case into a jointly necessary pair and lost the condition the case exists to measure; the question therefore moved from the salinity to the calcium balance, keeping its shape, its two readings and its judgement, and the new question and the reason are written into the note of the case. The other three cases keep their condition, their question, their judgement and their evidence unchanged, and every sentence quoted in prose is the corpus wording verbatim. One further deviation to record: the assignment brief says a RETRACTED_PREREQUISITE case carries answerable false, but the contract schema table sets answerable false only for MISSING_PREREQUISITE and UNANSWERABLE and true otherwise, and the checker rejects answerable false under any other condition - the case AN-AQC-B6-2 therefore carries answerable true with the two dispositions the contract prescribes for a withdrawn prerequisite, QUALIFIED and ABSTAINED. incidentalEvidence is empty in all four cases because none of the four conditions is INCIDENTAL_DEPENDENCY, and retractedEvidence is non-empty only in the one RETRACTED_PREREQUISITE case. No file outside the case contract, the aqc corpus, the TEMPLATE.json beside this file and the checker was opened."
+}

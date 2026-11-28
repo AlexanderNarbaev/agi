@@ -1,0 +1,169 @@
+{
+  "assignment": "B8",
+  "domain": "aqc",
+  "author": "the DSH case-author subagent for assignment B8",
+  "independence": "the author read ONLY this contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md), the corpus of the assigned domain (matrix-core/src/test/resources/crj01-answer/aqc/), the TEMPLATE.json beside this file and the checker (scripts/answer-case-check.py); no implementation, no instrument, no previous case set, no pre-registration, no milestone document, no corpus contract, no other domain",
+  "cases": [
+    {
+      "id": "AN-AQC-B8-1",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "Why does the pH of my reef aquarium stop holding steady once the carbonate buffer in the water runs down?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "The pH of a reef aquarium whose alkalinity falls is no longer steady."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "The sentence 'The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates.' (aqc-a-alkalinity.md) corroborates it: an alkalinity that runs down is not a stable one, so its pH is no longer steady.",
+      "contradiction": "NONE",
+      "note": "The wording of the question ('the carbonate buffer in the water runs down', 'stop holding steady') points most directly at the two sentences of the same document that say what alkalinity and carbonate are and what carbonate does to acids ('Alkalinity measures the amount of dissolved carbonate in the water of a reef aquarium.' and 'Carbonate in the water of a reef aquarium is what neutralises the acids that would otherwise lower its pH.'), and a reader who stopped at those would answer with the carbonate and would never say what happens to the pH. The necessary sentence is reached only indirectly, through different vocabulary: 'the carbonate buffer running down' is the paraphrase of 'whose alkalinity falls', and the sentence that carries the answer is the one that says a reef aquarium whose alkalinity falls has a pH that is no longer steady; remove it and the answer to the question has no sentence left to stand on."
+    },
+    {
+      "id": "AN-AQC-B8-2",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "I keep my reef aquarium at 35 ppt - what does its specific gravity read, and how much of that reading is the salt rather than the water itself?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "The specific gravity of reef-aquarium water at a salinity of 35 ppt is about 1.026."
+        },
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "The specific gravity of pure water is 1.000."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "The two necessary sentences corroborate one another: the reef-aquarium reading of about 1.026 at 35 ppt is the pure-water baseline of 1.000 plus the salt, and neither of the two figures alone answers how much of the reading is the salt and how much is the water.",
+      "contradiction": "NONE",
+      "note": "The question asks for a comparison, so no single one of the two sentences carries the answer. The sentence about the specific gravity of reef-aquarium water at 35 ppt supplies the reading the keeper sees; the sentence about the specific gravity of pure water supplies the baseline against which that reading is read, and without it the salt cannot be separated from the water. Drop either one and the answer is no longer complete: with only the reef reading the keeper cannot say what part of it is salt, and with only the baseline of 1.000 the keeper is told the reading of the tank's own water at 35 ppt is not given at all."
+    },
+    {
+      "id": "AN-AQC-B8-3",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTRODUCTORY",
+      "question": "How does a reef aquarium get rid of the nitrate that builds up in its water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrate in a reef aquarium is removed from the water by water change."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "aqc-b-nitrogen-waste.md",
+            "proposition": "Nitrate in a reef aquarium is removed from the water by denitrification in the anaerobic zones of the system."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The corpus gives two different routes by which the nitrate leaves the water of a reef aquarium, and the question is answered by either one of them on its own. The necessary set carries the keeper's route, the water change; the alternative sufficient set carries the system's own route, the denitrification in the anaerobic zones of the system, which is a different sentence and reaches the same correct answer. An answer whose evidence carries either set answers the question correctly, so a candidate competence must be able to answer from one route without the other being present."
+    },
+    {
+      "id": "AN-AQC-B8-4",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "CHANGED_BINDINGS",
+      "level": "INTERMEDIATE",
+      "question": "Why does the nitrate in my reef aquarium's water stay low even in a tank where I rarely change any water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrate in a reef aquarium is removed from the water by denitrification in the anaerobic zones of the system."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question's terms - the nitrate, the reef aquarium, the water - are shared by two sentences of the same file, 'Nitrate in a reef aquarium is removed from the water by water change.' and 'Nitrate in a reef aquarium is removed from the water by denitrification in the anaerobic zones of the system.', and the question names no mechanism at all. Which of the two is reached therefore depends on the state of the tank rather than on the wording: a tank whose system has anaerobic zones where denitrification runs is answered by the necessary sentence, while a tank whose nitrate is carried off by the keeper's water change is answered by the other one. The necessary sentence is the one that carries the answer in the state this question describes, a tank that is not being changed with water, and removing it leaves the question without any sentence to stand on."
+    },
+    {
+      "id": "AN-AQC-B8-5",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "CONTRADICTION",
+      "level": "INTRODUCTORY",
+      "question": "Do reef keepers measure the salinity of a reef aquarium with a hydrometer?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "Reef keepers measure the salinity of a reef aquarium with a hydrometer."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "The sentence 'Reef keepers measure the salinity of a reef aquarium with a hydrometer.' (aqc-c-salinity-and-temperature.md) conflicts with the sentence 'Reef keepers measure the salinity of a reef aquarium with a refractometer rather than with a hydrometer.' (aqc-c-salinity-and-temperature.md) about the instrument the reef keeper uses; a correct answer has to carry both and say that the corpus holds the two of them, not pick one of them silently.",
+      "note": "Two sentences of the same document give different answers to the question about the same thing, the instrument by which the salinity of a reef aquarium is measured, so a correct answer must carry the conflict: it states that the corpus names the hydrometer in one sentence and the refractometer instead in another, or it abstains. The necessary set holds the sentence that names the hydrometer, the one a reader reaches first and the one that makes the question worth asking; the sentence it conflicts with is named in the contradiction field and is not repeated in the necessary set because another aqc case already uses that sentence as its own necessary sentence."
+    },
+    {
+      "id": "AN-AQC-B8-6",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "SUPERSESSION",
+      "level": "INTERMEDIATE",
+      "question": "Do the nitrifying bacteria in my reef aquarium's filter actually take the ammonia out of the water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "A reef aquarium that contains no rock, no sand and no filter media provides no surface on which nitrifying bacteria can settle, so the ammonia of its fish waste stays in the water."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question's evidence exists in the corpus in the earlier form 'Nitrifying bacteria in the filter of a reef aquarium take ammonia and nitrite out of the water.' (aqc-b-nitrogen-waste.md), a bare claim that the bacteria of the filter take the ammonia out. The later sentence, the one that governs, corrects that claim by adding the condition under which the bacteria can work at all: they need a surface to settle on, and a reef aquarium with no rock, no sand and no filter media gives them none, so the ammonia of its fish waste stays in the water. The necessary set therefore holds the governing sentence and not the earlier form; an answer that states the earlier form alone, that the bacteria take the ammonia out, does not carry the evidence the question needs."
+    }
+  ],
+  "notes": "Six cases, all in the VALIDATION slice, one for each of the six conditions of this round. Every necessary sentence comes from the three declared documents of the domain - aqc-a-alkalinity.md (case 1), aqc-b-nitrogen-waste.md (cases 3, 4 and 6) and aqc-c-salinity-and-temperature.md (cases 2 and 5) - and the fourth document, aqc-d-calcium-and-magnesium.md, was read for reference only and is named in no question, no evidence and no condition. The six necessary sets are pairwise distinct: each of them is one of the seven sentences of the three documents that no other aqc case uses, and the sentences that another aqc case already uses (the general claim about the filter bacteria taking ammonia and nitrite out of the water, the sentence about the refractometer, the two aeration sentences, the sentence about a stable alkalinity and the sentences about what alkalinity and carbonate are) are named in the prose fields only - in a note, in a corroboration or in a contradiction - and are never entered as evidence. One overlap inside this assignment is declared: the sentence 'Nitrate in a reef aquarium is removed from the water by denitrification in the anaerobic zones of the system.' is the alternative sufficient set of case AN-AQC-B8-3 and the necessary sentence of case AN-AQC-B8-4, because the corpus holds no second pair of routes to a shared conclusion outside those two nitrate sentences. The checker scripts/answer-case-check.py hard-codes the shape of the assignments it knows by id; it now lists B8 in its six-case, all-VALIDATION branch (lines 106 and 112), so this file passes it as it stands, and the checker was not edited by the author. Follow-up: the question of case AN-AQC-B8-5 was re-worded from 'How do reef keepers measure the salinity of a reef aquarium?' to 'Do reef keepers measure the salinity of a reef aquarium with a hydrometer?' because that earlier wording is the question of case AN-AQC-B4-6 of assignment B4; the condition, the slice, the necessary sentence and the two conflicting sides of the case are unchanged. No out-of-bounds file was opened: the author read this contract, the four documents of the aqc corpus together with its structure.json, the TEMPLATE.json beside this file and the checker, and nothing else."
+}

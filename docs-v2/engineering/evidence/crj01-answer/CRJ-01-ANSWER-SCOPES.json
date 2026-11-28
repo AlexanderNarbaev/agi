@@ -1,0 +1,217 @@
+[ {
+  "domain" : "rsg",
+  "condition" : "BASELINE",
+  "strategy" : "CITATION_DERIVED",
+  "support" : [ "src-6648125a", "src-b513e747" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-1', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "BASELINE",
+  "strategy" : "DECLARED",
+  "support" : [ "src-ba44e3d7", "src-b513e747", "src-da9e3e34" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-3', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "BASELINE",
+  "strategy" : "EVIDENCE_DERIVED",
+  "support" : [ "src-6648125a", "src-b513e747" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-1', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "CHANGED_BINDINGS",
+  "strategy" : "CITATION_DERIVED",
+  "support" : [ "src-80c42", "src-e49f41ff" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-1', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "CHANGED_BINDINGS",
+  "strategy" : "DECLARED",
+  "support" : [ "src-4c11039f", "src-e49f41ff", "src-91ea9c8c" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-3', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "CHANGED_BINDINGS",
+  "strategy" : "EVIDENCE_DERIVED",
+  "support" : [ "src-80c42", "src-e49f41ff" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-1', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "SUPERSEDED",
+  "strategy" : "CITATION_DERIVED",
+  "support" : [ "src-7f9f575", "src-933f2f90" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-1', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "SUPERSEDED",
+  "strategy" : "DECLARED",
+  "support" : [ "src-9c38597c", "src-933f2f90", "src-65378f27" ],
+  "validated" : false,
+  "validationReason" : "an observed support source is no longer applicable",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "SUPERSEDED",
+  "strategy" : "EVIDENCE_DERIVED",
+  "support" : [ "src-7f9f575", "src-933f2f90" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-1', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "RETRACTED",
+  "strategy" : "CITATION_DERIVED",
+  "support" : [ "src-d786f13d", "src-94c85508" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-1', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "RETRACTED",
+  "strategy" : "DECLARED",
+  "support" : [ "src-596bc724", "src-94c85508", "src-4db1b69f" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-3', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "rsg",
+  "condition" : "RETRACTED",
+  "strategy" : "EVIDENCE_DERIVED",
+  "support" : [ "src-d786f13d", "src-94c85508" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-RSG-B3-1', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 11
+}, {
+  "domain" : "aqc",
+  "condition" : "BASELINE",
+  "strategy" : "CITATION_DERIVED",
+  "support" : [ "src-4efaa53b" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "BASELINE",
+  "strategy" : "DECLARED",
+  "support" : [ "src-573895c", "src-4efaa53b", "src-cdb2c3ff" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "BASELINE",
+  "strategy" : "EVIDENCE_DERIVED",
+  "support" : [ "src-4efaa53b" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "CHANGED_BINDINGS",
+  "strategy" : "CITATION_DERIVED",
+  "support" : [ "src-c979c2c3" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "CHANGED_BINDINGS",
+  "strategy" : "DECLARED",
+  "support" : [ "src-cdd315d4", "src-c979c2c3", "src-11d7d967" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "CHANGED_BINDINGS",
+  "strategy" : "EVIDENCE_DERIVED",
+  "support" : [ "src-c979c2c3" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "SUPERSEDED",
+  "strategy" : "CITATION_DERIVED",
+  "support" : [ "src-a9bfe384" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "SUPERSEDED",
+  "strategy" : "DECLARED",
+  "support" : [ "src-6e7f9227", "src-a9bfe384", "src-f1bd6208" ],
+  "validated" : false,
+  "validationReason" : "an observed support source is no longer applicable",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "SUPERSEDED",
+  "strategy" : "EVIDENCE_DERIVED",
+  "support" : [ "src-a9bfe384" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "RETRACTED",
+  "strategy" : "CITATION_DERIVED",
+  "support" : [ "src-40861c52" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "RETRACTED",
+  "strategy" : "DECLARED",
+  "support" : [ "src-5f9c0fad", "src-40861c52", "src-ddfca02e" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+}, {
+  "domain" : "aqc",
+  "condition" : "RETRACTED",
+  "strategy" : "EVIDENCE_DERIVED",
+  "support" : [ "src-40861c52" ],
+  "validated" : false,
+  "validationReason" : "the candidate disagreed with the reference on the held-out case 'AN-AQC-B2-2', so it was not promoted",
+  "agreement" : 0.0,
+  "validationCases" : 13
+} ]

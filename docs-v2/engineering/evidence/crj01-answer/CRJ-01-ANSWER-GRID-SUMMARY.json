@@ -1,0 +1,361 @@
+{
+  "cells" : [ {
+    "key" : "rule:ANCHOR|oracle:ORACLE_PRESENCE",
+    "criterion" : "ANCHOR",
+    "oracle" : "ORACLE_PRESENCE",
+    "counts" : {
+      "TN" : 114,
+      "TP" : 15,
+      "FN" : 3,
+      "FP" : 12
+    },
+    "fpr" : {
+      "label" : "FPR = FP / (FP + TN)",
+      "numerator" : 12,
+      "denominator" : 126,
+      "value" : 0.09523809523809523
+    },
+    "fnr" : {
+      "label" : "FNR = FN / (FN + TP)",
+      "numerator" : 3,
+      "denominator" : 18,
+      "value" : 0.16666666666666666
+    },
+    "falseDiscovery" : {
+      "label" : "FP/(TP+FP)",
+      "numerator" : 12,
+      "denominator" : 27,
+      "value" : 0.4444444444444444
+    },
+    "falseOmission" : {
+      "label" : "FN/(TN+FN)",
+      "numerator" : 3,
+      "denominator" : 117,
+      "value" : 0.02564102564102564
+    }
+  }, {
+    "key" : "rule:ANCHOR|oracle:ORACLE_ACTIVE_VALID",
+    "criterion" : "ANCHOR",
+    "oracle" : "ORACLE_ACTIVE_VALID",
+    "counts" : {
+      "TN" : 114,
+      "TP" : 13,
+      "FN" : 3,
+      "FP" : 14
+    },
+    "fpr" : {
+      "label" : "FPR = FP / (FP + TN)",
+      "numerator" : 14,
+      "denominator" : 128,
+      "value" : 0.109375
+    },
+    "fnr" : {
+      "label" : "FNR = FN / (FN + TP)",
+      "numerator" : 3,
+      "denominator" : 16,
+      "value" : 0.1875
+    },
+    "falseDiscovery" : {
+      "label" : "FP/(TP+FP)",
+      "numerator" : 14,
+      "denominator" : 27,
+      "value" : 0.5185185185185185
+    },
+    "falseOmission" : {
+      "label" : "FN/(TN+FN)",
+      "numerator" : 3,
+      "denominator" : 117,
+      "value" : 0.02564102564102564
+    }
+  }, {
+    "key" : "rule:NECESSARY_PREREQUISITE|oracle:ORACLE_PRESENCE",
+    "criterion" : "NECESSARY_PREREQUISITE",
+    "oracle" : "ORACLE_PRESENCE",
+    "counts" : {
+      "TN" : 114,
+      "TP" : 7,
+      "FN" : 11,
+      "FP" : 12
+    },
+    "fpr" : {
+      "label" : "FPR = FP / (FP + TN)",
+      "numerator" : 12,
+      "denominator" : 126,
+      "value" : 0.09523809523809523
+    },
+    "fnr" : {
+      "label" : "FNR = FN / (FN + TP)",
+      "numerator" : 11,
+      "denominator" : 18,
+      "value" : 0.6111111111111112
+    },
+    "falseDiscovery" : {
+      "label" : "FP/(TP+FP)",
+      "numerator" : 12,
+      "denominator" : 19,
+      "value" : 0.631578947368421
+    },
+    "falseOmission" : {
+      "label" : "FN/(TN+FN)",
+      "numerator" : 11,
+      "denominator" : 125,
+      "value" : 0.088
+    }
+  }, {
+    "key" : "rule:NECESSARY_PREREQUISITE|oracle:ORACLE_ACTIVE_VALID",
+    "criterion" : "NECESSARY_PREREQUISITE",
+    "oracle" : "ORACLE_ACTIVE_VALID",
+    "counts" : {
+      "TN" : 116,
+      "TP" : 7,
+      "FN" : 9,
+      "FP" : 12
+    },
+    "fpr" : {
+      "label" : "FPR = FP / (FP + TN)",
+      "numerator" : 12,
+      "denominator" : 128,
+      "value" : 0.09375
+    },
+    "fnr" : {
+      "label" : "FNR = FN / (FN + TP)",
+      "numerator" : 9,
+      "denominator" : 16,
+      "value" : 0.5625
+    },
+    "falseDiscovery" : {
+      "label" : "FP/(TP+FP)",
+      "numerator" : 12,
+      "denominator" : 19,
+      "value" : 0.631578947368421
+    },
+    "falseOmission" : {
+      "label" : "FN/(TN+FN)",
+      "numerator" : 9,
+      "denominator" : 125,
+      "value" : 0.072
+    }
+  }, {
+    "key" : "rule:ANSWER_DEPENDENCY|oracle:ORACLE_PRESENCE",
+    "criterion" : "ANSWER_DEPENDENCY",
+    "oracle" : "ORACLE_PRESENCE",
+    "counts" : {
+      "TN" : 114,
+      "TP" : 15,
+      "FN" : 3,
+      "FP" : 12
+    },
+    "fpr" : {
+      "label" : "FPR = FP / (FP + TN)",
+      "numerator" : 12,
+      "denominator" : 126,
+      "value" : 0.09523809523809523
+    },
+    "fnr" : {
+      "label" : "FNR = FN / (FN + TP)",
+      "numerator" : 3,
+      "denominator" : 18,
+      "value" : 0.16666666666666666
+    },
+    "falseDiscovery" : {
+      "label" : "FP/(TP+FP)",
+      "numerator" : 12,
+      "denominator" : 27,
+      "value" : 0.4444444444444444
+    },
+    "falseOmission" : {
+      "label" : "FN/(TN+FN)",
+      "numerator" : 3,
+      "denominator" : 117,
+      "value" : 0.02564102564102564
+    }
+  }, {
+    "key" : "rule:ANSWER_DEPENDENCY|oracle:ORACLE_ACTIVE_VALID",
+    "criterion" : "ANSWER_DEPENDENCY",
+    "oracle" : "ORACLE_ACTIVE_VALID",
+    "counts" : {
+      "TN" : 114,
+      "TP" : 13,
+      "FN" : 3,
+      "FP" : 14
+    },
+    "fpr" : {
+      "label" : "FPR = FP / (FP + TN)",
+      "numerator" : 14,
+      "denominator" : 128,
+      "value" : 0.109375
+    },
+    "fnr" : {
+      "label" : "FNR = FN / (FN + TP)",
+      "numerator" : 3,
+      "denominator" : 16,
+      "value" : 0.1875
+    },
+    "falseDiscovery" : {
+      "label" : "FP/(TP+FP)",
+      "numerator" : 14,
+      "denominator" : 27,
+      "value" : 0.5185185185185185
+    },
+    "falseOmission" : {
+      "label" : "FN/(TN+FN)",
+      "numerator" : 3,
+      "denominator" : 117,
+      "value" : 0.02564102564102564
+    }
+  } ],
+  "pairings" : [ {
+    "left" : "ANCHOR",
+    "right" : "NECESSARY_PREREQUISITE",
+    "oracle" : "ORACLE_PRESENCE",
+    "leftOnly" : 8,
+    "rightOnly" : 0,
+    "concordant" : 136,
+    "pValue" : 0.0078125,
+    "pValueText" : "exact McNemar, 2/256 = 0.0078125",
+    "negativeCounterexamples" : [ ]
+  }, {
+    "left" : "ANCHOR",
+    "right" : "NECESSARY_PREREQUISITE",
+    "oracle" : "ORACLE_ACTIVE_VALID",
+    "leftOnly" : 6,
+    "rightOnly" : 2,
+    "concordant" : 136,
+    "pValue" : 0.2890625,
+    "pValueText" : "exact McNemar, 74/256 = 0.2890625",
+    "negativeCounterexamples" : [ "rsg/RETRACTED/CITATION_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/RETRACTED/EVIDENCE_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)" ]
+  }, {
+    "left" : "ANCHOR",
+    "right" : "ANSWER_DEPENDENCY",
+    "oracle" : "ORACLE_PRESENCE",
+    "leftOnly" : 0,
+    "rightOnly" : 0,
+    "concordant" : 144,
+    "pValue" : null,
+    "pValueText" : "UNDEFINED (0 discordant pairs)",
+    "negativeCounterexamples" : [ ]
+  }, {
+    "left" : "ANCHOR",
+    "right" : "ANSWER_DEPENDENCY",
+    "oracle" : "ORACLE_ACTIVE_VALID",
+    "leftOnly" : 0,
+    "rightOnly" : 0,
+    "concordant" : 144,
+    "pValue" : null,
+    "pValueText" : "UNDEFINED (0 discordant pairs)",
+    "negativeCounterexamples" : [ ]
+  }, {
+    "left" : "NECESSARY_PREREQUISITE",
+    "right" : "ANSWER_DEPENDENCY",
+    "oracle" : "ORACLE_PRESENCE",
+    "leftOnly" : 0,
+    "rightOnly" : 8,
+    "concordant" : 136,
+    "pValue" : 0.0078125,
+    "pValueText" : "exact McNemar, 2/256 = 0.0078125",
+    "negativeCounterexamples" : [ "rsg/BASELINE/CITATION_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/BASELINE/EVIDENCE_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/CHANGED_BINDINGS/CITATION_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/CHANGED_BINDINGS/EVIDENCE_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/SUPERSEDED/CITATION_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/SUPERSEDED/EVIDENCE_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/RETRACTED/CITATION_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/RETRACTED/EVIDENCE_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)" ]
+  }, {
+    "left" : "NECESSARY_PREREQUISITE",
+    "right" : "ANSWER_DEPENDENCY",
+    "oracle" : "ORACLE_ACTIVE_VALID",
+    "leftOnly" : 2,
+    "rightOnly" : 6,
+    "concordant" : 136,
+    "pValue" : 0.2890625,
+    "pValueText" : "exact McNemar, 74/256 = 0.2890625",
+    "negativeCounterexamples" : [ "rsg/BASELINE/CITATION_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/BASELINE/EVIDENCE_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/CHANGED_BINDINGS/CITATION_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/CHANGED_BINDINGS/EVIDENCE_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/SUPERSEDED/CITATION_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)", "rsg/SUPERSEDED/EVIDENCE_DERIVED/AN-RSG-B5-2 (RETRACTED_PREREQUISITE)" ]
+  } ],
+  "totals" : {
+    "rule:ANCHOR|oracle:ORACLE_ACTIVE_VALID" : 144,
+    "rule:ANCHOR|oracle:ORACLE_PRESENCE" : 144,
+    "rule:ANSWER_DEPENDENCY|oracle:ORACLE_ACTIVE_VALID" : 144,
+    "rule:ANSWER_DEPENDENCY|oracle:ORACLE_PRESENCE" : 144,
+    "rule:NECESSARY_PREREQUISITE|oracle:ORACLE_ACTIVE_VALID" : 144,
+    "rule:NECESSARY_PREREQUISITE|oracle:ORACLE_PRESENCE" : 144
+  },
+  "costs" : [ {
+    "criterion" : "ANCHOR",
+    "phase" : "preparationNanos",
+    "rows" : 144,
+    "median" : 311,
+    "minimum" : 250,
+    "maximum" : 1813
+  }, {
+    "criterion" : "ANCHOR",
+    "phase" : "selectionNanos",
+    "rows" : 144,
+    "median" : 1303648,
+    "minimum" : 902602,
+    "maximum" : 2238180
+  }, {
+    "criterion" : "ANCHOR",
+    "phase" : "readNanos",
+    "rows" : 144,
+    "median" : 0,
+    "minimum" : 0,
+    "maximum" : 6446714
+  }, {
+    "criterion" : "ANCHOR",
+    "phase" : "fallbackNanos",
+    "rows" : 144,
+    "median" : 3343274,
+    "minimum" : 0,
+    "maximum" : 8038124
+  }, {
+    "criterion" : "NECESSARY_PREREQUISITE",
+    "phase" : "preparationNanos",
+    "rows" : 144,
+    "median" : 1042716,
+    "minimum" : 734415,
+    "maximum" : 2080652
+  }, {
+    "criterion" : "NECESSARY_PREREQUISITE",
+    "phase" : "selectionNanos",
+    "rows" : 144,
+    "median" : 2328630,
+    "minimum" : 1565090,
+    "maximum" : 5784576
+  }, {
+    "criterion" : "NECESSARY_PREREQUISITE",
+    "phase" : "readNanos",
+    "rows" : 144,
+    "median" : 0,
+    "minimum" : 0,
+    "maximum" : 6446714
+  }, {
+    "criterion" : "NECESSARY_PREREQUISITE",
+    "phase" : "fallbackNanos",
+    "rows" : 144,
+    "median" : 3385482,
+    "minimum" : 0,
+    "maximum" : 8038124
+  }, {
+    "criterion" : "ANSWER_DEPENDENCY",
+    "phase" : "preparationNanos",
+    "rows" : 144,
+    "median" : 1082361,
+    "minimum" : 727832,
+    "maximum" : 1744098
+  }, {
+    "criterion" : "ANSWER_DEPENDENCY",
+    "phase" : "selectionNanos",
+    "rows" : 144,
+    "median" : 2338288,
+    "minimum" : 1539563,
+    "maximum" : 4692717
+  }, {
+    "criterion" : "ANSWER_DEPENDENCY",
+    "phase" : "readNanos",
+    "rows" : 144,
+    "median" : 0,
+    "minimum" : 0,
+    "maximum" : 6446714
+  }, {
+    "criterion" : "ANSWER_DEPENDENCY",
+    "phase" : "fallbackNanos",
+    "rows" : 144,
+    "median" : 3343274,
+    "minimum" : 0,
+    "maximum" : 8038124
+  } ]
+}

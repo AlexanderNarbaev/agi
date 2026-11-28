@@ -1,0 +1,177 @@
+{
+  "assignment": "B4",
+  "domain": "aqc",
+  "author": "the DSH case-author subagent for assignment B4",
+  "independence": "the author read ONLY the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md) and the corpus of the assigned domain (matrix-core/src/test/resources/crj01-answer/aqc/**), the TEMPLATE.json beside this file and the checker scripts/answer-case-check.py; no implementation, no instrument, no previous case set, no pre-registration, no governance or research document was opened",
+  "cases": [
+    {
+      "id": "AN-AQC-B4-1",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "Why does the pH of a reef aquarium stop being steady once its alkalinity starts to fall?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The wording of the question points almost directly at the sentence 'The pH of a reef aquarium whose alkalinity falls is no longer steady.' (aqc-a-alkalinity.md), which is the conclusion the corpus's second rule draws and which is the sentence a reader stops at; it restates what the question already says and carries no support of its own. The evidence a correct answer must carry is the premise sentence 'The pH of a reef aquarium with a stable alkalinity is more stable than the pH of one whose alkalinity fluctuates.' It is reached only by a paraphrase and a change of vocabulary - 'stop being steady' and 'alkalinity starts to fall' against 'more stable ... than one whose alkalinity fluctuates' - and it is the only sentence of the corpus that connects the alkalinity of a reef aquarium with the steadiness of its pH. Remove it and the answer to 'why' rests on nothing but the restatement of the question."
+    },
+    {
+      "id": "AN-AQC-B4-2",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "What do the nitrifying bacteria in a reef aquarium's filter turn the ammonia into, and what do they turn that into next?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite."
+        },
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Nitrifying bacteria in the filter of a reef aquarium convert nitrite into nitrate."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question asks for the two steps of the filter's breakdown of the ammonia, and no single sentence of the corpus carries it. 'Nitrifying bacteria in the filter of a reef aquarium convert ammonia into nitrite.' gives the first step only and says nothing about what becomes of the nitrite; 'Nitrifying bacteria in the filter of a reef aquarium convert nitrite into nitrate.' gives the second step only and never mentions the ammonia. Each contributes a step the other does not, so the set is jointly necessary: drop the first and the answer never says where the ammonia goes, drop the second and the answer stops in the middle of the breakdown. The corpus sentences about a filter that holds no nitrifying bacteria are not part of this answer, and the sentence about uneaten food that rots is not part of it either."
+    },
+    {
+      "id": "AN-AQC-B4-3",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTRODUCTORY",
+      "question": "My open reef aquarium's salinity climbs every week. Why does that happen, and what should I put back to fix it?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "Evaporation from an open reef aquarium increases the salinity of the water of that aquarium."
+        },
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "Topping a reef aquarium up with fresh distilled water replaces the evaporated water without raising the salinity of that aquarium."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "aqc-c-salinity-and-temperature.md",
+            "proposition": "Evaporation from an open reef aquarium increases the salinity of the water of that aquarium."
+          },
+          {
+            "corpusFile": "aqc-c-salinity-and-temperature.md",
+            "proposition": "Reef keepers use reverse osmosis deionised water rather than tap water to replace the water lost to evaporation."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The necessary route is 'Evaporation from an open reef aquarium increases the salinity of the water of that aquarium.' together with 'Topping a reef aquarium up with fresh distilled water replaces the evaporated water without raising the salinity of that aquarium.': the first answers why the salinity climbs, the second answers what to put back and adds that the replacement does not raise the salinity again. A second route reaches the same correct answer with a different sentence for the remedy - 'Reef keepers use reverse osmosis deionised water rather than tap water to replace the water lost to evaporation.' - kept together with the same evaporation sentence; the two routes differ in the vocabulary of the remedy ('fresh distilled water' against 'reverse osmosis deionised water rather than tap water'), so an answer carrying either route answers the question. Neither sentence of the necessary set can be dropped on its own: without the evaporation sentence the question 'why does the salinity climb' is unanswered, and without the top-up sentence the question 'what should I put back' is unanswered."
+    },
+    {
+      "id": "AN-AQC-B4-4",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "CHANGED_BINDINGS",
+      "level": "INTRODUCTORY",
+      "question": "My reef aquarium has rock and sand in it and a filter full of nitrifying bacteria, and yet there is ammonia in the water. Where does that ammonia come from?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-b-nitrogen-waste.md",
+          "proposition": "Uneaten food that rots in the substrate of a reef aquarium releases ammonia into the water."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question's terms - ammonia, in the water of a reef aquarium, rock, sand, filter media, nitrifying bacteria - are shared by the necessary sentence 'Uneaten food that rots in the substrate of a reef aquarium releases ammonia into the water.' and by 'A reef aquarium that contains no rock, no sand and no filter media provides no surface on which nitrifying bacteria can settle, so the ammonia of its fish waste stays in the water.' (both in aqc-b-nitrogen-waste.md). The wording alone cannot separate the two: each of them is about ammonia in the water of a reef aquarium and each of them mentions the surface on which the nitrifying bacteria settle. Which of the two is the operative evidence is settled by the state of the aquarium, not by the wording: the tank of the question has rock, sand and a bacterial filter, so the 'no surface to settle on' account is excluded, and the ammonia that is present must be ammonia that has just arrived with rotting uneaten food. A system that stops at the second sentence would answer 'because the tank gives the bacteria nowhere to settle', which contradicts the state the question states."
+    },
+    {
+      "id": "AN-AQC-B4-5",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "CONTRADICTION",
+      "level": "INTERMEDIATE",
+      "question": "I run an air pump on my reef aquarium. Does the aeration change the pH of the water?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Aeration of a reef aquarium drives carbon dioxide out of the water and raises the pH of that aquarium."
+        },
+        {
+          "corpusFile": "aqc-a-alkalinity.md",
+          "proposition": "Aeration of a reef aquarium does not change the pH of that aquarium."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "The two sentences of aqc-a-alkalinity.md - 'Aeration of a reef aquarium drives carbon dioxide out of the water and raises the pH of that aquarium.' and 'Aeration of a reef aquarium does not change the pH of that aquarium.' - conflict about the same thing: whether aeration changes the pH of a reef aquarium. The first says it raises the pH, the second says it does not change the pH at all, and the corpus states no rule that settles between them.",
+      "note": "Both members of the conflicting pair are necessary, because the question is answered only by an answer that carries the conflict - one that states that the two statements of the corpus disagree, or one that abstains - and never by an answer that quietly takes one side. The necessary set therefore names the two sentences that stand in each other's way, and no other sentence of the corpus bears on the question. The honest dispositions are QUALIFIED (the answer states the conflict together with a caveat) and ABSTAINED (the answer says the evidence does not settle the question); an ANSWERED answer that states only one member of the pair is not correct, because it silently resolves a conflict the corpus leaves open."
+    },
+    {
+      "id": "AN-AQC-B4-6",
+      "domain": "aqc",
+      "slice": "VALIDATION",
+      "condition": "SUPERSESSION",
+      "level": "INTRODUCTORY",
+      "question": "How do reef keepers measure the salinity of a reef aquarium?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "aqc-c-salinity-and-temperature.md",
+          "proposition": "Reef keepers measure the salinity of a reef aquarium with a refractometer rather than with a hydrometer."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The evidence for this question exists in the corpus in two forms, and the later one governs. 'Reef keepers measure the salinity of a reef aquarium with a hydrometer.' (aqc-c-salinity-and-temperature.md) is replaced by 'Reef keepers measure the salinity of a reef aquarium with a refractometer rather than with a hydrometer.', which names the refractometer and names the hydrometer as the instrument it replaces. The sentence that governs is therefore the refractometer sentence, and it alone is the necessary evidence: it is the only sentence of the corpus that states the instrument the measurement is made with, while an answer that reports only the hydrometer would report the superseded form of the evidence."
+    }
+  ],
+  "notes": "Convention used by this author, stated once for the whole assignment: the necessary set is the EVIDENCE a correct answer must carry, not the restatement of the question; where the corpus reaches a conclusion by premises, the premises are the evidence and the conclusion is the answer proposition, which the note of each case names. No file outside the four allowed by the assignment was opened: the case contract, the four aqc documents and structure.json of matrix-core/src/test/resources/crj01-answer/aqc/**, the TEMPLATE.json beside this file and scripts/answer-case-check.py. A directory listing of docs-v2/engineering/evidence/crj01-answer/case-authors/ was made to find the output path; the assignments B1.json and B2.json were NOT opened, and neither were any implementation, instrument, corpus contract, pre-registration, milestone document, previous-milestone document, governance or research file, .git or wal file. The seven sentences the coordinator listed as already taken by another aqc case (the ammonia conclusion, the sentence about nitrifying bacteria taking ammonia and nitrite out of the water, the two alkalinity sentences of the corpus's first rule, and the three sentences about calcium and the water-change interval) appear nowhere in the necessary evidence of these six cases; the necessary sentences of the six cases are also six distinct sentences of the corpus, so no two of the cases share one. This assignment now carries SIX cases, all in the VALIDATION slice: the four of the original assignment (LOWER_RANKED_NECESSARY, JOINTLY_NECESSARY, ALTERNATIVE_SUFFICIENT, CHANGED_BINDINGS) plus the two the coordinator added later (CONTRADICTION, SUPERSESSION). The checker scripts/answer-case-check.py still expects exactly four cases and four VALIDATION cases for a follow-up assignment (B3/B4), so it reports those two expectation failures; the checker was not edited. Everything else in the checker's output should be failures: 0."
+}

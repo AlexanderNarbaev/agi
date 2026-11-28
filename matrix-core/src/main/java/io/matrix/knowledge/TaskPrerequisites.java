@@ -60,6 +60,30 @@ public record TaskPrerequisites(
     public static final String DERIVATION =
             "leave-one-source-out ablation of the workspace's own reading";
 
+    /**
+     * The name of the answer-dependency derivation.
+     *
+     * <p><b>What this is.</b> The task's necessary evidence read from the workspace's own
+     * <b>recorded structure</b> — the inferences the workspace holds — rather than from the reach
+     * of the workspace's own reading. A claim the answer carries but that no recorded inference
+     * depends upon is <b>evidence</b>, not a requirement; and a premise the reading never reached
+     * is still a requirement, because the conclusion rests on it.</p>
+     */
+    public static final String ANSWER_DEPENDENCY =
+            "the answer's recorded dependency: the workspace's own valid inferences";
+
+    /**
+     * The name of the entailment derivation.
+     *
+     * <p><b>What this is.</b> The task's necessary evidence decided by the <b>exact</b>
+     * entailment checker: the minimal set of premises from which the goal follows, and every
+     * other set that does the same job. The outcomes are independently checkable, because the
+     * checker enumerates every valuation and answers VALID, INVALID or UNDECIDED and nothing
+     * else.</p>
+     */
+    public static final String ENTAILMENT_DEPENDENCY =
+            "the exact entailment of the goal from the candidate premises";
+
     public TaskPrerequisites {
         necessary = List.copyOf(necessary == null ? List.of() : necessary);
         List<List<EvidenceRequirement>> copied = new ArrayList<>();
@@ -140,5 +164,18 @@ public record TaskPrerequisites(
      */
     public static TaskPrerequisites none(String taskKey, String reason) {
         return new TaskPrerequisites(taskKey, List.of(), List.of(), List.of(), DERIVATION, reason);
+    }
+
+    /**
+     * The prerequisites of a task the workspace cannot answer at all, named by the derivation
+     * that could not produce them.
+     *
+     * @param taskKey   the task
+     * @param reason    why the task has no requirements
+     * @param derivedBy how the set was derived, in words
+     * @return the empty set, with the reason
+     */
+    public static TaskPrerequisites none(String taskKey, String reason, String derivedBy) {
+        return new TaskPrerequisites(taskKey, List.of(), List.of(), List.of(), derivedBy, reason);
     }
 }

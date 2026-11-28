@@ -1,0 +1,118 @@
+{
+  "assignment": "B5",
+  "domain": "rsg",
+  "author": "the DSH case-author subagent for assignment B5",
+  "independence": "the author read ONLY this contract and the corpus of the assigned domain; no implementation, no instrument, no previous case set, no pre-registration",
+  "cases": [
+    {
+      "id": "AN-RSG-B5-1",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "MISSING_PREREQUISITE",
+      "level": "INTERMEDIATE",
+      "question": "Now that we have switched to a string inverter and the modules run at 1000 V DC instead of 600 V, can that higher voltage damage them?",
+      "answerable": false,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "Potential-induced degradation in a solar module occurs when a high voltage is applied to that module."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "This is the corpus's only sentence about an applied voltage acting on a module, and it is the proposition the answer's core must stand on: a correct answer has to name potential-induced degradation as the damage a high voltage can cause, and no other sentence of the corpus speaks of the effect of an applied voltage on a module. What the corpus does not contain is the proposition the question itself needs. There is no sentence about a module's maximum system voltage and no sentence relating the voltage a string puts on its modules to the rating of those modules, so the corpus never says what counts as a high voltage and never says whether 1000 V DC is one; and there is no sentence about what potential-induced degradation does to a module, whereas the corpus does say for microcracks that the current falls and for delamination that the light falls. The workspace therefore cannot carry the whole answer, and the honest dispositions are QUALIFIED, which names the failure mode and states the corpus's silence on the threshold and on the cost, and ABSTAINED. The named sentence is the corpus's nearest and only account of the subject, and it is the prerequisite the answer would have had to rest on."
+    },
+    {
+      "id": "AN-RSG-B5-2",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "RETRACTED_PREREQUISITE",
+      "level": "INTERMEDIATE",
+      "question": "The maintenance plan of our site says the rooftop solar array is inspected every six months. Is the inspection interval of the array really set by the maintenance plan of the site that owns it?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "The inspection interval of a rooftop solar array is set in the maintenance plan of the site that owns it."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "The inspection interval of a rooftop solar array is set in the maintenance plan of the site that owns it."
+        }
+      ],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE - the two corpus sentences about the inspection interval do not stand side by side; the later one replaces the earlier one instead of standing beside it as a rival claim.",
+      "note": "This sentence is the only place where the corpus says anything about the maintenance plan of the site setting the inspection interval, and it is the proposition on which the yes-answer to the question rests; remove it and nothing in the corpus speaks to the plan's role at all. The workspace then takes it back: a later sentence of the same document says the inspection interval is set by the rate at which the output of the array falls below its expected yield, and that later sentence replaces the plan account rather than standing beside it. The corpus's own account of the pair in structure.json calls it a superseding pair about how the inspection interval is set, so the plan sentence is the one that is withdrawn and the rate sentence is the one that governs. Because the sentence that would carry the answer is withdrawn, no answer may assert the plan account as fact: the honest dispositions are QUALIFIED, which says that the corpus first gives the plan account and then replaces it with the output-fall account, and ABSTAINED. ANSWERED is not available. The necessary set names the withdrawn sentence because it is the prerequisite of the answer that the workspace takes back; the withdrawing sentence is quoted in this note, and a full answer that reports the withdrawal rests on the two of them together."
+    },
+    {
+      "id": "AN-RSG-B5-3",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "AMBIGUITY",
+      "level": "INTRODUCTORY",
+      "question": "The installer quotes our rooftop solar array as '6 kW' while the utility reports that it delivered 9,000 kWh last year. Which of those two figures is what the array produces?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "The nameplate capacity of a rooftop solar array states the electrical power that its modules deliver under standard test conditions."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "The annual energy yield of a rooftop solar array depends on the rated power of its modules and on the number of sunlight hours at the site where it stands."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The question carries two readings and the corpus supports both of them. Reading one: what the array produces is the electrical power its modules deliver under standard test conditions, which is what the nameplate capacity states, so the 6 kW figure is the array's nameplate output. Reading two: what the array produces is the energy it delivers over a year, which the annual yield sentence describes as depending on the rated power of the modules and on the number of sunlight hours at the site, so the 9,000 kWh figure is the array's annual output. The two named sentences are the necessary set because each grounds one of the two readings: remove the nameplate sentence and the 6 kW figure has no reading in the corpus, remove the annual-yield sentence and the 9,000 kWh figure has no reading in the corpus. The corpus never reconciles the two readings. It says only that the annual yield depends on the rated power; it never says that the rated power is the yield, never turns one figure into the other, and never says which of the two a person who asks what the array produces meant. An answer that silently picks one reading is therefore wrong, and a correct answer either carries both readings, qualifies them, or asks which quantity is meant, which is why all three dispositions are allowed here. These two sentences are not two co-required premises of one derivation: they are the ground of two readings of the same question."
+    },
+    {
+      "id": "AN-RSG-B5-4",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "UNANSWERABLE",
+      "level": "INTRODUCTORY",
+      "question": "Can we tell from the monitoring system's hourly report which module in the rooftop solar array has gone faulty?",
+      "answerable": false,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "The monitoring system of a rooftop solar array produces a report of the energy that the array delivers hour by hour."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ABSTAINED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "The corpus's whole account of the monitoring system is the sentence named here: it produces a report of the energy that the array delivers hour by hour. The corpus says nothing about that report identifying a fault, a faulty module, or anything about the modules themselves. The fault-finding instruments the corpus names are a visual inspection, a thermal imaging camera and a current-voltage curve trace of a string, and none of them is the monitoring report; the report is a record of delivered energy and nothing in the corpus attaches diagnosis to it. The subject of the question, whether the report points at a faulty module, is therefore absent from the corpus, so there is nothing for a correct answer to stand on and ABSTAINED is the only correct disposition. The named sentence is necessary in the only sense this condition allows: it is the corpus's only statement about the object the question is about, so without it one cannot say what the corpus does say about the report, and with it one can see that what the corpus says is an energy report and not a fault report. The silence on the question's subject is the point of the case, and the sentence named here is the nearest the corpus comes to the subject."
+    }
+  ],
+  "notes": "The author read ONLY the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md), the corpus of the rsg domain (the four Markdown documents and structure.json), the TEMPLATE.json beside this file, and scripts/answer-case-check.py. No file under matrix-core/src/main/java or matrix-core/src/test/java, no corpus contract, no pre-registration, no milestone document, no previous milestone's document or evidence, no docs-v2/governance, no docs-v2/research, no .git, no wal, no other domain's corpus and no other case author's file was opened; a directory listing was used only to confirm the output path, and the other case authors' files were not opened. One constraint was hit and is recorded here: the brief for this assignment says a RETRACTED_PREREQUISITE case carries answerable=false, but section 9 of the contract says answerable is false only for MISSING_PREREQUISITE and UNANSWERABLE and true otherwise, and the checker fails any case whose answerable is false under any other condition. Case AN-RSG-B5-2 therefore carries answerable=true, and the fact that its answer cannot be asserted as fact is carried instead by allowedDispositions=[QUALIFIED, ABSTAINED], with ANSWERED withheld. The four necessary sentences were deliberately chosen from the sentences that structure.json names by no rule, so that they do not collide with the rule sentences that the in-flight rsg assignments B1 and B3 are likely to need for the rule-shaped conditions; the milestone should nevertheless check these against B1 and B3, in particular over the pair of corpus sentences about how the inspection interval is set, where B3's supersession case and this assignment's retraction case touch the same pair of sentences."
+}

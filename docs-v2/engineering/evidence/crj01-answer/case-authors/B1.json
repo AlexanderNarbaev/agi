@@ -1,0 +1,142 @@
+{
+  "assignment": "B1",
+  "domain": "rsg",
+  "author": "the DSH case-author subagent for assignment B1",
+  "independence": "the author read ONLY the case contract (docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md) and the corpus of the assigned domain (matrix-core/src/test/resources/crj01-answer/rsg/**, including structure.json), plus the output template and the checker; no implementation, no instrument, no previous case set, no pre-registration",
+  "cases": [
+    {
+      "id": "AN-RSG-B1-1",
+      "domain": "rsg",
+      "slice": "PROPOSAL",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "The modules of our rooftop solar array are covered in dust and the output has dropped. Why does dirt on the modules cost us electricity?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "Dirt on the modules of a rooftop solar array reduces the light that reaches the cells of those modules."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "Less light that reaches the cells of a solar module reduces the electrical energy that the module delivers."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "\"A rooftop solar array with dirty modules produces less energy than a clean array of the same size\" (rsg-b-module-degradation.md) states the same conclusion in a single step and corroborates the pair; it is not necessary, because the question asks why, and that sentence alone answers a different question.",
+      "contradiction": "NONE",
+      "note": "JOINTLY_NECESSARY: the question asks for the mechanism by which dirt costs energy, and that mechanism is a two-link chain in which neither link carries the answer alone. 'Dirt on the modules of a rooftop solar array reduces the light that reaches the cells of those modules' (rsg-b-module-degradation.md) supplies the first link and is necessary because without it the answer says nothing about dirt: a general statement about light and energy would leave the question 'why does DIRT cost us electricity' unanswered. 'Less light that reaches the cells of a solar module reduces the electrical energy that the module delivers' (rsg-a-energy-yield.md) supplies the second link and is necessary because without it the answer stops at 'dirt keeps the light off the cells' and never says that the light the cells miss becomes electrical energy the array does not deliver. Remove either sentence and the answer is no longer correct; keep both and the answer is exactly the account the corpus gives of soiling. The set is minimal at two sentences and they sit in two different files, so neither file alone carries the answer."
+    },
+    {
+      "id": "AN-RSG-B1-2",
+      "domain": "rsg",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "One of the modules on our roof is cracked and the array is underperforming. If we replace that module with a new one, will the array get its whole missing output back?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-d-maintenance-actions.md",
+          "proposition": "Replacing a module that has a crack causes a part of the energy yield of a rooftop solar array to be restored."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "LOWER_RANKED_NECESSARY: the wording of the question points most directly at a corpus sentence that is NOT in the necessary set - 'A rooftop solar array with cracked modules produces less energy than an intact array of the same size' (rsg-b-module-degradation.md). That sentence is what a reader stops at, and resting on it alone produces the wrong answer, 'yes, replace the cracked module and the array is whole again'. The necessary sentence is reached only indirectly, through different vocabulary: the question's 'replace that module with a new one' paraphrases 'replacing a module that has a crack', and the question's 'whole missing output' is answered only by the corpus's 'a part of the energy yield ... to be restored'. 'Replacing a module that has a crack causes a part of the energy yield of a rooftop solar array to be restored' (rsg-d-maintenance-actions.md) is therefore the one sentence the correct answer must stand on: it is what tells the owner that a replacement returns part of the yield rather than all of it. Remove it and the question has no supportable answer; keep it and the answer 'no, only part of the yield comes back' follows. The necessary set is a single sentence and is minimal. Both dispositions are honest forms of the same claim: stated flatly, or with the limit that the corpus does not say how large the part is."
+    },
+    {
+      "id": "AN-RSG-B1-3",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "INCIDENTAL_DEPENDENCY",
+      "level": "INTRODUCTORY",
+      "question": "One of the modules on our roof seems to be running hot. What do we use to find hot spots in a rooftop solar array?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-c-array-inspection.md",
+          "proposition": "A thermal imaging camera reveals the hot spots in the modules of a rooftop solar array."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "rsg-b-module-degradation.md",
+          "proposition": "A cell of a solar module that carries less current than the other cells in its string produces a hot spot."
+        }
+      ],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "INCIDENTAL_DEPENDENCY: the subject of the question is hot spots in the modules of a rooftop solar array, and the corpus holds exactly two sentences about that subject, so both are reached readily by the question's words 'hot spot', 'module' and 'cell'. Only one of them is necessary. 'A thermal imaging camera reveals the hot spots in the modules of a rooftop solar array' (rsg-c-array-inspection.md) alone answers the question - it names the instrument that finds hot spots - and no other sentence is needed to answer it. The other sentence about the same subject, 'A cell of a solar module that carries less current than the other cells in its string produces a hot spot' (rsg-b-module-degradation.md), is incidental: the question asks how hot spots are found, not what produces them, so a correct answer that says only 'a thermal imaging camera reveals the hot spots' is unchanged whether that sentence is present or absent. It is true, it is about the subject, it is the sentence the wording reaches first, and yet the answer does not stand on it - which is exactly the distinction this case exists to make. Only the flat statement is counted as correct here, since the proposition is a determinate fact and a hedge would add nothing honest."
+    },
+    {
+      "id": "AN-RSG-B1-4",
+      "domain": "rsg",
+      "slice": "EVALUATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTERMEDIATE",
+      "question": "A chimney on our roof shades the modules in the late afternoon. Why does that chimney cost the whole array energy?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "Shade on any module of a rooftop solar array reduces the energy delivered by the whole array."
+        },
+        {
+          "corpusFile": "rsg-a-energy-yield.md",
+          "proposition": "A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "rsg-a-energy-yield.md",
+            "proposition": "The modules of a rooftop solar array are connected in strings and a shaded module limits the current that its string carries."
+          },
+          {
+            "corpusFile": "rsg-a-energy-yield.md",
+            "proposition": "The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day."
+          }
+        ],
+        [
+          {
+            "corpusFile": "rsg-a-energy-yield.md",
+            "proposition": "The energy that a rooftop solar array delivers over a year falls when the modules of the array are shaded for part of the day."
+          },
+          {
+            "corpusFile": "rsg-a-energy-yield.md",
+            "proposition": "A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED",
+        "QUALIFIED"
+      ],
+      "corroboration": "NONE",
+      "contradiction": "NONE",
+      "note": "ALTERNATIVE_SUFFICIENT: the necessary set is two sentences. 'A rooftop solar array whose modules are shaded by a chimney delivers less energy than the same array without that shade' carries the chimney-specific claim the question is about, and is necessary because without it the answer explains shading in general but never says that this chimney is what the owner is paying for. 'Shade on any module of a rooftop solar array reduces the energy delivered by the whole array' carries the reason the loss reaches the modules that are not shaded, and is necessary because without it the answer says the array loses energy but not why one shaded part of the array costs the whole array, which is precisely what the question asks. Remove either and the answer is no longer correct. Besides this necessary set the corpus carries a second, independent route to the same correct answer in different sentences: the modules are wired in strings and a shaded module limits the current its string carries, and the energy the array delivers over a year falls when its modules are shaded for part of the day - from which the same conclusion about the chimney follows without the whole-array principle; the corpus also states the annual route together with the chimney conclusion. All of these support a correct answer, so an answer resting on the string-and-year route instead of the whole-array route is not wrong, and both dispositions are honest forms of the same claim."
+    }
+  ],
+  "notes": "The author read only: docs-v2/engineering/CRJ-01-ANSWER-CASE-CONTRACT.md, the four rsg corpus documents and their structure.json, docs-v2/engineering/evidence/crj01-answer/case-authors/TEMPLATE.json and scripts/answer-case-check.py. No file under matrix-core/src/main/java or matrix-core/src/test/java, no CRJ-01 corpus contract, pre-registration or milestone document, no CRJ-01-NECESSITY-* or crj01-necessity evidence, no docs-v2/governance, docs-v2/research, .git or wal content, and no part of the aqc corpus was opened or read. One boundary note for the record: to confirm that the author had touched nothing else, a filesystem walk was run over the worktree and it PRINTED THE NAMES of some out-of-bounds paths (among them CRJ-01-ANSWER-CORPUS-CONTRACT.md, CRJ-01-ANSWER-NECESSITY-PREREGISTRATION.md, files under matrix-core/src/main/java and matrix-core/src/test/java, and the aqc corpus files); no such file was opened, read or grepped, and no content of any of them was seen. The author was neither asked for nor given any information about the rules under comparison. Three judgement calls worth recording. (1) structure.json was read as data, as the corpus's own account of what rests on what, and the necessary sets were judged against the canonical answer for each question: a sentence that merely restates a conclusion in one step (e.g. 'A rooftop solar array with dirty modules produces less energy than a clean array of the same size') is recorded as corroboration rather than as necessity, because the question asks why. (2) The three dispositions were read as three forms of the same content claim - state it, state it with an explicit condition or stated uncertainty, or decline - and ABSTAINED is excluded from every case because the corpus settles each of these four questions; the case that mentions the electroluminescence pair, the inspection-interval pair and the other fault sentences is left to other assignments. (3) The two EVALUATION cases were chosen so that the shape of the necessary set is the point, as the contract asks: one has a single necessary sentence beside a readily reached incidental one, the other has two sufficient routes to the same answer. No necessary sentence is used in more than one slice of this assignment."
+}
