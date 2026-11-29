@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.matrix.actions.ArtifactAction;
 import io.matrix.actions.ArtifactActionService;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import io.matrix.actions.ArtifactWriter;
 import io.matrix.cognitive.CognitiveService;
 import io.matrix.cognitive.CognitiveStore;
@@ -129,6 +130,47 @@ public class ArtifactReportResource {
      * anything — and the answer has to be measured, not assumed.</p>
      */
     public boolean consultRetainedTrace = true;
+
+    /**
+     * THE OPERATOR'S SWITCH FOR THE INFORMATION-GUIDED ACQUISITION.
+     *
+     * <p><b>Why it is off by default.</b> The acquisition writes to the workspace's own
+     * epistemic record: it disposes of an acquisition request, it may commit an observation
+     * and it writes four durable probe records. That is a change to what the workspace
+     * believes, and an ordinary HTTP report must not acquire anything the operator did not
+     * ask for. The switch therefore follows the <b>established</b> mechanism of this
+     * repository — the same one the report writer uses — and it is <b>false</b> unless an
+     * operator sets it.</p>
+     *
+     * <p><b>What it does NOT do.</b> It does not widen a permission, a consent, the
+     * output-root confinement or the writer's lease. It decides whether the journey
+     * <b>acquires</b> at all; every check that stood before it stands unchanged.</p>
+     */
+    @ConfigProperty(name = ACQUISITION_ENABLED_PROPERTY, defaultValue = "false")
+    public boolean acquisitionEnabled = false;
+
+    /** The operator's switch for the information-guided acquisition, off by default. */
+    public static final String ACQUISITION_ENABLED_PROPERTY =
+            "matrix.knowledge.acquisition.enabled";
+
+    /**
+     * THE CHANNELS THE OPERATOR AUTHORISES THE ACQUISITION ON.
+     *
+     * <p><b>Why the grant does not decide this.</b> The episode's grant must not be able to
+     * authorise itself: a grant that asserts the capability it needs makes the gate a
+     * tautology and a denial unreachable. The operator's list is the real authority, and a
+     * request on a channel the operator did not authorise is <b>refused by the gate</b> — the
+     * fail-closed path — and that refusal is reached by configuration, not by a manufactured
+     * denial.</p>
+     */
+    @ConfigProperty(name = ACQUISITION_CHANNELS_PROPERTY,
+            defaultValue = "learning.scope_revision")
+    public java.util.List<String> acquisitionChannels =
+            java.util.List.of(EvidenceAcquisitionRequest.CHANNEL_LEARNING);
+
+    /** The operator's list of channels the acquisition is authorised on. */
+    public static final String ACQUISITION_CHANNELS_PROPERTY =
+            "matrix.knowledge.acquisition.channels";
 
     /**
      * The methods the last request offered to the planner.
@@ -287,13 +329,60 @@ public class ArtifactReportResource {
      */
     public JourneyResult journey(String workspaceId, ReportRequest request,
             String forcedMethodId) {
+        return journey(workspaceId, request, forcedMethodId,
+                InformationGuidedAcquisition.Policy.SYSTEM_SELECTED);
+    }
+
+    /**
+     * The journey, with the method optionally FORCED and the acquisition policy optionally
+     * chosen.
+     *
+     * <p><b>What the acquisition policy is.</b> It is the policy that chooses <b>which</b>
+     * evidence the journey acquires, and it is the second thing the wave's arms differ in.
+     * Like the forced method, it is <b>not</b> an HTTP endpoint and it is <b>not</b> a
+     * permission: it changes which evidence is looked at and <b>not</b> whether an
+     * unauthorised action may happen. The authorization is checked by the same gate, on the
+     * same terms, under every policy.</p>
+     *
+     * @param workspaceId the workspace the question is addressed to
+     * @param request the request
+     * @param forcedMethodId the method that must run, or null to let the evidence choose
+     * @param acquisitionPolicy the policy that chooses among the candidate acquisitions
+     * @return the response and what the journey produced
+     */
+    public JourneyResult journey(String workspaceId, ReportRequest request, String forcedMethodId,
+            InformationGuidedAcquisition.Policy acquisitionPolicy) {
+        return journey(workspaceId, request, forcedMethodId, acquisitionPolicy, List.of());
+    }
+
+    /**
+     * The journey, with the acquisition policy and an order the caller supplied.
+     *
+     * <p><b>What the order is.</b> It is the ordered list of candidate identifiers the
+     * <b>evaluation instrument</b> hands over: the passive stream the arm B locked before the
+     * trial, and the permutation the seeded arm D drew with a declared seed. It is
+     * <b>not</b> a permission and it is <b>not</b> an HTTP parameter: it changes which
+     * evidence is looked at and <b>not</b> whether an unauthorised action may happen. The
+     * authorization is checked by the same gate, on the same terms, under every order.</p>
+     *
+     * @param workspaceId       the workspace the question is addressed to
+     * @param request           the request
+     * @param forcedMethodId    the method that must run, or null to let the evidence choose
+     * @param acquisitionPolicy the policy that chooses among the candidate acquisitions
+     * @param candidateOrder    the ordered candidate identifiers the caller supplied
+     * @return the response and what the journey produced
+     */
+    public JourneyResult journey(String workspaceId, ReportRequest request, String forcedMethodId,
+            InformationGuidedAcquisition.Policy acquisitionPolicy, List<String> candidateOrder) {
         // THE COLLECTOR — a request-local list. The acquisition metadata a journey produces
         // belongs to THAT journey: the resource keeps no state between requests, so one
         // journey can never see another's acquisition requests.
         List<EvidenceAcquisitionRequest> acquisitions = new ArrayList<>();
-        Response response = run(workspaceId, request, forcedMethodId, acquisitions);
+        List<AcquisitionEpisode.Outcome> outcomes = new ArrayList<>();
+        Response response = run(workspaceId, request, forcedMethodId, acquisitions,
+                acquisitionPolicy, candidateOrder, new ArrayList<>(), outcomes);
         return new JourneyResult(response, outcomeOf(workspaceId, request, response),
-                List.copyOf(acquisitions));
+                List.copyOf(acquisitions), List.copyOf(outcomes));
     }
 
     /**
@@ -305,7 +394,9 @@ public class ArtifactReportResource {
      * @return the response
      */
     private Response run(String workspaceId, ReportRequest request, String forcedMethodId) {
-        return run(workspaceId, request, forcedMethodId, new ArrayList<>());
+        return run(workspaceId, request, forcedMethodId, new ArrayList<>(),
+                InformationGuidedAcquisition.Policy.SYSTEM_SELECTED, List.of(), new ArrayList<>(),
+                new ArrayList<>());
     }
 
     /**
@@ -316,10 +407,54 @@ public class ArtifactReportResource {
      * @param request the request
      * @param forcedMethodId the method that must run, or null to let the evidence choose
      * @param acquisitions the collector the journey's acquisition requests go into
+     * @param acquisitionPolicy the policy that chooses among the candidate acquisitions
      * @return the response
      */
     private Response run(String workspaceId, ReportRequest request, String forcedMethodId,
-            List<EvidenceAcquisitionRequest> acquisitions) {
+            List<EvidenceAcquisitionRequest> acquisitions,
+            InformationGuidedAcquisition.Policy acquisitionPolicy) {
+        return run(workspaceId, request, forcedMethodId, acquisitions, acquisitionPolicy,
+                List.of(), new ArrayList<>(), new ArrayList<>());
+    }
+
+    /**
+     * The journey, as the serving path and the counterfactual both run it.
+     *
+     * @param workspaceId the workspace the question is addressed to
+     * @param request the request
+     * @param forcedMethodId the method that must run, or null to let the evidence choose
+     * @param acquisitions the collector the journey's acquisition requests go into
+     * @param acquisitionPolicy the policy that chooses among the candidate acquisitions
+     * @param acquisitionNotes the collector the journey's acquisition notes go into
+     * @return the response
+     */
+    private Response run(String workspaceId, ReportRequest request, String forcedMethodId,
+            List<EvidenceAcquisitionRequest> acquisitions,
+            InformationGuidedAcquisition.Policy acquisitionPolicy,
+            List<String> candidateOrder) {
+        return run(workspaceId, request, forcedMethodId, acquisitions, acquisitionPolicy,
+                candidateOrder, new ArrayList<>(), new ArrayList<>());
+    }
+
+    /**
+     * The journey, as the serving path and the counterfactual both run it, with the order the
+     * caller supplied.
+     *
+     * @param workspaceId       the workspace the question is addressed to
+     * @param request           the request
+     * @param forcedMethodId    the method that must run, or null to let the evidence choose
+     * @param acquisitions      the collector the journey's acquisition requests go into
+     * @param acquisitionPolicy the policy that chooses among the candidate acquisitions
+     * @param candidateOrder    the ordered candidate identifiers the caller supplied
+     * @param acquisitionNotes  the collector the journey's acquisition notes go into
+     * @return the response
+     */
+    private Response run(String workspaceId, ReportRequest request, String forcedMethodId,
+            List<EvidenceAcquisitionRequest> acquisitions,
+            InformationGuidedAcquisition.Policy acquisitionPolicy,
+            List<String> candidateOrder,
+            List<String> acquisitionNotes,
+            List<AcquisitionEpisode.Outcome> acquisitionOutcomes) {
         if (request == null || request.question() == null || request.question().isBlank()) {
             return refused(400, "question_required", "a question is required");
         }
@@ -415,6 +550,23 @@ public class ArtifactReportResource {
         // refuses for a MISSING PREREQUISITE says what it needs and through which authorised
         // channel. That is the journey's own metadata and it travels with the journey.
         collectAcquisitions(acquisitions, offered);
+        // ── THE INFORMATION-GUIDED ACQUISITION — the offer is evaluated HERE ────
+        //
+        // The journey asked for the evidence it is missing. Until this wave the request was
+        // reported and never disposed of: the four refusals of EvidenceAcquisition were dead
+        // code on the served path. The episode now evaluates the offer, acts on its
+        // disposition, and writes the whole journey down in the order it happened.
+        // ── THE OPERATOR'S SWITCH ───────────────────────────────────────────────
+        //
+        // The acquisition writes to the workspace's own epistemic record, so it runs only
+        // when an operator switched it on. With the switch off — the DEFAULT — the journey
+        // is exactly the journey it was before this wave: the request is still COLLECTED
+        // and still reported, and nothing is acquired, no observation is committed and no
+        // probe record is written.
+        if (acquisitionEnabled) {
+            acquireEvidence(workspaceId, acquisitions, snapshot, episodeId, acquisitionPolicy,
+                    candidateOrder, acquisitionNotes, acquisitionOutcomes);
+        }
         if (plan.refused()) {
             return refused(422, "no_method_for_request", plan.reason());
         }
@@ -423,6 +575,7 @@ public class ArtifactReportResource {
         // this question and the verdict on it — so that a reader of the journey can see the
         // fallback's reason and not only its occurrence.
         List<String> methodNotes = fallbackNotes(offered, plan);
+        methodNotes.addAll(acquisitionNotes);
 
         // ── THE ACTION — the permissioned write, measured ───────────────────
         ReportJourney.Result result;
@@ -615,7 +768,8 @@ public class ArtifactReportResource {
      * @param outcome what the journey produced
      */
     public record JourneyResult(Response response, ReportJourneyOutcome outcome,
-            List<EvidenceAcquisitionRequest> acquisitionRequests) {
+            List<EvidenceAcquisitionRequest> acquisitionRequests,
+            List<AcquisitionEpisode.Outcome> acquisitionOutcomes) {
 
         /**
          * The result of a journey that produced no acquisition metadata.
@@ -624,12 +778,24 @@ public class ArtifactReportResource {
          * @param outcome what the journey produced
          */
         public JourneyResult(Response response, ReportJourneyOutcome outcome) {
-            this(response, outcome, List.of());
+            this(response, outcome, List.of(), List.of());
         }
 
         public JourneyResult {
             acquisitionRequests = List.copyOf(
                     acquisitionRequests == null ? List.of() : acquisitionRequests);
+            acquisitionOutcomes = List.copyOf(
+                    acquisitionOutcomes == null ? List.of() : acquisitionOutcomes);
+        }
+
+        /**
+         * The outcome of the acquisition the journey disposed of, or null when it disposed of
+         * none.
+         *
+         * @return the outcome, or null
+         */
+        public AcquisitionEpisode.Outcome acquisitionOutcome() {
+            return acquisitionOutcomes.isEmpty() ? null : acquisitionOutcomes.get(0);
         }
     }
 
@@ -690,6 +856,61 @@ public class ArtifactReportResource {
             }
         }
         return notes;
+    }
+
+    /**
+     * The acquisition episode of every request this journey produced.
+     *
+     * <p><b>What this does.</b> For each acquisition request the journey produced, it runs
+     * the {@link AcquisitionEpisode}: the criterion chooses <b>which</b> evidence to acquire,
+     * the <b>existing</b> {@link EvidenceAcquisition#offer} decides whether that evidence may
+     * be counted, and the episode writes the four records of the journey down in the order it
+     * happened. The disposition is <b>acted upon</b>: a fulfilled acquisition becomes ordinary
+     * model data, a conflicting one is <b>held as an unresolved</b> observation and is never
+     * accepted. Other refusals create neither an observation case nor an applied revision.</p>
+     *
+     * <p><b>Why the note is served.</b> A reader of the journey must be able to see what the
+     * acquisition did and why, without opening the store: the note names the disposition, the
+     * reason and the candidate the criterion chose.</p>
+     *
+     * @param workspaceId the workspace the journey belongs to
+     * @param acquisitions the requests the journey produced
+     * @param snapshot the workspace as it is now
+     * @param episodeId the episode the journey belongs to
+     * @param policy the policy that chooses among the candidate acquisitions
+     * @param notes the collector the journey's acquisition notes go into
+     */
+    private void acquireEvidence(String workspaceId,
+            List<EvidenceAcquisitionRequest> acquisitions, KnowledgeSnapshot snapshot,
+            String episodeId, InformationGuidedAcquisition.Policy policy,
+            List<String> candidateOrder, List<String> notes,
+            List<AcquisitionEpisode.Outcome> outcomes) {
+        List<String> authorised = acquisitionChannels == null
+                ? List.of() : List.copyOf(acquisitionChannels);
+        CognitiveStore store = traceStore();
+        if (store == null || acquisitions == null || acquisitions.isEmpty()) {
+            return;
+        }
+        String now = java.time.Instant.now().toString();
+        for (EvidenceAcquisitionRequest acquisition : acquisitions) {
+            AcquisitionEpisode.Outcome outcome;
+            try {
+                outcome = AcquisitionEpisode.run(workbench, store, snapshot, acquisition,
+                        episodeId, now, policy, candidateOrder, authorised);
+                outcomes.add(outcome);
+            } catch (RuntimeException failure) {
+                notes.add("the acquisition of the evidence this question needs did not complete: "
+                        + failure.getClass().getSimpleName() + " — " + failure.getMessage());
+                continue;
+            }
+            notes.add("the acquisition of the evidence this question needs chose "
+                    + outcome.candidateId() + " and the offer answered "
+                    + outcome.disposition() + ": " + outcome.reason()
+                    + (outcome.discriminating()
+                            ? " the choice separated the competing accounts"
+                            : " the choice was a documented tie-break and not a separating one")
+                    + " (the criterion predicted " + outcome.predictedDisposition() + ")");
+        }
     }
 
     /**

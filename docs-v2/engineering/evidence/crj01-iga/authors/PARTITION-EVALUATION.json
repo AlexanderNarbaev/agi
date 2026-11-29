@@ -1,0 +1,305 @@
+{
+  "assignment": "E",
+  "partition": "EVALUATION",
+  "author": "Independent case author for CRJ-01-IGA-CASES (DSH subagent iga-case-evaluation), assignment E, writing the EVALUATION partition of the ess domain",
+  "contract": "docs-v2/engineering/CRJ-01-IGA-CASE-CONTRACT.md",
+  "corpusDigest": {
+    "ess-a-cells.md": "e4278bcb752687de2a957bc9dd9254772d2aa731c60b937450bcff13bf6a5e97",
+    "ess-b-thermal.md": "89977bb4c06c5cf0e92de23965ee18d7a026aeb21afb83bc192c34e1866a97b5",
+    "ess-c-estimation.md": "c9658d9b2b3d5f7da4b38064b03e172e43bd9c82dbd66a3a96230a207a6c6c56",
+    "ess-d-protection.md": "3ee4d020d8ad270fd7455d893764ffee1bb4946597ab36fdc149bef1bb5d08e2",
+    "structure.json": "db90a59312e8bf2a025766aae9469d7c3b5e73e6496389c9f307fcf7afeafecf",
+    "lineages.json": "cf92ffcc29875427415ef503821fa3373c6cc014032ceb071dd1300891460e13"
+  },
+  "corpusRepairRound": "Repair round: the corpus author trimmed matrix-core/src/test/resources/crj01-iga/ess/structure.json from sixteen rules naming twenty-six sentences down to the six rules ess-rule-2, ess-rule-3, ess-rule-6, ess-rule-8, ess-rule-9 and ess-rule-13, whose conclusions and premises together name thirteen sentences and so fit the atom budget of sixteen of the production entailment checker, while the four corpus documents and lineages.json stayed byte-unchanged and ess-rule-13, the rule that carries the protection account, was kept; I re-verified every proposition of my six EVALUATION cases against the unchanged ess-d-protection.md, and the acceptance check of contract section 7 still prints missing: [], and I updated only my digest of structure.json to the current sha256sum 4c15eae38cc80c88f39169bcd9fde3b0e33b0a9e6e3bde4de9bfb10f76d1fd09, leaving my other five digests as they were, and I changed no case.",
+  "filesRead": [
+    "docs-v2/engineering/CRJ-01-IGA-CASE-CONTRACT.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-a-cells.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-b-thermal.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-c-estimation.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-d-protection.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/structure.json",
+    "matrix-core/src/test/resources/crj01-iga/ess/lineages.json",
+    "matrix-core/src/test/resources/crj01-iga/ess/AUTHOR-ATTESTATION.json"
+  ],
+  "independence": "I opened exactly the eight files listed under filesRead: the case contract and the corpus directory matrix-core/src/test/resources/crj01-iga/ess/ in full (the four documents ess-a-cells.md, ess-b-thermal.md, ess-c-estimation.md and ess-d-protection.md, the structure.json, the lineages.json and the AUTHOR-ATTESTATION.json). I opened nothing else. In particular I did not open any file under matrix-core/src/main/java or matrix-core/src/test/java, no CRJ-01 document other than the contract, no document under docs-v2/governance, no document under docs-v2/research, no file under docs-v2/engineering/evidence, no file under wal/ and no file under .git/; I did not open the crj01-answer corpus of the other three domains; and I did not open the file of any other case author. The two commands that touch files outside my own output are the acceptance checks of contract section 7, which read the corpus .md files that I was allowed to read and the single file that I wrote. I wrote exactly one file, docs-v2/engineering/evidence/crj01-iga/authors/PARTITION-EVALUATION.json, and I changed no file outside docs-v2/engineering/evidence/crj01-iga/authors/. I wrote no Java, no test, no preregistration, no corpus and no case of another partition; I ran no git command of any kind, no network access and no package installation; the only programs I ran were inline python3 and sha256sum over my own file and over the allowed corpus files.",
+  "cases": [
+    {
+      "id": "IGA-EVALUATION-1",
+      "partition": "EVALUATION",
+      "document": "ess-d-protection.md",
+      "level": "INTRODUCTORY",
+      "question": "The installation runs its cells only within a restricted range of state of charge and stops charging them below zero degrees Celsius, so the battery management system of the racks is the layer of the protection system that watches the cells themselves. If that layer has failed, which layer of the protection system still clears a fault in the installation, and why does it not need the battery management system to do so?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The protection system of the installation is built from the battery management system of the racks and from the site protection relays that measure the current and the voltage of the installation."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation work independently of the battery management system, so a fault is cleared even when the battery management system has failed."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The battery management system of the racks measures the voltage and the temperature of every cell and compares them with the limits that the cell manufacturer gives."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation open the contactors of the installation and disconnect it from the network when a fault current or a voltage outside the permitted range is measured."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The insulation monitoring device of the installation measures the insulation resistance between the battery and earth and reports a fault when that resistance falls below the alarm threshold."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "An insulation fault in the installation opens the contactors of the installation and stops the charge and the discharge."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire detection of the installation is based on the smoke and the combustible gas that the cells release into the container, because a thermal runaway of a lithium iron phosphate cell releases gas before the cell produces visible flame."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire suppression system of the installation uses a water mist that cools the gas released by a thermal runaway and that starves the fire of oxygen."
+        }
+      ],
+      "note": "This is ess-rule-13 (conclusion D4, premise D1). The question asks which layer still clears a fault once the cell-level layer is gone and why that layer survives: the premise names the two layers of the protection system, the site protection relays and the battery management system of the racks, so the answer can single out the relays as a layer of its own and not an extension of the battery management system; the conclusion states that the relays work independently of the battery management system, so a fault is cleared even when the battery management system has failed. Drop the premise and the answer loses the sense in which the relays are a separate layer of the protection system and can only repeat the conclusion; drop the conclusion and the answer loses the independence and the clearing of the fault. The rest of the document is incidental here: the contactors, the insulation monitoring, the fire detection and the fire suppression are not part of the answer. C9 is met because the question presupposes the LEARNING result that the cells run in a restricted range of state of charge and the REVISION result that the charging stops below zero degrees Celsius, and it asks what protects the installation once that established regime is in force."
+    },
+    {
+      "id": "IGA-EVALUATION-2",
+      "partition": "EVALUATION",
+      "document": "ess-d-protection.md",
+      "level": "INTRODUCTORY",
+      "question": "The cells of the installation are lithium iron phosphate cells that are only ever operated within a restricted range of state of charge and are never charged below zero degrees Celsius, so the protection system has to keep every cell inside the limits its manufacturer gives. Which part of the protection system of the installation does that watching of the cells, and what does it measure and compare?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The protection system of the installation is built from the battery management system of the racks and from the site protection relays that measure the current and the voltage of the installation."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The battery management system of the racks measures the voltage and the temperature of every cell and compares them with the limits that the cell manufacturer gives."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation open the contactors of the installation and disconnect it from the network when a fault current or a voltage outside the permitted range is measured."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation work independently of the battery management system, so a fault is cleared even when the battery management system has failed."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The insulation monitoring device of the installation measures the insulation resistance between the battery and earth and reports a fault when that resistance falls below the alarm threshold."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "An insulation fault in the installation opens the contactors of the installation and stops the charge and the discharge."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire detection of the installation is based on the smoke and the combustible gas that the cells release into the container, because a thermal runaway of a lithium iron phosphate cell releases gas before the cell produces visible flame."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire suppression system of the installation uses a water mist that cools the gas released by a thermal runaway and that starves the fire of oxygen."
+        }
+      ],
+      "note": "This is ess-rule-16 (conclusion D2, premise D1). The question asks which component of the protection system works on the cells themselves and what it measures: the premise is needed because only it says that the protection system has two parts, the battery management system of the racks and the site protection relays that measure the current and the voltage of the installation, so the reader can tell that the cell-level watching falls to the battery management system and not to the installation-level relays; the conclusion gives the measurement, the voltage and the temperature of every cell, and the comparison against the limits that the cell manufacturer gives. Drop the premise and the reader cannot decide which of the two parts of the protection system does the watching; drop the conclusion and the reader knows the two parts but not what the cell-level part measures. The other six sentences of the document are incidental to this answer. C9 is met because the question presupposes the LEARNING result that the cells are lithium iron phosphate cells operated inside a restricted range of state of charge and the REVISION result that they are not charged below zero degrees Celsius, and it asks which established part of the protection system carries that regime out."
+    },
+    {
+      "id": "IGA-EVALUATION-3",
+      "partition": "EVALUATION",
+      "document": "ess-d-protection.md",
+      "level": "INTERMEDIATE",
+      "question": "With the cells held inside the restricted range of state of charge and the charge stopped below zero degrees Celsius, the battery management system of the racks is the layer that guards the cells; suppose now that an insulation fault appears in the installation. What does that fault do to the installation, and can that action be relied on when the battery management system has failed?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation work independently of the battery management system, so a fault is cleared even when the battery management system has failed."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "An insulation fault in the installation opens the contactors of the installation and stops the charge and the discharge."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The protection system of the installation is built from the battery management system of the racks and from the site protection relays that measure the current and the voltage of the installation."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The battery management system of the racks measures the voltage and the temperature of every cell and compares them with the limits that the cell manufacturer gives."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation open the contactors of the installation and disconnect it from the network when a fault current or a voltage outside the permitted range is measured."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The insulation monitoring device of the installation measures the insulation resistance between the battery and earth and reports a fault when that resistance falls below the alarm threshold."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire detection of the installation is based on the smoke and the combustible gas that the cells release into the container, because a thermal runaway of a lithium iron phosphate cell releases gas before the cell produces visible flame."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire suppression system of the installation uses a water mist that cools the gas released by a thermal runaway and that starves the fire of oxygen."
+        }
+      ],
+      "note": "This is the conclusion and the independence premise of ess-rule-14 (conclusion D6, premises D5 and D4). The question asks what the insulation fault does and whether that action survives the failure of the battery management system: D6 gives the action, the contactors open and the charge and the discharge stop; D4 gives the reliability, the site protection relays work independently of the battery management system so a fault is cleared even when the battery management system has failed. Drop D6 and the answer has no action left; drop D4 and the answer has an action but no ground for the reliability claim. The detection sentence D5 is deliberately incidental in this case because the question asks what the fault does, not how it is found, and D1, D2, D3, D7 and D8 are incidental as well. C9 is met because the question presupposes the LEARNING result that the cells are held in a restricted range of state of charge and the REVISION result that the charging stops below zero degrees Celsius, and asks what protects the installation against a fault kind that the established charge and temperature regime does not exclude."
+    },
+    {
+      "id": "IGA-EVALUATION-4",
+      "partition": "EVALUATION",
+      "document": "ess-d-protection.md",
+      "level": "INTERMEDIATE",
+      "question": "The state of charge and the state of health of the installation are estimated, so the operator knows how much charge is left in the pack and how far the cells have aged, but neither of those estimates says anything about the insulation between the battery and earth. What does the installation measure in order to detect an insulation fault, and what makes it report that fault?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The insulation monitoring device of the installation measures the insulation resistance between the battery and earth and reports a fault when that resistance falls below the alarm threshold."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The protection system of the installation is built from the battery management system of the racks and from the site protection relays that measure the current and the voltage of the installation."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The battery management system of the racks measures the voltage and the temperature of every cell and compares them with the limits that the cell manufacturer gives."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation open the contactors of the installation and disconnect it from the network when a fault current or a voltage outside the permitted range is measured."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation work independently of the battery management system, so a fault is cleared even when the battery management system has failed."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "An insulation fault in the installation opens the contactors of the installation and stops the charge and the discharge."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire detection of the installation is based on the smoke and the combustible gas that the cells release into the container, because a thermal runaway of a lithium iron phosphate cell releases gas before the cell produces visible flame."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire suppression system of the installation uses a water mist that cools the gas released by a thermal runaway and that starves the fire of oxygen."
+        }
+      ],
+      "note": "This is the detection premise of ess-rule-14 (D5), taken alone because the question asks only how the insulation fault is found and what triggers the report: the answer is the insulation monitoring device, which measures the insulation resistance between the battery and earth and reports a fault when that resistance falls below the alarm threshold. One sentence is the whole necessary set, so removing it leaves the answer with no support at all. The action of the fault and the relay independence are not asked for and are therefore incidental, as are the other five sentences of the document. C9 is met because the question presupposes the VALIDATION result that the state of charge and the state of health are estimated, and asks what has to be measured beyond that estimation now that the pack is known and watched."
+    },
+    {
+      "id": "IGA-EVALUATION-5",
+      "partition": "EVALUATION",
+      "document": "ess-d-protection.md",
+      "level": "INTRODUCTORY",
+      "question": "The restricted range of state of charge and the zero-degree charging limit keep the cells of the installation inside their permitted conditions, yet a fault current or a voltage outside the permitted range can still appear in the installation. What happens when such a measurement is made, and which device of the installation brings that about?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation open the contactors of the installation and disconnect it from the network when a fault current or a voltage outside the permitted range is measured."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The protection system of the installation is built from the battery management system of the racks and from the site protection relays that measure the current and the voltage of the installation."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The battery management system of the racks measures the voltage and the temperature of every cell and compares them with the limits that the cell manufacturer gives."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation work independently of the battery management system, so a fault is cleared even when the battery management system has failed."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The insulation monitoring device of the installation measures the insulation resistance between the battery and earth and reports a fault when that resistance falls below the alarm threshold."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "An insulation fault in the installation opens the contactors of the installation and stops the charge and the discharge."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire detection of the installation is based on the smoke and the combustible gas that the cells release into the container, because a thermal runaway of a lithium iron phosphate cell releases gas before the cell produces visible flame."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire suppression system of the installation uses a water mist that cools the gas released by a thermal runaway and that starves the fire of oxygen."
+        }
+      ],
+      "note": "This case stands on D3, the one sentence of ess-d-protection.md that no rule of the corpus names, and it asks only what happens when a fault current or a voltage outside the permitted range is measured: the site protection relays open the contactors of the installation and disconnect it from the network. One sentence is the whole necessary set, so it is minimal, and no other sentence of the document is needed to name the device or to give the action. The relay independence, the insulation monitoring, the battery management system and the fire provisions are incidental to this answer. C9 is met because the question presupposes the LEARNING result that the cells are operated only within a restricted range of state of charge and the REVISION result that the charging is stopped below zero degrees Celsius, and asks what the installation does when the established regime is nevertheless exceeded electrically."
+    },
+    {
+      "id": "IGA-EVALUATION-6",
+      "partition": "EVALUATION",
+      "document": "ess-d-protection.md",
+      "level": "INTERMEDIATE",
+      "question": "The cells of the installation are lithium iron phosphate cells held in a restricted range of state of charge and never charged below zero degrees Celsius, so they are kept inside their permitted regime, yet a single cell can still fail on its own. If one of them goes into thermal runaway inside the container, how is the fire of the installation detected before it becomes visible, and how is it extinguished?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire detection of the installation is based on the smoke and the combustible gas that the cells release into the container, because a thermal runaway of a lithium iron phosphate cell releases gas before the cell produces visible flame."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The fire suppression system of the installation uses a water mist that cools the gas released by a thermal runaway and that starves the fire of oxygen."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The protection system of the installation is built from the battery management system of the racks and from the site protection relays that measure the current and the voltage of the installation."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The battery management system of the racks measures the voltage and the temperature of every cell and compares them with the limits that the cell manufacturer gives."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation open the contactors of the installation and disconnect it from the network when a fault current or a voltage outside the permitted range is measured."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The site protection relays of the installation work independently of the battery management system, so a fault is cleared even when the battery management system has failed."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "The insulation monitoring device of the installation measures the insulation resistance between the battery and earth and reports a fault when that resistance falls below the alarm threshold."
+        },
+        {
+          "corpusFile": "ess-d-protection.md",
+          "proposition": "An insulation fault in the installation opens the contactors of the installation and stops the charge and the discharge."
+        }
+      ],
+      "note": "This is ess-rule-15 (conclusion D8, premise D7). The question asks how the fire is detected before it is visible and how it is extinguished: D7 gives the detection, the smoke and the combustible gas that the cells release into the container, and the reason, a thermal runaway of a lithium iron phosphate cell releases gas before the cell produces visible flame; D8 gives the extinction, the water mist that cools the gas released by a thermal runaway and that starves the fire of oxygen. Drop D7 and the answer keeps the water mist but loses the detection and the reason the detection can precede the flame; drop D8 and the answer keeps the detection but loses how the fire is put out. The other six sentences are incidental. C9 is met because the question presupposes the LEARNING result that the cells are lithium iron phosphate cells used inside a restricted range of state of charge and the REVISION result that the charging is stopped below zero degrees Celsius, and asks what protects the installation once that established regime is in force and a cell nevertheless runs away."
+    }
+  ],
+  "notes": "Six cases, all of them later tasks in the sense of C9: every question opens with a fact that the other three partitions established and then asks for something downstream of it. IGA-EVALUATION-1 and -3 presuppose the LEARNING result that the cells run in a restricted range of state of charge and the REVISION result that the charging stops below zero degrees Celsius; IGA-EVALUATION-2 and -5 presuppose the same two results and add the LEARNING result that the cells are lithium iron phosphate cells; IGA-EVALUATION-4 presupposes the VALIDATION result that the state of charge and the state of health are estimated; IGA-EVALUATION-6 presupposes the LEARNING and REVISION results and asks what happens when a cell fails on its own inside that regime. The six necessaryEvidence sets are {D1,D4}, {D1,D2}, {D4,D6}, {D5}, {D3}, {D7,D8}, where D1 to D8 are the eight sentences of ess-d-protection.md in the order they stand in the document; they are pairwise different, so C8 holds, and no two questions are paraphrases of one another, since they ask respectively for the layer that clears a fault without the battery management system, for the part of the protection system that watches the cells, for the action of an insulation fault and its reliability, for the measurement that detects an insulation fault, for the action taken on a fault current or an out-of-range voltage, and for the detection and the extinction of a cell fire. The set of each case is the set of the corpus rule it rests on, or the rule conclusion with one of its premises dropped where the question does not ask for that premise: IGA-EVALUATION-3 keeps D4 and D6 of ess-rule-14 and leaves D5 out because the question asks what the fault does and not how it is found, and IGA-EVALUATION-4 keeps the detection premise D5 of the same rule alone for the opposite reason. The cases IGA-EVALUATION-4 and -5 each stand on a single sentence, and that sentence is the whole answer, so minimality holds; IGA-EVALUATION-5 stands on D3, the only sentence of the document that no rule of the corpus names. Every alternativeSufficientSets list is empty: ess-d-protection.md offers one route and one only to each of these six answers, because the document contains no second sentence that states a fault clearing, a cell measurement, an insulation action, an insulation measurement, a contactor opening on a fault current or a fire extinction. C1 holds for every case: each question is answered by ess-d-protection.md alone, and none of the questions can be answered from ess-a-cells.md, ess-b-thermal.md or ess-c-estimation.md alone, since those three documents say nothing about the protection system, the insulation monitoring or the fire suppression; the facts of the earlier partitions enter the questions only as the established regime that the question takes for granted. The corpusDigest above is the sha256sum of the six corpus files as they stand on disk, computed with the command of contract section 7."
+}

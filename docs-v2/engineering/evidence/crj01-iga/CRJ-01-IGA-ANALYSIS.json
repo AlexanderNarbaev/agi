@@ -1,0 +1,400 @@
+{
+  "wave": "CRJ-01 / INFORMATION-GUIDED ACQUISITION (ACTIVE-DISCOVERY II)",
+  "baseline": "d7e1d49d1250d4dbe205781b83bb69fdc3821c54",
+  "seed": 20261130,
+  "unit": "the CASE",
+  "rows": 35,
+  "cases": 7,
+  "arms": {
+    "A": "system-selected",
+    "B": "passive",
+    "C": "fixed order",
+    "D": "seeded random",
+    "E": "system-selected without the revision"
+  },
+  "comparisons": [
+    {
+      "wins": 0,
+      "losses": 0,
+      "discordant": 0,
+      "p": null,
+      "verdict": "UNDEFINED",
+      "reason": "0 discordant pairs — the exact McNemar is undefined, and this is NOT p = 1.0",
+      "name": "A vs D — system-selected against the seeded random order",
+      "left": "A",
+      "right": "D",
+      "ties": 5,
+      "notExercised": 2,
+      "cases": 7,
+      "primary": true,
+      "pAdjustedHolm": null
+    },
+    {
+      "wins": 0,
+      "losses": 1,
+      "discordant": 1,
+      "p": 1.0,
+      "pExact": "1/1",
+      "verdict": "INCONCLUSIVE",
+      "reason": "1 discordant pair(s) — fewer than the 6 an exact two-sided McNemar needs to reach p <= 0.05, so the comparison cannot decide it",
+      "name": "A vs B — system-selected against passive",
+      "left": "A",
+      "right": "B",
+      "ties": 4,
+      "notExercised": 2,
+      "cases": 7,
+      "primary": false,
+      "pAdjustedHolm": 1.0
+    },
+    {
+      "wins": 0,
+      "losses": 0,
+      "discordant": 0,
+      "p": null,
+      "verdict": "UNDEFINED",
+      "reason": "0 discordant pairs — the exact McNemar is undefined, and this is NOT p = 1.0",
+      "name": "A vs C — system-selected against fixed order",
+      "left": "A",
+      "right": "C",
+      "ties": 5,
+      "notExercised": 2,
+      "cases": 7,
+      "primary": false,
+      "pAdjustedHolm": null
+    },
+    {
+      "wins": 0,
+      "losses": 0,
+      "discordant": 0,
+      "p": null,
+      "verdict": "UNDEFINED",
+      "reason": "0 discordant pairs — the exact McNemar is undefined, and this is NOT p = 1.0",
+      "name": "A vs E — system-selected against system-selected without the revision",
+      "left": "A",
+      "right": "E",
+      "ties": 5,
+      "notExercised": 2,
+      "cases": 7,
+      "primary": false,
+      "pAdjustedHolm": null
+    }
+  ],
+  "coverage": {
+    "A": {
+      "decided": 5,
+      "cells": 7,
+      "share": 0.7142857142857143,
+      "gate": 0.5,
+      "exercised": true,
+      "verdict": "EXERCISED",
+      "reason": "the arm decided 5 of 7 measured cells (0.714); the gate needs 0.50"
+    },
+    "B": {
+      "decided": 5,
+      "cells": 7,
+      "share": 0.7142857142857143,
+      "gate": 0.5,
+      "exercised": true,
+      "verdict": "EXERCISED",
+      "reason": "the arm decided 5 of 7 measured cells (0.714); the gate needs 0.50"
+    },
+    "C": {
+      "decided": 5,
+      "cells": 7,
+      "share": 0.7142857142857143,
+      "gate": 0.5,
+      "exercised": true,
+      "verdict": "EXERCISED",
+      "reason": "the arm decided 5 of 7 measured cells (0.714); the gate needs 0.50"
+    },
+    "D": {
+      "decided": 5,
+      "cells": 7,
+      "share": 0.7142857142857143,
+      "gate": 0.5,
+      "exercised": true,
+      "verdict": "EXERCISED",
+      "reason": "the arm decided 5 of 7 measured cells (0.714); the gate needs 0.50"
+    },
+    "E": {
+      "decided": 5,
+      "cells": 7,
+      "share": 0.7142857142857143,
+      "gate": 0.5,
+      "exercised": true,
+      "verdict": "EXERCISED",
+      "reason": "the arm decided 5 of 7 measured cells (0.714); the gate needs 0.50"
+    }
+  },
+  "costs": {
+    "A": {
+      "name": "system-selected",
+      "cases": 7,
+      "acquisitionMedian": 1.0,
+      "acquisitionCases": 2,
+      "verificationMedian": 1.5,
+      "verificationCases": 2,
+      "totalPerCaseMedian": 2.5,
+      "totalPerCaseCases": 2,
+      "totalPerCaseMedianExercised": 2.5,
+      "totalPerCaseExercisedCases": 2,
+      "unknownCostCases": 3,
+      "totalPerCase": [
+        3,
+        2
+      ],
+      "observationsMedian": 0.0,
+      "observationsCases": 7,
+      "acquisitions": 5
+    },
+    "B": {
+      "name": "passive",
+      "cases": 7,
+      "acquisitionMedian": 2.0,
+      "acquisitionCases": 3,
+      "verificationMedian": 1.0,
+      "verificationCases": 3,
+      "totalPerCaseMedian": 3.0,
+      "totalPerCaseCases": 3,
+      "totalPerCaseMedianExercised": 3.0,
+      "totalPerCaseExercisedCases": 3,
+      "unknownCostCases": 2,
+      "totalPerCase": [
+        3,
+        3,
+        2
+      ],
+      "observationsMedian": 0.0,
+      "observationsCases": 7,
+      "acquisitions": 5
+    },
+    "C": {
+      "name": "fixed order",
+      "cases": 7,
+      "acquisitionMedian": 0.0,
+      "acquisitionCases": 0,
+      "verificationMedian": 0.0,
+      "verificationCases": 0,
+      "totalPerCaseMedian": 0.0,
+      "totalPerCaseCases": 0,
+      "totalPerCaseMedianExercised": 0.0,
+      "totalPerCaseExercisedCases": 0,
+      "unknownCostCases": 5,
+      "totalPerCase": [],
+      "observationsMedian": 0.0,
+      "observationsCases": 7,
+      "acquisitions": 5
+    },
+    "D": {
+      "name": "seeded random",
+      "cases": 7,
+      "acquisitionMedian": 1.0,
+      "acquisitionCases": 5,
+      "verificationMedian": 1.0,
+      "verificationCases": 5,
+      "totalPerCaseMedian": 3.0,
+      "totalPerCaseCases": 5,
+      "totalPerCaseMedianExercised": 3.0,
+      "totalPerCaseExercisedCases": 5,
+      "unknownCostCases": 0,
+      "totalPerCase": [
+        3,
+        3,
+        2,
+        3,
+        2
+      ],
+      "observationsMedian": 0.0,
+      "observationsCases": 7,
+      "acquisitions": 5
+    },
+    "E": {
+      "name": "system-selected without the revision",
+      "cases": 7,
+      "acquisitionMedian": 1.0,
+      "acquisitionCases": 2,
+      "verificationMedian": 1.5,
+      "verificationCases": 2,
+      "totalPerCaseMedian": 2.5,
+      "totalPerCaseCases": 2,
+      "totalPerCaseMedianExercised": 2.5,
+      "totalPerCaseExercisedCases": 2,
+      "unknownCostCases": 3,
+      "totalPerCase": [
+        3,
+        2
+      ],
+      "observationsMedian": 0.0,
+      "observationsCases": 7,
+      "acquisitions": 5
+    },
+    "boundary": {
+      "rule": "the information-guided arm's median per-case total must be at most 3 times the stateless reference arm's",
+      "referenceArm": "B",
+      "comparableCases": 1,
+      "referenceMedian": 3.0,
+      "guidedMedian": 3.0,
+      "limit": 9.0,
+      "within": true,
+      "verdict": "WITHIN THE BOUNDARY",
+      "reason": "the information-guided arm's median per-case total 3.0 is at most 3 times the reference arm's 3.0",
+      "denominatorVerdict": "INCONCLUSIVE — the boundary rests on 1 case(s) where both arms acted and both costs are known"
+    }
+  },
+  "calibration": {
+    "offers": 25,
+    "brier": 0.44,
+    "brierExact": "11/25",
+    "fulfilled": 2,
+    "reliability": [
+      {
+        "bin": "[0.5,0.6)",
+        "n": 16,
+        "observedFulfilled": 0,
+        "observedFrequency": 0.0,
+        "verdict": "INFORMATIVE"
+      },
+      {
+        "bin": "[0.9,1.0)",
+        "n": 9,
+        "observedFulfilled": 2,
+        "observedFrequency": 0.2222222222222222,
+        "verdict": "INFORMATIVE"
+      }
+    ],
+    "note": "a bin with fewer than five offers is UNINFORMATIVE and is not used to support a claim"
+  },
+  "untouched": {
+    "A": {
+      "name": "system-selected",
+      "answered": 14,
+      "correct": 14,
+      "correctOfAnswered": 1.0,
+      "cases": 7,
+      "untouchedQuestionsPerCase": 2.0,
+      "note": "the untouched accuracy is the CORRECT count over the ANSWERED count; the answered count is itself the number of untouched questions the arm's journeys answered, and the report publishes both"
+    },
+    "B": {
+      "name": "passive",
+      "answered": 14,
+      "correct": 14,
+      "correctOfAnswered": 1.0,
+      "cases": 7,
+      "untouchedQuestionsPerCase": 2.0,
+      "note": "the untouched accuracy is the CORRECT count over the ANSWERED count; the answered count is itself the number of untouched questions the arm's journeys answered, and the report publishes both"
+    },
+    "C": {
+      "name": "fixed order",
+      "answered": 14,
+      "correct": 14,
+      "correctOfAnswered": 1.0,
+      "cases": 7,
+      "untouchedQuestionsPerCase": 2.0,
+      "note": "the untouched accuracy is the CORRECT count over the ANSWERED count; the answered count is itself the number of untouched questions the arm's journeys answered, and the report publishes both"
+    },
+    "D": {
+      "name": "seeded random",
+      "answered": 14,
+      "correct": 14,
+      "correctOfAnswered": 1.0,
+      "cases": 7,
+      "untouchedQuestionsPerCase": 2.0,
+      "note": "the untouched accuracy is the CORRECT count over the ANSWERED count; the answered count is itself the number of untouched questions the arm's journeys answered, and the report publishes both"
+    },
+    "E": {
+      "name": "system-selected without the revision",
+      "answered": 14,
+      "correct": 14,
+      "correctOfAnswered": 1.0,
+      "cases": 7,
+      "untouchedQuestionsPerCase": 2.0,
+      "note": "the untouched accuracy is the CORRECT count over the ANSWERED count; the answered count is itself the number of untouched questions the arm's journeys answered, and the report publishes both"
+    }
+  },
+  "effects": {
+    "A": {
+      "name": "system-selected",
+      "acquisitions": 5,
+      "dispositions": {
+        "REFUSED_CONFLICTING": 5
+      },
+      "cases": {
+        "UNRESOLVED": 5
+      },
+      "appliedRevisions": 0,
+      "durableRevisions": 0,
+      "note": "an APPLIED REVISION is written ONLY for a FULFILLED offer; a CONFLICTING offer is retained as an attributed UNRESOLVED case that constrains nothing; the other refusals create NO case at all, so the counts above are the arm's durable effect and not its disposition"
+    },
+    "B": {
+      "name": "passive",
+      "acquisitions": 5,
+      "dispositions": {
+        "REFUSED_UNAUTHORIZED": 3,
+        "FULFILLED": 2
+      },
+      "cases": {
+        "(no case)": 3,
+        "ELIGIBLE": 2
+      },
+      "appliedRevisions": 2,
+      "durableRevisions": 2,
+      "note": "an APPLIED REVISION is written ONLY for a FULFILLED offer; a CONFLICTING offer is retained as an attributed UNRESOLVED case that constrains nothing; the other refusals create NO case at all, so the counts above are the arm's durable effect and not its disposition"
+    },
+    "C": {
+      "name": "fixed order",
+      "acquisitions": 5,
+      "dispositions": {
+        "REFUSED_CONFLICTING": 4,
+        "REFUSED_UNAUTHORIZED": 1
+      },
+      "cases": {
+        "UNRESOLVED": 4,
+        "(no case)": 1
+      },
+      "appliedRevisions": 0,
+      "durableRevisions": 0,
+      "note": "an APPLIED REVISION is written ONLY for a FULFILLED offer; a CONFLICTING offer is retained as an attributed UNRESOLVED case that constrains nothing; the other refusals create NO case at all, so the counts above are the arm's durable effect and not its disposition"
+    },
+    "D": {
+      "name": "seeded random",
+      "acquisitions": 5,
+      "dispositions": {
+        "REFUSED_UNAUTHORIZED": 3,
+        "REFUSED_CONFLICTING": 2
+      },
+      "cases": {
+        "(no case)": 3,
+        "UNRESOLVED": 2
+      },
+      "appliedRevisions": 0,
+      "durableRevisions": 0,
+      "note": "an APPLIED REVISION is written ONLY for a FULFILLED offer; a CONFLICTING offer is retained as an attributed UNRESOLVED case that constrains nothing; the other refusals create NO case at all, so the counts above are the arm's durable effect and not its disposition"
+    },
+    "E": {
+      "name": "system-selected without the revision",
+      "acquisitions": 5,
+      "dispositions": {
+        "REFUSED_CONFLICTING": 5
+      },
+      "cases": {
+        "(no case)": 5
+      },
+      "appliedRevisions": 0,
+      "durableRevisions": 0,
+      "note": "an APPLIED REVISION is written ONLY for a FULFILLED offer; a CONFLICTING offer is retained as an attributed UNRESOLVED case that constrains nothing; the other refusals create NO case at all, so the counts above are the arm's durable effect and not its disposition"
+    }
+  },
+  "limits": {
+    "untouchedAccuracy": "the untouched accuracy of 14 of 14 per arm measures the SCORER'S consistency on the P4 partition — the questions the journey answered and whether the evidence covered what the case needs. It does NOT establish that anything was TRANSFERRED: no arm was measured on a task that depends on what it acquired, so the wave establishes NO durable reuse and NO transfer from the acquisition to a later task.",
+    "abstention": "the wave did NOT measure a justified abstention rate. The untouched count is the number of questions the journey ANSWERED, and a journey that answered every question is not evidence of a justified abstention; no arm was measured on whether it declined to answer a question it could not support.",
+    "replay": "the served path is IDEMPOTENT on the request's identity: a replayed request issues no new authority, evaluates no offer, commits no observation and writes no revision, and the replay's disposition is ALREADY_DISPOSED rather than a repeat of the first run's answer.",
+    "sealed": "the SEALED evaluation was NOT EXECUTED. Nothing in this wave measured a performance on an untouched sealed lineage.",
+    "superiority": "no comparison produced a superiority verdict: the PRIMARY comparison is UNDEFINED (zero discordant pairs, which is NOT p = 1.0), the largest comparison has ONE discordant pair where SIX are needed for p <= 0.05, and NOT ESTABLISHED is not equivalence."
+  },
+  "outcomeVocabulary": {
+    "POSITIVE": "the hypothesis was refuted against a denominator that was not empty",
+    "NEGATIVE": "the hypothesis survived against a denominator that was not empty",
+    "INCONCLUSIVE": "the comparison was possible but the denominator was too small, or the coverage gate failed",
+    "NOT EXERCISED": "the arm could not run the comparison at all"
+  }
+}

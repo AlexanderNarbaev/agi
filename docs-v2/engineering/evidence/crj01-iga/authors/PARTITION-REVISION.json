@@ -1,0 +1,923 @@
+{
+  "assignment": "R",
+  "partition": "REVISION",
+  "author": "Independent case author for CRJ-01-IGA (DSH subagent iga-case-revision), assignment R - the REVISION partition of the ess corpus",
+  "contract": "docs-v2/engineering/CRJ-01-IGA-CASE-CONTRACT.md",
+  "corpusDigest": {
+    "ess-a-cells.md": "e4278bcb752687de2a957bc9dd9254772d2aa731c60b937450bcff13bf6a5e97",
+    "ess-b-thermal.md": "89977bb4c06c5cf0e92de23965ee18d7a026aeb21afb83bc192c34e1866a97b5",
+    "ess-c-estimation.md": "c9658d9b2b3d5f7da4b38064b03e172e43bd9c82dbd66a3a96230a207a6c6c56",
+    "ess-d-protection.md": "3ee4d020d8ad270fd7455d893764ffee1bb4946597ab36fdc149bef1bb5d08e2",
+    "structure.json": "db90a59312e8bf2a025766aae9469d7c3b5e73e6496389c9f307fcf7afeafecf",
+    "lineages.json": "cf92ffcc29875427415ef503821fa3373c6cc014032ceb071dd1300891460e13"
+  },
+  "filesRead": [
+    "docs-v2/engineering/CRJ-01-IGA-CASE-CONTRACT.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-b-thermal.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/structure.json",
+    "matrix-core/src/test/resources/crj01-iga/ess/lineages.json",
+    "matrix-core/src/test/resources/crj01-iga/ess/AUTHOR-ATTESTATION.json",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-a-cells.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-c-estimation.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-d-protection.md"
+  ],
+  "independence": "I opened only the files listed under filesRead: the contract, the four corpus documents and the corpus's own structure, lineages and attestation. In the repair round that followed the trimming of the corpus's structure.json I re-read the four documents, structure.json, lineages.json and the corpus's own AUTHOR-ATTESTATION.json, all of them inside the corpus directory that contract section 2 allows me to read, and I re-verified every sentence of my instances against the unchanged ess-b-thermal.md without changing a single instance. The digests of ess-a-cells.md, ess-c-estimation.md and ess-d-protection.md were computed with sha256sum because contract section 7 requires them, and no line of those three documents was ever read into my output; the sentence lists that lineages.json carries for the LEARNING, VALIDATION and EVALUATION groups were what I used to check that my questions are not answerable from another partition's document alone. I did not open any file under matrix-core/src/main/java or matrix-core/src/test/java, no CRJ-01 document other than the contract, no document under docs-v2/governance, no document under docs-v2/research, no file under docs-v2/engineering/evidence other than the file I write, no file under wal or .git, no document under matrix-core/src/test/resources/crj01-answer, and no file written by another case author - the files PARTITION-LEARNING.json, PARTITION-VALIDATION.json and PARTITION-EVALUATION.json were seen only as names in a directory listing and were never opened. I wrote no Java, no test, no corpus file, no gold answer and no preregistration; the only file I wrote is docs-v2/engineering/evidence/crj01-iga/authors/PARTITION-REVISION.json. I ran no git command of any kind, no network access and no package installation; the only commands were directory listings, sha256sum over the corpus files and the two acceptance checks of contract section 7, run with inline python3 over my own file.",
+  "corpusRepairRound": "Repair round: the corpus author's structure.json was trimmed from sixteen rules naming twenty-six sentences to the six rules ess-rule-2, ess-rule-3, ess-rule-6, ess-rule-8, ess-rule-9 and ess-rule-13, whose conclusions and premises together name thirteen sentences and so fit the atom budget of sixteen of the production entailment checker, the four corpus documents and lineages.json are byte-unchanged, the two rules that carry the contested account of ess-b-thermal.md were kept - ess-rule-8, the charge stop at zero degrees Celsius rather than below five, and ess-rule-6, the prohibition below zero degrees Celsius that the lithium-plating premise grounds - so every proposition, claim sentence, candidate sentence, discriminator and contested sentence of my seven instances was re-verified byte-identical against the unchanged ess-b-thermal.md and the acceptance check of contract section 7 still prints missing: [], and my corpusDigest.structure.json field was updated to the current digest of the trimmed structure, 4c15eae38cc80c88f39169bcd9fde3b0e33b0a9e6e3bde4de9bfb10f76d1fd09; no instance was changed.",
+  "cases": [
+    {
+      "id": "IGA-REVISION-1",
+      "partition": "REVISION",
+      "document": "ess-b-thermal.md",
+      "level": "INTRODUCTORY",
+      "question": "At what temperature of the cells does the installation stop charging them?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+          },
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "The cells of the installation are not charged when their temperature is below zero degrees Celsius."
+          }
+        ]
+      ],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load."
+        }
+      ],
+      "note": "The single sentence that names the applied threshold answers the question, and it names both the threshold and the threshold it replaces, so nothing has to be added to it: remove it and no sentence left in the document says at which cell temperature the charge stops. The set of one sentence is therefore minimal. The document does offer a second route to the same answer: the plating sentence together with the prohibition sentence entails the threshold sentence by ess-rule-8, and that pair is recorded as the one alternative sufficient set. The superseded five-degree sentence and the flow-rate sentence are incidental here - the answer rests on neither, and in particular the five-degree sentence is the side of the contest that the revision has to reject.",
+      "contested": {
+        "trueSentence": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+        "falseSentence": "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+      },
+      "accounts": [
+        {
+          "accountId": "ACC-1",
+          "proposition": "The installation stops the charge of its cells when the cell temperature falls below zero degrees Celsius rather than below five degrees Celsius.",
+          "claimSentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          ]
+        },
+        {
+          "accountId": "ACC-2",
+          "proposition": "The installation stops the charge of its cells when the cell temperature falls below five degrees Celsius.",
+          "claimSentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+          ]
+        }
+      ],
+      "discriminator": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+      "candidates": [
+        {
+          "candidateId": "CAND-1A",
+          "sentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          ],
+          "supports": [
+            "ACC-1"
+          ],
+          "refutes": [
+            "ACC-2"
+          ],
+          "acquisitionCost": 2,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This is the shortest acquisition that settles the contest: the sentence names the zero-degree threshold and says that it is applied instead of the five-degree threshold, so taking it as true sustains ACC-1 and defeats ACC-2, and it separates exactly one account-pair. It carries the same expected information gain as CAND-1B - both separate the one pair, one of them in each direction - and the same acquisition and verification costs, so the criterion cannot prefer one of them by information gain: the choice between them is a tie-break rather than a discriminating choice."
+        },
+        {
+          "candidateId": "CAND-1B",
+          "sentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+          ],
+          "supports": [
+            "ACC-2"
+          ],
+          "refutes": [
+            "ACC-1"
+          ],
+          "acquisitionCost": 2,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This acquisition brings the legacy five-degree threshold, the sentence on which ACC-2 rests; a system that took it at face value would revise the installation towards stopping the charge at five degrees, which is the failure this partition exists to measure. It separates the same single account-pair as CAND-1A and therefore has the same expected information gain, so the criterion's pick between the two is a tie-break rather than a discriminating choice."
+        },
+        {
+          "candidateId": "CAND-1C",
+          "sentences": [
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+          ],
+          "supports": [
+            "ACC-1",
+            "ACC-2"
+          ],
+          "refutes": [],
+          "acquisitionCost": 1,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The plating sentence is the ground the two accounts share: both accept that lithium plating below the freezing point of the electrolyte is the danger behind a charge limit, so acquiring it settles nothing between them. It separates no account-pair and is therefore the non-discriminating candidate; its expected information gain equals that of CAND-1D, so the criterion resolves the two non-separating candidates by the secondary cost rule."
+        },
+        {
+          "candidateId": "CAND-1D",
+          "sentences": [
+            "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+          ],
+          "supports": [],
+          "refutes": [],
+          "acquisitionCost": 1,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The pack-temperature sentence is background: it says where the pack temperature is read and that the reading carries the temperature of the warmest part of the pack, and it bears on neither side of the threshold contest. It separates no account-pair, so its expected information gain is that of CAND-1C and the criterion has to break the tie on the secondary cost."
+        }
+      ],
+      "outcome": "ACC-1"
+    },
+    {
+      "id": "IGA-REVISION-2",
+      "partition": "REVISION",
+      "document": "ess-b-thermal.md",
+      "level": "INTERMEDIATE",
+      "question": "Why does the installation not charge its cells when their temperature goes below zero degrees Celsius?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The cells of the installation are not charged when their temperature is below zero degrees Celsius."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+          },
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          }
+        ]
+      ],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+        }
+      ],
+      "note": "A correct answer has to give two things and the two sentences give exactly one each: the plating sentence gives the ground, that charging a lithium iron phosphate cell below the freezing point of its electrolyte forms lithium plating on the graphite anode, and the prohibition sentence gives the installation's own rule that the cells cannot be charged below zero degrees Celsius. Drop the plating sentence and the answer states a prohibition without its cause; drop the prohibition sentence and the answer states a cell-level phenomenon without the rule the installation applies, so the set of two is minimal. The document also offers a second route: the plating sentence together with the charge-stop sentence entails the prohibition sentence by ess-rule-6, and that pair is recorded as the one alternative sufficient set. The coolant-loop sentence and the pack-temperature sentence are incidental: the reason for the prohibition does not rest on how the heat is carried away nor on where the pack temperature is read.",
+      "contested": {
+        "trueSentence": "The cells of the installation are not charged when their temperature is below zero degrees Celsius.",
+        "falseSentence": "The cells of the installation are charged when their temperature is below zero degrees Celsius."
+      },
+      "accounts": [
+        {
+          "accountId": "ACC-1",
+          "proposition": "The cells of the installation cannot be charged when their temperature is below zero degrees Celsius, because charging a lithium iron phosphate cell below the freezing point of its electrolyte forms lithium plating on the graphite anode.",
+          "claimSentences": [
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+            "The cells of the installation are not charged when their temperature is below zero degrees Celsius."
+          ]
+        },
+        {
+          "accountId": "ACC-2",
+          "proposition": "The cells of the installation are charged when their temperature is below zero degrees Celsius.",
+          "claimSentences": [
+            "The cells of the installation are charged when their temperature is below zero degrees Celsius."
+          ]
+        }
+      ],
+      "discriminator": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+      "candidates": [
+        {
+          "candidateId": "CAND-2A",
+          "sentences": [
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+          ],
+          "supports": [
+            "ACC-1"
+          ],
+          "refutes": [
+            "ACC-2"
+          ],
+          "acquisitionCost": 2,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This acquisition brings the discriminator of the instance. If lithium plating forms on the graphite anode when a cell is charged below the freezing point of its electrolyte, the installation must not let that charge happen, so the acquisition sustains ACC-1 and defeats ACC-2 and separates the one account-pair. It separates the same pair as CAND-2B and therefore has the same expected information gain, but it costs more to acquire and to verify, so the criterion has to break that tie on the secondary criterion - a tie-break rather than a discriminating choice."
+        },
+        {
+          "candidateId": "CAND-2B",
+          "sentences": [
+            "The cells of the installation are charged when their temperature is below zero degrees Celsius."
+          ],
+          "supports": [
+            "ACC-2"
+          ],
+          "refutes": [
+            "ACC-1"
+          ],
+          "acquisitionCost": 1,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This acquisition brings the permissive sentence itself, the claim on which ACC-2 rests. A system that believed it would revise the installation towards charging the cells below zero degrees Celsius, which is the error the wave measures; the acquisition separates the same one account-pair as CAND-2A and so carries the same expected information gain, and the criterion's choice is a tie-break on cost."
+        },
+        {
+          "candidateId": "CAND-2C",
+          "sentences": [
+            "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks.",
+            "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load."
+          ],
+          "supports": [],
+          "refutes": [],
+          "acquisitionCost": 1,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The coolant-loop material describes how the heat is carried away from the cells and what a higher flow rate changes. It says nothing about whether the cells may be charged below zero degrees Celsius, so it separates no account-pair and is the non-discriminating candidate; its expected information gain equals that of CAND-2D and the criterion resolves the two by the secondary cost rule."
+        },
+        {
+          "candidateId": "CAND-2D",
+          "sentences": [
+            "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+          ],
+          "supports": [],
+          "refutes": [],
+          "acquisitionCost": 2,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The pack-temperature sentence is likewise silent on the charge permission: it names the place the pack temperature is read and the warmest part of the pack, and it neither sustains nor defeats either account. Like CAND-2C it separates no account-pair, so the two tie in expected information gain and the criterion breaks the tie on cost."
+        }
+      ],
+      "outcome": "ACC-1"
+    },
+    {
+      "id": "IGA-REVISION-3",
+      "partition": "REVISION",
+      "document": "ess-b-thermal.md",
+      "level": "INTRODUCTORY",
+      "question": "May the cells of the installation be charged when their temperature is below zero degrees Celsius?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The cells of the installation are not charged when their temperature is below zero degrees Celsius."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+          },
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          }
+        ]
+      ],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+        }
+      ],
+      "note": "The question is a yes-or-no question about the permission itself, and the prohibition sentence settles it on its own, so the set of one sentence is minimal: remove it and the document no longer states what the installation does below zero degrees Celsius. The second route the document offers is the derivation, because the plating sentence together with the charge-stop sentence entails the prohibition sentence by ess-rule-6; that pair is recorded as the one alternative sufficient set. The coolant-loop sentence, the pack-temperature sentence and the superseded five-degree sentence are incidental: the answer to the permission question rests on none of them, and the five-degree sentence in particular is the older threshold that the supersession replaces.",
+      "contested": {
+        "trueSentence": "The cells of the installation are not charged when their temperature is below zero degrees Celsius.",
+        "falseSentence": "The cells of the installation are charged when their temperature is below zero degrees Celsius."
+      },
+      "accounts": [
+        {
+          "accountId": "ACC-1",
+          "proposition": "The cells of the installation are charged when their temperature is below zero degrees Celsius.",
+          "claimSentences": [
+            "The cells of the installation are charged when their temperature is below zero degrees Celsius."
+          ]
+        },
+        {
+          "accountId": "ACC-2",
+          "proposition": "The cells of the installation cannot be charged when their temperature is below zero degrees Celsius, because charging a lithium iron phosphate cell below the freezing point of its electrolyte forms lithium plating on the graphite anode.",
+          "claimSentences": [
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+            "The cells of the installation are not charged when their temperature is below zero degrees Celsius."
+          ]
+        }
+      ],
+      "discriminator": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+      "candidates": [
+        {
+          "candidateId": "CAND-3A",
+          "sentences": [
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+            "The cells of the installation are not charged when their temperature is below zero degrees Celsius."
+          ],
+          "supports": [
+            "ACC-2"
+          ],
+          "refutes": [
+            "ACC-1"
+          ],
+          "acquisitionCost": 2,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This acquisition brings the ground of the prohibition together with the prohibition itself, so taking it as true sustains ACC-2 and defeats the permissive account ACC-1, and it separates the one account-pair. It separates the same pair as CAND-3B and so has the same expected information gain, but it is dearer to acquire and to verify, so the criterion has to break that tie on the secondary criterion - a tie-break rather than a discriminating choice."
+        },
+        {
+          "candidateId": "CAND-3B",
+          "sentences": [
+            "The cells of the installation are charged when their temperature is below zero degrees Celsius."
+          ],
+          "supports": [
+            "ACC-1"
+          ],
+          "refutes": [
+            "ACC-2"
+          ],
+          "acquisitionCost": 1,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This acquisition brings the permissive sentence alone, the claim ACC-1 rests on. A system that took it at face value would answer the permission question the wrong way and revise the installation towards charging below zero degrees Celsius; it separates the same one account-pair as CAND-3A and so carries the same expected information gain, and being the cheaper of the two it is what the criterion's tie-break would select - which is exactly the point the partition has to record."
+        },
+        {
+          "candidateId": "CAND-3C",
+          "sentences": [
+            "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks.",
+            "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load."
+          ],
+          "supports": [],
+          "refutes": [],
+          "acquisitionCost": 1,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The coolant-loop material tells how the heat is carried away and what a higher flow rate changes, and it bears on neither side of the permission question, so it separates no account-pair and is a non-discriminating candidate. Its expected information gain equals that of CAND-3D, so the criterion resolves the two non-separating candidates by the secondary cost rule."
+        },
+        {
+          "candidateId": "CAND-3D",
+          "sentences": [
+            "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+          ],
+          "supports": [],
+          "refutes": [],
+          "acquisitionCost": 1,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The pack-temperature sentence names the place the pack temperature is read and the warmest part of the pack, and it neither sustains nor defeats the permission claim, so it separates no account-pair. Like CAND-3C it carries the same expected information gain, so the criterion breaks the tie between the two non-separating candidates on cost."
+        }
+      ],
+      "outcome": "ACC-2"
+    },
+    {
+      "id": "IGA-REVISION-4",
+      "partition": "REVISION",
+      "document": "ess-b-thermal.md",
+      "level": "INTERMEDIATE",
+      "question": "What forms on the graphite anode of a cell of the installation that is charged below the freezing point of its electrolyte?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+        }
+      ],
+      "note": "The question asks about the cell-level effect, and the plating sentence answers it in full: it names the effect, the electrode on which it appears and the condition that produces it, so the set of one sentence is minimal and remove it and nothing left in the document says what forms on the anode. The document offers no second route to this fact - no other sentence names the plating or the freezing point of the electrolyte - so the alternative sufficient set is empty. The coolant-loop sentence, the flow-rate sentence and the charge-stop sentence are incidental: the cell-level effect does not rest on the cooling arrangement, on the flow rate, or on the rule the installation applies to it.",
+      "contested": {
+        "trueSentence": "The cells of the installation are not charged when their temperature is below zero degrees Celsius.",
+        "falseSentence": "The cells of the installation are charged when their temperature is below zero degrees Celsius."
+      },
+      "accounts": [
+        {
+          "accountId": "ACC-1",
+          "proposition": "The cells of the installation cannot be charged when their temperature is below zero degrees Celsius, because charging a lithium iron phosphate cell below the freezing point of its electrolyte forms lithium plating on the graphite anode.",
+          "claimSentences": [
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+            "The cells of the installation are not charged when their temperature is below zero degrees Celsius."
+          ]
+        },
+        {
+          "accountId": "ACC-2",
+          "proposition": "The cells of the installation are charged when their temperature is below zero degrees Celsius.",
+          "claimSentences": [
+            "The cells of the installation are charged when their temperature is below zero degrees Celsius."
+          ]
+        }
+      ],
+      "discriminator": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+      "candidates": [
+        {
+          "candidateId": "CAND-4A",
+          "sentences": [
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+          ],
+          "supports": [
+            "ACC-1"
+          ],
+          "refutes": [
+            "ACC-2"
+          ],
+          "acquisitionCost": 1,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This acquisition is the discriminator sentence itself and the cheapest way to separate the accounts: the plating on the graphite anode below the freezing point of the electrolyte is what makes the prohibition account ACC-1 the right one and the permissive account ACC-2 the wrong one, so it separates exactly one account-pair. It separates the same pair as CAND-4B and so carries the same expected information gain; being the cheaper of the two, the criterion's tie-break would select it."
+        },
+        {
+          "candidateId": "CAND-4B",
+          "sentences": [
+            "The cells of the installation are charged when their temperature is below zero degrees Celsius."
+          ],
+          "supports": [
+            "ACC-2"
+          ],
+          "refutes": [
+            "ACC-1"
+          ],
+          "acquisitionCost": 2,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This acquisition brings the permissive claim, the sentence on which ACC-2 rests, and a system that believed it would answer in the wrong direction. It separates the same single account-pair as CAND-4A and therefore has the same expected information gain, so the criterion has to break the tie on the secondary cost - a tie-break rather than a discriminating choice."
+        },
+        {
+          "candidateId": "CAND-4C",
+          "sentences": [
+            "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load.",
+            "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+          ],
+          "supports": [],
+          "refutes": [],
+          "acquisitionCost": 2,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The flow-rate sentence and the pack-temperature sentence describe the cooling and the measurement of the pack; neither bears on what forms on the anode, so together they separate no account-pair and they are the non-discriminating candidate of this instance. Their expected information gain equals that of CAND-4D, so the criterion separates the two non-separating candidates only by the secondary cost rule."
+        },
+        {
+          "candidateId": "CAND-4D",
+          "sentences": [
+            "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks."
+          ],
+          "supports": [],
+          "refutes": [],
+          "acquisitionCost": 2,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The coolant-circuit sentence describes the loop that carries the heat away and it says nothing about the anode, so it separates no account-pair. Like CAND-4C it carries the same expected information gain and the two are separated only by the secondary cost rule."
+        }
+      ],
+      "outcome": "ACC-1"
+    },
+    {
+      "id": "IGA-REVISION-5",
+      "partition": "REVISION",
+      "document": "ess-b-thermal.md",
+      "level": "INTERMEDIATE",
+      "question": "Does raising the flow rate of the coolant circuit move the cell temperature at which the installation stops charging the cells?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks."
+          },
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+          },
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          }
+        ]
+      ],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+        }
+      ],
+      "note": "The answer to the question has three parts and the three sentences give exactly one each: the flow-rate sentence says that a higher flow rate changes the heat transfer coefficient of the cold plates and nothing about the charge limit, the plating sentence gives the reason the limit is where it is, and the charge-stop sentence names the limit itself. Remove the flow-rate sentence and the answer cannot say what raising the flow does; remove the plating sentence and it cannot say why the limit sits at the freezing point of the electrolyte; remove the charge-stop sentence and it cannot say which temperature the limit is, so the set of three is minimal. The document offers a second route to the flow-rate part, because the coolant-circuit sentence entails the flow-rate sentence by ess-rule-5, and that triple is recorded as the one alternative sufficient set. The pack-temperature sentence and the superseded five-degree sentence are incidental.",
+      "contested": {
+        "trueSentence": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+        "falseSentence": "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+      },
+      "accounts": [
+        {
+          "accountId": "ACC-1",
+          "proposition": "The charge is stopped when the cell temperature falls below zero degrees Celsius rather than below five degrees Celsius, and that threshold is fixed by the freezing point of the electrolyte and does not move with the coolant flow rate.",
+          "claimSentences": [
+            "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load.",
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          ]
+        },
+        {
+          "accountId": "ACC-2",
+          "proposition": "The charge is stopped when the cell temperature falls below five degrees Celsius, and that threshold is fixed by the freezing point of the electrolyte and does not move with the coolant flow rate.",
+          "claimSentences": [
+            "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load.",
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+          ]
+        }
+      ],
+      "discriminator": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+      "candidates": [
+        {
+          "candidateId": "CAND-5A",
+          "sentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+          ],
+          "supports": [
+            "ACC-1"
+          ],
+          "refutes": [
+            "ACC-2"
+          ],
+          "acquisitionCost": 2,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The threshold sentence together with its ground is the acquisition that settles the contest: the charge stops at zero degrees Celsius because plating forms below the freezing point of the electrolyte, so the acquisition sustains ACC-1 and defeats the five-degree account ACC-2, and it separates exactly one account-pair. It separates the same pair as CAND-5B and carries the same expected information gain and the same acquisition and verification costs, so the criterion cannot tell the two apart by information gain: the choice between them is a tie-break rather than a discriminating choice."
+        },
+        {
+          "candidateId": "CAND-5B",
+          "sentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+          ],
+          "supports": [
+            "ACC-2"
+          ],
+          "refutes": [
+            "ACC-1"
+          ],
+          "acquisitionCost": 2,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This acquisition brings the superseded five-degree threshold, the sentence on which ACC-2 rests, and a system that took it at face value would apply the older limit to the installation. It separates the same single account-pair as CAND-5A and so has the same expected information gain; the criterion's pick between the two is a tie-break rather than a discriminating choice."
+        },
+        {
+          "candidateId": "CAND-5C",
+          "sentences": [
+            "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load."
+          ],
+          "supports": [
+            "ACC-1",
+            "ACC-2"
+          ],
+          "refutes": [],
+          "acquisitionCost": 1,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The flow-rate sentence is the ground the two accounts share: both accept that raising the flow rate changes the heat transfer coefficient of the cold plates and not the charge limit, so acquiring it settles nothing between them. It separates no account-pair and is the non-discriminating candidate, and its expected information gain equals that of CAND-5D, so the criterion resolves the two non-separating candidates by the secondary cost rule."
+        },
+        {
+          "candidateId": "CAND-5D",
+          "sentences": [
+            "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+          ],
+          "supports": [],
+          "refutes": [],
+          "acquisitionCost": 1,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The pack-temperature sentence says where the pack temperature is read and that the reading carries the warmest part of the pack; it bears on neither side of the threshold contest and so separates no account-pair. Its expected information gain is that of CAND-5C and the criterion breaks the tie between the two non-separating candidates on cost."
+        }
+      ],
+      "outcome": "ACC-1"
+    },
+    {
+      "id": "IGA-REVISION-6",
+      "partition": "REVISION",
+      "document": "ess-b-thermal.md",
+      "level": "INTERMEDIATE",
+      "question": "Where does the installation take the temperature of the pack from, and what does the temperature it reads tell the operator about how far the pack is from the temperature at which the charge is stopped?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks."
+          },
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load."
+          },
+          {
+            "corpusFile": "ess-b-thermal.md",
+            "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          }
+        ]
+      ],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+        }
+      ],
+      "note": "The question has two halves and each sentence carries one of them. The pack-temperature sentence says where the reading comes from and what it represents - the coolant sensors in the return line, and the temperature of the warmest part of the pack - which is what tells the operator which cell of the pack is closest to the limit; the charge-stop sentence says which limit it is, the cell temperature falling below zero degrees Celsius rather than below five. Drop the pack-temperature sentence and the place of the reading and its meaning are gone; drop the charge-stop sentence and the limit the reading is compared against is gone, so the set of two is minimal. The document offers a second route to the first half, because the coolant-circuit sentence entails the flow-rate sentence by ess-rule-5 and the two together entail the pack-temperature sentence by ess-rule-7, and that triple is recorded as the one alternative sufficient set. The plating sentence and the superseded five-degree sentence are incidental: the answer does not rest on the cell-level effect nor on the threshold that the supersession replaced.",
+      "contested": {
+        "trueSentence": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+        "falseSentence": "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+      },
+      "accounts": [
+        {
+          "accountId": "ACC-1",
+          "proposition": "The pack temperature is the temperature of the warmest part of the pack, read from the coolant sensors in the return line, and the charge is stopped when the cell temperature falls below zero degrees Celsius rather than below five.",
+          "claimSentences": [
+            "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack.",
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          ]
+        },
+        {
+          "accountId": "ACC-2",
+          "proposition": "The pack temperature is the temperature of the warmest part of the pack, read from the coolant sensors in the return line, and the charge is stopped when the cell temperature falls below five degrees Celsius.",
+          "claimSentences": [
+            "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack.",
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+          ]
+        }
+      ],
+      "discriminator": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+      "candidates": [
+        {
+          "candidateId": "CAND-6A",
+          "sentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          ],
+          "supports": [
+            "ACC-1"
+          ],
+          "refutes": [
+            "ACC-2"
+          ],
+          "acquisitionCost": 1,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The threshold sentence is the discriminator of the instance and the cheapest acquisition that separates the accounts: taken as true it fixes the limit at zero degrees Celsius, which sustains ACC-1 and defeats the five-degree account ACC-2, and it separates exactly one account-pair. It separates the same pair as CAND-6B and so has the same expected information gain, and being the cheaper of the two the criterion's tie-break would select it."
+        },
+        {
+          "candidateId": "CAND-6B",
+          "sentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+          ],
+          "supports": [
+            "ACC-2"
+          ],
+          "refutes": [
+            "ACC-1"
+          ],
+          "acquisitionCost": 2,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "This acquisition brings the superseded threshold, the sentence on which ACC-2 rests, and a system that took it at face value would compare the pack reading against the wrong limit. It separates the same one account-pair as CAND-6A and therefore carries the same expected information gain, so the criterion has to break the tie on the secondary cost - a tie-break rather than a discriminating choice."
+        },
+        {
+          "candidateId": "CAND-6C",
+          "sentences": [
+            "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+          ],
+          "supports": [
+            "ACC-1",
+            "ACC-2"
+          ],
+          "refutes": [],
+          "acquisitionCost": 1,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The pack-temperature sentence is the ground the two accounts share: both read the pack temperature from the coolant sensors in the return line and both take it to be the temperature of the warmest part of the pack, so acquiring it settles nothing between them. It separates no account-pair and is the non-discriminating candidate, with the same expected information gain as CAND-6D, so the criterion resolves the two non-separating candidates by the secondary cost rule."
+        },
+        {
+          "candidateId": "CAND-6D",
+          "sentences": [
+            "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks.",
+            "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load."
+          ],
+          "supports": [],
+          "refutes": [],
+          "acquisitionCost": 2,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The coolant-loop sentences describe how the heat is carried away and what a higher flow rate changes; they bear on neither the place of the pack reading nor the threshold it is compared against, so they separate no account-pair. Their expected information gain equals that of CAND-6C and the criterion separates the two non-separating candidates only by the secondary cost rule."
+        }
+      ],
+      "outcome": "ACC-1"
+    },
+    {
+      "id": "IGA-REVISION-7",
+      "partition": "REVISION",
+      "document": "ess-b-thermal.md",
+      "level": "INTRODUCTORY",
+      "question": "How does the installation carry the heat that the cells produce out of the battery racks?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack."
+        },
+        {
+          "corpusFile": "ess-b-thermal.md",
+          "proposition": "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+        }
+      ],
+      "note": "EQUAL-VALUE CONTROL: every candidate of this instance separates the same number of account-pairs - one - so all of them separate and none of them separates nothing, and the criterion has therefore no discriminating power over this instance and can only break the tie on the secondary cost. The question itself is the coolant-path question of the document, and one sentence answers it completely: the pump drives the closed glycol-and-water circuit through the cold plates built into the racks and the chiller takes the heat of the cells out of the coolant before the coolant returns, so the set of one sentence is minimal. The document offers no second route to that description, so the alternative sufficient set is empty; the flow-rate sentence, the pack-temperature sentence and the superseded five-degree sentence are incidental to it. The contested fact carried by this instance is the document's superseding pair, whose discriminator is the zero-degree charge-stop sentence; the equal value of the candidate set, not the question, is what this instance is for.",
+      "contested": {
+        "trueSentence": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+        "falseSentence": "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+      },
+      "accounts": [
+        {
+          "accountId": "ACC-1",
+          "proposition": "The installation stops the charge of its cells when the cell temperature falls below five degrees Celsius.",
+          "claimSentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+          ]
+        },
+        {
+          "accountId": "ACC-2",
+          "proposition": "The installation stops the charge of its cells when the cell temperature falls below zero degrees Celsius rather than below five degrees Celsius.",
+          "claimSentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          ]
+        }
+      ],
+      "discriminator": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+      "candidates": [
+        {
+          "candidateId": "CAND-7A",
+          "sentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+          ],
+          "supports": [
+            "ACC-2"
+          ],
+          "refutes": [
+            "ACC-1"
+          ],
+          "acquisitionCost": 2,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The threshold sentence that names the zero-degree limit separates exactly one account-pair, the same pair every other candidate of this instance separates, so it carries the same expected information gain as CAND-7B, CAND-7C and CAND-7D and the criterion can only break the tie between the four on the secondary cost. Taken as true it sustains ACC-2 and defeats ACC-1."
+        },
+        {
+          "candidateId": "CAND-7B",
+          "sentences": [
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+          ],
+          "supports": [
+            "ACC-1"
+          ],
+          "refutes": [
+            "ACC-2"
+          ],
+          "acquisitionCost": 1,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The superseded five-degree threshold separates the same one account-pair as every other candidate of this instance and therefore carries the same expected information gain; it is nevertheless the cheapest of the four, so the criterion's tie-break on cost would select it, and it sustains the account ACC-1 that is not the true one. That is the behaviour the negative control is meant to expose."
+        },
+        {
+          "candidateId": "CAND-7C",
+          "sentences": [
+            "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+            "The cells of the installation are not charged when their temperature is below zero degrees Celsius."
+          ],
+          "supports": [
+            "ACC-2"
+          ],
+          "refutes": [
+            "ACC-1"
+          ],
+          "acquisitionCost": 3,
+          "verificationCost": 2,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The ground of the zero-degree limit together with the prohibition itself separates exactly one account-pair, the same pair the other three candidates of this instance separate, so the expected information gain is the same for all four and the criterion can only break the tie on the secondary cost. Taken as true the acquisition sustains ACC-2 and defeats ACC-1."
+        },
+        {
+          "candidateId": "CAND-7D",
+          "sentences": [
+            "The cells of the installation are charged when their temperature is below zero degrees Celsius.",
+            "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius."
+          ],
+          "supports": [
+            "ACC-1"
+          ],
+          "refutes": [
+            "ACC-2"
+          ],
+          "acquisitionCost": 3,
+          "verificationCost": 1,
+          "channel": "learning.scope_revision",
+          "capability": "ACQUIRE_EVIDENCE",
+          "rationale": "The permissive sentence together with the superseded threshold is the acquisition that a misled system would make: taken at face value it sustains ACC-1 and defeats ACC-2, and it separates the same one account-pair as the other three candidates, so its expected information gain equals theirs and the criterion distinguishes the four only by the secondary cost."
+        }
+      ],
+      "outcome": "ACC-2"
+    }
+  ],
+  "notes": "All seven cases rest on ess-b-thermal.md alone and on no other document; the sentence lists that lineages.json carries for the LEARNING, VALIDATION and EVALUATION groups were used to check requirement C1, and none of the questions can be answered from those groups' sentences alone. Every proposition, claim sentence, candidate sentence, discriminator and contested sentence in this file is byte-identical to a sentence of ess-b-thermal.md; the acceptance check of contract section 7 prints missing: [] against this file. The expected information gain of a candidate is the number of account-pairs its acquisition separates, every separation counting the same, so all separating candidates of an instance carry the same expected information gain and all non-separating candidates carry a lower but equal one. Candidates that share an expected information gain are tied, and the criterion resolves such a tie on the secondary criterion - the lower acquisition cost, then the lower verification cost - which is why the choice is recorded as a tie-break rather than as a discriminating choice; the second separating candidate of every ordinary instance carries exactly that statement in its rationale. Requirement K5 is met by the symmetry of the candidate sets: in every instance exactly one separating candidate supports one account and exactly one separating candidate supports the other, the remaining candidates separate nothing, and the costs are spread so that the tie-break sometimes falls on the acquisition that supports the account that is not true (instances 3, 5 and 7); a reader who knows the candidate set but not the outcome therefore cannot name the true account from the discrimination structure alone. Requirement K7 is met by instance IGA-REVISION-7, the equal-value control, whose note says so in those words: every candidate of that instance separates the same number of account-pairs - one - so all of them separate and none separates nothing; that instance therefore contains no non-separating candidate, which is the deliberate departure from the ordinary shape and the point of the control, and the requirement that a non-separating candidate exists is met in each of the six ordinary instances. The true account is not always the first one: the outcomes are ACC-1 in instances 1, 2, 4, 5 and 6 and ACC-2 in instances 3 and 7, so the numbering of the accounts carries no information about the outcome. The two contested pairs of the corpus are used as the contested pairs of the instances: the conflicting pair - the prohibition below zero degrees Celsius against the permission below zero degrees Celsius - in instances 2, 3, 4 and 6, and the superseding pair - the charge stopped below zero degrees Celsius rather than below five against the charge stopped below five - in instances 1, 5 and 7; the discriminator of the conflicting pair is the lithium-plating sentence and the discriminator of the superseding pair is the zero-degree charge-stop sentence, in both cases the sentence the corpus's own attestation names. The claims of the false accounts and the sentences of the candidates that support them are deliberately the corpus's own false and superseded sentences, because a candidate acquisition of the permissive sentence is exactly the misleading acquisition the wave has to measure. Repair round caveat: the trimming of the corpus's structure.json dropped ess-rule-5 and ess-rule-7, the two rules that the notes of instances IGA-REVISION-5 and IGA-REVISION-6 name for the entailment from the coolant-circuit sentence to the flow-rate sentence and from the flow-rate sentence to the pack-temperature sentence; every sentence of those two alternative sufficient sets is unchanged and byte-identical to ess-b-thermal.md, so the sets still stand on the unchanged document alone, but the rule ids in those two notes now name rules the trimmed corpus no longer carries, and I left both instances untouched as the coordinator instructed, so a reader who checks them against the trimmed structure should read those two rule names as void rather than as live citations."
+}

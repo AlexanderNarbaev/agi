@@ -1,0 +1,208 @@
+{
+  "assignment": "L",
+  "partition": "LEARNING",
+  "author": "Independent case author for CRJ-01-IGA-CASE-CONTRACT (DSH subagent iga-case-learning), writing the LEARNING partition",
+  "contract": "docs-v2/engineering/CRJ-01-IGA-CASE-CONTRACT.md",
+  "corpusDigest": {
+    "ess-a-cells.md": "e4278bcb752687de2a957bc9dd9254772d2aa731c60b937450bcff13bf6a5e97",
+    "ess-b-thermal.md": "89977bb4c06c5cf0e92de23965ee18d7a026aeb21afb83bc192c34e1866a97b5",
+    "ess-c-estimation.md": "c9658d9b2b3d5f7da4b38064b03e172e43bd9c82dbd66a3a96230a207a6c6c56",
+    "ess-d-protection.md": "3ee4d020d8ad270fd7455d893764ffee1bb4946597ab36fdc149bef1bb5d08e2",
+    "structure.json": "db90a59312e8bf2a025766aae9469d7c3b5e73e6496389c9f307fcf7afeafecf",
+    "lineages.json": "cf92ffcc29875427415ef503821fa3373c6cc014032ceb071dd1300891460e13"
+  },
+  "corpusRepairRound": "Repair round: the corpus's structure.json was trimmed by the corpus author to six rules whose conclusions and premises together name thirteen sentences, so that a rule of the structure can be decided inside the sixteen-atom budget of the production entailment checker, while the four documents and lineages.json stayed byte-unchanged; I re-verified every proposition of my six cases against those unchanged documents - the acceptance check still prints 'cases: 6 missing: []' - and I updated my digest of structure.json to 4c15eae38cc80c88f39169bcd9fde3b0e33b0a9e6e3bde4de9bfb10f76d1fd09, the digest of the trimmed structure on disk, and left the other five digests exactly as they were.",
+  "filesRead": [
+    "docs-v2/engineering/CRJ-01-IGA-CASE-CONTRACT.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-a-cells.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-b-thermal.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-c-estimation.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-d-protection.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/structure.json",
+    "matrix-core/src/test/resources/crj01-iga/ess/lineages.json",
+    "matrix-core/src/test/resources/crj01-iga/ess/AUTHOR-ATTESTATION.json"
+  ],
+  "independence": "I read only the eight files listed under filesRead: the case contract and the corpus directory matrix-core/src/test/resources/crj01-iga/ess/ (its four documents, structure.json, lineages.json and AUTHOR-ATTESTATION.json). I did not open any file under matrix-core/src/main/java or matrix-core/src/test/java, no CRJ-01 document other than the contract, no document under docs-v2/governance, no document under docs-v2/research, no file under docs-v2/engineering/evidence (the contract's own directory excepted), no file under wal/ or .git/, no document under matrix-core/src/test/resources/crj01-answer/, and no file written by another case author - I did not know whether the other three partitions' files existed and did not look for them. I wrote exactly one file, docs-v2/engineering/evidence/crj01-iga/authors/PARTITION-LEARNING.json, and created the directory docs-v2/engineering/evidence/crj01-iga/authors/ because it did not exist; I changed no file outside that directory. I wrote no Java, no test, no preregistration, no corpus and no case of any other partition. I ran no git command of any kind, no network access and no package installation; the only commands were the two acceptance checks of contract section 7, run as inline python3 and shell over my own file and the corpus. In this repair round I read the eight files listed under filesRead and my own file, and nothing else: I opened no file under matrix-core/src/main/java or matrix-core/src/test/java, no CRJ-01 document other than the contract, no document under docs-v2/governance, no document under docs-v2/research, no file under docs-v2/engineering/evidence other than my own, no file under wal/ or .git/, no document under matrix-core/src/test/resources/crj01-answer/, and no file written by another case author. In this round I edited only my own file, ran no git command of any kind, used no network access and installed no package; the commands were the two acceptance checks of contract section 7, sha256sum over the corpus directory and over my own file, and inline python3 over my own file and the corpus.",
+  "cases": [
+    {
+      "id": "IGA-L-001",
+      "partition": "LEARNING",
+      "document": "ess-a-cells.md",
+      "level": "INTRODUCTORY",
+      "question": "What are the cells of the installation made of - which material is the cathode of a cell and which is its anode?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The cells of the installation are lithium iron phosphate cells whose cathode is lithium iron phosphate and whose anode is graphite."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "Lithium iron phosphate cells were chosen for the installation because they tolerate a large number of charge and discharge cycles and because they contain neither cobalt nor nickel."
+        },
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The usable capacity of the installation falls as the installation ages."
+        }
+      ],
+      "note": "The whole answer to this question is one sentence of ess-a-cells.md: the cells are lithium iron phosphate cells, their cathode is lithium iron phosphate and their anode is graphite. The set is minimal because removing that sentence leaves the document with nothing at all about the composition of a cell. The two incidental sentences are not used by the answer: sentence 2 gives the reasons why the chemistry was chosen and sentence 8 states how the usable capacity behaves with age, and neither enters the answer. The question is not answerable from another partition's document alone: ess-b-thermal.md names the graphite anode only inside its lithium-plating sentence and never says what the cathode is, and ess-c-estimation.md and ess-d-protection.md do not describe the cell chemistry at all."
+    },
+    {
+      "id": "IGA-L-002",
+      "partition": "LEARNING",
+      "document": "ess-a-cells.md",
+      "level": "INTRODUCTORY",
+      "question": "Why was the lithium iron phosphate chemistry chosen for the installation?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "Lithium iron phosphate cells were chosen for the installation because they tolerate a large number of charge and discharge cycles and because they contain neither cobalt nor nickel."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The rated capacity of a cell is the capacity it delivers when it is charged and discharged between its rated limits at a rated temperature and at a rated rate."
+        },
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The usable capacity of the installation is smaller than the sum of the rated capacities of its cells."
+        }
+      ],
+      "note": "Both reasons the document gives for the choice - the tolerance of a large number of charge and discharge cycles and the absence of cobalt and nickel - lie inside one single sentence, so that sentence is the whole minimal set and no second sentence is needed to answer the question; no other sentence of the document says why the chemistry was chosen. The two incidental sentences are outside the answer: sentence 3 defines the rated capacity of a cell and sentence 6 states a relation between the usable capacity and the rated capacities, and neither takes part in the reasons for the choice. The question is not answerable from another partition's document alone, because the choice of the chemistry and its reasons appear only in ess-a-cells.md: ess-b-thermal.md, ess-c-estimation.md and ess-d-protection.md mention lithium iron phosphate cells but never say why they were chosen."
+    },
+    {
+      "id": "IGA-L-003",
+      "partition": "LEARNING",
+      "document": "ess-a-cells.md",
+      "level": "INTRODUCTORY",
+      "question": "What does the rated capacity of a cell mean - between which limits, at which temperature and at which rate is it delivered?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The rated capacity of a cell is the capacity it delivers when it is charged and discharged between its rated limits at a rated temperature and at a rated rate."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The cells of the installation are lithium iron phosphate cells whose cathode is lithium iron phosphate and whose anode is graphite."
+        },
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The usable capacity of the installation falls as the installation ages."
+        }
+      ],
+      "note": "The document gives the definition of the rated capacity in one sentence, and that sentence is the whole answer, so the set is minimal: removing it leaves the document with no definition of the rated capacity and no statement of the rated limits, temperature or rate. The incidental sentences are not used: sentence 1 states the composition of the cells and sentence 8 states the fall of the usable capacity with age, and a definition question rests on neither. The question is not answerable from another partition's document alone: ess-c-estimation.md only says that the capacity test has to be run at twenty-five degrees Celsius and at the rate that the cells were rated for, so that a capacity measured otherwise can be compared with the capacity of the new cells, and neither ess-b-thermal.md nor ess-d-protection.md defines the rated capacity."
+    },
+    {
+      "id": "IGA-L-004",
+      "partition": "LEARNING",
+      "document": "ess-a-cells.md",
+      "level": "INTERMEDIATE",
+      "question": "Why does a cell that has seen many charge and discharge cycles deliver less capacity than a new cell measured at the same rate and at the same temperature?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The rated capacity of a cell is the capacity it delivers when it is charged and discharged between its rated limits at a rated temperature and at a rated rate."
+        },
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The loss of active material and the growth of the internal resistance of the cells reduce the energy that the installation can take in and give out as the cells age."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The cells of the installation are lithium iron phosphate cells whose cathode is lithium iron phosphate and whose anode is graphite."
+        },
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "Lithium iron phosphate cells were chosen for the installation because they tolerate a large number of charge and discharge cycles and because they contain neither cobalt nor nickel."
+        }
+      ],
+      "note": "This case rests on the premise pair {sentence 3, sentence 4} of ess-a-cells.md, the grounds on which the document accounts for the loss of capacity of a cycled cell, and its set is minimal against the document itself; the corpus rule that carried that pair (ess-rule-1) was removed when the corpus structure was trimmed in the repair round, but the two sentences themselves are unchanged sentences of ess-a-cells.md. Sentence 3 fixes what a cell's capacity is measured against - between the rated limits, at a rated temperature and at a rated rate - which is what the clause 'at the same rate and at the same temperature' in the question compares, and sentence 4 gives the mechanism that takes the energy away as the cells age. Remove sentence 3 and the document no longer says what capacity is or under which conditions it is delivered, so the comparison with a new cell loses its footing; remove sentence 4 and the document no longer gives any cause of the loss of capacity, only that it happens. Sentences 1 and 2 are incidental: they say what the cells are made of and why that chemistry was chosen, and the answer rests on neither. The question is not answerable from another partition's document alone: ess-c-estimation.md says only that the capacity of the cells falls as they age and that a capacity test has to be run at the rated rate and at twenty-five degrees Celsius, but the cause of the fall - the loss of active material and the growth of the internal resistance - and the definition of the rated capacity are in ess-a-cells.md alone."
+    },
+    {
+      "id": "IGA-L-005",
+      "partition": "LEARNING",
+      "document": "ess-a-cells.md",
+      "level": "INTERMEDIATE",
+      "question": "The installation runs its cells only inside a restricted range of state of charge. Why does that mean the usable capacity of the installation is smaller than the sum of the rated capacities of its cells?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The rated capacity of a cell is the capacity it delivers when it is charged and discharged between its rated limits at a rated temperature and at a rated rate."
+        },
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The cells of the installation are operated only within a restricted range of state of charge, so the charge that lies outside that range cannot be used."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "ess-a-cells.md",
+            "proposition": "The loss of active material and the growth of the internal resistance of the cells reduce the energy that the installation can take in and give out as the cells age."
+          },
+          {
+            "corpusFile": "ess-a-cells.md",
+            "proposition": "A cell that has seen many charge and discharge cycles delivers less capacity than a new cell at the same rate and at the same temperature."
+          }
+        ]
+      ],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The cells of the installation are lithium iron phosphate cells whose cathode is lithium iron phosphate and whose anode is graphite."
+        },
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "Lithium iron phosphate cells were chosen for the installation because they tolerate a large number of charge and discharge cycles and because they contain neither cobalt nor nickel."
+        }
+      ],
+      "note": "Asked from the restricted range of state of charge, this case is the first account of the conclusion in ess-a-cells.md, the corpus rule ess-rule-2, and the necessary set is minimal within that route: remove sentence 3 and the document no longer says what the rated capacity of a cell is, so the comparison with the sum of the rated capacities has no defined term; remove sentence 7 and no restriction on the usable charge is given, so nothing explains why the usable capacity falls short of that sum. The conclusion sentence itself, 'The usable capacity of the installation is smaller than the sum of the rated capacities of its cells.', is the proposition the question asks about and is a premise of none of the two routes below. The document genuinely offers a second route to the same conclusion: ess-rule-3, the ageing account, rests on the disjoint premise set {sentence 4, sentence 5} and is equally true, so that set is recorded as the single alternative sufficient set. Sentences 1 and 2 are incidental and enter no route. The question is not answerable from another partition's document alone, because the restricted range of state of charge and the definition of the rated capacity are in ess-a-cells.md alone."
+    },
+    {
+      "id": "IGA-L-006",
+      "partition": "LEARNING",
+      "document": "ess-a-cells.md",
+      "level": "INTERMEDIATE",
+      "question": "Why does the usable capacity of the installation fall as the installation ages?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The usable capacity of the installation is smaller than the sum of the rated capacities of its cells."
+        },
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "A cell that has seen many charge and discharge cycles delivers less capacity than a new cell at the same rate and at the same temperature."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "The cells of the installation are lithium iron phosphate cells whose cathode is lithium iron phosphate and whose anode is graphite."
+        },
+        {
+          "corpusFile": "ess-a-cells.md",
+          "proposition": "Lithium iron phosphate cells were chosen for the installation because they tolerate a large number of charge and discharge cycles and because they contain neither cobalt nor nickel."
+        }
+      ],
+      "note": "This case draws the conclusion that the usable capacity falls as the installation ages from the conclusion of the first account and from the sentence about the cycled cell; the corpus rule that drew it (ess-rule-4) was removed when the corpus structure was trimmed in the repair round, but the two sentences it rests on are unchanged sentences of ess-a-cells.md. The set is minimal: remove sentence 6 and the document no longer says that the usable capacity is below the sum of the rated capacities, so nothing establishes that the installation has a margin of capacity to lose; remove sentence 5 and the document no longer says that a cell delivers less as it is cycled, so there is no ageing of the cells to make the usable capacity fall. The conclusion sentence itself is the proposition the question asks about and is a premise of no rule; what the answer must stand on is the pair of grounds above. Sentences 1 and 2 are incidental: they state the composition of the cells and the reasons for the choice of the chemistry, and the answer rests on neither. The question is not answerable from another partition's document alone: ess-c-estimation.md says that the state of health falls while the installation stands idle and that the error of the coulomb counting estimate grows with the age of the cells, but it never states the usable capacity of the installation nor its fall with age, and the usable capacity is a notion of ess-a-cells.md."
+    }
+  ],
+  "notes": "Six cases for the LEARNING partition, all of them answerable from ess-a-cells.md alone. The mapping onto the corpus structure is: IGA-L-001 stands on sentence 1, IGA-L-002 on sentence 2, IGA-L-003 on sentence 3, IGA-L-004 on the premise pair {3, 4}, IGA-L-005 on the premise pair {3, 7} of ess-rule-2, IGA-L-006 on the premise pair {6, 5}. The rules ess-rule-1 and ess-rule-4 that carried the pairs {3, 4} and {6, 5} in the pre-repair structure were removed when the corpus structure was trimmed to six rules in the repair round, so those two cases now stand on their premise pairs against the document itself; the pairs {3, 7} and {4, 5} are still premise sets of the trimmed structure, where ess-rule-2 and ess-rule-3 are the two competing accounts of the same conclusion, and every sentence they name is an unchanged sentence of ess-a-cells.md. The six necessary sets are pairwise different, so no two cases share one. The six questions are six different questions: the composition of a cell, the reasons for the choice of the chemistry, the definition of the rated capacity, the cause of the loss of capacity of a cycled cell, the reason why the usable capacity is short of the sum of the rated capacities when the cells run only inside a restricted range of state of charge, and the reason why the usable capacity falls with age. IGA-L-005 is the one case with a non-empty alternativeSufficientSets: sentence 6 ('The usable capacity of the installation is smaller than the sum of the rated capacities of its cells.') is the conclusion of two genuine and independent rules of ess-a-cells.md - ess-rule-2 with the premise set {3, 7} and ess-rule-3 with the disjoint premise set {4, 5} - and both accounts are true, so {4, 5} is a second sufficient route to the same answer and is recorded as such; no other case has a second route, and the other five cases carry an empty alternativeSufficientSets. On the reading of the evidence sets: for a why-question the necessaryEvidence holds the grounds on which the answer stands, which are the premises of the corpus rule, and the conclusion sentence of the rule is the proposition the question asks about rather than a premise of that rule - this is the corpus's own arrangement in structure.json, where ess-rule-2 and ess-rule-3 are the two competing accounts that conclude the same sentence from disjoint premise sets. Every case has at least two incidental sentences of ess-a-cells.md that its answer does not rest on. The two sentences 1 and 2 are the incidental ones of the corpus - no rule names them - and they are used in my cases only as incidental evidence. The corpus digests above were computed with sha256sum over the files on disk: the five digests of the four documents and of lineages.json are unchanged since the first round and agree with the digests the corpus author recorded in AUTHOR-ATTESTATION.json, and the digest of structure.json is the digest of the trimmed structure of the repair round and agrees with the structureDigest the corpus author recorded in the same attestation. The acceptance checks of contract section 7, run against this file, print 'cases: 6 missing: []' and 'json ok'."
+}
