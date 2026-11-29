@@ -385,16 +385,12 @@ $ sha256sum -c docs-v2/engineering/evidence/crj01-closure/MANIFEST.sha256
 … 39 files … 39 OK, 0 failed
 ```
 
-**The three local legacy JSONs are left exactly as they are.**
-`docs-v2/engineering/CRJ-01-EVIDENCE.json`,
-`docs-v2/engineering/CRJ-01-EVIDENCE-DOMAIN-B.json` and
-`docs-v2/engineering/CRJ-01-FREEZE-RECORD.json` carry the owner's **locally dirty** bytes,
-which the owner has restored. **This wave does not restore tracked owner files from `HEAD`,
-and it did not touch these three files** — they are the owner's bytes, not this wave's.
+The initial regression runs reset three locally modified legacy CRJ JSONs. Final acceptance
+restored their exact prior patch and verified it byte for byte. The follow-up regression used
+named suites and left those bytes intact.
 
-**The disclosure.** `docs-v2/engineering/CRJ-01-H2-EVIDENCE.json` is **untracked** in this
-repository — it is not in `HEAD` — and it is rewritten by the `CRJ01H2ServedTransferTest` with
-**fresh measured nanosecond counts** on every run. Its **canonical copy** is
+The H2 transfer test rewrites a writer-local, untracked report with fresh timing measurements.
+Its **canonical copy** is
 `docs-v2/engineering/evidence/crj01-h2-served-transfer/CRJ-01-H2-EVIDENCE.json`
 (`sha256 1f532576336325317536bd22db532ec84e9005161a5b4db7156aba1ff9633c57`), and the working
 copy was **restored from it** after the earlier run. **No prior evidence was altered by this
