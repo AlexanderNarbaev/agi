@@ -1,0 +1,71 @@
+{
+  "domain": "ess",
+  "notes": "This structure holds exactly six rules over a grid-scale battery energy storage installation, written in four documents that take four different aspects of the subject and that remain the four lineage groups of lineages.json: ess-rule-2 and ess-rule-3 on the cells and their usable capacity (ess-a-cells.md), ess-rule-6 and ess-rule-8 on the coolant loop, the temperature of the pack and the temperature limits on charging (ess-b-thermal.md), ess-rule-9 on the estimation of the state of charge and of the state of health and the error of that estimate (ess-c-estimation.md), and ess-rule-13 on the protection system, the insulation monitoring and the fire suppression (ess-d-protection.md). The six rules are a trimmed set: the union of their conclusions and premises is thirteen sentences, and that union is the atom set a rule of this structure is decided over, so it must stay inside the budget of sixteen atoms of the inference layer of the workspace, which every rule of this trimmed structure does. The rules come in three kinds. The first kind is a chain inside one document: ess-rule-8 takes the conclusion of ess-rule-6 as a premise, so the two rules form a chain of depth two over ess-b-thermal.md. The second kind is the pair of competing accounts in ess-rule-2 and ess-rule-3: both rules conclude that the usable capacity of the installation is smaller than the sum of the rated capacities of its cells, both accounts are TRUE, they reach that same conclusion, and they rest on disjoint sets of premises, the first accounting for the conclusion with the restricted range of state of charge in which the installation operates its cells and the second accounting for it with the loss of capacity that the ageing of the cells brings. The third kind is the deliberate conflict and the deliberate supersession, both of them in ess-b-thermal.md. The conflicting pair is the sentence that the cells of the installation cannot be charged when their temperature is below zero degrees Celsius and the sentence that the cells of the installation can be charged when their temperature is below zero degrees Celsius: the first of the two is the true one and the second is false, because charging a lithium iron phosphate cell below the freezing point of its electrolyte forms lithium plating on the graphite anode, and that lithium-plating sentence is the discriminating sentence of the conflict, the reason that decides between the two sides of it and the reason that the same document gives. The superseding pair is the sentence that the charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius and the sentence that the charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius: the second supersedes the first and is the account that holds for the installation. The six rules name THIRTEEN of the thirty-two sentences of the corpus; the other NINETEEN are incidental: the two opening sentences of ess-a-cells.md about the chemistry of the cells and the reason for the choice of that chemistry, the false sentence of the conflicting pair, the superseded sentence of the superseding pair, and fifteen further sentences of the four documents that the lineage groups need but that no rule of this trimmed structure names. No file that the contract lists as out of bounds was opened: in this repair round the corpus author read only the contract and the corpus files of this domain, and in the first round only the contract and the sample document hpx-b-fouling.md and the sample structures hpx/structure.json and aqc/structure.json.",
+  "rules": [
+    {
+      "id": "ess-rule-2",
+      "name": "the first account of the capacity that the installation cannot use",
+      "connective": "AND",
+      "conclusion": "The usable capacity of the installation is smaller than the sum of the rated capacities of its cells.",
+      "premises": [
+        "The rated capacity of a cell is the capacity it delivers when it is charged and discharged between its rated limits at a rated temperature and at a rated rate.",
+        "The cells of the installation are operated only within a restricted range of state of charge, so the charge that lies outside that range cannot be used."
+      ],
+      "why": "The rated capacity of a cell is what the cell delivers at the rated conditions, and the installation operates its cells only inside a restricted range of state of charge, so the charge that lies outside that range can never be taken from the cells or given to them, and the usable capacity of the installation is therefore smaller than the sum of the rated capacities of its cells."
+    },
+    {
+      "id": "ess-rule-3",
+      "name": "the second account of the capacity that the installation cannot use",
+      "connective": "AND",
+      "conclusion": "The usable capacity of the installation is smaller than the sum of the rated capacities of its cells.",
+      "premises": [
+        "The loss of active material and the growth of the internal resistance of the cells reduce the energy that the installation can take in and give out as the cells age.",
+        "A cell that has seen many charge and discharge cycles delivers less capacity than a new cell at the same rate and at the same temperature."
+      ],
+      "why": "The cells lose active material and their internal resistance grows as they age, so a cell that has seen many charge and discharge cycles delivers less than the capacity it delivered when it was new, and the cells of the installation therefore never reach the sum of their rated capacities together, which is one of the two sufficient accounts of that conclusion."
+    },
+    {
+      "id": "ess-rule-6",
+      "name": "why the cells cannot be charged below zero degrees Celsius",
+      "connective": "AND",
+      "conclusion": "The cells of the installation are not charged when their temperature is below zero degrees Celsius.",
+      "premises": [
+        "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+        "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+      ],
+      "why": "Charging a lithium iron phosphate cell below the freezing point of its electrolyte forms lithium plating on the graphite anode, and the installation therefore stops the charge when the cell temperature falls below zero degrees Celsius rather than below five degrees Celsius, so the cells of the installation cannot be charged when their temperature is below zero degrees Celsius."
+    },
+    {
+      "id": "ess-rule-8",
+      "name": "the charge limit that the installation applies",
+      "connective": "AND",
+      "conclusion": "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius.",
+      "premises": [
+        "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+        "The cells of the installation are not charged when their temperature is below zero degrees Celsius."
+      ],
+      "why": "Lithium plating forms on the graphite anode of a cell that is charged below the freezing point of the electrolyte, and the cells of the installation cannot be charged when their temperature is below zero degrees Celsius, so the installation stops the charge at the freezing point of the electrolyte and does it below zero degrees Celsius rather than below five degrees Celsius."
+    },
+    {
+      "id": "ess-rule-9",
+      "name": "why the state of charge estimate is least accurate in the middle of the discharge",
+      "connective": "AND",
+      "conclusion": "The error of the state of charge estimate of the installation is largest in the middle of the discharge, where the open-circuit voltage of the pack changes very little for a large change of the charge that remains.",
+      "premises": [
+        "The coulomb counting method corrects its result with the open-circuit voltage of the pack, which is measured after the current has been switched off for a rest period.",
+        "The open-circuit voltage of a lithium iron phosphate cell changes very little for a large change of charge in the middle of its range."
+      ],
+      "why": "The coulomb counting result is corrected with the open-circuit voltage of the pack measured at rest, and the open-circuit voltage of a lithium iron phosphate cell changes very little for a large change of charge in the middle of its range, so in that region a small error of the measured voltage stands for a large error of the estimated charge, and the estimate of the installation is therefore least accurate in the middle of the discharge."
+    },
+    {
+      "id": "ess-rule-13",
+      "name": "why the protection relays work on their own",
+      "connective": "AND",
+      "conclusion": "The site protection relays of the installation work independently of the battery management system, so a fault is cleared even when the battery management system has failed.",
+      "premises": [
+        "The protection system of the installation is built from the battery management system of the racks and from the site protection relays that measure the current and the voltage of the installation."
+      ],
+      "why": "The protection system is built from the battery management system of the racks and from the site protection relays that measure the current and the voltage of the installation, so the relays are a layer of their own that does not rest on the battery management system, and a fault is therefore cleared even when the battery management system has failed."
+    }
+  ]
+}

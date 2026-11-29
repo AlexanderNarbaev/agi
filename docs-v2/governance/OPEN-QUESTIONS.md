@@ -588,3 +588,90 @@ answering contract, or in the refiner.
 
 **Evidence.** `docs-v2/engineering/W50-EVALUATION.md` (cases U-01, U-03, U-04,
 U-06 and the R-01 source record). **Status:** OPEN — not answered by the wave.
+
+### Q-AD-II-01 — the criterion separates but does not orient, and the forecast is over-confident
+
+**Question.** The expected information gain of a candidate is the entropy of its outcome
+distribution under the prior over the accounts. When the two competing accounts carry the
+**same** prior — which is exactly the corpus's case — a candidate that **supports** one
+account and a candidate that **refutes** it carry the **same** gain, and the criterion falls
+through to its declared tie-break. On the measured instances the information-guided arm chose
+the **false** side in five cases out of five and the offer refused every one of them as
+`REFUSED_CONFLICTING`. Separately, the forecast committed before the outcome was fulfilled
+**4 times out of 13** when it said 1.0, and **never** when it said 0.5.
+
+Is the missing term a **direction** — something that tells the criterion which side of the
+contest the evidence is on, so that the gain can prefer the confirming evidence over the
+overturning one — or is the prior itself the wrong input and the criterion needs a different
+notion of "separating" altogether? And is the forecast's threshold (a forecast of at least one
+half predicts a fulfilment) a defect to be corrected inside the criterion, or a consequence of
+the criterion reading only the prior?
+
+**Why it is an owner question.** The answer decides what the criterion **is**: a coverage rule
+with a separation preference, or a directional rule with a cost preference. That is the
+difference between a policy the product may adopt and one it may not, and the wave's evidence
+says only that **this** specification does not work on **this** corpus — not which
+specification should replace it.
+
+**Evidence.** `docs-v2/engineering/CRJ-01-INFORMATION-GUIDED-ACQUISITION.md` §4.2, §4.5 and
+§5.1; `docs-v2/engineering/evidence/crj01-iga/CRJ-01-IGA-ANALYSIS.json` (the `calibration` and
+`comparisons` blocks); `docs-v2/engineering/evidence/crj01-iga/CRJ-01-IGA-ROWS.json` (the 35
+measured rows). **Status:** OPEN — not answered by the wave; the wave reports the result and
+changes nothing.
+
+### Q-AD-II-02 — the learning-episode route probes the world with no authorization decision
+
+**Question.** The micro-world episode runner asks the world a question and records nothing:
+it holds no store, so it records no authorization decision for any of its probes, and it
+consults no gate. The wave measured the bypass and disclosed it, and the disclosure is a
+statement about **that route's scope**. Is the bypass a defect to be closed — by giving the
+runner a store and an authority — or is the route's freedom from the gate a deliberate
+property of a *learning* episode, in which the system is asking what it does not yet know
+whether it may ask?
+
+**Why it is an owner question.** Closing it means changing a route that exists to learn, and
+leaving it means the corpus journey and the micro-world route enforce different rules. That
+is an architectural boundary and it is the owner's to draw, not the wave's.
+
+**Evidence.** `docs-v2/engineering/CRJ-01-INFORMATION-GUIDED-ACQUISITION.md` §6.4;
+`matrix-core/src/test/java/io/matrix/knowledge/InformationGuidedAcquisitionServedTest.java`
+— the test named "the LEARNING-EPISODE route probes the world with NO authorization decision".
+**Status:** OPEN — measured and disclosed, not closed.
+
+### Q-AD-II-03 — the global correction of the claim's SUBJECT moves two published baselines, and the owner decides whether to take it
+
+**Question.** The CRJ-01 / INFORMATION-GUIDED ACQUISITION wave measured a **global** correction of
+the claim's **subject** in `io.matrix.knowledge.acquisition.ClaimExtractor.subjectOf` — a modal
+auxiliary no longer ends up inside the claim's scope — and a matching correction of
+`ContradictionDetector`. Together they make the corpus's own contradiction visible to the
+**production** conflict detector, and they are the right corrections as corrections: the subject
+of a statement is the thing it is about, and a modal belongs to the predicate. The wave
+**measured** their consequence over the seven shipped corpus roots and 1783 sentences: **145**
+claim subjects change and the proposable set grows by a net **+65 claims**, and because the
+subject **is** the scope and the concept identifier, **145 shipped claims change their scope and
+their concept**. Two **published** measurements of the EPISTEMIC-INTEGRITY release move with
+them — the concept-identity baseline over the seed corpus (**348 → 351** claims, **326 → 324**
+concepts, **319 → 315** singletons, **323 → 321** lemmas, **190 → 204** well-formed noun
+phrases, **23 → 21** rejected concepts) and the official evaluation's ask-case failures
+(**8 → 9** cases; `A-03` now fails too). The wave **withdrew** the global change, did **not**
+re-baseline the published artefacts, did **not** edit the legacy tests, and solved the problem
+**narrowly** instead. Should the **global** correction be taken and the released artefacts
+re-published with it, or should the narrow solution stand?
+
+**Why it is an owner question.** The two measurements are **owner-level artefacts of a released
+wave**, and the wave's authorization covers scoped served work, not the re-baselining of a
+release's published numbers. The narrow solution is sufficient **for this corpus** and is not
+sufficient **in general**: the wave rephrased its own DEV corpus so that the incumbent
+contracts see the conflicting pair, but on a corpus that still says "cannot be charged", the
+acquisition path's canonical scope sees the contest and the **production offer does not** — so
+the offer's refusal of that contradiction would still not fire. Taking the global correction
+makes the refusal general; it costs a re-baseline of a release.
+
+**Evidence.** `docs-v2/engineering/CRJ-01-INFORMATION-GUIDED-ACQUISITION.md` §5.2 — the
+withdrawn change, its measured blast radius, the two narrow changes that replaced it, and the
+disclosed limit of the narrow solution; the corpus's own
+`matrix-core/src/test/resources/crj01-iga/ess/AUTHOR-ATTESTATION.json` (repair round 2); the
+partition freeze `docs-v2/engineering/CRJ-01-IGA-PARTITIONS.json` and
+`scripts/iga-partitions.py --check`. **Status:** OPEN — the wave withdrew the global change,
+solved the problem narrowly and disclosed both the measurement and the limit; it did not decide
+the release question.

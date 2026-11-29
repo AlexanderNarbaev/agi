@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.InformationGuidedAcquisitionArmsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-29T19:05:51.590Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="18.583">
+  <properties/>
+  <testcase name="the FIVE arms are measured on MATCHED instances, one fresh workspace each, and the rows go to the build directory and not to a tracked path" classname="io.matrix.knowledge.InformationGuidedAcquisitionArmsTest" time="18.582"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

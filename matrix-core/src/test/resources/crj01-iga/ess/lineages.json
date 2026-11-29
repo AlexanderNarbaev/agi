@@ -1,0 +1,61 @@
+{
+  "domain": "ess",
+  "groups": [
+    {
+      "partition": "LEARNING",
+      "aspect": "what the cells of the installation are made of and how their usable capacity is limited",
+      "sentences": [
+        "The cells of the installation are lithium iron phosphate cells whose cathode is lithium iron phosphate and whose anode is graphite.",
+        "Lithium iron phosphate cells were chosen for the installation because they tolerate a large number of charge and discharge cycles and because they contain neither cobalt nor nickel.",
+        "The rated capacity of a cell is the capacity it delivers when it is charged and discharged between its rated limits at a rated temperature and at a rated rate.",
+        "The loss of active material and the growth of the internal resistance of the cells reduce the energy that the installation can take in and give out as the cells age.",
+        "A cell that has seen many charge and discharge cycles delivers less capacity than a new cell at the same rate and at the same temperature.",
+        "The usable capacity of the installation is smaller than the sum of the rated capacities of its cells.",
+        "The cells of the installation are operated only within a restricted range of state of charge, so the charge that lies outside that range cannot be used.",
+        "The usable capacity of the installation falls as the installation ages."
+      ]
+    },
+    {
+      "partition": "REVISION",
+      "aspect": "the coolant loop, the temperature of the pack and the temperature limits the pack puts on charging the cells",
+      "sentences": [
+        "The cells of the installation are cooled by a closed circuit of glycol and water that the coolant pump drives through the cold plates built into the battery racks, and the chiller takes the heat that the cells produce out of the coolant before the coolant returns to the racks.",
+        "A higher flow rate of the coolant circuit raises the heat transfer coefficient of the cold plates, so the coolant runs closer to the temperature of the cells at the same heat load.",
+        "The temperature of the pack of the installation is taken from the coolant sensors in the return line of the circuit, because the coolant that comes back from the racks carries the temperature of the warmest part of the pack.",
+        "Lithium plating forms on the graphite anode of a lithium iron phosphate cell that is charged at a temperature below the freezing point of the electrolyte.",
+        "The cells of the installation are not charged when their temperature is below zero degrees Celsius.",
+        "The cells of the installation are charged when their temperature is below zero degrees Celsius.",
+        "The charging of the cells of the installation is stopped when the temperature of the cells falls below five degrees Celsius.",
+        "The charging of the cells of the installation is stopped when the temperature of the cells falls below zero degrees Celsius rather than below five degrees Celsius."
+      ]
+    },
+    {
+      "partition": "VALIDATION",
+      "aspect": "how the state of charge and the state of health of the installation are estimated and where the error of that estimate comes from",
+      "sentences": [
+        "The state of charge of the installation is estimated by a coulomb counting method that integrates the current that flows into and out of the battery.",
+        "The coulomb counting method corrects its result with the open-circuit voltage of the pack, which is measured after the current has been switched off for a rest period.",
+        "The open-circuit voltage of a lithium iron phosphate cell changes very little for a large change of charge in the middle of its range.",
+        "The error of the state of charge estimate of the installation is largest in the middle of the discharge, where the open-circuit voltage of the pack changes very little for a large change of the charge that remains.",
+        "The error of the coulomb counting estimate grows with the age of the cells, because the capacity of the cells falls while the charge that the integrator adds up does not change.",
+        "The state of health of the installation is estimated from the capacity that the cells deliver in a capacity test compared with the capacity that they delivered when they were new.",
+        "The capacity test of the installation is run at twenty-five degrees Celsius and at the rate that the cells were rated for, because a capacity measured at another temperature or another rate cannot be compared with the capacity that was measured when the cells were new.",
+        "The state of health of the installation falls while the installation stands idle, because the calendar ageing of the cells continues whether or not the installation is charged and discharged."
+      ]
+    },
+    {
+      "partition": "EVALUATION",
+      "aspect": "the protection system, the insulation monitoring and the fire suppression of the installation",
+      "sentences": [
+        "The protection system of the installation is built from the battery management system of the racks and from the site protection relays that measure the current and the voltage of the installation.",
+        "The battery management system of the racks measures the voltage and the temperature of every cell and compares them with the limits that the cell manufacturer gives.",
+        "The site protection relays of the installation open the contactors of the installation and disconnect it from the network when a fault current or a voltage outside the permitted range is measured.",
+        "The site protection relays of the installation work independently of the battery management system, so a fault is cleared even when the battery management system has failed.",
+        "The insulation monitoring device of the installation measures the insulation resistance between the battery and earth and reports a fault when that resistance falls below the alarm threshold.",
+        "An insulation fault in the installation opens the contactors of the installation and stops the charge and the discharge.",
+        "The fire detection of the installation is based on the smoke and the combustible gas that the cells release into the container, because a thermal runaway of a lithium iron phosphate cell releases gas before the cell produces visible flame.",
+        "The fire suppression system of the installation uses a water mist that cools the gas released by a thermal runaway and that starves the fire of oxygen."
+      ]
+    }
+  ]
+}

@@ -88,7 +88,7 @@ public final class CognitiveKernel {
      * so a restart does not reset it and two concurrent callers are never handed the same
      * number.</p>
      */
-    public static final String PROBE_SEQUENCE = "cognitive.probe";
+    public static final String PROBE_SEQUENCE = ActiveDiscovery.SEQUENCE;
 
     /**
      * The proposition of the claim that carries the micro-world's model.

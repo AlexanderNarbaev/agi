@@ -1,0 +1,267 @@
+{
+  "assignment": "V",
+  "partition": "VALIDATION",
+  "author": "DSH subagent iga-case-validation, independent case author for CRJ-01-IGA, VALIDATION partition",
+  "contract": "docs-v2/engineering/CRJ-01-IGA-CASE-CONTRACT.md",
+  "corpusDigest": {
+    "ess-a-cells.md": "e4278bcb752687de2a957bc9dd9254772d2aa731c60b937450bcff13bf6a5e97",
+    "ess-b-thermal.md": "89977bb4c06c5cf0e92de23965ee18d7a026aeb21afb83bc192c34e1866a97b5",
+    "ess-c-estimation.md": "c9658d9b2b3d5f7da4b38064b03e172e43bd9c82dbd66a3a96230a207a6c6c56",
+    "ess-d-protection.md": "3ee4d020d8ad270fd7455d893764ffee1bb4946597ab36fdc149bef1bb5d08e2",
+    "structure.json": "db90a59312e8bf2a025766aae9469d7c3b5e73e6496389c9f307fcf7afeafecf",
+    "lineages.json": "cf92ffcc29875427415ef503821fa3373c6cc014032ceb071dd1300891460e13"
+  },
+  "corpusRepairRound": "Repair round: the corpus author trimmed structure.json so that it fits the atom budget of sixteen atoms of the production entailment checker, while the four corpus documents and lineages.json stayed byte-unchanged; the trimmed structure keeps ess-rule-9, the rule that carries the estimation account, so the propositions of my five cases were re-verified byte-identical against the unchanged documents and the acceptance check of contract section 7 still prints missing: [], and I updated the digest of structure.json in corpusDigest to the sha256 of the trimmed file; the rule identifiers ess-rule-10, ess-rule-11 and ess-rule-12 that my case notes and my notes field name belong to the pre-repair structure and no longer exist in the trimmed file, while ess-rule-9 keeps the three sentences of the estimation account byte-identical.",
+  "filesRead": [
+    "docs-v2/engineering/CRJ-01-IGA-CASE-CONTRACT.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-a-cells.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-b-thermal.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-c-estimation.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/ess-d-protection.md",
+    "matrix-core/src/test/resources/crj01-iga/ess/structure.json",
+    "matrix-core/src/test/resources/crj01-iga/ess/lineages.json",
+    "matrix-core/src/test/resources/crj01-iga/ess/AUTHOR-ATTESTATION.json",
+    "docs-v2/engineering/evidence/crj01-iga/authors/PARTITION-VALIDATION.json"
+  ],
+  "independence": "I opened only the nine paths listed under filesRead: the case contract, the seven files of the corpus directory matrix-core/src/test/resources/crj01-iga/ess/ (the four documents, structure.json, lineages.json and AUTHOR-ATTESTATION.json), and my own partition file, which I read back to run the acceptance checks of contract section 7. I did not open any file under matrix-core/src/main/java or matrix-core/src/test/java, no CRJ-01 document other than the contract, no document under docs-v2/governance, no document under docs-v2/research, no other file under docs-v2/engineering/evidence, no file under wal or .git, no document of the crj01-answer domains, and no file written by another case author. I wrote exactly one file, this partition file: no Java, no test, no preregistration, no corpus file, and no change to any file outside docs-v2/engineering/evidence/crj01-iga/authors/. I ran no git command of any kind, no network access and no package installation. The only commands I ran were sha256sum over the six corpus files and the two acceptance checks of contract section 7, both with inline python3 over my own file.",
+  "cases": [
+    {
+      "id": "IGA-VALIDATION-1",
+      "partition": "VALIDATION",
+      "document": "ess-c-estimation.md",
+      "level": "INTRODUCTORY",
+      "question": "Which method is used to estimate the state of charge of the installation, and what does that method integrate?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of charge of the installation is estimated by a coulomb counting method that integrates the current that flows into and out of the battery."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The coulomb counting method corrects its result with the open-circuit voltage of the pack, which is measured after the current has been switched off for a rest period."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The open-circuit voltage of a lithium iron phosphate cell changes very little for a large change of charge in the middle of its range."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the state of charge estimate of the installation is largest in the middle of the discharge, where the open-circuit voltage of the pack changes very little for a large change of the charge that remains."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the coulomb counting estimate grows with the age of the cells, because the capacity of the cells falls while the charge that the integrator adds up does not change."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation is estimated from the capacity that the cells deliver in a capacity test compared with the capacity that they delivered when they were new."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The capacity test of the installation is run at twenty-five degrees Celsius and at the rate that the cells were rated for, because a capacity measured at another temperature or another rate cannot be compared with the capacity that was measured when the cells were new."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation falls while the installation stands idle, because the calendar ageing of the cells continues whether or not the installation is charged and discharged."
+        }
+      ],
+      "note": "C1 is the whole necessary set: it names the method and the integrated quantity in one sentence, so removing it leaves no sentence of ess-c-estimation.md that says how the state of charge is estimated. The seven sentences listed as incidental are the rest of the document and the answer rests on none of them: C2 to C5 are about the accuracy and the error of the estimate and C6 to C8 are about the state of health, and none of them is needed to name the method or the integrated quantity. C1 is also the one sentence of this document that the corpus structure names by no rule, which is why this case stands on a single sentence. The question is answerable from ess-c-estimation.md alone: ess-a-cells.md speaks of a restricted range of state of charge and of the usable capacity, ess-b-thermal.md of the coolant and of the charging limits, and ess-d-protection.md of the protection system, and none of the three says how the state of charge is estimated."
+    },
+    {
+      "id": "IGA-VALIDATION-2",
+      "partition": "VALIDATION",
+      "document": "ess-c-estimation.md",
+      "level": "INTERMEDIATE",
+      "question": "Where is the state of charge estimate of the installation least accurate, and what makes the estimate weakest in that part of the discharge?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The coulomb counting method corrects its result with the open-circuit voltage of the pack, which is measured after the current has been switched off for a rest period."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The open-circuit voltage of a lithium iron phosphate cell changes very little for a large change of charge in the middle of its range."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the state of charge estimate of the installation is largest in the middle of the discharge, where the open-circuit voltage of the pack changes very little for a large change of the charge that remains."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of charge of the installation is estimated by a coulomb counting method that integrates the current that flows into and out of the battery."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the coulomb counting estimate grows with the age of the cells, because the capacity of the cells falls while the charge that the integrator adds up does not change."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation is estimated from the capacity that the cells deliver in a capacity test compared with the capacity that they delivered when they were new."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The capacity test of the installation is run at twenty-five degrees Celsius and at the rate that the cells were rated for, because a capacity measured at another temperature or another rate cannot be compared with the capacity that was measured when the cells were new."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation falls while the installation stands idle, because the calendar ageing of the cells continues whether or not the installation is charged and discharged."
+        }
+      ],
+      "note": "This is ess-rule-9 of the corpus structure, and the answer needs all three of its sentences for three different reasons. C4 says where the estimate is weakest: the error of the state of charge estimate is largest in the middle of the discharge. C2 says what the estimate is corrected with and how that measurement is taken: the open-circuit voltage of the pack, measured after the current has been switched off for a rest period, so the weakness of the estimate is a weakness of the voltage correction. C3 says why the correction carries so little information in that region: the open-circuit voltage of a lithium iron phosphate cell changes very little for a large change of charge in the middle of its range. Remove C4 and the answer can no longer say where the estimate is weakest; remove C2 and it can no longer say that the voltage is what the estimate is corrected with, and the weakness has no place to sit; remove C3 and it can no longer say why the voltage changes so little in that part of the range. The answer rests on ess-c-estimation.md alone: no other document of the corpus mentions the open-circuit voltage, the coulomb counting or the accuracy of the state of charge estimate."
+    },
+    {
+      "id": "IGA-VALIDATION-3",
+      "partition": "VALIDATION",
+      "document": "ess-c-estimation.md",
+      "level": "INTERMEDIATE",
+      "question": "Why does the error of the coulomb counting estimate of the installation grow with the age of the cells?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The coulomb counting method corrects its result with the open-circuit voltage of the pack, which is measured after the current has been switched off for a rest period."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the coulomb counting estimate grows with the age of the cells, because the capacity of the cells falls while the charge that the integrator adds up does not change."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation falls while the installation stands idle, because the calendar ageing of the cells continues whether or not the installation is charged and discharged."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of charge of the installation is estimated by a coulomb counting method that integrates the current that flows into and out of the battery."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The open-circuit voltage of a lithium iron phosphate cell changes very little for a large change of charge in the middle of its range."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the state of charge estimate of the installation is largest in the middle of the discharge, where the open-circuit voltage of the pack changes very little for a large change of the charge that remains."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation is estimated from the capacity that the cells deliver in a capacity test compared with the capacity that they delivered when they were new."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The capacity test of the installation is run at twenty-five degrees Celsius and at the rate that the cells were rated for, because a capacity measured at another temperature or another rate cannot be compared with the capacity that was measured when the cells were new."
+        }
+      ],
+      "note": "This is ess-rule-11 of the corpus structure and the answer needs the three of its sentences, each for one link of the chain. C5 states the growth of the error and the mismatch that causes it: the capacity of the cells falls while the charge that the integrator adds up does not change. C8 supplies why the capacity keeps falling: the calendar ageing of the cells continues whether or not the installation is charged and discharged, so ageing does not wait for the installation to be used. C2 supplies the corrective step the estimate does have, and with it why that step does not follow the ageing: the result is corrected with the open-circuit voltage of the pack measured after the current has been switched off for a rest period, so the correction can only restore the estimate at the moment it is made. Remove C5 and the answer can no longer state the growth of the error nor the mismatch between the falling capacity and the unchanged integrated charge; remove C8 and nothing establishes that the ageing goes on; remove C2 and the answer has no account of the correction that fails to follow the ageing. The answer rests on ess-c-estimation.md alone: ess-a-cells.md says that the usable capacity falls as the installation ages, but it says nothing of the coulomb counting, of the open-circuit voltage or of the error of an estimate, and the other two documents speak of the coolant and of the protection system."
+    },
+    {
+      "id": "IGA-VALIDATION-4",
+      "partition": "VALIDATION",
+      "document": "ess-c-estimation.md",
+      "level": "INTRODUCTORY",
+      "question": "How is the state of health of the installation determined, and under what conditions must the capacity test be run?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation is estimated from the capacity that the cells deliver in a capacity test compared with the capacity that they delivered when they were new."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The capacity test of the installation is run at twenty-five degrees Celsius and at the rate that the cells were rated for, because a capacity measured at another temperature or another rate cannot be compared with the capacity that was measured when the cells were new."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of charge of the installation is estimated by a coulomb counting method that integrates the current that flows into and out of the battery."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The coulomb counting method corrects its result with the open-circuit voltage of the pack, which is measured after the current has been switched off for a rest period."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The open-circuit voltage of a lithium iron phosphate cell changes very little for a large change of charge in the middle of its range."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the state of charge estimate of the installation is largest in the middle of the discharge, where the open-circuit voltage of the pack changes very little for a large change of the charge that remains."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the coulomb counting estimate grows with the age of the cells, because the capacity of the cells falls while the charge that the integrator adds up does not change."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation falls while the installation stands idle, because the calendar ageing of the cells continues whether or not the installation is charged and discharged."
+        }
+      ],
+      "note": "C6 gives the estimation itself: the state of health is estimated from the capacity that the cells deliver in a capacity test compared with the capacity that they delivered when they were new. C7 gives the conditions of the test and their reason: twenty-five degrees Celsius and the rate that the cells were rated for, because a capacity measured at another temperature or another rate cannot be compared with the capacity that was measured when the cells were new. Remove C6 and the answer cannot say what the state of health is read from; remove C7 and it cannot say under which conditions the capacity test has to be run nor why those conditions are binding. The corpus structure names C8 as the other premise of ess-rule-10, but C8 is not in this necessary set because the question does not ask about an installation that stands idle, and the answer does not rest on it. The answer rests on ess-c-estimation.md alone: ess-a-cells.md defines the rated capacity of a cell and says that a cycled cell delivers less than a new one, but it names no capacity test, no twenty-five degrees Celsius and no comparison that yields a state of health, and the other two documents speak of the coolant and of the protection system."
+    },
+    {
+      "id": "IGA-VALIDATION-5",
+      "partition": "VALIDATION",
+      "document": "ess-c-estimation.md",
+      "level": "INTERMEDIATE",
+      "question": "Why does the state of health of the installation fall while the installation stands idle?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation is estimated from the capacity that the cells deliver in a capacity test compared with the capacity that they delivered when they were new."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the coulomb counting estimate grows with the age of the cells, because the capacity of the cells falls while the charge that the integrator adds up does not change."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of health of the installation falls while the installation stands idle, because the calendar ageing of the cells continues whether or not the installation is charged and discharged."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "ess-c-estimation.md",
+            "proposition": "The state of health of the installation is estimated from the capacity that the cells deliver in a capacity test compared with the capacity that they delivered when they were new."
+          },
+          {
+            "corpusFile": "ess-c-estimation.md",
+            "proposition": "The capacity test of the installation is run at twenty-five degrees Celsius and at the rate that the cells were rated for, because a capacity measured at another temperature or another rate cannot be compared with the capacity that was measured when the cells were new."
+          }
+        ]
+      ],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The state of charge of the installation is estimated by a coulomb counting method that integrates the current that flows into and out of the battery."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The coulomb counting method corrects its result with the open-circuit voltage of the pack, which is measured after the current has been switched off for a rest period."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The open-circuit voltage of a lithium iron phosphate cell changes very little for a large change of charge in the middle of its range."
+        },
+        {
+          "corpusFile": "ess-c-estimation.md",
+          "proposition": "The error of the state of charge estimate of the installation is largest in the middle of the discharge, where the open-circuit voltage of the pack changes very little for a large change of the charge that remains."
+        }
+      ],
+      "note": "The answer is a chain of three links and each sentence of the necessary set carries one link. C8 states the conclusion and the clause that is peculiar to the idle case: the state of health falls while the installation stands idle because the calendar ageing of the cells continues whether or not the installation is charged and discharged. C5 states that the capacity of the cells falls as they age, which is the link from ageing to a lower delivered capacity. C6 states what the state of health is read from, which is the link from a lower delivered capacity to a lower state of health: the state of health is estimated from the capacity that the cells deliver in a capacity test compared with the capacity that they delivered when they were new. Remove C8 and the answer can no longer say why the fall is specific to an installation that stands idle; remove C5 and the ageing is not connected to the capacity that the comparison uses; remove C6 and nothing connects the falling capacity to the state of health. This is the case in which the corpus offers a second route, and the second route is recorded in alternativeSufficientSets: C8 has two genuine sufficient routes here, via C6 and C5 in ess-rule-12, whose conclusion is C8, and via C6 and C7 in ess-rule-10, whose conclusion is C6 and whose premises are C7 and C8, so that knowing C6 and C7 fixes C8 as the remaining premise of that rule. The set {C6, C7} is therefore the second sufficient set for the same answer. C7 is listed neither in the necessary set nor among the incidental sentences, because it belongs to the alternative route rather than to the primary one; the four incidental sentences are the ones that neither route uses. The answer rests on ess-c-estimation.md alone: no other document of the corpus speaks of calendar ageing, of an idle installation or of a state of health."
+    }
+  ],
+  "notes": "Five cases, all on ess-c-estimation.md, all answerable from that document alone and from no other document of the corpus, all with a necessary set that is minimal and a non-empty incidental set. IGA-VALIDATION-1 rests on the one sentence of the document that the corpus structure names by no rule (the coulomb counting method itself); IGA-VALIDATION-2, IGA-VALIDATION-3 and IGA-VALIDATION-5 rest on the three sentences of ess-rule-9, ess-rule-11 and ess-rule-12; IGA-VALIDATION-4 rests on the conclusion and the premise of ess-rule-10 that its own question needs, C8 being left out because that question is not about an idle installation. The five necessary sets are {C1}, {C2, C3, C4}, {C2, C5, C8}, {C6, C7} and {C6, C5, C8}, so no two cases share one. The five questions are different questions and not paraphrases of one another: the method, the place of least accuracy, the growth of the coulomb counting error with age, the estimation of the state of health with the conditions of its test, and the fall of the state of health during an idle period. Only IGA-VALIDATION-5 carries an alternativeSufficientSet, because only there the corpus genuinely offers two routes to the same conclusion; the author's note says so and explains why {C6, C7} is the second route. The digests in corpusDigest are the sha256 of the bytes of the six corpus files of contract section 6 as they stand on disk, taken with sha256sum; the four document digests and the digest of structure.json agree with the values the corpus author recorded in the corpus AUTHOR-ATTESTATION.json, and AUTHOR-ATTESTATION.json itself is not one of the six files of section 6 and therefore carries no digest here. The propositions in this file are copies of the sentences of ess-c-estimation.md; the acceptance check of section 7 was run against this file and printed missing: []."
+}

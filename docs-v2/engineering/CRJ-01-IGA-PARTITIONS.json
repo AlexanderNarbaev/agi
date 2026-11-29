@@ -1,0 +1,63 @@
+{
+  "wave": "CRJ-01 / INFORMATION-GUIDED ACQUISITION (ACTIVE-DISCOVERY II)",
+  "status": "FROZEN — DEV partitions only; the SEALED split is NOT EXECUTED and no sealed gold was read or transmitted by this wave",
+  "baseline": "d7e1d49d1250d4dbe205781b83bb69fdc3821c54",
+  "corpus": {
+    "directory": "matrix-core/src/test/resources/crj01-iga/ess",
+    "digests": {
+      "ess-a-cells.md": "e4278bcb752687de2a957bc9dd9254772d2aa731c60b937450bcff13bf6a5e97",
+      "ess-b-thermal.md": "e6137e84b0287bd5fcbbcaef3331679a1f0f9a9708b3219002c8114067418b26",
+      "ess-c-estimation.md": "c9658d9b2b3d5f7da4b38064b03e172e43bd9c82dbd66a3a96230a207a6c6c56",
+      "ess-d-protection.md": "3ee4d020d8ad270fd7455d893764ffee1bb4946597ab36fdc149bef1bb5d08e2",
+      "structure.json": "db90a59312e8bf2a025766aae9469d7c3b5e73e6496389c9f307fcf7afeafecf",
+      "lineages.json": "3b2d664fa2ed7fa7eeb9caef5128b993de8e57a04ed655c2b3769d08b9760108",
+      "AUTHOR-ATTESTATION.json": "3b52a9c5a861ae5556ed88ca35269e6953be3fa376d03f5e323376a20616f272"
+    }
+  },
+  "partitions": {
+    "LEARNING": {
+      "file": "docs-v2/engineering/evidence/crj01-iga/authors/PARTITION-LEARNING.json",
+      "sha256": "405f9252b13f0ebc3b783920a396c73d16a5f597d6371c254ca92f75009c533e",
+      "cases": 6,
+      "document": "ess-a-cells.md",
+      "lineage": "LEARNING"
+    },
+    "REVISION": {
+      "file": "docs-v2/engineering/evidence/crj01-iga/authors/PARTITION-REVISION.json",
+      "sha256": "78f12073c77b54cf7860ed0fd1101474da49c11ffc7b24367aa97660f23536d8",
+      "cases": 7,
+      "document": "ess-b-thermal.md",
+      "lineage": "REVISION"
+    },
+    "VALIDATION": {
+      "file": "docs-v2/engineering/evidence/crj01-iga/authors/PARTITION-VALIDATION.json",
+      "sha256": "b65f0b4e725c4778729fb3489948e9637b8a4b64e4b2a10ff78329385d8a4c87",
+      "cases": 5,
+      "document": "ess-c-estimation.md",
+      "lineage": "VALIDATION"
+    },
+    "EVALUATION": {
+      "file": "docs-v2/engineering/evidence/crj01-iga/authors/PARTITION-EVALUATION.json",
+      "sha256": "146e4a7ea454887f26f82b7b7066d7997750ca8902771246d9fd99041b36169d",
+      "cases": 6,
+      "document": "ess-d-protection.md",
+      "lineage": "EVALUATION"
+    }
+  },
+  "disjointness": {
+    "rules": {
+      "D1": "no case id occurs in two partitions",
+      "D2": "no question in one partition is a paraphrase of a question in another: a token-overlap at or above the declared threshold AND a shared target",
+      "D3": "no target derivation is shared: the gold claims of two partitions are disjoint",
+      "D4": "no gold sentence of the corpus is the target of two partitions",
+      "D5": "the evaluation partition's cases are new task lineages: their lineage value occurs in no other partition",
+      "paraphraseThreshold": 0.6
+    },
+    "clean": true,
+    "violations": []
+  },
+  "notes": [
+    "The four partitions are the DEV material. There is no fifth partition and no SEALED split in this wave: the SEALED evaluation is NOT EXECUTED.",
+    "The corpus structure was trimmed in a repair round to six rules naming thirteen sentences, so that a rule of the structure is decidable inside the sixteen-atom budget of the production entailment checker. The four documents and lineages.json are byte-unchanged by that round."
+  ]
+}

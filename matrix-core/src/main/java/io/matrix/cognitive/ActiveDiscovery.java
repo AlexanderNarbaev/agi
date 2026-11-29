@@ -67,6 +67,17 @@ public final class ActiveDiscovery {
     /** The probe is permitted. */
     public static final String ALLOWED = "ALLOWED";
 
+    /**
+     * The name of the durable sequence counter the probe journey's records share.
+     *
+     * <p><b>Why it is named here and not in the kernel.</b> The corpus route writes into the
+     * <b>same</b> five tables and the <b>same</b> counter, so that the durable order of a
+     * corpus acquisition episode and the durable order of a micro-world probe episode are
+     * proved by the same mechanism. A second counter would have been a second order, and a
+     * second order is a second thing to prove.</p>
+     */
+    public static final String SEQUENCE = "cognitive.probe";
+
     /** There is no authority, or the authority does not permit the probe. */
     public static final String REFUSED_UNAUTHORIZED = "REFUSED_UNAUTHORIZED";
 
@@ -305,6 +316,38 @@ public final class ActiveDiscovery {
                                   Authority recordedBinding, String expectedWorkspace,
                                   String environmentId, String experimentId, String assignmentKey,
                                   long currentStateRevision) {
+        return decide(action, recordedAuthority, recordedBinding, expectedWorkspace,
+                environmentId, experimentId, assignmentKey, currentStateRevision, PERMISSION_PROBE,
+                Action.KIND_PROBE);
+    }
+
+    /**
+     * Decides whether an action of a given kind and capability may run.
+     *
+     * <p><b>Why the kind and the capability are parameters.</b> The gate is <b>one</b> gate, and
+     * a second gate for a second kind of action would be a second permission check — the thing
+     * this class exists to prevent. The probe's own permission is the default, and a route that
+     * acquires evidence rather than probing a world states <b>which</b> permission it needs;
+     * everything else about the decision is unchanged and is decided by the same code.</p>
+     *
+     * @param action                   the action that would be
+     * @param recordedAuthority        the authority the store holds under the action's
+     *                                 {@code authorisedBy}, or null when it holds none
+     * @param recordedBinding          the binding the store holds, or null when it holds none
+     * @param expectedWorkspace        the workspace the action would happen in
+     * @param environmentId            the environment the action would act on
+     * @param experimentId             the experiment the action is part of
+     * @param assignmentKey            the assignment the action would try
+     * @param currentStateRevision     the revision of the state now
+     * @param requiredCapability       the capability the action needs
+     * @param requiredKind             the kind of action the authority was issued for
+     * @return the decision
+     */
+    public static Decision decide(Action action, CognitiveTask recordedAuthority,
+                                  Authority recordedBinding, String expectedWorkspace,
+                                  String environmentId, String experimentId, String assignmentKey,
+                                  long currentStateRevision, String requiredCapability,
+                                  String requiredKind) {
         if (action == null) {
             return Decision.closed(REFUSED_UNAUTHORIZED,
                     "there is no authority for this probe: nothing was issued for it");
@@ -322,11 +365,11 @@ public final class ActiveDiscovery {
                             + "revision is a permission to do anything its kind allows, and that "
                             + "is not a permission");
         }
-        if (!Action.KIND_PROBE.equals(action.kind())) {
+        if (!requiredKind.equals(action.kind())) {
             return Decision.closed(REFUSED_UNAUTHORIZED,
                     "the action is a " + action.kind() + " and not a "
-                            + Action.KIND_PROBE + "; the authority was issued for a probe and "
-                            + "permits no other kind of action");
+                            + requiredKind + "; the authority was issued for that kind of "
+                            + "action and permits no other kind of action");
         }
         if (action.authorisedBy() == null || action.authorisedBy().isBlank()) {
             return Decision.closed(REFUSED_UNAUTHORIZED,
@@ -382,22 +425,22 @@ public final class ActiveDiscovery {
                     "the action names no capability; the permission a probe needs cannot be "
                             + "assumed");
         }
-        if (!PERMISSION_PROBE.equals(capability)) {
+        if (!requiredCapability.equals(capability)) {
             return Decision.closed(REFUSED_UNAUTHORIZED,
-                    "the action needs the capability " + capability + " and the probe's "
-                            + "permission is " + PERMISSION_PROBE + "; the gate does not accept "
-                            + "another capability under a probe's authority");
+                    "the action needs the capability " + capability + " and the action's "
+                            + "permission is " + requiredCapability + "; the gate does not accept "
+                            + "another capability under this authority");
         }
-        if (!PERMISSION_PROBE.equals(recordedBinding.capability())) {
+        if (!requiredCapability.equals(recordedBinding.capability())) {
             return Decision.closed(REFUSED_UNAUTHORIZED,
                     "the authority " + recordedBinding.authorityId() + " grants the capability "
-                            + recordedBinding.capability() + " and not " + PERMISSION_PROBE);
+                            + recordedBinding.capability() + " and not " + requiredCapability);
         }
-        if (!recordedAuthority.allowedActions().contains(PERMISSION_PROBE)) {
+        if (!recordedAuthority.allowedActions().contains(requiredCapability)) {
             return Decision.closed(REFUSED_UNAUTHORIZED,
                     "the authority " + recordedAuthority.id() + " permits "
                             + String.join(", ", recordedAuthority.allowedActions())
-                            + " and the probe needs " + PERMISSION_PROBE
+                            + " and the action needs " + requiredCapability
                             + "; an action that is not named in the allow-list is not authorised");
         }
         // ── THE ISSUED BINDING ─────────────────────────────────────────────────────
