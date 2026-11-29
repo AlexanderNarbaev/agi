@@ -20,7 +20,7 @@ be524e3cc55751daaa82cf4b564a403021aaa0d96bbd8466d81913eb45c486c9  matrix-core/sr
 1c20ac445fc39e1fb69590779dbeb05b715f499674453a9bd80c1d58f237dadb  matrix-core/src/main/java/io/matrix/cognitive/ActiveDiscovery.java
 e1d3e7fd0c6d83a4d389a98d002496920d4992708a0372c655ef2ac7275de841  docs-v2/engineering/evidence/crj01-iga/junit/TEST-io.matrix.knowledge.InformationGuidedAcquisitionArmsTest.xml
 76455601a2185b5543a4e5585fcc4a6da013b9a5c58816089cf2060698cf8208  docs-v2/engineering/evidence/crj01-iga/junit/TEST-io.matrix.knowledge.InformationGuidedAcquisitionServedTest.xml
-4e6d5b7a34ea910573495fb11136a0bd2b7a201c26b15acd0b6b6c9fc8258437  docs-v2/engineering/evidence/crj01-iga/REVIEW-1.md
+3a858e05453e368dfaede6a4a6b492fe0e0d2e06453d13f7b6e712378914c683  docs-v2/engineering/evidence/crj01-iga/REVIEW-1.md
 f5bade91337ff24852633d90658710d546aa07b506d41721928ed7df3bd7ac44  docs-v2/engineering/evidence/crj01-iga/REVIEW-2.md
 5db29b3f57b323f8a3f1837f63c6a2b1a4df145e95cf95b2d9f77140d2a021e6  docs-v2/engineering/evidence/crj01-iga/REVIEW-FINAL.md
 c41f2e8cf38d8e29fa2f8b7e226a84ce9e7475202162355250726e443dec3959  docs-v2/engineering/evidence/crj01-iga/WORLD-MODEL-REVISION-GAP.md
