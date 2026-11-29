@@ -1,0 +1,166 @@
+{
+  "theoryId": "hxt",
+  "subject": "Control of a district heating substation: how plate fouling, primary pump wear and secondary flow decide the heat the substation delivers to the building.",
+  "notes": "Scope of reading: I wrote this theory from the structure contract and from the semantics stated in its section 5.1 only. Apart from that contract and scripts/closure-theory-check.py I read nothing else, and in particular no implementation, no case contract, no preregistration, no previous-milestone document and no owner state; no forbidden file was opened.\n\nWhat the theory says: in this substation the plate pack fouls with calcium carbonate scale, and the scale layer is itself the extra thermal resistance across the pack, so a fouled pack hands over less heat than its rated duty; independently of the fouling, the primary impeller erodes and lets less primary water through the pack, which also works the exchanger below its rated duty; with the building's demand at least the rated duty and the secondary pump below its design point, what the substation delivers to the building stays below the building's demand.\n\nBackground condition the rules are read against: the substation's design operating point, that is the primary supply hotter than the secondary return and the primary circuit at no more than its design flow rate. A rule that needs one of these states it in a premise.\n\nThe six incidental atoms a10 to a15 are deliberately free: no rule rests on them, so a question may match them while the structure never reaches them. Of them a10 (the municipal network's 95 degrees Celsius cap on the primary supply) and a14 (the date of the last pack cleaning) are exactly the atoms a scope could most plausibly have needed and that no rule uses, which is the missing-prerequisite shape.\n\nA note on the checker's verdicts: the checker computes entailment with an empty fact set, and in a theory of AND rules the all-false model satisfies every rule, so there it prints every goal as refuted. That is a property of the fact-free reading and not of these rules. The output contract of section 5.2 provides no facts field, so this file carries none either, and the established atoms of a scope come from the milestone.",
+  "atoms": [
+    {
+      "id": "hxt-a01",
+      "sentence": "The plate pack of the substation's heat exchanger is fouled with calcium carbonate scale."
+    },
+    {
+      "id": "hxt-a02",
+      "sentence": "The scale deposit on the plates adds a thermal resistance across the plate pack."
+    },
+    {
+      "id": "hxt-a03",
+      "sentence": "The primary supply water entering the substation is hotter than the secondary water leaving it, and the primary circuit runs at no more than its design flow rate."
+    },
+    {
+      "id": "hxt-a04",
+      "sentence": "The heat transferred from the primary circuit to the secondary circuit is below the design duty of the plate pack."
+    },
+    {
+      "id": "hxt-a05",
+      "sentence": "The building's heat demand is at least as large as the design duty of the substation's heat exchanger."
+    },
+    {
+      "id": "hxt-a06",
+      "sentence": "The secondary circulation pump runs at a speed below its design point."
+    },
+    {
+      "id": "hxt-a07",
+      "sentence": "The heat the substation delivers to the building is below the building's heat demand."
+    },
+    {
+      "id": "hxt-a08",
+      "sentence": "The primary circulation pump's impeller is worn by erosion."
+    },
+    {
+      "id": "hxt-a09",
+      "sentence": "The worn impeller delivers less primary water to the heat exchanger than the design flow rate."
+    },
+    {
+      "id": "hxt-a10",
+      "sentence": "The municipal network limits the primary supply temperature at the substation to 95 degrees Celsius."
+    },
+    {
+      "id": "hxt-a11",
+      "sentence": "The substation's expansion vessel is pre-pressurised to 1.5 bar with nitrogen."
+    },
+    {
+      "id": "hxt-a12",
+      "sentence": "The operator's telemetry system reads the substation's heat meter every fifteen minutes."
+    },
+    {
+      "id": "hxt-a13",
+      "sentence": "The building's secondary circuit is filled with water that has passed a magnetic filter."
+    },
+    {
+      "id": "hxt-a14",
+      "sentence": "The plate pack was last opened for cleaning in September of the previous heating season."
+    },
+    {
+      "id": "hxt-a15",
+      "sentence": "The plate pack's gaskets are replaced each time the pack is opened for cleaning."
+    }
+  ],
+  "rules": [
+    {
+      "id": "hxt-r1",
+      "name": "scale raises the pack's resistance",
+      "connective": "AND",
+      "conclusion": "hxt-a02",
+      "premises": [
+        "hxt-a01"
+      ],
+      "why": "The deposit that fouls the plates is the very layer the heat has to pass through, so the fouling of the pack is what adds the thermal resistance across it."
+    },
+    {
+      "id": "hxt-r2",
+      "name": "a fouled pack works below its rated duty",
+      "connective": "AND",
+      "conclusion": "hxt-a04",
+      "premises": [
+        "hxt-a02",
+        "hxt-a03"
+      ],
+      "why": "The scale layer makes the pack resist more than a clean pack does, so with the primary water hotter than the secondary and the primary flow at no more than its design rate the heat that crosses into the secondary circuit is smaller than the duty the pack is rated to deliver."
+    },
+    {
+      "id": "hxt-r3",
+      "name": "the building is left short of heat",
+      "connective": "AND",
+      "conclusion": "hxt-a07",
+      "premises": [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a06"
+      ],
+      "why": "The exchanger hands over less heat than its rated duty while the building's demand is at least that duty, and the secondary pump below its design point passes even less of that heat to the emitters, so what the substation delivers stays below the building's demand."
+    },
+    {
+      "id": "hxt-r4",
+      "name": "a worn impeller starves the pack",
+      "connective": "AND",
+      "conclusion": "hxt-a04",
+      "premises": [
+        "hxt-a08",
+        "hxt-a09"
+      ],
+      "why": "The eroded impeller passes less primary water through the pack than the design flow rate and the primary side's film weakens with that flow, so less heat crosses into the secondary circuit than the pack is rated to deliver."
+    },
+    {
+      "id": "hxt-r5",
+      "name": "erosion throttles the primary flow",
+      "connective": "AND",
+      "conclusion": "hxt-a09",
+      "premises": [
+        "hxt-a08"
+      ],
+      "why": "Erosion thins and roughens the impeller blades and lets the pump leak back internally, so the erosion of the impeller is what starves the exchanger of primary water."
+    },
+    {
+      "id": "hxt-r6",
+      "name": "a starved primary works below the rated duty",
+      "connective": "AND",
+      "conclusion": "hxt-a04",
+      "premises": [
+        "hxt-a09",
+        "hxt-a03"
+      ],
+      "why": "With less primary water than the design flow rate the primary side's film is weaker, and while the primary water stays hotter than the secondary the heat that crosses into the secondary circuit is below the pack's rated duty."
+    }
+  ],
+  "goals": [
+    {
+      "id": "hxt-g1",
+      "atom": "hxt-a04",
+      "question": "Does the substation's heat exchanger transfer less heat than the design duty of the plate pack?"
+    },
+    {
+      "id": "hxt-g2",
+      "atom": "hxt-a07",
+      "question": "Does the substation deliver less heat to the building than the building's heat demand?"
+    },
+    {
+      "id": "hxt-g3",
+      "atom": "hxt-a02",
+      "question": "Does the scale deposit on the plates add a thermal resistance across the plate pack?"
+    },
+    {
+      "id": "hxt-g4",
+      "atom": "hxt-a09",
+      "question": "Does the worn impeller deliver less primary water to the heat exchanger than the design flow rate?"
+    },
+    {
+      "id": "hxt-g5",
+      "atom": "hxt-a10",
+      "question": "Does the municipal network limit the primary supply temperature at the substation to 95 degrees Celsius?"
+    },
+    {
+      "id": "hxt-g6",
+      "atom": "hxt-a14",
+      "question": "Was the plate pack last opened for cleaning in September of the previous heating season?"
+    }
+  ]
+}

@@ -65,14 +65,36 @@ public final class AnswerDependencyDerivation {
     private final EntailmentChecker checker;
 
     /**
+     * Whether a broken dependency is <b>reported</b>.
+     *
+     * <p><b>Why this is an input.</b> The RED reproduction has to show the defect as it stood
+     * before the correction: the derivation ran, it found that the premise the answer rests on
+     * had been withdrawn, and it <b>said nothing</b> — so the rule could not tell that from the
+     * absence of a derivation and fell back to the incumbent, which admitted the scope. With the
+     * reporting switched off, the derivation returns exactly what it returned then: an empty set
+     * that means "the dependency could not be derived". <b>Every workbench the product builds
+     * reports.</b></p>
+     */
+    private final boolean reportingEnabled;
+
+    /**
      * @param workbench the workbench the derivation reads through
      */
     public AnswerDependencyDerivation(KnowledgeWorkbench workbench) {
+        this(workbench, true);
+    }
+
+    /**
+     * @param workbench       the workbench the derivation reads through
+     * @param reportingEnabled whether a broken dependency is reported
+     */
+    public AnswerDependencyDerivation(KnowledgeWorkbench workbench, boolean reportingEnabled) {
         if (workbench == null) {
             throw new IllegalArgumentException("workbench must not be null");
         }
         this.workbench = workbench;
         this.checker = new EntailmentChecker();
+        this.reportingEnabled = reportingEnabled;
     }
 
     /**
@@ -128,7 +150,63 @@ public final class AnswerDependencyDerivation {
             return none(taskKey, "the workspace holds no recorded inference, "
                     + "so the answer's dependency is not recorded and cannot be derived");
         }
+
+        // ── THE RULES THAT BEAR ON THIS ANSWER ──────────────────────────────────────────
+        // The DEPENDENCY STRUCTURE of the answer is the reachability over the recorded rules:
+        // a rule bears on the answer when its conclusion is a claim the answer carries, or a
+        // premise of such a rule — and that is a TRANSITIVE relation, because a rule's premise
+        // may itself be the conclusion of another rule.
+        //
+        // The traversal is over EVERY recorded rule, not only over the ones that hold, and it
+        // is not restricted to the claims the reading happened to cite. **That is the whole
+        // point.** A premise the reading never reached is still a requirement, and an account
+        // that rests on a withdrawn premise is broken even when the account's conclusion is
+        // two steps away from the answer. A traversal that stopped at the cited claims would
+        // miss exactly that, and the withdrawn premise would fall out of the requirement set
+        // without anyone noticing — which is the defect this derivation exists to close.
+        Structure structure = structure(rules, answered);
+        List<Derivation> bearing = structure.rules();
+        if (bearing.isEmpty()) {
+            return none(taskKey, "the workspace holds no recorded inference "
+                    + "that reaches a claim this answer carries, so the answer's dependency is "
+                    + "not recorded and cannot be derived");
+        }
         List<Derivation> valid = validRules(view, rules);
+
+        // ── THE ACCOUNTS OF THE ANSWER'S EVIDENCE ────────────────────────────────────────
+        // The answer carries claims, and each of those claims has an account: the recorded
+        // inference that says what it rests on. An account that no longer holds is a finding
+        // about the workspace, and the derivation has to REPORT it instead of quietly
+        // dropping the premise and carrying on with a smaller requirement set.
+        //
+        // Three findings, and they are told apart: an account whose premise was TAKEN BACK
+        // and whose conclusion has no account left that holds (INVALIDATED — the evidence was
+        // retracted); an account whose conclusion is carried by another account that still holds
+        // (CONFLICTING — the accounts disagree, and the dispute is reported); and an account
+        // whose premises were never established (UNAVAILABLE — the rule cannot decide, and the
+        // absence of evidence is not evidence of invalidity).
+        PrerequisiteOutcome outcome = PrerequisiteOutcome.SUFFICIENT;
+        String account = null;
+        Account finding = reportingEnabled
+                ? accounts(bearing, valid, claimsById, structure.reached(), view.contradictions())
+                : null;
+        if (finding != null) {
+            outcome = finding.outcome();
+            account = finding.reason();
+        }
+        if (outcome == PrerequisiteOutcome.UNAVAILABLE) {
+            // THE RULE CANNOT DECIDE. No account of the answer's evidence holds, and none of
+            // them was refuted — the workspace has simply not established the premises. The
+            // honest answer is that the dependency could not be derived, and the incumbent's
+            // verdict stands: the absence of derivation metadata is NOT evidence of
+            // invalidity.
+            if (!reportingEnabled) {
+                return none(taskKey, "the workspace holds no recorded inference that reaches a "
+                        + "claim this answer carries with a premise that is still established, so "
+                        + "the answer's dependency is not recorded and cannot be derived");
+            }
+            return none(taskKey, account);
+        }
 
         // ── THE CLOSURE — what the answer's claims rest on ──────────────────────────────
         // D is the closure of A under the valid rules: if a valid rule concludes a claim of
@@ -156,10 +234,21 @@ public final class AnswerDependencyDerivation {
             }
         }
 
-        if (derived.isEmpty()) {
-            return none(taskKey, "the workspace holds no recorded inference "
-                    + "that reaches a claim this answer carries, so the answer's dependency is "
-                    + "not recorded and cannot be derived");
+        if (derived.isEmpty() && outcome == PrerequisiteOutcome.SUFFICIENT) {
+            // THE DEPENDENCY IS NOT DERIVABLE — no recorded inference that bears on this answer
+            // reaches a claim it can carry. The empty requirement list says that the rule could
+            // not decide; it does NOT say that the evidence is invalid, because nothing was
+            // taken back.
+            if (!reportingEnabled) {
+                // THE STATE BEFORE THE CORRECTION — the derivation ran, found the dependency
+                // broken, and said nothing, so the rule could not tell that from the absence
+                // of a derivation. The RED reproduction walks exactly this path.
+                return none(taskKey, "the workspace holds no recorded inference that reaches a "
+                        + "claim this answer carries with a premise that is still established, so "
+                        + "the answer's dependency is not recorded and cannot be derived");
+            }
+            return none(taskKey, "no recorded inference that bears on this answer reaches a claim "
+                    + "the workspace can carry, so the answer's dependency cannot be derived");
         }
 
         // ── THE ROUTES — the premise sets a conclusion can rest on ───────────────────────
@@ -191,9 +280,41 @@ public final class AnswerDependencyDerivation {
         }
 
         List<EvidenceRequirement> necessary = requirements(view, claimsById, new ArrayList<>(base));
+        if (necessary.isEmpty() && outcome != PrerequisiteOutcome.SUFFICIENT) {
+            // ── THE FINDING SURVIVES AN EMPTY REQUIREMENT SET ────────────────────────────
+            // The accounts were classified above, and that classification is a FACT ABOUT THE
+            // WORKSPACE: a premise the answer rests on was taken back, and no other account of
+            // the conclusion holds. Returning "the derivation could not decide" here would
+            // hand the scope straight back to the incumbent's fallback — and the fallback is
+            // exactly what a known invalid prerequisite must not reach.
+            //
+            // The independent adversarial review of 2026-11-29 demonstrated this path on the
+            // milestone's own corpus: two premises withdrawn, the classification computed as
+            // INVALIDATED, the requirement set empty — and the rule ADMITTING the scope with
+            // the reason "the incumbent's verdict stands". The defect this milestone exists to
+            // close was re-entering through this branch.
+            String emptyReason = "the answer's recorded dependency names no claim the workspace "
+                    + "can carry, so the task's evidence cannot be derived"
+                    + (account == null ? "" : "; " + account);
+            if (outcome.forbids()) {
+                return new TaskPrerequisites(taskKey, List.of(), List.of(),
+                        propositions(claimsById, cited), TaskPrerequisites.ANSWER_DEPENDENCY,
+                        emptyReason, outcome);
+            }
+            return TaskPrerequisites.conflicting(taskKey, List.of(), List.of(), emptyReason,
+                    TaskPrerequisites.ANSWER_DEPENDENCY);
+        }
         if (necessary.isEmpty()) {
-            return none(taskKey, "the answer's recorded dependency names no "
-                    + "claim the workspace can carry, so the task's evidence cannot be derived");
+            // The base of the account names no claim the workspace can carry, and nothing was
+            // found against the accounts: that is a dependency that cannot be derived into a
+            // requirement set — and it is NOT a finding of invalidity: nothing was taken back,
+            // the workspace simply holds no claim the account can be stated in terms of.
+            if (!reportingEnabled) {
+                return none(taskKey, "the answer's recorded dependency names no claim the "
+                        + "workspace can carry, so the task's evidence cannot be derived");
+            }
+            return none(taskKey, "the answer's recorded dependency names no claim the workspace "
+                    + "can carry, so the task's evidence cannot be derived");
         }
 
         // ── THE ALTERNATIVES — another route to the same conclusion ─────────────────────
@@ -274,8 +395,287 @@ public final class AnswerDependencyDerivation {
                 + "are valid over the workspace's established claims, " + derived.size()
                 + " of them reach a claim this answer carries, and the answer therefore rests on "
                 + necessary.size() + " premise(s)";
+
+        // ── THE ACCOUNTS THAT DISAGREE ───────────────────────────────────────────────────
+        // The finding about the accounts of the answer's evidence was made before the closure
+        // was computed — and it is carried into the reason, so that a reader can see WHY the
+        // scope was refused and not only that it was.
+        if (account != null) {
+            reason = reason + "; " + account;
+        }
+        if (outcome.forbids()) {
+            // THE UNIFORM FORM. An invalidated outcome carries NO requirement set: the evidence
+            // the answer rests on cannot be relied upon, and a requirement set built on it
+            // would ask the scope for evidence that is not evidence any more. The served
+            // acquisition path decides whether to ask for evidence by the requirement set
+            // being empty, and it must not raise a request for the premises of a dependency
+            // that has just been declared unusable.
+            //
+            // A CONFLICTING outcome is NOT here: the dispute is reported, the account that
+            // still holds carries the requirement set, and the scope is measured against it —
+            // never against the incumbent, which knows nothing about the accounts.
+            return new TaskPrerequisites(taskKey, List.of(), List.of(),
+                    propositions(claimsById, cited), TaskPrerequisites.ANSWER_DEPENDENCY, reason,
+                    outcome);
+        }
         return new TaskPrerequisites(taskKey, necessary, alternatives,
-                propositions(claimsById, cited), TaskPrerequisites.ANSWER_DEPENDENCY, reason);
+                propositions(claimsById, cited), TaskPrerequisites.ANSWER_DEPENDENCY, reason,
+                outcome);
+    }
+
+    /**
+     * The rules that bear on an answer: a rule whose conclusion is a claim the answer carries,
+     * or a premise of such a rule — TRANSITIVELY.
+     *
+     * <p><b>Why the traversal is transitive and over every recorded rule.</b> Two reasons, and
+     * both of them are the defect this derivation exists to close.</p>
+     *
+     * <p><b>First: over every recorded rule, not only over the ones that hold.</b> A rule that no
+     * longer holds is exactly what this derivation has to report. If the set were computed over
+     * the valid rules alone, a broken rule would simply not be there — and the derivation would
+     * say "the workspace holds no recorded inference", which is a statement about <b>absence</b>
+     * where the truth is <b>invalidation</b>.</p>
+     *
+     * <p><b>Second: transitively, and not only over the claims the reading cited.</b> A rule's
+     * premise may itself be the conclusion of another rule, and that second rule may rest on a
+     * premise that has been withdrawn. A traversal that stopped at the claims the reading
+     * happened to cite would never reach the broken account, and the withdrawn premise would
+     * fall out of the requirement set <b>silently</b> — the scope would then be admitted on the
+     * survivors, and the evidence the answer rests on would have been taken back without the
+     * route ever noticing. The independent adversarial review of 2026-11-29 found exactly that
+     * shape, on this milestone's own corpus, and it is why the traversal is transitive.</p>
+     *
+     * @param rules    the recorded rules
+     * @param answered the claims the answer carries
+     * @return the rules that bear on the answer
+     */
+    private static Structure structure(List<Derivation> rules, Set<String> answered) {
+        List<Derivation> bearing = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        Set<String> reached = new LinkedHashSet<>(answered);
+        List<String> worklist = new ArrayList<>(answered);
+        while (!worklist.isEmpty()) {
+            String current = worklist.remove(worklist.size() - 1);
+            for (Derivation rule : rules) {
+                if (!rule.conclusionClaimId().equals(current)) {
+                    continue;
+                }
+                String key = rule.id() == null
+                        ? rule.conclusionClaimId() + "#" + String.join(",", rule.premiseClaimIds())
+                        : rule.id();
+                if (!seen.add(key)) {
+                    continue;
+                }
+                bearing.add(rule);
+                for (String premise : rule.premiseClaimIds()) {
+                    if (reached.add(premise)) {
+                        worklist.add(premise);
+                    }
+                }
+            }
+        }
+        return new Structure(List.copyOf(bearing), Set.copyOf(reached));
+    }
+
+    /**
+     * The dependency structure of an answer: the rules that bear on it and the claims its
+     * dependency reaches.
+     *
+     * @param rules   the rules that bear on the answer
+     * @param reached the claims the answer's dependency reaches
+     */
+    private record Structure(List<Derivation> rules, Set<String> reached) {
+    }
+
+    /**
+     * What the accounts of the answer's evidence came to.
+     *
+     * <p><b>The classification, and the reference it is made against.</b> The accounts are
+     * classified <b>per conclusion</b>: a conclusion the answer's evidence rests on may have one
+     * account, two or more, and what matters is whether an account of <b>that</b> conclusion
+     * still holds. The classification is made against the <b>workspace as it is</b> — the
+     * document family's reference — and not against a scope, because the derivation runs once per
+     * assessment and the scope is judged against the requirement set it produces.</p>
+     *
+     * <p><b>What the reason names.</b> A premise that has been <b>withdrawn</b> — superseded or
+     * refuted — says the evidence the answer rests on has been <b>taken back</b>. That is a
+     * <b>known</b> fact about the workspace, and it is what separates
+     * {@link PrerequisiteOutcome#INVALIDATED} from everything else.</p>
+     *
+     * <p><b>The three cases, and why they are three.</b></p>
+     * <ul>
+     *   <li><b>No account of the conclusion holds, and one of them rests on a premise that was
+     *       taken back</b> → {@link PrerequisiteOutcome#INVALIDATED}. The answer's evidence was
+     *       retracted and nothing is left to carry it. A scope must not be admitted on the
+     *       survivors.</li>
+     *   <li><b>An account of the conclusion holds and another does not</b> →
+     *       {@link PrerequisiteOutcome#CONFLICTING}. The accounts of the conclusion disagree,
+     *       and the workspace is told so — but a scope that carries the account which still holds
+     *       may serve the task on it. Refusing it because a <b>rival</b> account could not be
+     *       checked is the over-strictness the independent adversarial review of 2026-11-29
+     *       measured, and this is its remedy.</li>
+     *   <li><b>No account of the conclusion holds and none of them rests on a premise that was
+     *       taken back</b> → {@link PrerequisiteOutcome#UNAVAILABLE}. The workspace has not
+     *       established the premises, and <b>the absence of evidence is not evidence of
+     *       invalidity</b>: the rule cannot decide, and the incumbent's verdict stands.</li>
+     * </ul>
+     *
+     * <p><b>What is NOT a finding.</b> An account whose premise is merely <b>not established</b>
+     * — a proposal, a hypothesis, a draft — is an account that <b>cannot be verified</b>, not an
+     * account that has been <b>refuted</b>. The two are different facts, and the difference
+     * matters: an unverifiable account does not carry the answer, but it does not refute it
+     * either, and another account of the same conclusion may hold in its place.</p>
+     *
+     * @param bearing        the rules that bear on the answer
+     * @param valid          the rules that hold over the workspace as it is
+     * @param claimsById     the claims by identifier
+     * @param closure        the claims the answer's dependency reaches
+     * @param contradictions the conflicts the workspace itself records
+     * @return the finding, or null when nothing is found
+     */
+    private static Account accounts(List<Derivation> bearing, List<Derivation> valid,
+            Map<String, Claim> claimsById, Set<String> closure, List<Contradiction> contradictions) {
+        Set<Derivation> holding = new LinkedHashSet<>(valid);
+        Map<String, List<Derivation>> byConclusion = new LinkedHashMap<>();
+        for (Derivation rule : bearing) {
+            byConclusion.computeIfAbsent(rule.conclusionClaimId(), key -> new ArrayList<>())
+                    .add(rule);
+        }
+        String invalidated = null;
+        String disputed = null;
+        String undecided = null;
+        for (Map.Entry<String, List<Derivation>> entry : byConclusion.entrySet()) {
+            String conclusion = entry.getKey();
+            List<Derivation> holds = new ArrayList<>();
+            List<Derivation> breaks = new ArrayList<>();
+            for (Derivation rule : entry.getValue()) {
+                if (holding.contains(rule)) {
+                    holds.add(rule);
+                } else {
+                    breaks.add(rule);
+                }
+            }
+            if (breaks.isEmpty()) {
+                // EVERY ACCOUNT OF THIS CONCLUSION HOLDS — there is nothing to report about it.
+                continue;
+            }
+            // THE PREMISE THAT WAS TAKEN BACK — withdrawn means SUPERSEDED or REFUTED, which is
+            // what EpistemicPolicy.isWithdrawn answers. It is not 'refuted' alone.
+            String withdrawn = null;
+            for (Derivation rule : breaks) {
+                for (String premise : rule.premiseClaimIds()) {
+                    Claim claim = claimsById.get(premise);
+                    if (claim != null && EpistemicPolicy.isWithdrawn(claim.status())) {
+                        withdrawn = claim.proposition();
+                        break;
+                    }
+                }
+                if (withdrawn != null) {
+                    break;
+                }
+            }
+            if (withdrawn != null) {
+                if (holds.isEmpty()) {
+                    // NO ACCOUNT OF THE CONCLUSION HOLDS, and one of them rests on a premise the
+                    // workspace took back. The answer's evidence was retracted and nothing is
+                    // left to carry it.
+                    invalidated = "the recorded inference that would carry this answer's evidence "
+                            + "rests on a premise that has been withdrawn (\"" + withdrawn + "\"), and "
+                            + "no other account of the claim " + conclusion + " holds, so the "
+                            + "answer's dependency no longer holds";
+                    break;
+                }
+                if (disputed == null) {
+                    // THE ACCOUNTS OF THE CONCLUSION DISAGREE — one holds and the other rests on
+                    // a premise that was taken back. The dispute is reported; the account that
+                    // still holds may serve the scope.
+                    disputed = "another account of the claim " + conclusion + " rests on a premise "
+                            + "that has been withdrawn (\"" + withdrawn + "\"), while the account that "
+                            + "holds says the same claim follows in another way, so the accounts "
+                            + "of the answer's evidence are disputed";
+                }
+            } else if (holds.isEmpty() && undecided == null) {
+                // NO ACCOUNT HOLDS AND NONE OF THEM WAS REFUTED — the workspace has not
+                // established the premises. The absence of evidence is not evidence of
+                // invalidity, so the rule cannot decide.
+                undecided = "every account of the claim " + conclusion + " rests on a premise the "
+                        + "workspace has not established, so the answer's dependency cannot be "
+                        + "derived";
+            }
+        }
+        if (invalidated != null) {
+            return new Account(PrerequisiteOutcome.INVALIDATED, invalidated);
+        }
+        String conflict = conflictBetween(closure, contradictions, claimsById);
+        if (conflict != null) {
+            return new Account(PrerequisiteOutcome.CONFLICTING, conflict);
+        }
+        // THE CONTESTED CLAIM — the workspace itself records that credible sources disagree
+        // about a claim the answer's evidence rests on. That is a fact about the workspace, not
+        // an inference about it.
+        for (String claimId : closure) {
+            Claim claim = claimsById.get(claimId);
+            if (claim != null && claim.status() == ClaimStatus.CONTESTED) {
+                return new Account(PrerequisiteOutcome.CONFLICTING,
+                        "the claim \"" + claim.proposition() + "\" is contested — credible "
+                                + "sources disagree about it — so the answer's evidence is "
+                                + "disputed");
+            }
+        }
+        if (disputed != null) {
+            return new Account(PrerequisiteOutcome.CONFLICTING, disputed);
+        }
+        if (undecided != null) {
+            return new Account(PrerequisiteOutcome.UNAVAILABLE, undecided);
+        }
+        return null;
+    }
+
+    /**
+     * The conflict the workspace itself records among the claims the answer's evidence rests on.
+     *
+     * <p><b>Why this is a separate trigger.</b> The account comparison says that two recorded
+     * inferences about the same conclusion do not both hold. A {@link Contradiction} says
+     * something the account comparison cannot: the workspace has <b>recorded</b> that two of the
+     * claims the answer's evidence rests on contradict each other. That is a fact about the
+     * workspace's own sources, and it is the grounding that does not depend on the reading
+     * having happened to cite the claim in dispute.</p>
+     *
+     * @param closure        the claims the answer's dependency reaches
+     * @param contradictions the conflicts the workspace itself records
+     * @param claimsById     the claims by identifier
+     * @return the reason, or null when the workspace records no conflict over the evidence
+     */
+    private static String conflictBetween(Set<String> closure, List<Contradiction> contradictions,
+            Map<String, Claim> claimsById) {
+        if (contradictions == null || contradictions.isEmpty()) {
+            return null;
+        }
+        for (Contradiction contradiction : contradictions) {
+            String left = contradiction.claimAId();
+            String right = contradiction.claimBId();
+            boolean leftIn = closure.contains(left);
+            boolean rightIn = closure.contains(right);
+            if (!leftIn && !rightIn) {
+                continue;
+            }
+            String claimId = leftIn ? left : right;
+            Claim claim = claimsById.get(claimId);
+            String proposition = claim == null ? claimId : claim.proposition();
+            return "the workspace itself records a conflict (" + contradiction.kind() + ") between "
+                    + "two of the claims this answer's evidence rests on (\"" + proposition + "\"), "
+                    + "so the sources disagree about it and the answer's evidence is disputed";
+        }
+        return null;
+    }
+
+    /**
+     * What the accounts of the answer's evidence came to.
+     *
+     * @param outcome the outcome
+     * @param reason  why, in words a reader can act on
+     */
+    private record Account(PrerequisiteOutcome outcome, String reason) {
     }
 
     /**

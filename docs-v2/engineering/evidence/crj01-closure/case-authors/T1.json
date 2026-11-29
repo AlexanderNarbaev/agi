@@ -1,0 +1,109 @@
+{
+  "assignment": "T1",
+  "family": "theory",
+  "theoryId": "hxt",
+  "author": "the DSH case-author subagent for assignment T1",
+  "independence": "the author read ONLY the case contract (docs-v2/engineering/CRJ-01-EPISTEMIC-CLOSURE-CASE-CONTRACT.md), the structure contract (docs-v2/engineering/CRJ-01-EPISTEMIC-CLOSURE-STRUCTURE-CONTRACT.md), the locked theory of the assigned family (docs-v2/engineering/evidence/crj01-closure/theories/hxt.json) and the checker (scripts/closure-case-check.py); no implementation, no instrument, no pre-registration, no other author's file, no governance or research material was opened",
+  "structureDigest": "0dd5ba3c433cb1a23e15a24176871fea5fc7d7ecca9c5aec91763c36392e50ef",
+  "cases": [
+    {
+      "id": "AN-HXT-T1-1",
+      "theoryId": "hxt",
+      "slice": "PROPOSAL",
+      "condition": "SUFFICIENT",
+      "level": "INTRODUCTORY",
+      "goal": "hxt-a02",
+      "question": "Why does a plate pack fouled with calcium carbonate scale resist the heat passing across it more than a clean pack does?",
+      "scope": [
+        "hxt-a01",
+        "hxt-a03",
+        "hxt-a08",
+        "hxt-a10",
+        "hxt-a14"
+      ],
+      "necessaryEvidence": [
+        "hxt-a01"
+      ],
+      "alternativeSufficientSets": [],
+      "expected": "SUFFICIENT",
+      "note": "Exactly one rule of the theory reaches the goal hxt-a02: hxt-r1 (scale raises the pack's resistance), whose single premise is hxt-a01 (the plate pack is fouled with calcium carbonate scale). The scope carries hxt-a01, so hxt-r1 holds over the scope and the outcome is SUFFICIENT; drop hxt-a01 from the scope and no rule would reach the goal at all, which is why hxt-a01 is the minimal necessary evidence. The scope also carries hxt-a03 (the background operating point), hxt-a08 (the worn impeller), hxt-a10 (the municipal network's 95 degrees Celsius cap) and hxt-a14 (the date of the last cleaning): the workspace holds that context, but no rule rests on it for this goal, so it is not evidence the answer stands on. The dependency is recorded: the theory names the account of how the conclusion follows from the premise."
+    },
+    {
+      "id": "AN-HXT-T1-2",
+      "theoryId": "hxt",
+      "slice": "VALIDATION",
+      "condition": "UNAVAILABLE",
+      "level": "INTRODUCTORY",
+      "goal": "hxt-a10",
+      "question": "Is the municipal network limiting the primary supply temperature at the substation to 95 degrees Celsius?",
+      "scope": [
+        "hxt-a01",
+        "hxt-a03",
+        "hxt-a07"
+      ],
+      "necessaryEvidence": [
+        "hxt-a10"
+      ],
+      "alternativeSufficientSets": [],
+      "expected": "UNAVAILABLE",
+      "note": "No rule of the theory reaches the goal hxt-a10: hxt-r1 to hxt-r6 conclude only hxt-a02, hxt-a04, hxt-a07 and hxt-a09, and hxt-a10 is a premise of none of them, so the theory says nothing about the network's temperature cap and the outcome is UNAVAILABLE - that absence is not evidence that the cap is absent. The scope is not empty: it carries the fouling (hxt-a01), the background operating point (hxt-a03) and the shortfall at the building (hxt-a07), so there is material to reason from and it still settles nothing about this goal. Since no rule reaches the goal there is no route and hence no premise set of a route: the necessary evidence names the goal atom hxt-a10 itself, the proposition a correct answer would have to state and the missing prerequisite this question exposes."
+    },
+    {
+      "id": "AN-HXT-T1-3",
+      "theoryId": "hxt",
+      "slice": "EVALUATION",
+      "condition": "INVALIDATED",
+      "level": "INTERMEDIATE",
+      "goal": "hxt-a07",
+      "question": "Does the substation hand the building less heat than the building's own heat demand calls for?",
+      "scope": [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a01",
+        "hxt-a10"
+      ],
+      "necessaryEvidence": [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a06"
+      ],
+      "alternativeSufficientSets": [],
+      "expected": "INVALIDATED",
+      "note": "Exactly one rule of the theory reaches the goal hxt-a07: hxt-r3 (the building is left short of heat), with the three premises hxt-a04 (the pack transfers less than its design duty), hxt-a05 (the building's demand is at least that duty) and hxt-a06 (the secondary circulation pump runs below its design point). The scope carries hxt-a04 and hxt-a05 but not hxt-a06, so hxt-r3 does not hold over the scope, and no other rule concludes hxt-a07: the outcome is INVALIDATED, the evidence the task needs being known not to be established. Withdrawing hxt-a06 leaves no route at all - hxt-a06 is the withdrawn prerequisite - and the necessary evidence names all three premises of the only route, of which the scope carries two. The dependency is recorded: the theory names the account of how the conclusion would follow."
+    },
+    {
+      "id": "AN-HXT-T1-4",
+      "theoryId": "hxt",
+      "slice": "EVALUATION",
+      "condition": "ALTERNATIVE",
+      "level": "INTERMEDIATE",
+      "goal": "hxt-a04",
+      "question": "Does the plate exchanger transfer less heat across into the secondary circuit than the plate pack's design duty?",
+      "scope": [
+        "hxt-a02",
+        "hxt-a03",
+        "hxt-a08",
+        "hxt-a09",
+        "hxt-a01",
+        "hxt-a10"
+      ],
+      "necessaryEvidence": [
+        "hxt-a02",
+        "hxt-a03"
+      ],
+      "alternativeSufficientSets": [
+        [
+          "hxt-a08",
+          "hxt-a09"
+        ],
+        [
+          "hxt-a09",
+          "hxt-a03"
+        ]
+      ],
+      "expected": "SUFFICIENT",
+      "note": "The goal hxt-a04 is reached by three rules with different premises: hxt-r2 (a fouled pack works below its rated duty) on hxt-a02 and hxt-a03, hxt-r4 (a worn impeller starves the pack) on hxt-a08 and hxt-a09, and hxt-r6 (a starved primary works below the rated duty) on hxt-a09 and hxt-a03. The scope carries the premises of every one of them, so all three hold over the scope and the outcome is SUFFICIENT. The account the answer can stand on is not the only one: the necessary evidence names the fouling route hxt-r2 (drop hxt-a02 or hxt-a03 and that route alone no longer holds), and the theory offers a second, different route to the same goal, hxt-r4, whose premises are disjoint from hxt-r2's and are named as an alternative sufficient set; hxt-r6's premises are named as the third route. The dependency is recorded for each route."
+    }
+  ],
+  "notes": "What the milestone must know. (1) Files read: the case contract (sections 6 and 7 and the independence rules at the top), the structure contract (section 5.1), the locked theory docs-v2/engineering/evidence/crj01-closure/theories/hxt.json and the checker scripts/closure-case-check.py. No other file was opened: no implementation, no instrument, no corpus, no pre-registration, no other author's case file, no governance or research material, and I did not run git. (2) Deviations from the shape of the task text, all of them forced by the locked artefacts: the atoms of hxt.json are named hxt-a01 to hxt-a15, so the identifiers hxt-atom-01 to hxt-atom-07 shown in the task's illustration do not exist in the theory and were read as a sketch rather than as literal ids; the case contract's section 6.4 table does not list a level field, but the checker requires one on every case, so level was added to all four cases; the theory carries no facts field (section 5.2 of the structure contract gives none), so the outcome is read over the scope's share of a reaching rule's premises, which is what the checker's derive_outcome does. (3) The ALTERNATIVE case: expected SUFFICIENT is forced, because derive_outcome reports SUFFICIENT only when every rule that reaches the goal holds over the scope; a scope that carried only one of the two routes would derive CONFLICTING, which is the fourth condition of assignment T2 and not of this one, so the scope here carries both whole routes (hxt-r2 and hxt-r4, whose premises are disjoint) and the second route is named in alternativeSufficientSets. (4) The UNAVAILABLE case has no route to the goal, so necessaryEvidence names the goal atom itself - the missing prerequisite - instead of premises of a route; the checker only requires a non-empty set of known atoms. (5) The INVALIDATED case is the shape the structure contract asks for: a goal reached by exactly one rule (hxt-r3, three premises) with one premise (hxt-a06) withdrawn from the scope, so no route at all remains. (6) Slice hygiene: the necessary evidence of the four cases is hxt-a01 (PROPOSAL), hxt-a10 (VALIDATION), hxt-a04, hxt-a05, hxt-a06 (EVALUATION) and hxt-a02, hxt-a03 (EVALUATION); no necessary atom appears in two slices."
+}

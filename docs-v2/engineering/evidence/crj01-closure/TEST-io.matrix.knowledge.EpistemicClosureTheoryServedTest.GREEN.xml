@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.EpistemicClosureTheoryServedTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-29T11:34:17.639Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.009">
+  <properties/>
+  <testcase name="the SUFFICIENT state names the route's premises, and the KNOWN MISSING state names the premise the scope does not carry" classname="io.matrix.knowledge.EpistemicClosureTheoryServedTest" time="0.001"/>
+  <testcase name="the ALTERNATIVE state on the theory family admits a scope that carries one whole alternative sufficient set" classname="io.matrix.knowledge.EpistemicClosureTheoryServedTest" time="0.001"/>
+  <testcase name="the independently authored theory cases: the outcome labels that agree are asserted, and the three that DIFFER are asserted as the measured family asymmetry" classname="io.matrix.knowledge.EpistemicClosureTheoryServedTest" time="0.002"/>
+  <testcase name="the requirement set on the theory family is MINIMAL: the route hxt-r4 is reduced to the single atom hxt-a08, because hxt-a09 follows from it" classname="io.matrix.knowledge.EpistemicClosureTheoryServedTest" time="0.001"/>
+  <testcase name="the INVALIDATED state on the theory family refuses, and it does NOT fall back to the incumbent: every rule that reaches the goal is RECORDED as an inference that did not hold" classname="io.matrix.knowledge.EpistemicClosureTheoryServedTest" time="0.0"/>
+  <testcase name="the ablation arm and the closure arm are the SAME arm on the theory family: both read the one production record, so their decisions coincide by construction" classname="io.matrix.knowledge.EpistemicClosureTheoryServedTest" time="0.0"/>
+  <testcase name="the UNAVAILABLE state on the theory family is not invalidity: no rule reaches the goal, the rule cannot decide, and it does not refuse" classname="io.matrix.knowledge.EpistemicClosureTheoryServedTest" time="0.001"/>
+  <testcase name="the scope decisions of the three cases whose label differs still AGREE with the author's requirement set: the family asymmetry is in the LABEL, not in the decision" classname="io.matrix.knowledge.EpistemicClosureTheoryServedTest" time="0.001"/>
+  <testcase name="the CONFLICTING state on the theory family is REPORTED and never falls back: a scope that carries the account which holds is served" classname="io.matrix.knowledge.EpistemicClosureTheoryServedTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

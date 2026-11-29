@@ -1,0 +1,73 @@
+{
+  "domain": "hpx",
+  "notes": "The structure covers a plate heat exchanger in a district heating substation across four documents that take four different aspects of the subject: how the heat crosses the plates (hpx-a-transfer.md), what fouls the plates (hpx-b-fouling.md), how the fouling is removed (hpx-c-cleaning.md), and how the flow rate and the temperature difference change the heat that the exchanger delivers (hpx-d-duty.md). The first rule is the thermal path: because the overall heat transfer coefficient is the series combination of the film resistance inside the channel and the conduction through the plate wall, the heat of the network can only cross the wall of the plates, and that conclusion becomes a premise of the second rule, which derives the duty of the exchanger from the plate area, the overall coefficient and the logarithmic mean temperature difference. The second rule's conclusion is in turn a premise of the third rule, which derives that raising the temperature difference between the two circuits increases the heat delivered, so the structure carries a chain that is two deep; the fourth and the fifth rules then take the fouling layer as their subject and both conclude that a fouling layer reduces the heat the exchanger delivers under the same operating conditions, by two different sufficient sets of premises - the first through the extra thermal resistance in the plate wall, the second through the narrowed open flow area and the lower flow that follows from it - so the same conclusion has more than one account. The sixth rule takes the conclusion of the fourth and the fifth rules as a premise and derives that a cleaned exchanger restores the heat transfer performance it had before the deposits formed, which closes the second chain. The rules name thirteen distinct sentences in all. The remaining nineteen sentences of the corpus rest on no rule and are the incidental material: the counterflow arrangement and the turbulence the corrugations produce, the sources of the fouling - suspended solids and magnetite, hardness scale and biofilm - the rise of the pressure drop with the thickness of the fouling layer, the acid and the alkaline cleaning solutions, the cleaning circuit with its tank, pump and strainer, the mechanical washing of the plates, the two competing accounts of how the cleaning interval is set, the cleaning trigger on the pressure drop, the rise of the pressure drop with the flow rate, the limit the available temperature difference puts on a fixed exchanger, the control the secondary pump exercises, the oversized exchanger and the selection of the exchanger on its design point. Among the incidental sentences lie the two pairs the contract asks for: the superseding pair is the pair of cleaning-interval sentences, which share one subject and give two different accounts of the same specific thing, the account of the operating hours being superseded by the account of the trend of the pressure drop; the conflicting pair is the pair of sentences on the effect of a fouling layer on the heat delivered, one of which says that the fouling layer reduces the heat and the other of which denies it, and the rules rest on the first of them, which is the true one. Every rule here is true of the subject: the fouling layer does add a thermal resistance in series with the plate wall, the fouling layer does narrow the open flow area of the channels, the cleaned exchanger does recover its former heat transfer performance, and raising the temperature difference between the two circuits does raise the heat the exchanger delivers. No file listed as out of bounds in the contract was opened while this structure was written; the contract, the sample corpus document, the sample structure file and the checker were the only files read, and a repository status listing printed the names of out-of-bounds files without opening any of them.",
+  "rules": [
+    {
+      "id": "hpx-rule-1",
+      "name": "the only path the heat of the network can take",
+      "connective": "AND",
+      "conclusion": "The heat of the district heating network is transferred from the primary circuit into the secondary circuit through the thin walls of the plates of a plate heat exchanger.",
+      "premises": [
+        "The overall heat transfer coefficient of a plate heat exchanger combines the film coefficient inside the plate channels with the conduction through the plate wall."
+      ],
+      "why": "Because the overall heat transfer coefficient is the series combination of the film resistance inside the channel and the conduction resistance of the plate wall, the wall of the plate is the only path along which the heat can travel, so the heat of the network passes from the primary circuit into the secondary circuit through the thin walls of the plates."
+    },
+    {
+      "id": "hpx-rule-2",
+      "name": "what the duty of the exchanger depends on",
+      "connective": "AND",
+      "conclusion": "The duty of a plate heat exchanger is determined by the plate surface area, the overall heat transfer coefficient and the logarithmic mean temperature difference.",
+      "premises": [
+        "The heat of the district heating network is transferred from the primary circuit into the secondary circuit through the thin walls of the plates of a plate heat exchanger.",
+        "The heat that a plate heat exchanger transfers is driven by the difference in temperature between the hot primary water and the cold secondary water.",
+        "The approach temperature of a plate heat exchanger determines how close the primary and the secondary circuit can be brought to each other."
+      ],
+      "why": "The heat crosses the plate wall from the hot primary water to the cold secondary water, it is driven by the difference between those two circuits, and the approach temperature fixes the terminal temperatures that difference runs between, so the duty of the exchanger is the plate area times the overall heat transfer coefficient times the logarithmic mean of the terminal temperature differences."
+    },
+    {
+      "id": "hpx-rule-3",
+      "name": "why a larger temperature difference between the circuits delivers more heat",
+      "connective": "AND",
+      "conclusion": "Raising the temperature difference between the primary and the secondary circuit increases the heat that a plate heat exchanger delivers.",
+      "premises": [
+        "The duty of a plate heat exchanger is determined by the plate surface area, the overall heat transfer coefficient and the logarithmic mean temperature difference.",
+        "The heat that a plate heat exchanger delivers equals the mass flow rate of the secondary water times the specific heat capacity of that water times the temperature rise it undergoes."
+      ],
+      "why": "The duty of the exchanger follows the logarithmic mean temperature difference, which grows with the difference between the two circuits, and the heat delivered is that same duty seen from the secondary side as the flow rate times the specific heat times the temperature rise, so raising the temperature difference between the primary and the secondary circuit raises the heat that the exchanger delivers."
+    },
+    {
+      "id": "hpx-rule-4",
+      "name": "the first account of the heat lost to a fouling layer",
+      "connective": "AND",
+      "conclusion": "A fouling layer on the plates of a plate heat exchanger reduces the heat that the exchanger delivers under the same operating conditions.",
+      "premises": [
+        "A fouling layer on the plates of a plate heat exchanger increases the thermal resistance in series with the metal of the plates.",
+        "The duty of a plate heat exchanger is determined by the plate surface area, the overall heat transfer coefficient and the logarithmic mean temperature difference."
+      ],
+      "why": "The fouling layer adds a thermal resistance in series with the plate wall, so the overall heat transfer coefficient of the exchanger falls, and the duty of the exchanger follows that coefficient, so the fouled exchanger delivers less heat under the same operating conditions."
+    },
+    {
+      "id": "hpx-rule-5",
+      "name": "the second account of the heat lost to a fouling layer",
+      "connective": "AND",
+      "conclusion": "A fouling layer on the plates of a plate heat exchanger reduces the heat that the exchanger delivers under the same operating conditions.",
+      "premises": [
+        "A fouling layer on the plates of a plate heat exchanger reduces the open flow area of the plate channels, so the same pump setting drives a lower flow rate through the exchanger.",
+        "Increasing the flow rate through the plate channels of a plate heat exchanger raises the heat transfer coefficient inside those channels.",
+        "The duty of a plate heat exchanger is determined by the plate surface area, the overall heat transfer coefficient and the logarithmic mean temperature difference."
+      ],
+      "why": "Fouling narrows the open flow area of the plate channels, so the same pump setting drives less flow through them, and a lower flow gives a lower heat transfer coefficient inside the channels, so the duty of the exchanger falls through its overall coefficient and the fouled exchanger delivers less heat under the same operating conditions."
+    },
+    {
+      "id": "hpx-rule-6",
+      "name": "why cleaning gives the exchanger back its former performance",
+      "connective": "AND",
+      "conclusion": "A plate heat exchanger that has been cleaned restores the heat transfer performance that it had before the deposits formed.",
+      "premises": [
+        "Chemical cleaning of a plate heat exchanger uses an acid solution that dissolves the scale and removes the deposits from the plates.",
+        "A fouling layer on the plates of a plate heat exchanger reduces the heat that the exchanger delivers under the same operating conditions."
+      ],
+      "why": "Cleaning removes the deposits that make up the fouling layer, and that fouling layer is what reduces the heat the exchanger delivers, so once the deposits are gone the exchanger delivers again the heat it delivered before the fouling developed and its heat transfer performance is restored."
+    }
+  ]
+}

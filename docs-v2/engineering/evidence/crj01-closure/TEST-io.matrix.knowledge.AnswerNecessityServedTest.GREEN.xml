@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.AnswerNecessityServedTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-29T11:33:53.449Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="20.636">
+  <properties/>
+  <testcase name="the journey: an unseen task the competence cannot carry, the missing prerequisite NAMED, a bounded typed request, an authorised fulfilment that changes the SAME task's disposition, three refusals, a durable retirement and a restart" classname="io.matrix.knowledge.AnswerNecessityServedTest" time="0.981"/>
+  <testcase name="the oracle's correction: a claim the workspace has TAKEN BACK is not carried, and the prior oracle's presence-only rule over-counts adequacy" classname="io.matrix.knowledge.AnswerNecessityServedTest" time="4.306"/>
+  <testcase name="the SAME prerequisite semantics on the exact-entailment family: necessity, an alternative sufficient set, a missing premise, an invalidated premise and abstention" classname="io.matrix.knowledge.AnswerNecessityServedTest" time="0.023"/>
+  <testcase name="REGRESSION: the served default is UNCHANGED — the incumbent anchor is still what the route applies, and the prior rules still decide as they did" classname="io.matrix.knowledge.AnswerNecessityServedTest" time="0.028"/>
+  <testcase name="the retained evidence carries every per-case row and the summary, and the manifest verifies the directory" classname="io.matrix.knowledge.AnswerNecessityServedTest" time="4.184"/>
+  <testcase name="the case set is NINE INDEPENDENT ASSIGNMENTS' work, the slices are disjoint, the eleven conditions are covered, and every proposition is a sentence of the corpus" classname="io.matrix.knowledge.AnswerNecessityServedTest" time="0.436"/>
+  <testcase name="the three rules are measured on IDENTICAL inputs against two oracles, and the confusion matrix carries every denominator — including the cells that have none" classname="io.matrix.knowledge.AnswerNecessityServedTest" time="6.673"/>
+  <testcase name="DISCRIMINATORY: the answer-dependency rule refuses a scope the ablation admits, and the ablation keeps the INCIDENTAL claim the answer does not rest on" classname="io.matrix.knowledge.AnswerNecessityServedTest" time="4.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

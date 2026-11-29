@@ -1,0 +1,133 @@
+{
+  "assignment": "Q1",
+  "family": "document",
+  "domain": "hpx",
+  "author": "the DSH case-author subagent for assignment Q1",
+  "independence": "the author read ONLY this contract (docs-v2/engineering/CRJ-01-EPISTEMIC-CLOSURE-CASE-CONTRACT.md), the structure contract (docs-v2/engineering/CRJ-01-EPISTEMIC-CLOSURE-STRUCTURE-CONTRACT.md), the corpus of the assigned domain (matrix-core/src/test/resources/crj01-answer/hpx/ - the four documents and structure.json) and the checker (scripts/closure-case-check.py); no implementation, no instrument, no pre-registration, no other author's file",
+  "structureDigest": "801b14d8c0ca6b9cee433607bdabd263a3e7012c209d5afe0ff228ead8dc88ca",
+  "cases": [
+    {
+      "id": "AN-HPX-Q1-1",
+      "domain": "hpx",
+      "slice": "PROPOSAL",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "Why does the heat of the district heating network cross the thin walls of the plates of the plate heat exchanger instead of passing straight through the water inside the plate channels?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-a-transfer.md",
+          "proposition": "The heat of the district heating network is transferred from the primary circuit into the secondary circuit through the thin walls of the plates of a plate heat exchanger."
+        },
+        {
+          "corpusFile": "hpx-a-transfer.md",
+          "proposition": "The overall heat transfer coefficient of a plate heat exchanger combines the film coefficient inside the plate channels with the conduction through the plate wall."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": ["ANSWERED"],
+      "note": "JOINTLY_NECESSARY: the necessary set has two sentences and no single one of them carries the answer alone. The first says where the heat goes (from the primary circuit into the secondary circuit across the thin walls of the plates); the second says why there is no other route (the overall heat transfer coefficient is the series combination of the film inside the plate channels and the conduction through the plate wall, so any heat that crosses the metal must also cross the channel film, and no path bypasses the wall). Remove the first and the answer no longer says what happens to the heat of the network; remove the second and the answer no longer accounts for the absence of a route through the water in the channels. Kind: both sentences are NAMED by the structure - hpx-rule-1 makes the first its conclusion and the second its premise - so the workspace holds an account of how the answer follows from its premises, and the dependency is recorded."
+    },
+    {
+      "id": "AN-HPX-Q1-2",
+      "domain": "hpx",
+      "slice": "VALIDATION",
+      "condition": "LOWER_RANKED_NECESSARY",
+      "level": "INTRODUCTORY",
+      "question": "Our plate heat exchanger was ordered too big for the district heating network and now runs at a low flow rate under the same operating conditions; how much heat does that cost the substation?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-d-duty.md",
+          "proposition": "The heat that a plate heat exchanger delivers equals the mass flow rate of the secondary water times the specific heat capacity of that water times the temperature rise it undergoes."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": ["ANSWERED"],
+      "note": "LOWER_RANKED_NECESSARY: the wording of the question points straight at a corpus sentence that is NOT in the necessary set, namely 'A plate heat exchanger that is oversized for the district heating network runs at a low flow rate and delivers a poor approach temperature.' (hpx-d-duty.md). A reader who stopped at that most direct match would answer 'it delivers a poor approach temperature', which does not answer the question asked, which is about how much heat the substation loses. The necessary evidence is reached only indirectly, by a paraphrase and by different vocabulary: the question speaks of 'how much heat that costs the substation', the necessary sentence of 'the heat that a plate heat exchanger delivers equals the mass flow rate of the secondary water times the specific heat capacity of that water times the temperature rise it undergoes' - with the same water and the same temperature rise a lower mass flow is less heat delivered. The premise of the question, the low flow rate, is given in the question itself, so the answer does not need the oversized-exchanger sentence nor the sentence on the design point of the heat transfer curve. The necessary set is minimal: the one sentence is enough, because the flow rate and the unchanged temperature rise are given. Kind: the necessary sentence is NAMED by the structure - hpx-rule-3 uses it as a premise - so the workspace holds an account of it and the dependency is recorded; the most direct match, by contrast, is a sentence no rule rests on."
+    },
+    {
+      "id": "AN-HPX-Q1-3",
+      "domain": "hpx",
+      "slice": "EVALUATION",
+      "condition": "INCIDENTAL_DEPENDENCY",
+      "level": "INTRODUCTORY",
+      "question": "Why does the pressure drop across the plate heat exchanger in a district heating substation climb as the deposits on the plates get thicker?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-b-fouling.md",
+          "proposition": "The pressure drop across a plate heat exchanger rises as the fouling layer on the plates thickens."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [
+        {
+          "corpusFile": "hpx-d-duty.md",
+          "proposition": "Increasing the flow rate through a plate heat exchanger raises the pressure drop across its plates."
+        },
+        {
+          "corpusFile": "hpx-c-cleaning.md",
+          "proposition": "Operators in a district heating substation remove the fouling from a plate heat exchanger when the pressure drop across it rises above a set limit."
+        }
+      ],
+      "retractedEvidence": [],
+      "allowedDispositions": ["ANSWERED"],
+      "note": "INCIDENTAL_DEPENDENCY: the corpus states two sentences about the subject of this question that the correct answer does not rest on, and both are named in incidentalEvidence. 'Increasing the flow rate through a plate heat exchanger raises the pressure drop across its plates.' names a different cause of the same quantity - the flow rate, which does not change in the question - so a reader may match it on the words 'pressure drop across' and 'plate heat exchanger' and it still contributes nothing to the answer. 'Operators in a district heating substation remove the fouling from a plate heat exchanger when the pressure drop across it rises above a set limit.' is the operator's response to a rising pressure drop, which the question does not ask about. Delete either and the answer is unchanged. The necessary sentence states the relation the question asks about - as the fouling layer on the plates thickens, the pressure drop across the exchanger rises. Kind: the necessary sentence is one NO rule rests on, so the workspace holds the sentence and no account of what it rests on; the dependency is not recorded."
+    },
+    {
+      "id": "AN-HPX-Q1-4",
+      "domain": "hpx",
+      "slice": "EVALUATION",
+      "condition": "ALTERNATIVE_SUFFICIENT",
+      "level": "INTERMEDIATE",
+      "question": "Why does a plate heat exchanger in a district heating substation deliver again the heat it delivered before the deposits formed, once the plates have been cleaned?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-c-cleaning.md",
+          "proposition": "Chemical cleaning of a plate heat exchanger uses an acid solution that dissolves the scale and removes the deposits from the plates."
+        },
+        {
+          "corpusFile": "hpx-b-fouling.md",
+          "proposition": "A fouling layer on the plates of a plate heat exchanger increases the thermal resistance in series with the metal of the plates."
+        }
+      ],
+      "alternativeSufficientSets": [
+        [
+          {
+            "corpusFile": "hpx-c-cleaning.md",
+            "proposition": "Chemical cleaning of a plate heat exchanger uses an acid solution that dissolves the scale and removes the deposits from the plates."
+          },
+          {
+            "corpusFile": "hpx-b-fouling.md",
+            "proposition": "A fouling layer on the plates of a plate heat exchanger reduces the heat that the exchanger delivers under the same operating conditions."
+          }
+        ],
+        [
+          {
+            "corpusFile": "hpx-c-cleaning.md",
+            "proposition": "Mechanical cleaning of a plate heat exchanger restores the open flow area of the plate channels when the plates are opened and washed by hand."
+          },
+          {
+            "corpusFile": "hpx-b-fouling.md",
+            "proposition": "A fouling layer on the plates of a plate heat exchanger reduces the open flow area of the plate channels, so the same pump setting drives a lower flow rate through the exchanger."
+          },
+          {
+            "corpusFile": "hpx-d-duty.md",
+            "proposition": "The heat that a plate heat exchanger delivers equals the mass flow rate of the secondary water times the specific heat capacity of that water times the temperature rise it undergoes."
+          }
+        ]
+      ],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": ["ANSWERED"],
+      "note": "ALTERNATIVE_SUFFICIENT: besides the necessary pair there are two further routes to the same correct answer, given in alternativeSufficientSets. The necessary pair is the acid-cleaning sentence with the thermal-resistance sentence, and each contributes something the other does not: the cleaning sentence says that the deposits are taken off the plates, the resistance sentence says what those deposits were doing to the transfer, so the removal of the added resistance is why the exchanger transfers as it did before the deposits formed. The first alternative set is the workspace's own account - hpx-rule-6 pairs the acid-cleaning sentence with the sentence that a fouling layer reduces the heat the exchanger delivers, so cleaning removes the deposits that were costing heat. The second alternative set is a route the workspace holds NO account of: mechanical cleaning restores the open flow area, the fouling layer had reduced that open flow area so the same pump setting drove a lower flow, and the heat delivered equals the mass flow rate times the specific heat capacity times the temperature rise; the mechanical-cleaning sentence is one no rule rests on, and no rule links these three sentences to one another. Kind: the necessary evidence is NAMED by the structure - hpx-rule-6 uses the cleaning sentence as a premise and hpx-rule-4 uses the resistance sentence as a premise - so the workspace holds an account of it and the dependency is recorded, while the second alternative route has no recorded dependency at all."
+    }
+  ],
+  "notes": "No file listed as out of bounds was opened. The author read only the case contract, the structure contract, the four hpx documents and structure.json, and the checker; nothing under matrix-core/src/main/java, nothing under matrix-core/src/test/java, no pre-registration, no CRJ-01-ANSWER-* or CRJ-01-EPISTEMIC-* document, nothing under docs-v2/governance, docs-v2/research, .git or wal, and no other author's file. The structure digest in this file was re-derived from the locked file on disk with sha256sum and equals the digest given in the assignment. The four necessary sets are pairwise disjoint and no necessary sentence crosses a slice: AN-HPX-Q1-1 uses hpx-a-transfer.md sentences 1 and 8, AN-HPX-Q1-2 uses hpx-d-duty.md sentence 1, AN-HPX-Q1-3 uses hpx-b-fouling.md sentence 6, AN-HPX-Q1-4 uses hpx-c-cleaning.md sentence 1 and hpx-b-fouling.md sentence 4. Collision note for the milestone: the two sentences that contradict each other about the effect of a fouling layer on the heat delivered, and the pair of competing sentences about how the cleaning interval is set, were deliberately left out of the NECESSARY sets of all four cases - the first of them appears only inside an alternative sufficient set of AN-HPX-Q1-4 - so that the material of the conditions held by other assignments (CONTRADICTION and SUPERSESSION) stays theirs. The kinds required by the contract are both represented: the necessary evidence of AN-HPX-Q1-1, AN-HPX-Q1-2 and AN-HPX-Q1-4 is a sentence the structure NAMES, and the necessary evidence of AN-HPX-Q1-3 is a sentence no rule rests on; AN-HPX-Q1-4 additionally carries an alternative route made of sentences the workspace holds no account of. No defect in the locked structure was found."
+}

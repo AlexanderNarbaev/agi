@@ -47,6 +47,9 @@ import java.util.Set;
  * @param referencePropositions the propositions the reference answer stated
  * @param derivedBy           how the set was derived, in words
  * @param reason              why the set is what it is, in words a reader can act on
+ * @param outcome             what the derivation came to: whether it could be made at all,
+ *                            whether it produced a sufficient set, whether the answer's
+ *                            dependency was found broken, or whether the accounts disagree
  */
 public record TaskPrerequisites(
         String taskKey,
@@ -54,7 +57,8 @@ public record TaskPrerequisites(
         List<List<EvidenceRequirement>> alternatives,
         List<String> referencePropositions,
         String derivedBy,
-        String reason) {
+        String reason,
+        PrerequisiteOutcome outcome) {
 
     /** The name of the derivation, so that a reader can see how the set was produced. */
     public static final String DERIVATION =
@@ -96,6 +100,34 @@ public record TaskPrerequisites(
                 List.copyOf(referencePropositions == null ? List.of() : referencePropositions);
         derivedBy = derivedBy == null ? DERIVATION : derivedBy;
         reason = reason == null ? "" : reason;
+        outcome = outcome == null
+                ? (necessary.isEmpty() ? PrerequisiteOutcome.UNAVAILABLE
+                        : PrerequisiteOutcome.SUFFICIENT)
+                : outcome;
+    }
+
+    /**
+     * The record as it was before the outcome was recorded.
+     *
+     * <p><b>Why the older shape still works.</b> The outcome is inferred from the set: a
+     * derivation that produced requirements produced a sufficient set, and a derivation that
+     * produced none could not decide. **This constructor is not a way of saying "unavailable"
+     * about a derivation that ran** — a caller that means that says so with
+     * {@link #none(String, String, String)} or with the seven-argument form.</p>
+     *
+     * @param taskKey              the task
+     * @param necessary            the requirements
+     * @param alternatives         the other sufficient sets
+     * @param referencePropositions the propositions the reference answer stated
+     * @param derivedBy            how the set was derived
+     * @param reason               why the set is what it is
+     */
+    public TaskPrerequisites(String taskKey, List<EvidenceRequirement> necessary,
+            List<List<EvidenceRequirement>> alternatives, List<String> referencePropositions,
+            String derivedBy, String reason) {
+        this(taskKey, necessary, alternatives, referencePropositions, derivedBy, reason,
+                (necessary == null || necessary.isEmpty()) ? PrerequisiteOutcome.UNAVAILABLE
+                        : PrerequisiteOutcome.SUFFICIENT);
     }
 
     /**
@@ -158,12 +190,18 @@ public record TaskPrerequisites(
     /**
      * The prerequisites of a task the workspace cannot answer at all.
      *
+     * <p><b>The outcome is UNAVAILABLE and not INVALIDATED.</b> An empty set here means the
+     * derivation <b>could not be made</b> — and the absence of derivation metadata is <b>not</b>
+     * evidence that the task's evidence is invalid. A caller that has <b>found</b> the evidence
+     * invalid says so with {@link #invalidated(String, String, String)}.</p>
+     *
      * @param taskKey the task
      * @param reason  why the task has no requirements
      * @return the empty set, with the reason
      */
     public static TaskPrerequisites none(String taskKey, String reason) {
-        return new TaskPrerequisites(taskKey, List.of(), List.of(), List.of(), DERIVATION, reason);
+        return new TaskPrerequisites(taskKey, List.of(), List.of(), List.of(), DERIVATION, reason,
+                PrerequisiteOutcome.UNAVAILABLE);
     }
 
     /**
@@ -176,6 +214,48 @@ public record TaskPrerequisites(
      * @return the empty set, with the reason
      */
     public static TaskPrerequisites none(String taskKey, String reason, String derivedBy) {
-        return new TaskPrerequisites(taskKey, List.of(), List.of(), List.of(), derivedBy, reason);
+        return new TaskPrerequisites(taskKey, List.of(), List.of(), List.of(), derivedBy, reason,
+                PrerequisiteOutcome.UNAVAILABLE);
+    }
+
+    /**
+     * The prerequisites of a task whose evidence the derivation found <b>invalid</b>.
+     *
+     * <p><b>Why this is not {@link #none(String, String)}.</b> The empty set of
+     * {@code none} says the derivation could not be made, and the incumbent's verdict then
+     * stands. The empty set of <b>this</b> says the derivation <b>ran</b> and found that a
+     * premise the answer rests on has been withdrawn — and a scope whose evidence is known
+     * invalid must <b>not</b> be admitted by that fallback.</p>
+     *
+     * @param taskKey   the task
+     * @param reason    why the task's evidence cannot be relied upon
+     * @param derivedBy how the set was derived, in words
+     * @return the empty set, with the reason and the INVALIDATED outcome
+     */
+    public static TaskPrerequisites invalidated(String taskKey, String reason, String derivedBy) {
+        return new TaskPrerequisites(taskKey, List.of(), List.of(), List.of(), derivedBy, reason,
+                PrerequisiteOutcome.INVALIDATED);
+    }
+
+    /**
+     * The prerequisites of a task whose evidence the accounts disagree about.
+     *
+     * <p><b>Why the requirement set is not emptied.</b> A conflict says that the accounts of the
+     * conclusion <b>do not all hold</b> — one of them still does. The account that holds carries
+     * the requirement set, and a scope that carries it may do the task on it. An empty set here
+     * would have handed the scope straight back to the incumbent's fallback, which knows nothing
+     * about the accounts, and the fallback is exactly what a conflict must not reach.</p>
+     *
+     * @param taskKey      the task
+     * @param necessary    the requirements the account that holds carries
+     * @param alternatives the other sufficient sets, each a set of requirements
+     * @param reason       why the accounts disagree
+     * @param derivedBy    how the set was derived, in words
+     * @return the set, with the reason and the CONFLICTING outcome
+     */
+    public static TaskPrerequisites conflicting(String taskKey, List<EvidenceRequirement> necessary,
+            List<List<EvidenceRequirement>> alternatives, String reason, String derivedBy) {
+        return new TaskPrerequisites(taskKey, necessary, alternatives, List.of(), derivedBy, reason,
+                PrerequisiteOutcome.CONFLICTING);
     }
 }

@@ -589,14 +589,28 @@ class AnswerNecessityServedTest {
                         + "without carrying every requirement of the first route")
                 .isTrue();
 
-        // ── A MISSING PREMISE: the goal cannot be done at all ────────────────────────────
+        // ── A MISSING PREMISE: the goal cannot be done with the premises it has ──────────
+        //
+        // CHANGED BY CRJ-01 / EPISTEMIC-CLOSURE (2026-11-29), and disclosed in
+        // docs-v2/engineering/CRJ-01-EPISTEMIC-CLOSURE.md. The derivation used to return an
+        // EMPTY requirement set when the goal did not follow from the candidates, which is the
+        // very conflation the closure milestone corrects: an empty set says nothing about WHAT
+        // is missing, so the missing premise could not be named. The requirement set is now
+        // the route's premises whenever a route exists, and the ASSESSMENT names the premise
+        // the scope lacks. The prior milestone's MEASUREMENTS are untouched — the entailment
+        // family carried no measured number, and this suite is a semantics suite.
         TaskPrerequisites missing = derivation.derive("family-3", "goal", List.of("p1"), rules);
         assertThat(missing.necessary())
-                .as("a task that cannot be done with the premises it has has no requirements")
-                .isEmpty();
+                .as("the requirement set names what the goal needs, so that the assessment can "
+                        + "name the premise the scope lacks")
+                .hasSize(2);
         assertThat(missing.reason())
                 .as("the reason says the goal does not follow")
                 .contains("does not follow");
+        assertThat(PrerequisiteAssessment.of(missing, Set.of("p1")).missing())
+                .as("the assessment names the premise the scope does not carry")
+                .extracting(EvidenceRequirement::sourceId)
+                .containsExactly("p2");
 
         // ── AN INVALIDATED PREMISE: the premise is no longer established ───────────────────
         TaskPrerequisites invalidated = derivation.derive("family-4", "goal", List.of("p1"),

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.crj.closure.Crj01TheoryClosureGridDriver" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-29T11:33:52.871Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.014">
+  <properties/>
+  <testcase name="the theory family's grid: the independently authored cases executed against the locked theory through the production derivation and the common criterion" classname="io.matrix.crj.closure.Crj01TheoryClosureGridDriver" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

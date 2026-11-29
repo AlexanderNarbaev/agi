@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.crj.microworld.LampHeldOutSplitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-29T11:33:52.886Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.02">
+  <properties/>
+  <testcase name="the wave's limit, measured: this world holds exactly ONE independent out-of-sample observation, so the comparative test is NOT ESTABLISHED by it" classname="io.matrix.crj.microworld.LampHeldOutSplitTest" time="0.009"/>
+  <testcase name="the system's proposals over this world follow the canonical key order, and the expected information gain is CONSTANT — the proposal is a documented tie-break" classname="io.matrix.crj.microworld.LampHeldOutSplitTest" time="0.005"/>
+  <testcase name="the fixture's assignments and the world's expected outputs, read from the existing environment" classname="io.matrix.crj.microworld.LampHeldOutSplitTest" time="0.001"/>
+  <testcase name="the held-out split: the model is built from two observations, and the third observation — the one it was NOT built from — settles the rule" classname="io.matrix.crj.microworld.LampHeldOutSplitTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -72,37 +72,44 @@ public final class EntailmentPrerequisiteDerivation {
                     + "decided and the honest answer is UNDECIDED",
                     TaskPrerequisites.ENTAILMENT_DEPENDENCY);
         }
-        if (verdict == DerivationStatus.DERIVED_INVALID) {
-            return TaskPrerequisites.none(taskKey, "the goal does not follow from the "
-                    + "candidate premises, so the task cannot be done with them at all",
-                    TaskPrerequisites.ENTAILMENT_DEPENDENCY);
-        }
 
         // ── THE ROUTES — every rule that reaches the goal is a route to it ───────────────
+        // A rule the workspace records as INVALID is not a route to the goal: it is the record
+        // of an inference that did not hold, and an invalidated premise cannot silently
+        // reactivate. A rule that HOLDS is a route; a rule the workspace records as INVALID
+        // is a broken account, and it is reported rather than passed over.
         List<List<String>> routes = new ArrayList<>();
+        List<Derivation> reaching = new ArrayList<>();
+        List<Derivation> recordedInvalid = new ArrayList<>();
         for (Derivation rule : theory) {
             if (!goal.equals(rule.conclusionClaimId()) || rule.premiseClaimIds().isEmpty()) {
                 continue;
             }
-            // A rule the workspace records as INVALID is not a route to the goal: it is the
-            // record of an inference that did not hold, and an invalidated premise cannot
-            // silently reactivate.
             if (rule.status() == DerivationStatus.DERIVED_INVALID) {
+                recordedInvalid.add(rule);
                 continue;
             }
-            List<String> route = new ArrayList<>();
-            for (String premise : rule.premiseClaimIds()) {
-                if (!route.contains(premise)) {
-                    route.add(premise);
-                }
-            }
+            reaching.add(rule);
+            List<String> route = routeOf(rule);
             if (!routes.contains(route)) {
                 routes.add(route);
             }
         }
-        if (routes.isEmpty()) {
+        if (routes.isEmpty() && recordedInvalid.isEmpty()) {
+            // THE DEPENDENCY IS NOT RECORDED — no inference reaches the goal at all. The
+            // theory says nothing about what the goal rests on, and the ABSENCE of that
+            // record is not evidence that the goal is unestablished.
             return TaskPrerequisites.none(taskKey, "the theory holds no rule that reaches the "
                     + "goal, so the task has no evidence that could carry it",
+                    TaskPrerequisites.ENTAILMENT_DEPENDENCY);
+        }
+        if (routes.isEmpty()) {
+            // EVERY ACCOUNT OF THE GOAL IS RECORDED AS INVALID — the workspace's own record
+            // says the inference did not hold. That is a known-invalid prerequisite and not
+            // the absence of one.
+            return TaskPrerequisites.invalidated(taskKey,
+                    "every rule that reaches the goal is recorded as an inference that did not "
+                            + "hold, so the evidence the task needs is not established",
                     TaskPrerequisites.ENTAILMENT_DEPENDENCY);
         }
 
@@ -126,8 +133,47 @@ public final class EntailmentPrerequisiteDerivation {
         }
         String reason = "the goal follows from " + minimal.size() + " premise(s) of one route, "
                 + "and " + alternatives.size() + " alternative route(s) would do the same job";
+        if (verdict == DerivationStatus.DERIVED_INVALID) {
+            // THE CANDIDATES DO NOT CARRY THE WHOLE ROUTE — the goal does not follow from
+            // them alone. The requirement set is still the route's premises, so that the
+            // assessment can NAME the premise the scope lacks; and the reason says what is
+            // true.
+            reason = reason + "; the goal does not follow from the candidate premises alone, "
+                    + "so the scope does not carry the whole set the goal needs";
+        }
+        if (!recordedInvalid.isEmpty()) {
+            // THE ACCOUNTS DISAGREE — one rule reaches the goal and holds, and another reaches
+            // it and is recorded as invalid. The theory cannot show that the goal rests on one
+            // account rather than the other.
+            //
+            // The requirement set is NOT emptied: the account that still holds carries it, and
+            // the scope that carries that account may do the task on it. What the dispute
+            // forbids is the incumbent's fallback, which knows nothing about the accounts — and
+            // an empty requirement set would have handed the scope straight back to it.
+            reason = reason + "; the theory holds " + (routes.size() + recordedInvalid.size())
+                    + " account(s) of the goal and they do not all hold, so the evidence the task "
+                    + "needs is disputed";
+            return TaskPrerequisites.conflicting(taskKey, necessary, alternatives, reason,
+                    TaskPrerequisites.ENTAILMENT_DEPENDENCY);
+        }
         return new TaskPrerequisites(taskKey, necessary, alternatives, List.of(goal),
-                TaskPrerequisites.ENTAILMENT_DEPENDENCY, reason);
+                TaskPrerequisites.ENTAILMENT_DEPENDENCY, reason, PrerequisiteOutcome.SUFFICIENT);
+    }
+
+    /**
+     * The premises of a rule, without repetition.
+     *
+     * @param rule the rule
+     * @return its premises
+     */
+    private static List<String> routeOf(Derivation rule) {
+        List<String> route = new ArrayList<>();
+        for (String premise : rule.premiseClaimIds()) {
+            if (!route.contains(premise)) {
+                route.add(premise);
+            }
+        }
+        return route;
     }
 
     /**

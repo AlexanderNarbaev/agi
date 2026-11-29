@@ -169,19 +169,10 @@ public enum ScopeCriterion {
         public Decision judge(KnowledgeRetriever.Relevance workspace,
                 KnowledgeRetriever.Relevance support, double supportBestCoverage, double floor,
                 TaskPrerequisites prerequisites, Set<String> scopeSourceIds) {
-            if (prerequisites == null || prerequisites.necessary().isEmpty()) {
-                // NO DERIVATION — the rule cannot decide, and it says so instead of silently
-                // answering for another rule. The incumbent's verdict is the only one
-                // available, so it stands, and the reason says which verdict it is.
-                //
-                // This is also the shape of the RED reproduction: with the derivation switched
-                // off, this rule refuses nothing, and the missing prerequisite is not visible.
-                Decision incumbent = ANCHOR.judge(workspace, support, supportBestCoverage, floor,
-                        null, scopeSourceIds);
-                return new Decision(incumbent.applicable(),
-                        "the task's necessary evidence was NOT derived, so this rule could not "
-                                + "decide and the incumbent's verdict stands: "
-                                + incumbent.reason(), incumbent.missingClaimIds());
+            Decision undecided = undecided(prerequisites, workspace, support, supportBestCoverage,
+                    floor, scopeSourceIds, "the task's necessary evidence");
+            if (undecided != null) {
+                return undecided;
             }
             PrerequisiteAssessment assessment = PrerequisiteAssessment.of(
                     prerequisites, scopeSourceIds);
@@ -230,16 +221,10 @@ public enum ScopeCriterion {
         public Decision judge(KnowledgeRetriever.Relevance workspace,
                 KnowledgeRetriever.Relevance support, double supportBestCoverage, double floor,
                 TaskPrerequisites prerequisites, Set<String> scopeSourceIds) {
-            if (prerequisites == null || prerequisites.necessary().isEmpty()) {
-                // NO DEPENDENCY — the rule cannot decide, and it says so instead of silently
-                // answering for another rule. The incumbent's verdict is the only one
-                // available, so it stands, and the reason says which verdict it is.
-                Decision incumbent = ANCHOR.judge(workspace, support, supportBestCoverage, floor,
-                        null, scopeSourceIds);
-                return new Decision(incumbent.applicable(),
-                        "the answer's dependency was NOT derived, so this rule could not decide "
-                                + "and the incumbent's verdict stands: " + incumbent.reason(),
-                        incumbent.missingClaimIds());
+            Decision undecided = undecided(prerequisites, workspace, support, supportBestCoverage,
+                    floor, scopeSourceIds, "the answer's dependency");
+            if (undecided != null) {
+                return undecided;
             }
             PrerequisiteAssessment assessment = PrerequisiteAssessment.of(
                     prerequisites, scopeSourceIds);
@@ -258,6 +243,78 @@ public enum ScopeCriterion {
                     + ")", missing);
         }
     };
+
+    /**
+     * The decision for a derivation that could <b>not</b> be made, and for one that found the
+     * task's evidence invalid.
+     *
+     * <p><b>Why the two are told apart, and why the difference is the point.</b> A derivation
+     * that could not be made says <b>nothing</b> about the task's evidence — the workspace holds
+     * no record of it — and the incumbent's verdict stands, because <b>the absence of derivation
+     * metadata is not evidence of invalidity</b>. A derivation that ran and found the premise the
+     * answer rests on <b>withdrawn</b>, with no account left that holds, says something quite
+     * different: the evidence is <b>known</b> to be unusable, and the scope must be
+     * <b>refused</b>. The prior milestone could not tell these apart — both were written as an
+     * empty requirement list — and it fell back to the incumbent in both, which admitted scopes
+     * whose evidence was known invalid.</p>
+     *
+     * <p><b>Why a conflict is not a refusal here.</b> A {@link PrerequisiteOutcome#CONFLICTING}
+     * outcome says that the workspace's accounts do not all hold — one of them still does. The
+     * requirement set decides, exactly as it does for a sufficient set, so a scope that carries
+     * one whole intact account is served. The dispute is <b>reported</b> in the outcome and in
+     * the reason; what it forbids is the incumbent's fallback, which knows nothing about the
+     * accounts.</p>
+     *
+     * @param prerequisites      the task's derived prerequisites, or null
+     * @param workspace          the workspace's own relevance for the question
+     * @param support            the scope's relevance for the same question
+     * @param supportBestCoverage the best coverage the scope carries
+     * @param floor              the coverage floor the readings applied
+     * @param scopeSourceIds     the sources the scope holds
+     * @param subject            what the derivation derives, for the reason a reader reads
+     * @return the decision, or null when the derivation produced a sufficient set and the caller
+     *         should carry on
+     */
+    private static Decision undecided(TaskPrerequisites prerequisites,
+            KnowledgeRetriever.Relevance workspace, KnowledgeRetriever.Relevance support,
+            double supportBestCoverage, double floor, Set<String> scopeSourceIds, String subject) {
+        if (prerequisites == null) {
+            return incumbentVerdict(workspace, support, supportBestCoverage, floor, scopeSourceIds,
+                    subject);
+        }
+        PrerequisiteOutcome outcome = prerequisites.outcome();
+        if (outcome == null || !outcome.decided()) {
+            return incumbentVerdict(workspace, support, supportBestCoverage, floor, scopeSourceIds,
+                    subject);
+        }
+        if (outcome.forbids()) {
+            return Decision.refused("the support set must not serve this question: " + subject
+                    + " was derived and found " + outcome.name() + ", so the evidence the answer "
+                    + "rests on cannot be relied upon (" + prerequisites.reason() + ")", List.of());
+        }
+        return null;
+    }
+
+    /**
+     * The incumbent's verdict, carried by a rule that could not decide.
+     *
+     * @param workspace          the workspace's own relevance for the question
+     * @param support            the scope's relevance for the same question
+     * @param supportBestCoverage the best coverage the scope carries
+     * @param floor              the coverage floor the readings applied
+     * @param scopeSourceIds     the sources the scope holds
+     * @param subject            what the derivation derives, for the reason a reader reads
+     * @return the incumbent's verdict, with the reason that says whose verdict it is
+     */
+    private static Decision incumbentVerdict(KnowledgeRetriever.Relevance workspace,
+            KnowledgeRetriever.Relevance support, double supportBestCoverage, double floor,
+            Set<String> scopeSourceIds, String subject) {
+        Decision incumbent = ANCHOR.judge(workspace, support, supportBestCoverage, floor,
+                null, scopeSourceIds);
+        return new Decision(incumbent.applicable(),
+                subject + " was NOT derived, so this rule could not decide and the incumbent's "
+                        + "verdict stands: " + incumbent.reason(), incumbent.missingClaimIds());
+    }
 
     /**
      * The decision, with the evidence it was made from.
