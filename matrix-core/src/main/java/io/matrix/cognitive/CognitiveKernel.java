@@ -80,6 +80,17 @@ public final class CognitiveKernel {
     public static final String PROCEDURE_ID = "proc-microworld-settled-model";
 
     /**
+     * CRJ-01 / ACTIVE-DISCOVERY — the name of the durable sequence the journey's positions
+     * come from.
+     *
+     * <p>One counter for the three records of the journey, so that their positions order them
+     * against each other and not only within their own table. The counter lives in the store,
+     * so a restart does not reset it and two concurrent callers are never handed the same
+     * number.</p>
+     */
+    public static final String PROBE_SEQUENCE = "cognitive.probe";
+
+    /**
      * The proposition of the claim that carries the micro-world's model.
      *
      * <p>It states the SUBJECT and not the rule. A claim that said "the lamp is lit exactly when
@@ -151,6 +162,44 @@ public final class CognitiveKernel {
      * procedure it remembered.</p>
      */
     private boolean lastProcedureWasWritten;
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — who issues the authority for a probe.
+     *
+     * <p><b>The authority does not come from the caller.</b> A request that carried its own
+     * permission would be a caller widening its own permission, which is the failure the
+     * product's own capability contract exists to make impossible. The issuer is part of the
+     * serving wiring, and the kernel executes only what the issuer's authority permits.</p>
+     *
+     * <p>It is {@code null} for a kernel that is built without one, and such a kernel performs
+     * no probe at all: a probe with no authority is not permitted.</p>
+     */
+    private final ActiveDiscovery.Issuer probeIssuer;
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — whether the authorization correction is in force.
+     *
+     * <p><b>The SERVED path sets this to true and nothing can change it.</b> There is no
+     * environment variable, no system property and no configuration that turns the gate off:
+     * a deployment whose authorization is a setting is a deployment whose authorization is not
+     * a property. The flag exists for one reason only — the retained RED reproduction has to
+     * be able to run the code <em>as it was before the correction</em>, so that the retained
+     * XML proves the mechanism can go red — and the only way to reach it is the
+     * package-private seam in {@link CognitiveService}, which the test class calls and the
+     * container never does.</p>
+     */
+    private final boolean enforceProbeAuthorization;
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — how many probes this cycle actually executed.
+     *
+     * <p>It is the kernel's own count of the times it asked the world something, and it is
+     * what the trace reports when a probe is refused. The environment counts its own probes as
+     * well, and the two are independent witnesses: a refusal that claims no effect but leaves
+     * the world's counter advanced is a false claim, and the two counters disagreeing is the
+     * sign of it.</p>
+     */
+    private int probesExecuted;
 
     /**
      * The narrow view of the algorithm selector that the kernel needs.
@@ -318,6 +367,63 @@ public final class CognitiveKernel {
                            RegulatoryBridge regulator,
                            Supplier<String> timestamps,
                            LongSupplier monotonicNanos) {
+        this(workbench, store, sessionFactory, environment, selector, regulator, timestamps,
+                new ActiveDiscovery.MicroWorldIssuer(WORKSPACE_ID, DEFAULT_CYCLE_BUDGET_MILLIS),
+                true, monotonicNanos);
+    }
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — the kernel with the issuer of the probe's authority and the
+     * switch that says whether the correction is in force.
+     *
+     * @param workbench     the epistemic store
+     * @param store         the cognitive store
+     * @param sessionFactory how a session is rebuilt
+     * @param environment   the world the cycle probes
+     * @param selector      the algorithm selector
+     * @param regulator     the regulator
+     * @param timestamps    the wall-clock timestamp source
+     * @param probeIssuer   who issues the authority for a probe
+     * @param enforceProbeAuthorization whether the authorization correction is in force
+     */
+    public CognitiveKernel(KnowledgeWorkbench workbench,
+                           CognitiveStore store,
+                           MicroWorldSession.Factory sessionFactory,
+                           io.matrix.cognitive.microworld.MicroWorldEnvironment environment,
+                           AlgorithmSelectorBridge selector,
+                           RegulatoryBridge regulator,
+                           Supplier<String> timestamps,
+                           ActiveDiscovery.Issuer probeIssuer,
+                           boolean enforceProbeAuthorization) {
+        this(workbench, store, sessionFactory, environment, selector, regulator, timestamps,
+                probeIssuer, enforceProbeAuthorization, System::nanoTime);
+    }
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — the kernel with every collaborator, including the issuer of
+     * the probe's authority.
+     *
+     * @param workbench     the epistemic store
+     * @param store         the cognitive store
+     * @param sessionFactory how a session is rebuilt
+     * @param environment   the world the cycle probes
+     * @param selector      the algorithm selector
+     * @param regulator     the regulator
+     * @param timestamps    the wall-clock timestamp source
+     * @param probeIssuer   who issues the authority for a probe
+     * @param enforceProbeAuthorization whether the authorization correction is in force
+     * @param monotonicNanos the monotonic clock, in nanoseconds
+     */
+    public CognitiveKernel(KnowledgeWorkbench workbench,
+                           CognitiveStore store,
+                           MicroWorldSession.Factory sessionFactory,
+                           io.matrix.cognitive.microworld.MicroWorldEnvironment environment,
+                           AlgorithmSelectorBridge selector,
+                           RegulatoryBridge regulator,
+                           Supplier<String> timestamps,
+                           ActiveDiscovery.Issuer probeIssuer,
+                           boolean enforceProbeAuthorization,
+                           LongSupplier monotonicNanos) {
         this.workbench = workbench;
         this.store = store;
         this.sessionFactory = sessionFactory;
@@ -325,6 +431,8 @@ public final class CognitiveKernel {
         this.selector = selector;
         this.regulator = regulator;
         this.timestamps = timestamps;
+        this.probeIssuer = probeIssuer;
+        this.enforceProbeAuthorization = enforceProbeAuthorization;
         this.monotonicNanos = monotonicNanos == null ? System::nanoTime : monotonicNanos;
     }
 
@@ -336,14 +444,37 @@ public final class CognitiveKernel {
                            AlgorithmSelectorBridge selector,
                            RegulatoryBridge regulator,
                            Supplier<String> timestamps) {
-        this.workbench = workbench;
-        this.store = store;
-        this.sessionFactory = sessionFactory;
-        this.environment = environment;
-        this.selector = selector;
-        this.regulator = regulator;
-        this.timestamps = timestamps;
-        this.monotonicNanos = System::nanoTime;
+        this(workbench, store, sessionFactory, environment, selector, regulator, timestamps,
+                new ActiveDiscovery.MicroWorldIssuer(WORKSPACE_ID, DEFAULT_CYCLE_BUDGET_MILLIS),
+                true);
+    }
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — the kernel that authorizes its probes.
+     *
+     * <p>This is the constructor the serving wiring uses. The issuer decides what the system
+     * is permitted to ask, and the kernel executes only what the issuer's authority
+     * permits — the authority is issued by the serving side and never by the caller.</p>
+     *
+     * @param workbench     the epistemic store
+     * @param store         the cognitive store
+     * @param sessionFactory how a session is rebuilt
+     * @param environment   the world the cycle probes
+     * @param selector      the algorithm selector
+     * @param regulator     the regulator
+     * @param timestamps    the wall-clock timestamp source
+     * @param probeIssuer   who issues the authority for a probe
+     */
+    public CognitiveKernel(KnowledgeWorkbench workbench,
+                           CognitiveStore store,
+                           MicroWorldSession.Factory sessionFactory,
+                           io.matrix.cognitive.microworld.MicroWorldEnvironment environment,
+                           AlgorithmSelectorBridge selector,
+                           RegulatoryBridge regulator,
+                           Supplier<String> timestamps,
+                           ActiveDiscovery.Issuer probeIssuer) {
+        this(workbench, store, sessionFactory, environment, selector, regulator, timestamps,
+                probeIssuer, true);
     }
 
     /**
@@ -406,6 +537,10 @@ public final class CognitiveKernel {
         boolean experimentExecuted = false;
         boolean observationCommitted = false;
         boolean procedureChanged = false;
+        // CRJ-01 / ACTIVE-DISCOVERY — the count of probes this cycle executed. It starts at
+        // zero on every cycle, so a refusal's claim that nothing was asked is a claim about
+        // THIS cycle and not about the history of the environment.
+        probesExecuted = 0;
         try {
         // ── 1. PERCEIVE ───────────────────────────────────────────────────────
         percept = ChannelClassifier.classify(signal);
@@ -655,10 +790,178 @@ public final class CognitiveKernel {
             store.recordPrediction(probedPrediction);
         }
         Observation observed = null;
+        // CRJ-01 / ACTIVE-DISCOVERY — the three records of the journey, and the gate between
+        // the proposal and the world. They are declared here because the OBSERVE phase below
+        // writes the third of them.
+        ActiveDiscovery.Proposal proposal = null;
+        ActiveDiscovery.Authorization authorization = null;
+        int priorSurvivingCount = session.survivingHypotheses().size();
+        boolean probedPredictionDisagrees = false;
         if (probed != null) {
             deadline.check("PREDICT");
-            observed = environment.probe(probed);
+            // ── THE PROPOSAL, RECORDED BEFORE THE PROBE ───────────────────────────────────
+            // The proposal and its rationale were held in the session and were nowhere in the
+            // durable episode record — the integration gap M2. They are recorded HERE, before
+            // the probe, so that a reader can check afterwards WHICH assignment the system
+            // chose and WHY, and so that the order of the journey is read from the persisted
+            // record and not from the order in which the code happened to run.
+            List<String> priorSurvivors = new ArrayList<>();
+            for (RuleHypothesis hypothesis : session.survivingHypotheses()) {
+                priorSurvivors.add(hypothesis.id());
+            }
+            // The MEASURED SPLIT of the survivors on the assignment the probe will try. It is
+            // the second measure of purposiveness — the DISCRIMINATION — and it is recorded
+            // so that a reader can see that it is degenerate on this world rather than being
+            // unable to tell which measure the rationale used.
+            int splitTrue = 0;
+            int splitFalse = 0;
+            for (RuleHypothesis hypothesis : session.survivingHypotheses()) {
+                java.util.Optional<Boolean> value = hypothesis.valueAt(probed);
+                if (value.isPresent()) {
+                    if (value.get()) {
+                        splitTrue++;
+                    } else {
+                        splitFalse++;
+                    }
+                }
+            }
+            proposal = new ActiveDiscovery.Proposal(
+                    "prp-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId, WORKSPACE_ID,
+                    world.environmentId(), experiment.id(), experiment.assignmentKey(),
+                    world.revision(), experiment.expectedInformationGain(),
+                    ActiveDiscovery.RATIONALE_INFORMATION_GAIN, experiment.rationale(),
+                    priorSurvivors, priorSurvivors.size(),
+                    probed.key(),
+                    probedForecast == null ? null : Boolean.toString(probedForecast.value()),
+                    probedForecast == null ? null : probedForecast.unanimous(),
+                    probedForecast == null ? List.of() : probedForecast.disagreeingHypothesisIds(),
+                    splitTrue, splitFalse,
+                    requested.key(),
+                    forecast == null ? null : Boolean.toString(forecast.value()),
+                    forecast == null ? null : forecast.unanimous(),
+                    forecast == null ? List.of() : forecast.disagreeingHypothesisIds(),
+                    signal.id(), now);
+            store.recordProbeProposal(proposal);
+            trace.step("PROPOSAL", "ActiveDiscovery",
+                    "the proposal " + experiment.id() + " named "
+                            + experiment.assignmentKey()
+                            + " with an expected information gain of "
+                            + experiment.expectedInformationGain()
+                            + "; the rationale was " + experiment.rationale()
+                            + "; the model held " + priorSurvivors.size()
+                            + " surviving hypothesis(es)"
+                            + "; the survivors split " + splitTrue + " true against " + splitFalse
+                            + " false on the probed assignment"
+                            + (probedForecast == null ? ""
+                                    : "; the PRIOR prediction for the probed assignment "
+                                            + probed.key() + " was lamp=" + probedForecast.value()
+                                            + " (unanimous=" + probedForecast.unanimous() + ", "
+                                            + probedForecast.disagreeingHypothesisIds().size()
+                                            + " disagreeing)")
+                            + (forecast == null ? ""
+                                    : "; the PRIOR prediction for the requested assignment "
+                                            + requested.key() + " was lamp=" + forecast.value()
+                                            + " (unanimous=" + forecast.unanimous() + ", "
+                                            + forecast.disagreeingHypothesisIds().size()
+                                            + " disagreeing)")
+                            + "; the proposal was recorded at the durable position "
+                            + proposal.sequence());
+
+            // ── THE AUTHORIZATION ───────────────────────────────────────────────────────
+            // The probe is an ACTION under a named authority, and the authority's allow-list
+            // says what its bearer may do. The decision is made BEFORE the world is touched,
+            // and a refusal means the world is not touched at all: no probe, no observation,
+            // no case, no evidence.
+            AuthorizationOutcome authorizationOutcome = authorizeProbe(experiment, probed,
+                    world, session, episodeId, now, signal);
+            ActiveDiscovery.Decision authorizationDecision = authorizationOutcome.decision();
+            authorization = authorizationOutcome.authorization();
+            if (!authorizationDecision.allowed()) {
+                // ── THE REFUSAL ───────────────────────────────────────────────────────────
+                ActiveDiscovery.Execution skipped = new ActiveDiscovery.Execution(
+                        "exe-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId,
+                        WORKSPACE_ID, world.environmentId(), experiment.id(), probed.key(),
+                        ActiveDiscovery.Execution.NOT_EXECUTED, null, null,
+                        probedForecast == null ? null : Boolean.toString(probedForecast.value()),
+                        probedForecast == null ? null : probedForecast.unanimous(),
+                        probedForecast == null ? List.of()
+                                : probedForecast.disagreeingHypothesisIds(),
+                        null, priorSurvivingCount,
+                        authorization == null ? "" : authorization.id(), signal.id(), now);
+                store.recordProbeExecution(skipped);
+                trace.step("AUTHORIZE", "ActiveDiscovery",
+                        "the probe of " + MicroWorldCodec.describe(probed) + " was REFUSED ("
+                                + authorizationDecision.code() + "): "
+                                + authorizationDecision.detail()
+                                + "; the world was not asked and no observation was produced"
+                                + "; the kernel asked the world " + probesExecuted
+                                + " time(s) in this cycle");
+                notes.add("the probe was refused: "
+                        + authorizationDecision.detail());
+                learned.add("a probe was refused before it happened: "
+                        + authorizationDecision.code() + " — the world was not asked");
+                closeProbeAuthority(authorization, now);
+                store.closeEpisode(episodeId, now);
+                listener.at(RequestCheckpoint.EPISODE_CLOSED);
+                return new CognitiveOutcome(episodeId, CognitiveOutcome.Status.REFUSED,
+                        "The probe was refused: " + authorizationDecision.detail(),
+                        percept, prediction, null, decision,
+                        persist(trace, episodeId, now), notes);
+            }
+            trace.step("AUTHORIZE", "ActiveDiscovery",
+                    "the probe of " + MicroWorldCodec.describe(probed) + " was authorised by "
+                            + (authorization == null ? "(none — the correction is switched off)"
+                                    : authorization.authorisedBy())
+                            + (authorization == null ? ""
+                                    : " under the capability " + authorization.requiredCapability())
+                            + "; the authority binds the environment "
+                            + (authorization == null ? "(none)" : authorization.environmentId())
+                            + ", the experiment "
+                            + (authorization == null ? "(none)" : authorization.experimentId())
+                            + ", the assignment "
+                            + (authorization == null ? "(none)" : authorization.assignmentKey())
+                            + " and the state revision "
+                            + (authorization == null ? "(none)"
+                                    : authorization.boundStateRevision()));
+            observed = probeTheWorld(probed, experiment, world, session, episodeId, now, signal,
+                    authorization, priorSurvivingCount, probedForecast);
+            probesExecuted++;
             experimentExecuted = true;
+            // ── THE RAW ACTUAL OBSERVATION, RECORDED THE MOMENT THE WORLD ANSWERS ────
+            // The execution is written HERE — before anything else can fail — and it says
+            // only what is true at this moment: the world was asked, it answered, the model
+            // had predicted something, and here is whether they disagreed. It carries NO
+            // case, NO post-observation survivor count and NO settled rule, because none of
+            // those is true yet: the observation has not been committed. The durable applied
+            // revision is a SEPARATE record, written after the commit.
+            //
+            // A failure after this point does NOT erase the answer. The world was asked and
+            // the world answered; that is a fact about the world, and this wave does not
+            // claim that it is rolled back.
+            probedPredictionDisagrees = probedForecast.value() != observed.lamp();
+            ActiveDiscovery.Execution executed = new ActiveDiscovery.Execution(
+                    "exe-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId, WORKSPACE_ID,
+                    world.environmentId(), experiment.id(), probed.key(),
+                    ActiveDiscovery.Execution.EXECUTED, observed.id(), observed.lamp(),
+                    Boolean.toString(probedForecast.value()), probedForecast.unanimous(),
+                    probedForecast.disagreeingHypothesisIds(),
+                    probedPredictionDisagrees
+                            ? "the model predicted lamp=" + probedForecast.value()
+                                    + " and the world answered lamp=" + observed.lamp() : null,
+                    priorSurvivingCount,
+                    authorization == null ? "" : authorization.id(), signal.id(), now);
+            store.recordProbeExecution(executed);
+            trace.step("EXECUTION", "ActiveDiscovery",
+                    "the probe of " + MicroWorldCodec.describe(probed) + " was executed: the "
+                            + "prior prediction was lamp=" + probedForecast.value()
+                            + " (unanimous=" + probedForecast.unanimous() + ") and the "
+                            + "observation was lamp=" + observed.lamp()
+                            + " (observation " + observed.id() + ")"
+                            + (probedPredictionDisagrees ? "; they DISAGREE" : "; they agree")
+                            + "; the model held " + priorSurvivingCount + " surviving "
+                            + "hypothesis(es) before the probe; the RAW observation was "
+                            + "recorded at the durable position " + executed.sequence()
+                            + " — what it BECAME is recorded separately, after the commit");
             listener.at(RequestCheckpoint.EXPERIMENT_EXECUTED);
             trace.step("PROBE", "MicroWorldEnvironment",
                     "the sandbox answered lamp=" + observed.lamp() + " for "
@@ -735,6 +1038,27 @@ public final class CognitiveKernel {
                     episodeId,
                     signal.id());
             observationCommitted = true;
+            // ── THE DURABLE APPLIED REVISION ───────────────────────────────────────────
+            // The observation is committed. Now — and only now — the facts that depend on
+            // the commit exist: the case, the survivor count after the observation and the
+            // rule the model settled on. They are recorded in their OWN record, so a reader
+            // never has to guess whether an execution that names no case was a commit that
+            // failed or a probe that never happened.
+            List<RuleHypothesis> survivorsAfter = session.survivingHypotheses();
+            String settledStatement = survivorsAfter.size() == 1
+                    ? survivorsAfter.get(0).statement() : null;
+            ActiveDiscovery.Revision revision = new ActiveDiscovery.Revision(
+                    "rev-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId, WORKSPACE_ID,
+                    "exe-" + episodeId, world.environmentId(), experiment.id(), probed.key(),
+                    caseId, survivorsAfter.size(), settledStatement, disposition.name(), now);
+            store.recordProbeRevision(revision);
+            trace.step("REVISION", "ActiveDiscovery",
+                    "the observation was COMMITTED as the case " + caseId + " and the model went "
+                            + "from " + priorSurvivingCount + " to " + survivorsAfter.size()
+                            + " surviving hypothesis(es)"
+                            + (settledStatement == null ? "" : "; it settled on " + settledStatement)
+                            + "; the durable applied revision was recorded at the durable "
+                            + "position " + revision.sequence());
             learned.add("the observation was written as case " + caseId + " and as evidence on "
                     + "claim " + model.id() + " (the model "
                     + (explained ? "explains it" : "does NOT explain it") + ")");
@@ -895,6 +1219,7 @@ public final class CognitiveKernel {
         deadline.check("REFLECT");
         String answer = answerFor(forecast, computed, observed, error);
         trace.step("ANSWER", "CognitiveKernel", answer);
+        closeProbeAuthority(authorization, now);
         store.closeEpisode(episodeId, now);
         listener.at(RequestCheckpoint.EPISODE_CLOSED);
         LearningTrace completed = persist(trace, episodeId, now);
@@ -978,6 +1303,11 @@ public final class CognitiveKernel {
     private void closeAfterFailure(String episodeId, String now) {
         try {
             store.closeEpisode(episodeId, now);
+            // An authority that was issued and never closed would leave the workspace
+            // holding an OPEN permission for a probe that failed. It is closed here, on the
+            // failure path as well as on the normal one.
+            store.closeTask(WORKSPACE_ID, "tsk-probe-" + episodeId, CognitiveTask.STATUS_STOPPED,
+                    now);
         } catch (RuntimeException e) {
             store.interruptEpisode(episodeId,
                     "the episode could not be closed normally: " + e.getMessage(), now);
@@ -1280,6 +1610,158 @@ public final class CognitiveKernel {
             }
         }
         return null;
+    }
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — asks the world, and records the attempt whatever happens.
+     *
+     * <p><b>A failure is recorded as a failure.</b> When the world cannot answer, the durable
+     * record says {@link ActiveDiscovery.Execution#FAILED} and carries <b>no observation</b>:
+     * a probe that did not produce an answer must never leave a record that could be read as
+     * one. The failure is then re-thrown, so the cycle's own failure handling closes the
+     * episode as a failure rather than as an answer.</p>
+     *
+     * @param probed             the assignment to ask about
+     * @param experiment         the experiment the probe is part of
+     * @param world              the world state the probe is made against
+     * @param session            the session, which knows what has already been observed
+     * @param episodeId          the episode the probe belongs to
+     * @param now                the instant of the attempt
+     * @param signal             the request the probe is made for
+     * @param authorization      the decision that permitted the probe, or null
+     * @param priorSurvivingCount how many hypotheses survived before the probe
+     * @param probedForecast     the prediction made before the outcome was known
+     * @return the observation the world produced
+     */
+    private io.matrix.cognitive.microworld.Observation probeTheWorld(
+            io.matrix.cognitive.microworld.WorldInput probed, Experiment experiment,
+            io.matrix.cognitive.worldstate.WorldStateMemory world, MicroWorldSession session,
+            String episodeId, String now, CognitiveSignal signal,
+            ActiveDiscovery.Authorization authorization, int priorSurvivingCount,
+            HypothesisPrediction probedForecast) {
+        try {
+            return environment.probe(probed);
+        } catch (RuntimeException failure) {
+            store.recordProbeExecution(new ActiveDiscovery.Execution(
+                    "exe-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId, WORKSPACE_ID,
+                    world.environmentId(), experiment.id(), probed.key(),
+                    ActiveDiscovery.Execution.FAILED, null, null,
+                    probedForecast == null ? null : Boolean.toString(probedForecast.value()),
+                    probedForecast == null ? null : probedForecast.unanimous(),
+                    probedForecast == null ? List.of()
+                            : probedForecast.disagreeingHypothesisIds(),
+                    "the world did not answer: " + failure.getClass().getSimpleName()
+                            + (failure.getMessage() == null ? "" : ": " + failure.getMessage()),
+                    priorSurvivingCount,
+                    authorization == null ? "" : authorization.id(), signal.id(), now));
+            throw failure;
+        }
+    }
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — closes the authority of a probe, if one was issued.
+     *
+     * <p>An authority is a permission with a lifetime, and the lifetime is the episode. A
+     * permission that stays open after the episode that issued it has ended is a permission
+     * nobody can account for, so it is closed when the episode closes — on the normal path,
+     * on the refusal path and on the failure path.</p>
+     *
+     * @param authorization the decision that was made, or null when none was
+     * @param now           the instant of the close
+     */
+    private void closeProbeAuthority(ActiveDiscovery.Authorization authorization, String now) {
+        if (authorization == null || authorization.authorisedBy() == null
+                || authorization.authorisedBy().isBlank()) {
+            return;
+        }
+        try {
+            store.closeTask(WORKSPACE_ID, authorization.authorisedBy(),
+                    CognitiveTask.STATUS_COMPLETED, now);
+        } catch (RuntimeException e) {
+            // The episode's own close must not fail because the authority's close did. The
+            // failure is left in the exception: the authority stays open, and a reader who
+            // finds it open learns that the close did not happen.
+        }
+    }
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — the decision about a probe, and the record of it.
+     *
+     * @param decision      the decision the gate made
+     * @param authorization the durable record of the decision, or null when the correction is
+     *                      switched off and no decision was made at all
+     */
+    private record AuthorizationOutcome(ActiveDiscovery.Decision decision,
+                                        ActiveDiscovery.Authorization authorization) {
+    }
+
+    /**
+     * CRJ-01 / ACTIVE-DISCOVERY — decides whether a probe may run, and records the decision.
+     *
+     * <p><b>The order is the point.</b> The authority is issued, the authority is read back
+     * from the store, the gate decides, and the decision is written down — all of it BEFORE
+     * the world is asked. A decision that is recorded after the probe would be a description
+     * of what happened and not an authorization of it.</p>
+     *
+     * <p><b>Reading the authority back is not ceremony.</b> The issuer may hand back an
+     * authority it never recorded; the store is the only thing that can say whether an
+     * authority exists, and an authority that is not recorded was never issued.</p>
+     *
+     * @param experiment the experiment the probe is part of
+     * @param probed     the assignment the probe would try
+     * @param world      the world state the probe is made against
+     * @param session    the session, which knows what has already been observed
+     * @param episodeId  the episode the probe belongs to
+     * @param now        the instant of the decision
+     * @param signal     the request the probe is made for
+     * @return the decision and its record
+     */
+    private AuthorizationOutcome authorizeProbe(Experiment experiment, WorldInput probed,
+                                                io.matrix.cognitive.worldstate.WorldStateMemory world,
+                                                MicroWorldSession session, String episodeId,
+                                                String now, CognitiveSignal signal) {
+        if (!enforceProbeAuthorization) {
+            // The RED path: the code as it was before the correction. No authority is issued,
+            // no decision is made, and none is recorded — a probe that happens without a
+            // decision is exactly the defect this wave removes.
+            return new AuthorizationOutcome(ActiveDiscovery.Decision.open(), null);
+        }
+        io.matrix.contract.Action action = probeIssuer == null ? null
+                : probeIssuer.issue(store, episodeId, now, experiment, probed, world.revision());
+        CognitiveTask recorded = action == null ? null
+                : store.task(WORKSPACE_ID, action.authorisedBy());
+        // The ISSUED authority is read back from the store — what the issuer BOUND the
+        // permission to — and not taken from the candidate's own description of itself. A
+        // record that describes itself is not evidence of what it was permitted to do.
+        ActiveDiscovery.Authority binding = action == null ? null
+                : store.probeAuthority(WORKSPACE_ID, action.authorisedBy());
+        ActiveDiscovery.Decision decision = ActiveDiscovery.decide(action, recorded, binding,
+                WORKSPACE_ID, world.environmentId(), experiment.id(), probed.key(),
+                world.revision());
+        long bound = -1L;
+        if (action != null && action.parameters().get(ActiveDiscovery.PARAMETER_STATE_REVISION)
+                != null) {
+            try {
+                bound = Long.parseLong(
+                        String.valueOf(action.parameters().get(ActiveDiscovery.PARAMETER_STATE_REVISION)));
+            } catch (NumberFormatException notARevision) {
+                bound = -1L;
+            }
+        }
+        ActiveDiscovery.Authorization record = new ActiveDiscovery.Authorization(
+                "aut-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId, WORKSPACE_ID,
+                world.environmentId(), experiment.id(), probed.key(),
+                bound, world.revision(),
+                action == null ? "" : action.id(),
+                action == null ? "" : action.kind(),
+                action == null || action.authorisedBy() == null ? "" : action.authorisedBy(),
+                action == null || action.requiredCapability() == null ? ""
+                        : action.requiredCapability(),
+                recorded == null ? "" : recorded.status(),
+                recorded == null ? List.of() : recorded.allowedActions(),
+                decision.code(), decision.detail(), now);
+        store.recordProbeAuthorization(record);
+        return new AuthorizationOutcome(decision, record);
     }
 
     /**

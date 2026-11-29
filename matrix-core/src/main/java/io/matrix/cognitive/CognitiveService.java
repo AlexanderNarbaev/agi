@@ -69,6 +69,9 @@ public class CognitiveService {
     private RequestFailpoint failpoint;
     private OwnershipToken ownerToken;
     private java.util.function.LongSupplier monotonicNanos;
+    private MicroWorldEnvironment environment;
+    private ActiveDiscovery.Issuer probeIssuer;
+    private boolean withoutProbeAuthorization;
 
     /**
      * The workbench the service reads and writes through.
@@ -96,6 +99,59 @@ public class CognitiveService {
      */
     public synchronized void monotonicClock(java.util.function.LongSupplier clock) {
         this.monotonicNanos = clock;
+        this.kernel = null;
+    }
+
+    /**
+     * Who issues the authority for a probe.
+     *
+     * <p><b>This is the seam a test uses to substitute the GRANT.</b> The authority for a probe
+     * is issued by the serving side and never by the caller, and the issuer is therefore part
+     * of the wiring rather than part of the request. A test that substitutes the issuer
+     * substitutes the grant — it does not touch the gate, and the gate's refusals are the same
+     * refusals whatever the grant says.</p>
+     *
+     * <p>In the container nothing calls this and the service issues the micro-world's own
+     * bounded authority.</p>
+     *
+     * @param issuer who issues the authority for a probe, or null for the production one
+     */
+    void probeIssuer(ActiveDiscovery.Issuer issuer) {
+        this.probeIssuer = issuer;
+        this.kernel = null;
+    }
+
+    /**
+     * The kernel that does NOT authorize its probes.
+     *
+     * <p><b>This exists for the RED reproduction and for nothing else.</b> It is the code as
+     * it was before the correction, and it is <b>not</b> reachable from the served path: the
+     * served path's gate is unconditional, and the only caller of this seam is the test that
+     * has to prove the mechanism can go red. A deployment that could be switched back into
+     * probing without an authority is a deployment whose authorization is a setting and not
+     * a property.</p>
+     */
+    void kernelWithoutProbeAuthorization() {
+        this.withoutProbeAuthorization = true;
+        this.kernel = null;
+    }
+
+    /**
+     * The environment the served path probes.
+     *
+     * <p><b>This is the seam a test uses to watch the world.</b> The service builds a
+     * {@link LampEnvironment} when it builds the kernel, and the world's own probe counter is
+     * the witness that does not depend on the kernel's bookkeeping: a probe that was refused
+     * must leave that counter where it was. A test that cannot see the counter cannot tell a
+     * refusal that had no effect from a refusal that was only claimed to have none.</p>
+     *
+     * <p>In the container nothing calls this and the service builds the production
+     * environment.</p>
+     *
+     * @param environment the world the kernel probes, or null for the production one
+     */
+    void environment(MicroWorldEnvironment environment) {
+        this.environment = environment;
         this.kernel = null;
     }
 
@@ -289,7 +345,8 @@ public class CognitiveService {
     }
 
     private CognitiveKernel build() {
-        MicroWorldEnvironment environment = new LampEnvironment();
+        MicroWorldEnvironment environment = this.environment == null
+                ? new LampEnvironment() : this.environment;
         MicroWorldSession.Factory sessionFactory = new MicroWorldSession.DefaultFactory(environment);
         // ONE registry holds the whole portfolio and the two micro-world methods, and ONE
         // ledger holds the measured costs of all of them. A method's cost is only comparable
@@ -312,6 +369,23 @@ public class CognitiveService {
                 new KernelSelector(registry, profile),
                 new KernelRegulator(),
                 () -> java.time.Instant.now().toString(),
+                // CRJ-01 / ACTIVE-DISCOVERY — the SERVED path authorizes its probes. The
+                // issuer is part of the serving wiring and not of the request: a caller
+                // cannot widen its own permission by naming one. The authority it issues is
+                // bounded to the micro-world and to the probe, and the gate refuses it when
+                // it binds anything else.
+                probeIssuer == null
+                        ? new ActiveDiscovery.MicroWorldIssuer(CognitiveKernel.WORKSPACE_ID,
+                                CognitiveKernel.DEFAULT_CYCLE_BUDGET_MILLIS)
+                        : probeIssuer,
+                // The SERVED path enforces the gate UNCONDITIONALLY. There is no
+                // environment variable, no system property and no configuration that turns
+                // it off: a deployment that could be switched back into probing without an
+                // authority is a deployment whose authorization is a setting and not a
+                // property. The RED switch lives in the TEST, which is the only place that
+                // needs the pre-correction behaviour — and it reaches it through the one
+                // seam below, which the served path never takes.
+                !withoutProbeAuthorization,
                 monotonicNanos == null ? System::nanoTime : monotonicNanos);
         // W45.0. The regulatory state is restored ONCE, when the application starts. ADR-W44-01
         // lists the drives among the cognitive state the store persists, and until W45 they

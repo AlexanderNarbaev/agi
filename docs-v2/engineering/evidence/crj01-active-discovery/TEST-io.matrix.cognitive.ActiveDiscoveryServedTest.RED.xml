@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.ActiveDiscoveryServedTest" tests="21" skipped="0" failures="12" errors="0" timestamp="2026-11-29T14:49:37.258Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="2.683">
+  <properties/>
+  <testcase name="CONTROL N4 — the replayed request: the repeated delivery of an idempotency key returns the first outcome and does NO work" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.696"/>
+  <testcase name="CONTROL N14 — the candidate that is a DIFFERENT action from the one issued for is refused, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.109">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.aCandidateThatIsAnotherActionIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:756)
+</failure>
+  </testcase>
+  <testcase name="CONTROL N2 — the mismatched authority: an authority that binds a different environment is refused, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.096">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theMismatchedAuthorityIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:518)
+</failure>
+  </testcase>
+  <testcase name="the promotion is an IN-SAMPLE one and the independent post-revision evaluation is NOT EXERCISED — the domain is exhausted" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.152"/>
+  <testcase name="CONTROL N15 — the observation that was NEVER COMMITTED: the raw observation stays in the durable record, the applied revision does not exist, and a RESUME does not probe the world a second time" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.099"/>
+  <testcase name="CONTROL N10 — the grant of ANOTHER capability: the gate accepts the probe's own permission and no other, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.092">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.aGrantOfAnotherCapabilityIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:673)
+</failure>
+  </testcase>
+  <testcase name="the gate refuses for every reason it names, and each reason is a different failure" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.002"/>
+  <testcase name="CONTROL N8 — a failed probe leaves a record that is NOT a success and carries NO observation" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.085">
+    <failure message="java.lang.AssertionError: [and the authorization WAS decided before the attempt] &#10;Expected size: 1 but was: 0 in:&#10;[]" type="java.lang.AssertionError">java.lang.AssertionError: [and the authorization WAS decided before the attempt] 
+Expected size: 1 but was: 0 in:
+[]
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.aFailedProbeFabricatesNothing(ActiveDiscoveryServedTest.java:861)
+</failure>
+  </testcase>
+  <testcase name="the gate accepts the probe's OWN permission and no other, and it binds the workspace the probe would happen in" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.001"/>
+  <testcase name="the two measures of purposiveness are DEGENERATE on this world, and the proposal is a documented tie-break" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.148"/>
+  <testcase name="CONTROL N7 — a conflicting observation on the SERVED route is HELD rather than absorbed: the model stands, the disagreement is recorded, and the durable record says so" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.16"/>
+  <testcase name="CONTROL N6 — without the revision the model does not settle and nothing is promoted: the fourth probe is refused, so the fourth observation is never obtained" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.14">
+    <failure message="org.opentest4j.AssertionFailedError: [the held-out observation is refused] &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the held-out observation is refused] 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.withoutTheRevisionNothingSettles(ActiveDiscoveryServedTest.java:809)
+</failure>
+  </testcase>
+  <testcase name="CONTROL N11 — the grant of ANOTHER workspace: a permission of another workspace is not a permission here, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.091">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.aGrantOfAnotherWorkspaceIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:696)
+</failure>
+  </testcase>
+  <testcase name="the journey runs on the SERVED route: the model is built from two observations, the system proposes a third, and the held-out observation settles the rule" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.146">
+    <failure message="java.lang.AssertionError: [every probe carries an authorization decision (M1)] &#10;Expected size: 4 but was: 0 in:&#10;[]" type="java.lang.AssertionError">java.lang.AssertionError: [every probe carries an authorization decision (M1)] 
+Expected size: 4 but was: 0 in:
+[]
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theJourneyRunsOnTheServedRoute(ActiveDiscoveryServedTest.java:196)
+</failure>
+  </testcase>
+  <testcase name="the durable record of the journey survives a REAL restart of the serving stack, and its order is still there" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.145">
+    <failure message="java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0" type="java.lang.IndexOutOfBoundsException">java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:100)
+	at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106)
+	at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:302)
+	at java.base/java.util.Objects.checkIndex(Objects.java:365)
+	at java.base/java.util.ArrayList.get(ArrayList.java:428)
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theDurableRecordSurvivesARestart(ActiveDiscoveryServedTest.java:445)
+</failure>
+  </testcase>
+  <testcase name="CONTROL N12 — the grant that binds NOTHING: a permission that names no experiment, assignment and state revision is refused, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.093">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.aGrantThatBindsNothingIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:717)
+</failure>
+  </testcase>
+  <testcase name="CONTROL N13 — the candidate that describes itself differently from the authority issued for it is refused, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.09">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.aCandidateThatDescribesItselfDifferentlyIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:738)
+</failure>
+  </testcase>
+  <testcase name="the gate reads the ISSUED authority and not the candidate's own description of itself" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.001"/>
+  <testcase name="CONTROL N1 — the unauthorised probe: the probe is NOT executed, the episode ends in a refusal that names the missing authorization, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.091">
+    <failure message="org.opentest4j.AssertionFailedError: [the episode ends in a refusal] &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the episode ends in a refusal] 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theUnauthorisedProbeIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:478)
+</failure>
+  </testcase>
+  <testcase name="CONTROL N16 — the same assignment asked twice under TWO different idempotency keys: the case is the SAME case, and the observation is not duplicated" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.137"/>
+  <testcase name="CONTROL N3 — the stale authority: a grant issued against a state the world has left behind is refused, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.09">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theStaleAuthorityIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:538)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
