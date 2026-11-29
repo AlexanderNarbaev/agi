@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.ActiveDiscoveryServedTest" tests="12" skipped="0" failures="7" errors="0" timestamp="2026-11-29T14:23:08.508Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="2.0">
+  <properties/>
+  <testcase name="CONTROL N4 — the replayed request: the repeated delivery of an idempotency key returns the first outcome and does NO work" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.717"/>
+  <testcase name="CONTROL N2 — the mismatched authority: an authority that binds a different environment is refused, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.105">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theMismatchedAuthorityIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:503)
+</failure>
+  </testcase>
+  <testcase name="the promotion is an IN-SAMPLE one and the independent post-revision evaluation is NOT EXERCISED — the domain is exhausted" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.154"/>
+  <testcase name="the gate refuses for every reason it names, and each reason is a different failure" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.002"/>
+  <testcase name="CONTROL N8 — a failed probe leaves a record that is NOT a success and carries NO observation" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.089">
+    <failure message="java.lang.AssertionError: [and the authorization WAS decided before the attempt] &#10;Expected size: 1 but was: 0 in:&#10;[]" type="java.lang.AssertionError">java.lang.AssertionError: [and the authorization WAS decided before the attempt] 
+Expected size: 1 but was: 0 in:
+[]
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.aFailedProbeFabricatesNothing(ActiveDiscoveryServedTest.java:630)
+</failure>
+  </testcase>
+  <testcase name="the two measures of purposiveness are DEGENERATE on this world, and the proposal is a documented tie-break" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.152"/>
+  <testcase name="CONTROL N7 — a conflicting observation on the SERVED route is HELD rather than absorbed: the model stands, the disagreement is recorded, and the durable record says so" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.162"/>
+  <testcase name="CONTROL N6 — without the revision the model does not settle and nothing is promoted: the fourth probe is refused, so the fourth observation is never obtained" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.14">
+    <failure message="org.opentest4j.AssertionFailedError: [the held-out observation is refused] &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the held-out observation is refused] 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.withoutTheRevisionNothingSettles(ActiveDiscoveryServedTest.java:579)
+</failure>
+  </testcase>
+  <testcase name="the journey runs on the SERVED route: the model is built from two observations, the system proposes a third, and the held-out observation settles the rule" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.14">
+    <failure message="java.lang.AssertionError: [every probe carries an authorization decision (M1)] &#10;Expected size: 4 but was: 0 in:&#10;[]" type="java.lang.AssertionError">java.lang.AssertionError: [every probe carries an authorization decision (M1)] 
+Expected size: 4 but was: 0 in:
+[]
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theJourneyRunsOnTheServedRoute(ActiveDiscoveryServedTest.java:195)
+</failure>
+  </testcase>
+  <testcase name="the durable record of the journey survives a REAL restart of the serving stack, and its order is still there" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.143">
+    <failure message="java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0" type="java.lang.IndexOutOfBoundsException">java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:100)
+	at java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106)
+	at java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:302)
+	at java.base/java.util.Objects.checkIndex(Objects.java:365)
+	at java.base/java.util.ArrayList.get(ArrayList.java:428)
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theDurableRecordSurvivesARestart(ActiveDiscoveryServedTest.java:434)
+</failure>
+  </testcase>
+  <testcase name="CONTROL N1 — the unauthorised probe: the probe is NOT executed, the episode ends in a refusal that names the missing authorization, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.092">
+    <failure message="org.opentest4j.AssertionFailedError: [the episode ends in a refusal] &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the episode ends in a refusal] 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theUnauthorisedProbeIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:463)
+</failure>
+  </testcase>
+  <testcase name="CONTROL N3 — the stale authority: a grant issued against a state the world has left behind is refused, and the world is not asked" classname="io.matrix.cognitive.ActiveDiscoveryServedTest" time="0.089">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: 409&#10; but was: 200" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: 409
+ but was: 200
+	at io.matrix.cognitive.ActiveDiscoveryServedTest.theStaleAuthorityIsRefusedWithoutAnEffect(ActiveDiscoveryServedTest.java:523)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

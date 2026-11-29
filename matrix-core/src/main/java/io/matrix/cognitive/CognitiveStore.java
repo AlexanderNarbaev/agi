@@ -229,6 +229,70 @@ public final class CognitiveStore
         st.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
     }
 
+    /**
+     * Rebuilds the execution table when it holds an EARLIER shape of it.
+     *
+     * <p>The execution table was introduced by this wave and was never released, but a
+     * developer who ran an earlier build of this wave has a database with the old columns
+     * ({@code post_surviving_count} NOT NULL, {@code case_id}, {@code settled_statement}).
+     * Under the new contract the execution row is the RAW observation and carries none of
+     * them, so the old shape's NOT NULL column would make the insert fail. The table is
+     * therefore rebuilt: the old rows are copied into the new shape — the columns the new
+     * contract does not have are DROPPED, because a claim the new contract does not make is
+     * not a fact the old rows can still carry — and the old table is removed.</p>
+     *
+     * @param st the statement to run the rebuild with
+     * @throws SQLException when the rebuild fails
+     */
+    private static void rebuildExecutionTableIfNeeded(Statement st) throws SQLException {
+        boolean hasOldColumn = false;
+        try (ResultSet rs = st.executeQuery("PRAGMA table_info(cognitive_probe_execution)")) {
+            while (rs.next()) {
+                if ("post_surviving_count".equals(rs.getString("name"))) {
+                    hasOldColumn = true;
+                }
+            }
+        }
+        if (!hasOldColumn) {
+            return;
+        }
+        st.execute("DROP INDEX IF EXISTS ux_cognitive_probe_execution_position");
+        st.execute("ALTER TABLE cognitive_probe_execution RENAME TO cognitive_probe_execution_legacy");
+        st.execute("""
+                CREATE TABLE IF NOT EXISTS cognitive_probe_execution (
+                    id TEXT PRIMARY KEY,
+                    sequence INTEGER NOT NULL,
+                    workspace_id TEXT NOT NULL,
+                    episode_id TEXT NOT NULL,
+                    environment_id TEXT NOT NULL,
+                    experiment_id TEXT NOT NULL,
+                    assignment_key TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    observation_id TEXT,
+                    observed_lamp INTEGER,
+                    predicted_lamp TEXT,
+                    prediction_unanimous INTEGER,
+                    predicted_disagreeing_hypothesis_ids TEXT NOT NULL,
+                    discrepancy TEXT,
+                    prior_surviving_count INTEGER NOT NULL,
+                    authorization_id TEXT NOT NULL,
+                    signal_id TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL
+                )""");
+        st.execute("""
+                INSERT INTO cognitive_probe_execution(id, sequence, workspace_id, episode_id,
+                    environment_id, experiment_id, assignment_key, status, observation_id,
+                    observed_lamp, predicted_lamp, prediction_unanimous,
+                    predicted_disagreeing_hypothesis_ids, discrepancy, prior_surviving_count,
+                    authorization_id, signal_id, recorded_at)
+                SELECT id, sequence, workspace_id, episode_id, environment_id, experiment_id,
+                    assignment_key, status, observation_id, observed_lamp, predicted_lamp,
+                    prediction_unanimous, predicted_disagreeing_hypothesis_ids, discrepancy,
+                    prior_surviving_count, authorization_id, signal_id, recorded_at
+                FROM cognitive_probe_execution_legacy""");
+        st.execute("DROP TABLE cognitive_probe_execution_legacy");
+    }
+
     private void migrate() throws SQLException {
         try (Statement st = connection.createStatement()) {
             st.execute("CREATE TABLE IF NOT EXISTS cognitive_schema_meta ("
@@ -477,6 +541,181 @@ public final class CognitiveStore
                     + "ON cognitive_event(episode_id, sequence)");
             st.execute("CREATE INDEX IF NOT EXISTS idx_cognitive_prediction_workspace "
                     + "ON cognitive_prediction(workspace_id, made_at)");
+            // CRJ-01 / ACTIVE-DISCOVERY: the durable record of an active-discovery journey.
+            //
+            // THREE tables and not one, and the split is the point. The proposal, the
+            // authorization and the execution are three DIFFERENT facts with three different
+            // times, and a reader has to be able to tell them apart: a proposal that was
+            // never executed is not an observation, an observation that was never proposed
+            // is not a discovery, and a decision that came after the fact is not an
+            // authorization. A single wide table with nullable columns would let a row be
+            // read as any of the three.
+            //
+            // Every table carries the DURABLE position of its row. The position comes from
+            // the store's own counter, so it is allocated inside a transaction, it survives a
+            // restart and two concurrent callers can never be handed the same number. The
+            // ORDER of the journey is therefore read from the persisted record and not from
+            // the order in which the code happened to run.
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS cognitive_probe_proposal (
+                        id TEXT PRIMARY KEY,
+                        sequence INTEGER NOT NULL,
+                        workspace_id TEXT NOT NULL,
+                        episode_id TEXT NOT NULL,
+                        environment_id TEXT NOT NULL,
+                        experiment_id TEXT NOT NULL,
+                        assignment_key TEXT NOT NULL,
+                        state_revision INTEGER NOT NULL,
+                        expected_information_gain REAL NOT NULL,
+                        rationale_kind TEXT NOT NULL,
+                        rationale TEXT NOT NULL,
+                        prior_surviving_hypothesis_ids TEXT NOT NULL,
+                        prior_surviving_count INTEGER NOT NULL,
+                        probed_prediction_assignment_key TEXT,
+                        probed_prediction_value TEXT,
+                        probed_prediction_unanimous INTEGER,
+                        probed_disagreeing_hypothesis_ids TEXT NOT NULL,
+                        probed_split_true INTEGER NOT NULL,
+                        probed_split_false INTEGER NOT NULL,
+                        requested_prediction_assignment_key TEXT,
+                        requested_prediction_value TEXT,
+                        requested_prediction_unanimous INTEGER,
+                        requested_disagreeing_hypothesis_ids TEXT NOT NULL,
+                        signal_id TEXT NOT NULL,
+                        recorded_at TEXT NOT NULL
+                    )""");
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS cognitive_probe_authorization (
+                        id TEXT PRIMARY KEY,
+                        sequence INTEGER NOT NULL,
+                        workspace_id TEXT NOT NULL,
+                        episode_id TEXT NOT NULL,
+                        environment_id TEXT NOT NULL,
+                        experiment_id TEXT NOT NULL,
+                        assignment_key TEXT NOT NULL,
+                        bound_state_revision INTEGER NOT NULL,
+                        current_state_revision INTEGER NOT NULL,
+                        action_id TEXT NOT NULL,
+                        action_kind TEXT NOT NULL,
+                        authorised_by TEXT NOT NULL,
+                        required_capability TEXT NOT NULL,
+                        authority_status TEXT NOT NULL,
+                        authority_allowed_actions TEXT NOT NULL,
+                        decision TEXT NOT NULL,
+                        code TEXT NOT NULL,
+                        detail TEXT NOT NULL,
+                        recorded_at TEXT NOT NULL
+                    )""");
+            // The EXECUTION is the RAW ACTUAL OBSERVATION: what the world answered, what the
+            // model predicted, and whether they disagreed. It says NOTHING about what became
+            // durable, because it is written before the observation is committed and a row
+            // that claimed a case or a narrowed model before the commit would be claiming
+            // something that may never happen.
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS cognitive_probe_execution (
+                        id TEXT PRIMARY KEY,
+                        sequence INTEGER NOT NULL,
+                        workspace_id TEXT NOT NULL,
+                        episode_id TEXT NOT NULL,
+                        environment_id TEXT NOT NULL,
+                        experiment_id TEXT NOT NULL,
+                        assignment_key TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        observation_id TEXT,
+                        observed_lamp INTEGER,
+                        predicted_lamp TEXT,
+                        prediction_unanimous INTEGER,
+                        predicted_disagreeing_hypothesis_ids TEXT NOT NULL,
+                        discrepancy TEXT,
+                        prior_surviving_count INTEGER NOT NULL,
+                        authorization_id TEXT NOT NULL,
+                        signal_id TEXT NOT NULL,
+                        recorded_at TEXT NOT NULL
+                    )""");
+            // The REVISION is the DURABLE APPLIED REVISION: the case the observation became,
+            // the survivor count after it, and the rule the model settled on. The row exists
+            // only after the observation was committed, so its presence IS the evidence that
+            // the commit happened.
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS cognitive_probe_revision (
+                        id TEXT PRIMARY KEY,
+                        sequence INTEGER NOT NULL,
+                        workspace_id TEXT NOT NULL,
+                        episode_id TEXT NOT NULL,
+                        execution_id TEXT NOT NULL,
+                        environment_id TEXT NOT NULL,
+                        experiment_id TEXT NOT NULL,
+                        assignment_key TEXT NOT NULL,
+                        case_id TEXT NOT NULL,
+                        post_surviving_count INTEGER NOT NULL,
+                        settled_statement TEXT,
+                        disposition TEXT NOT NULL,
+                        recorded_at TEXT NOT NULL
+                    )""");
+            // The ISSUED AUTHORITY: what the issuer BOUND the permission to. The gate reads
+            // this back and compares it with the probe it is about to run; the Action the
+            // issuer returns is a candidate and a candidate is not evidence.
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS cognitive_probe_authority (
+                        authority_id TEXT PRIMARY KEY,
+                        workspace_id TEXT NOT NULL,
+                        environment_id TEXT NOT NULL,
+                        experiment_id TEXT NOT NULL,
+                        assignment_key TEXT NOT NULL,
+                        bound_state_revision INTEGER NOT NULL,
+                        action_id TEXT NOT NULL,
+                        capability TEXT NOT NULL,
+                        issued_at TEXT NOT NULL
+                    )""");
+            // A database that already holds these tables — one written by an earlier shape
+            // of this wave — gains the columns it lacks. The tables are NEW in this wave and
+            // were never released, so the migration is a convenience for a developer's local
+            // database and not a promise about any released schema.
+            addColumnIfMissing(st, "cognitive_probe_proposal", "rationale_kind",
+                    "TEXT NOT NULL DEFAULT ''");
+            addColumnIfMissing(st, "cognitive_probe_proposal",
+                    "probed_prediction_assignment_key", "TEXT");
+            addColumnIfMissing(st, "cognitive_probe_proposal", "probed_prediction_value", "TEXT");
+            addColumnIfMissing(st, "cognitive_probe_proposal", "probed_prediction_unanimous",
+                    "INTEGER");
+            addColumnIfMissing(st, "cognitive_probe_proposal",
+                    "probed_disagreeing_hypothesis_ids", "TEXT NOT NULL DEFAULT ''");
+            addColumnIfMissing(st, "cognitive_probe_proposal", "probed_split_true",
+                    "INTEGER NOT NULL DEFAULT 0");
+            addColumnIfMissing(st, "cognitive_probe_proposal", "probed_split_false",
+                    "INTEGER NOT NULL DEFAULT 0");
+            addColumnIfMissing(st, "cognitive_probe_proposal",
+                    "requested_prediction_assignment_key", "TEXT");
+            addColumnIfMissing(st, "cognitive_probe_proposal", "requested_prediction_value", "TEXT");
+            addColumnIfMissing(st, "cognitive_probe_proposal", "requested_prediction_unanimous",
+                    "INTEGER");
+            addColumnIfMissing(st, "cognitive_probe_proposal",
+                    "requested_disagreeing_hypothesis_ids", "TEXT NOT NULL DEFAULT ''");
+            addColumnIfMissing(st, "cognitive_probe_execution",
+                    "predicted_disagreeing_hypothesis_ids", "TEXT NOT NULL DEFAULT ''");
+            // The execution table's EARLIER shape carried three columns the new contract
+            // does not have, and one of them was NOT NULL. The table is rebuilt when that
+            // shape is found.
+            rebuildExecutionTableIfNeeded(st);
+            st.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_cognitive_probe_proposal_position "
+                    + "ON cognitive_probe_proposal(episode_id, sequence)");
+            st.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_cognitive_probe_authorization_position "
+                    + "ON cognitive_probe_authorization(episode_id, sequence)");
+            st.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_cognitive_probe_execution_position "
+                    + "ON cognitive_probe_execution(episode_id, sequence)");
+            st.execute("CREATE INDEX IF NOT EXISTS idx_cognitive_probe_proposal_workspace "
+                    + "ON cognitive_probe_proposal(workspace_id, sequence)");
+            st.execute("CREATE INDEX IF NOT EXISTS idx_cognitive_probe_authorization_workspace "
+                    + "ON cognitive_probe_authorization(workspace_id, sequence)");
+            st.execute("CREATE INDEX IF NOT EXISTS idx_cognitive_probe_execution_workspace "
+                    + "ON cognitive_probe_execution(workspace_id, sequence)");
+            // The REVISION takes its place in the same durable order, so it carries the
+            // same two indexes: the UNIQUE one that makes a duplicate position impossible,
+            // and the workspace one the read filters by.
+            st.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_cognitive_probe_revision_position "
+                    + "ON cognitive_probe_revision(episode_id, sequence)");
+            st.execute("CREATE INDEX IF NOT EXISTS idx_cognitive_probe_revision_workspace "
+                    + "ON cognitive_probe_revision(workspace_id, sequence)");
         }
         migrateProcedureTable();
         createEventPositionIndex();
@@ -2367,6 +2606,842 @@ public final class CognitiveStore
             throw new IllegalStateException("failed to read the tasks", e);
         }
         return out;
+    }
+
+    // ── the active-discovery record ─────────────────────────────────────────
+
+    /**
+     * Records what the system proposed, before anything was probed.
+     *
+     * <p>Insert-only, with the same content check as the other facts: the same proposal
+     * written again with the same content is a no-op, and the same id with different content
+     * is a conflict. A proposal is a fact about a moment and is never rewritten.</p>
+     *
+     * @param proposal the proposal
+     */
+    public synchronized void recordProbeProposal(ActiveDiscovery.Proposal proposal) {
+        List<String> existing = probeProposalContent(proposal.id());
+        if (existing != null) {
+            if (existing.equals(probeProposalContentOf(proposal))) {
+                return;
+            }
+            throw new CognitiveConflictException(
+                    CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                    "the probe proposal " + proposal.id() + " already exists with different "
+                            + "content; the proposal of an episode is never rewritten");
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO cognitive_probe_proposal(id, sequence, workspace_id, episode_id, "
+                        + "environment_id, experiment_id, assignment_key, state_revision, "
+                        + "expected_information_gain, rationale_kind, rationale, "
+                        + "prior_surviving_hypothesis_ids, prior_surviving_count, "
+                        + "probed_prediction_assignment_key, probed_prediction_value, "
+                        + "probed_prediction_unanimous, probed_disagreeing_hypothesis_ids, "
+                        + "probed_split_true, probed_split_false, "
+                        + "requested_prediction_assignment_key, requested_prediction_value, "
+                        + "requested_prediction_unanimous, "
+                        + "requested_disagreeing_hypothesis_ids, signal_id, recorded_at) "
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, proposal.id());
+            ps.setLong(2, proposal.sequence());
+            ps.setString(3, proposal.workspaceId());
+            ps.setString(4, proposal.episodeId());
+            ps.setString(5, proposal.environmentId());
+            ps.setString(6, proposal.experimentId());
+            ps.setString(7, proposal.assignmentKey());
+            ps.setLong(8, proposal.stateRevision());
+            ps.setDouble(9, proposal.expectedInformationGain());
+            ps.setString(10, proposal.rationaleKind());
+            ps.setString(11, proposal.rationale());
+            ps.setString(12, String.join(",", proposal.priorSurvivingHypothesisIds()));
+            ps.setInt(13, proposal.priorSurvivingCount());
+            ps.setString(14, proposal.probedPredictionAssignmentKey());
+            ps.setString(15, proposal.probedPredictionValue());
+            if (proposal.probedPredictionUnanimous() == null) {
+                ps.setNull(16, java.sql.Types.INTEGER);
+            } else {
+                ps.setInt(16, proposal.probedPredictionUnanimous() ? 1 : 0);
+            }
+            ps.setString(17, String.join(",", proposal.probedDisagreeingHypothesisIds()));
+            ps.setInt(18, proposal.probedSplitTrue());
+            ps.setInt(19, proposal.probedSplitFalse());
+            ps.setString(20, proposal.requestedPredictionAssignmentKey());
+            ps.setString(21, proposal.requestedPredictionValue());
+            if (proposal.requestedPredictionUnanimous() == null) {
+                ps.setNull(22, java.sql.Types.INTEGER);
+            } else {
+                ps.setInt(22, proposal.requestedPredictionUnanimous() ? 1 : 0);
+            }
+            ps.setString(23, String.join(",", proposal.requestedDisagreeingHypothesisIds()));
+            ps.setString(24, proposal.signalId());
+            ps.setString(25, proposal.recordedAt());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (isConstraintViolation(e)) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the probe proposal " + proposal.id() + " already exists");
+            }
+            throw new IllegalStateException("failed to record the probe proposal", e);
+        }
+    }
+
+    private List<String> probeProposalContent(String id) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT sequence, workspace_id, episode_id, environment_id, experiment_id, "
+                        + "assignment_key, state_revision, expected_information_gain, "
+                        + "rationale_kind, rationale, "
+                        + "prior_surviving_hypothesis_ids, prior_surviving_count, "
+                        + "probed_prediction_assignment_key, probed_prediction_value, "
+                        + "probed_prediction_unanimous, probed_disagreeing_hypothesis_ids, "
+                        + "probed_split_true, probed_split_false, "
+                        + "requested_prediction_assignment_key, requested_prediction_value, "
+                        + "requested_prediction_unanimous, "
+                        + "requested_disagreeing_hypothesis_ids, signal_id, recorded_at "
+                        + "FROM cognitive_probe_proposal WHERE id = ?")) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                List<String> content = new ArrayList<>();
+                content.add(Long.toString(rs.getLong("sequence")));
+                content.add(rs.getString("workspace_id"));
+                content.add(rs.getString("episode_id"));
+                content.add(rs.getString("environment_id"));
+                content.add(rs.getString("experiment_id"));
+                content.add(rs.getString("assignment_key"));
+                content.add(Long.toString(rs.getLong("state_revision")));
+                content.add(Double.toString(rs.getDouble("expected_information_gain")));
+                content.add(rs.getString("rationale_kind"));
+                content.add(rs.getString("rationale"));
+                content.add(rs.getString("prior_surviving_hypothesis_ids"));
+                content.add(Integer.toString(rs.getInt("prior_surviving_count")));
+                content.add(rs.getString("probed_prediction_assignment_key"));
+                content.add(rs.getString("probed_prediction_value"));
+                int probedUnanimous = rs.getInt("probed_prediction_unanimous");
+                content.add(rs.wasNull() ? null : (probedUnanimous == 1 ? "true" : "false"));
+                content.add(rs.getString("probed_disagreeing_hypothesis_ids"));
+                content.add(Integer.toString(rs.getInt("probed_split_true")));
+                content.add(Integer.toString(rs.getInt("probed_split_false")));
+                content.add(rs.getString("requested_prediction_assignment_key"));
+                content.add(rs.getString("requested_prediction_value"));
+                int requestedUnanimous = rs.getInt("requested_prediction_unanimous");
+                content.add(rs.wasNull() ? null : (requestedUnanimous == 1 ? "true" : "false"));
+                content.add(rs.getString("requested_disagreeing_hypothesis_ids"));
+                content.add(rs.getString("signal_id"));
+                content.add(rs.getString("recorded_at"));
+                return content;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the probe proposal " + id, e);
+        }
+    }
+
+    private static List<String> probeProposalContentOf(ActiveDiscovery.Proposal proposal) {
+        List<String> content = new ArrayList<>();
+        content.add(Long.toString(proposal.sequence()));
+        content.add(proposal.workspaceId());
+        content.add(proposal.episodeId());
+        content.add(proposal.environmentId());
+        content.add(proposal.experimentId());
+        content.add(proposal.assignmentKey());
+        content.add(Long.toString(proposal.stateRevision()));
+        content.add(Double.toString(proposal.expectedInformationGain()));
+        content.add(proposal.rationaleKind());
+        content.add(proposal.rationale());
+        content.add(String.join(",", proposal.priorSurvivingHypothesisIds()));
+        content.add(Integer.toString(proposal.priorSurvivingCount()));
+        content.add(proposal.probedPredictionAssignmentKey());
+        content.add(proposal.probedPredictionValue());
+        content.add(proposal.probedPredictionUnanimous() == null ? null
+                : (proposal.probedPredictionUnanimous() ? "true" : "false"));
+        content.add(String.join(",", proposal.probedDisagreeingHypothesisIds()));
+        content.add(Integer.toString(proposal.probedSplitTrue()));
+        content.add(Integer.toString(proposal.probedSplitFalse()));
+        content.add(proposal.requestedPredictionAssignmentKey());
+        content.add(proposal.requestedPredictionValue());
+        content.add(proposal.requestedPredictionUnanimous() == null ? null
+                : (proposal.requestedPredictionUnanimous() ? "true" : "false"));
+        content.add(String.join(",", proposal.requestedDisagreeingHypothesisIds()));
+        content.add(proposal.signalId());
+        content.add(proposal.recordedAt());
+        return content;
+    }
+
+    /** The proposals of a workspace, in the durable order they were made. */
+    public synchronized List<ActiveDiscovery.Proposal> probeProposals(String workspaceId) {
+        List<ActiveDiscovery.Proposal> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, sequence, workspace_id, episode_id, environment_id, experiment_id, "
+                        + "assignment_key, state_revision, expected_information_gain, "
+                        + "rationale_kind, rationale, "
+                        + "prior_surviving_hypothesis_ids, prior_surviving_count, "
+                        + "probed_prediction_assignment_key, probed_prediction_value, "
+                        + "probed_prediction_unanimous, probed_disagreeing_hypothesis_ids, "
+                        + "probed_split_true, probed_split_false, "
+                        + "requested_prediction_assignment_key, requested_prediction_value, "
+                        + "requested_prediction_unanimous, "
+                        + "requested_disagreeing_hypothesis_ids, signal_id, recorded_at "
+                        + "FROM cognitive_probe_proposal WHERE workspace_id = ? "
+                        + "ORDER BY sequence, id")) {
+            ps.setString(1, workspaceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int probedUnanimous = rs.getInt("probed_prediction_unanimous");
+                    Boolean probedUnanimousValue = rs.wasNull() ? null : probedUnanimous == 1;
+                    int requestedUnanimous = rs.getInt("requested_prediction_unanimous");
+                    Boolean requestedUnanimousValue =
+                            rs.wasNull() ? null : requestedUnanimous == 1;
+                    out.add(new ActiveDiscovery.Proposal(rs.getString("id"),
+                            rs.getLong("sequence"), rs.getString("workspace_id"),
+                            rs.getString("episode_id"), rs.getString("environment_id"),
+                            rs.getString("experiment_id"), rs.getString("assignment_key"),
+                            rs.getLong("state_revision"),
+                            rs.getDouble("expected_information_gain"),
+                            rs.getString("rationale_kind"),
+                            rs.getString("rationale"),
+                            splitList(rs.getString("prior_surviving_hypothesis_ids")),
+                            rs.getInt("prior_surviving_count"),
+                            rs.getString("probed_prediction_assignment_key"),
+                            rs.getString("probed_prediction_value"), probedUnanimousValue,
+                            splitList(rs.getString("probed_disagreeing_hypothesis_ids")),
+                            rs.getInt("probed_split_true"), rs.getInt("probed_split_false"),
+                            rs.getString("requested_prediction_assignment_key"),
+                            rs.getString("requested_prediction_value"), requestedUnanimousValue,
+                            splitList(rs.getString("requested_disagreeing_hypothesis_ids")),
+                            rs.getString("signal_id"), rs.getString("recorded_at")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the probe proposals", e);
+        }
+        return out;
+    }
+
+    /**
+     * Records the decision about a probe.
+     *
+     * <p>Insert-only, with the same content check as the other facts. The decision is written
+     * BEFORE the probe is attempted, so that a decision that permitted a probe cannot be
+     * confused with a decision that was made after it.</p>
+     *
+     * @param authorization the decision
+     */
+    public synchronized void recordProbeAuthorization(ActiveDiscovery.Authorization authorization) {
+        List<String> existing = probeAuthorizationContent(authorization.id());
+        if (existing != null) {
+            if (existing.equals(probeAuthorizationContentOf(authorization))) {
+                return;
+            }
+            throw new CognitiveConflictException(
+                    CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                    "the probe authorization " + authorization.id() + " already exists with "
+                            + "different content; the decision of an episode is never rewritten");
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO cognitive_probe_authorization(id, sequence, workspace_id, episode_id, "
+                        + "environment_id, experiment_id, assignment_key, bound_state_revision, "
+                        + "current_state_revision, action_id, action_kind, authorised_by, "
+                        + "required_capability, authority_status, authority_allowed_actions, "
+                        + "decision, code, detail, recorded_at) "
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, authorization.id());
+            ps.setLong(2, authorization.sequence());
+            ps.setString(3, authorization.workspaceId());
+            ps.setString(4, authorization.episodeId());
+            ps.setString(5, authorization.environmentId());
+            ps.setString(6, authorization.experimentId());
+            ps.setString(7, authorization.assignmentKey());
+            ps.setLong(8, authorization.boundStateRevision());
+            ps.setLong(9, authorization.currentStateRevision());
+            ps.setString(10, authorization.actionId());
+            ps.setString(11, authorization.actionKind());
+            ps.setString(12, authorization.authorisedBy());
+            ps.setString(13, authorization.requiredCapability());
+            ps.setString(14, authorization.authorityStatus());
+            ps.setString(15, String.join(",", authorization.authorityAllowedActions()));
+            ps.setString(16, authorization.decision());
+            ps.setString(17, authorization.decision());
+            ps.setString(18, authorization.detail());
+            ps.setString(19, authorization.recordedAt());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (isConstraintViolation(e)) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the probe authorization " + authorization.id() + " already exists");
+            }
+            throw new IllegalStateException("failed to record the probe authorization", e);
+        }
+    }
+
+    private List<String> probeAuthorizationContent(String id) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT sequence, workspace_id, episode_id, environment_id, experiment_id, "
+                        + "assignment_key, bound_state_revision, current_state_revision, "
+                        + "action_id, action_kind, authorised_by, required_capability, "
+                        + "authority_status, authority_allowed_actions, decision, code, detail, "
+                        + "recorded_at FROM cognitive_probe_authorization WHERE id = ?")) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                List<String> content = new ArrayList<>();
+                content.add(Long.toString(rs.getLong("sequence")));
+                content.add(rs.getString("workspace_id"));
+                content.add(rs.getString("episode_id"));
+                content.add(rs.getString("environment_id"));
+                content.add(rs.getString("experiment_id"));
+                content.add(rs.getString("assignment_key"));
+                content.add(Long.toString(rs.getLong("bound_state_revision")));
+                content.add(Long.toString(rs.getLong("current_state_revision")));
+                content.add(rs.getString("action_id"));
+                content.add(rs.getString("action_kind"));
+                content.add(rs.getString("authorised_by"));
+                content.add(rs.getString("required_capability"));
+                content.add(rs.getString("authority_status"));
+                content.add(rs.getString("authority_allowed_actions"));
+                content.add(rs.getString("decision"));
+                content.add(rs.getString("code"));
+                content.add(rs.getString("detail"));
+                content.add(rs.getString("recorded_at"));
+                return content;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the probe authorization " + id, e);
+        }
+    }
+
+    private static List<String> probeAuthorizationContentOf(ActiveDiscovery.Authorization a) {
+        List<String> content = new ArrayList<>();
+        content.add(Long.toString(a.sequence()));
+        content.add(a.workspaceId());
+        content.add(a.episodeId());
+        content.add(a.environmentId());
+        content.add(a.experimentId());
+        content.add(a.assignmentKey());
+        content.add(Long.toString(a.boundStateRevision()));
+        content.add(Long.toString(a.currentStateRevision()));
+        content.add(a.actionId());
+        content.add(a.actionKind());
+        content.add(a.authorisedBy());
+        content.add(a.requiredCapability());
+        content.add(a.authorityStatus());
+        content.add(String.join(",", a.authorityAllowedActions()));
+        content.add(a.decision());
+        content.add(a.decision());
+        content.add(a.detail());
+        content.add(a.recordedAt());
+        return content;
+    }
+
+    /** The authorization decisions of a workspace, in the durable order they were made. */
+    public synchronized List<ActiveDiscovery.Authorization> probeAuthorizations(String workspaceId) {
+        List<ActiveDiscovery.Authorization> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, sequence, workspace_id, episode_id, environment_id, experiment_id, "
+                        + "assignment_key, bound_state_revision, current_state_revision, "
+                        + "action_id, action_kind, authorised_by, required_capability, "
+                        + "authority_status, authority_allowed_actions, decision, detail, "
+                        + "recorded_at FROM cognitive_probe_authorization WHERE workspace_id = ? "
+                        + "ORDER BY sequence, id")) {
+            ps.setString(1, workspaceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new ActiveDiscovery.Authorization(rs.getString("id"),
+                            rs.getLong("sequence"), rs.getString("workspace_id"),
+                            rs.getString("episode_id"), rs.getString("environment_id"),
+                            rs.getString("experiment_id"), rs.getString("assignment_key"),
+                            rs.getLong("bound_state_revision"),
+                            rs.getLong("current_state_revision"), rs.getString("action_id"),
+                            rs.getString("action_kind"), rs.getString("authorised_by"),
+                            rs.getString("required_capability"), rs.getString("authority_status"),
+                            splitList(rs.getString("authority_allowed_actions")),
+                            rs.getString("decision"), rs.getString("detail"),
+                            rs.getString("recorded_at")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the probe authorizations", e);
+        }
+        return out;
+    }
+
+    /**
+     * Records what happened to a probe.
+     *
+     * <p>Insert-only, with the same content check as the other facts. A skipped execution is
+     * recorded as {@link ActiveDiscovery.Execution#NOT_EXECUTED} and a failed one as
+     * {@link ActiveDiscovery.Execution#FAILED}: neither of them carries an observation, and
+     * neither of them can be read as a success.</p>
+     *
+     * @param execution the execution
+     */
+    public synchronized void recordProbeExecution(ActiveDiscovery.Execution execution) {
+        List<String> existing = probeExecutionContent(execution.id());
+        if (existing != null) {
+            if (existing.equals(probeExecutionContentOf(execution))) {
+                return;
+            }
+            throw new CognitiveConflictException(
+                    CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                    "the probe execution " + execution.id() + " already exists with different "
+                            + "content; the execution of an episode is never rewritten");
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO cognitive_probe_execution(id, sequence, workspace_id, episode_id, "
+                        + "environment_id, experiment_id, assignment_key, status, observation_id, "
+                        + "observed_lamp, predicted_lamp, prediction_unanimous, "
+                        + "predicted_disagreeing_hypothesis_ids, discrepancy, "
+                        + "prior_surviving_count, authorization_id, signal_id, recorded_at) "
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, execution.id());
+            ps.setLong(2, execution.sequence());
+            ps.setString(3, execution.workspaceId());
+            ps.setString(4, execution.episodeId());
+            ps.setString(5, execution.environmentId());
+            ps.setString(6, execution.experimentId());
+            ps.setString(7, execution.assignmentKey());
+            ps.setString(8, execution.status());
+            ps.setString(9, execution.observationId());
+            if (execution.observedLamp() == null) {
+                ps.setNull(10, java.sql.Types.INTEGER);
+            } else {
+                ps.setInt(10, execution.observedLamp() ? 1 : 0);
+            }
+            ps.setString(11, execution.predictedLamp());
+            if (execution.predictionUnanimous() == null) {
+                ps.setNull(12, java.sql.Types.INTEGER);
+            } else {
+                ps.setInt(12, execution.predictionUnanimous() ? 1 : 0);
+            }
+            ps.setString(13, String.join(",", execution.predictedDisagreeingHypothesisIds()));
+            ps.setString(14, execution.discrepancy());
+            ps.setInt(15, execution.priorSurvivingCount());
+            ps.setString(16, execution.authorizationId());
+            ps.setString(17, execution.signalId());
+            ps.setString(18, execution.recordedAt());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (isConstraintViolation(e)) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the probe execution " + execution.id() + " already exists");
+            }
+            throw new IllegalStateException("failed to record the probe execution", e);
+        }
+    }
+
+    private List<String> probeExecutionContent(String id) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT sequence, workspace_id, episode_id, environment_id, experiment_id, "
+                        + "assignment_key, status, observation_id, observed_lamp, predicted_lamp, "
+                        + "prediction_unanimous, predicted_disagreeing_hypothesis_ids, "
+                        + "discrepancy, prior_surviving_count, authorization_id, "
+                        + "signal_id, recorded_at FROM cognitive_probe_execution WHERE id = ?")) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                List<String> content = new ArrayList<>();
+                content.add(Long.toString(rs.getLong("sequence")));
+                content.add(rs.getString("workspace_id"));
+                content.add(rs.getString("episode_id"));
+                content.add(rs.getString("environment_id"));
+                content.add(rs.getString("experiment_id"));
+                content.add(rs.getString("assignment_key"));
+                content.add(rs.getString("status"));
+                content.add(rs.getString("observation_id"));
+                int observed = rs.getInt("observed_lamp");
+                content.add(rs.wasNull() ? null : (observed == 1 ? "true" : "false"));
+                content.add(rs.getString("predicted_lamp"));
+                int unanimous = rs.getInt("prediction_unanimous");
+                content.add(rs.wasNull() ? null : (unanimous == 1 ? "true" : "false"));
+                content.add(rs.getString("predicted_disagreeing_hypothesis_ids"));
+                content.add(rs.getString("discrepancy"));
+                content.add(Integer.toString(rs.getInt("prior_surviving_count")));
+                content.add(rs.getString("authorization_id"));
+                content.add(rs.getString("signal_id"));
+                content.add(rs.getString("recorded_at"));
+                return content;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the probe execution " + id, e);
+        }
+    }
+
+    private static List<String> probeExecutionContentOf(ActiveDiscovery.Execution e) {
+        List<String> content = new ArrayList<>();
+        content.add(Long.toString(e.sequence()));
+        content.add(e.workspaceId());
+        content.add(e.episodeId());
+        content.add(e.environmentId());
+        content.add(e.experimentId());
+        content.add(e.assignmentKey());
+        content.add(e.status());
+        content.add(e.observationId());
+        content.add(e.observedLamp() == null ? null : (e.observedLamp() ? "true" : "false"));
+        content.add(e.predictedLamp());
+        content.add(e.predictionUnanimous() == null ? null
+                : (e.predictionUnanimous() ? "true" : "false"));
+        content.add(String.join(",", e.predictedDisagreeingHypothesisIds()));
+        content.add(e.discrepancy());
+        content.add(Integer.toString(e.priorSurvivingCount()));
+        content.add(e.authorizationId());
+        content.add(e.signalId());
+        content.add(e.recordedAt());
+        return content;
+    }
+
+    /** The executions of a workspace, in the durable order they were made. */
+    public synchronized List<ActiveDiscovery.Execution> probeExecutions(String workspaceId) {
+        List<ActiveDiscovery.Execution> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, sequence, workspace_id, episode_id, environment_id, experiment_id, "
+                        + "assignment_key, status, observation_id, observed_lamp, predicted_lamp, "
+                        + "prediction_unanimous, predicted_disagreeing_hypothesis_ids, "
+                        + "discrepancy, prior_surviving_count, authorization_id, "
+                        + "signal_id, recorded_at FROM cognitive_probe_execution "
+                        + "WHERE workspace_id = ? ORDER BY sequence, id")) {
+            ps.setString(1, workspaceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int observed = rs.getInt("observed_lamp");
+                    Boolean observedValue = rs.wasNull() ? null : observed == 1;
+                    int unanimous = rs.getInt("prediction_unanimous");
+                    Boolean unanimousValue = rs.wasNull() ? null : unanimous == 1;
+                    out.add(new ActiveDiscovery.Execution(rs.getString("id"),
+                            rs.getLong("sequence"), rs.getString("workspace_id"),
+                            rs.getString("episode_id"), rs.getString("environment_id"),
+                            rs.getString("experiment_id"), rs.getString("assignment_key"),
+                            rs.getString("status"), rs.getString("observation_id"), observedValue,
+                            rs.getString("predicted_lamp"), unanimousValue,
+                            splitList(rs.getString("predicted_disagreeing_hypothesis_ids")),
+                            rs.getString("discrepancy"), rs.getInt("prior_surviving_count"),
+                            rs.getString("authorization_id"),
+                            rs.getString("signal_id"), rs.getString("recorded_at")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the probe executions", e);
+        }
+        return out;
+    }
+
+    /**
+     * Records the ISSUED authority — what the issuer bound the permission to.
+     *
+     * <p>Insert-only, and it is the record the authorization gate trusts. The Action the
+     * issuer returns describes itself; this record says what the permission was actually
+     * issued for, and the gate compares the two.</p>
+     *
+     * @param authority the issued authority
+     */
+    public synchronized void recordProbeAuthority(ActiveDiscovery.Authority authority) {
+        List<String> existing = probeAuthorityContent(authority.authorityId());
+        if (existing != null) {
+            if (existing.equals(probeAuthorityContentOf(authority))) {
+                return;
+            }
+            throw new CognitiveConflictException(
+                    CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                    "the issued authority " + authority.authorityId() + " already exists with "
+                            + "different content; an issued authority is never rewritten");
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO cognitive_probe_authority(authority_id, workspace_id, environment_id, "
+                        + "experiment_id, assignment_key, bound_state_revision, action_id, "
+                        + "capability, issued_at) VALUES (?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, authority.authorityId());
+            ps.setString(2, authority.workspaceId());
+            ps.setString(3, authority.environmentId());
+            ps.setString(4, authority.experimentId());
+            ps.setString(5, authority.assignmentKey());
+            ps.setLong(6, authority.boundStateRevision());
+            ps.setString(7, authority.actionId());
+            ps.setString(8, authority.capability());
+            ps.setString(9, authority.issuedAt());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (isConstraintViolation(e)) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the issued authority " + authority.authorityId() + " already exists");
+            }
+            throw new IllegalStateException("failed to record the issued authority", e);
+        }
+    }
+
+    private List<String> probeAuthorityContent(String authorityId) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT workspace_id, environment_id, experiment_id, assignment_key, "
+                        + "bound_state_revision, action_id, capability, issued_at "
+                        + "FROM cognitive_probe_authority WHERE authority_id = ?")) {
+            ps.setString(1, authorityId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                List<String> content = new ArrayList<>();
+                content.add(rs.getString("workspace_id"));
+                content.add(rs.getString("environment_id"));
+                content.add(rs.getString("experiment_id"));
+                content.add(rs.getString("assignment_key"));
+                content.add(Long.toString(rs.getLong("bound_state_revision")));
+                content.add(rs.getString("action_id"));
+                content.add(rs.getString("capability"));
+                content.add(rs.getString("issued_at"));
+                return content;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the issued authority " + authorityId, e);
+        }
+    }
+
+    private static List<String> probeAuthorityContentOf(ActiveDiscovery.Authority a) {
+        List<String> content = new ArrayList<>();
+        content.add(a.workspaceId());
+        content.add(a.environmentId());
+        content.add(a.experimentId());
+        content.add(a.assignmentKey());
+        content.add(Long.toString(a.boundStateRevision()));
+        content.add(a.actionId());
+        content.add(a.capability());
+        content.add(a.issuedAt());
+        return content;
+    }
+
+    /**
+     * The issued authority, by its identity.
+     *
+     * <p><b>The read is WORKSPACE-SCOPED</b>, exactly like
+     * {@link #task(String, String)}: an authority of another workspace is not an authority
+     * here, and the store does not hand it out. The gate's own workspace comparison is
+     * therefore a second line of defence and not the only one.</p>
+     *
+     * @param workspaceId the workspace the authority belongs to
+     * @param authorityId the identity of the authority
+     * @return the authority, or null when the store holds none under that identity
+     */
+    public synchronized ActiveDiscovery.Authority probeAuthority(String workspaceId,
+                                                                 String authorityId) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT workspace_id, environment_id, experiment_id, assignment_key, "
+                        + "bound_state_revision, action_id, capability, issued_at "
+                        + "FROM cognitive_probe_authority WHERE authority_id = ? "
+                        + "AND workspace_id = ?")) {
+            ps.setString(1, authorityId);
+            ps.setString(2, workspaceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return new ActiveDiscovery.Authority(authorityId, rs.getString("workspace_id"),
+                        rs.getString("environment_id"), rs.getString("experiment_id"),
+                        rs.getString("assignment_key"), rs.getLong("bound_state_revision"),
+                        rs.getString("action_id"), rs.getString("capability"),
+                        rs.getString("issued_at"));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the issued authority " + authorityId, e);
+        }
+    }
+
+    /**
+     * Records the DURABLE APPLIED REVISION — what the observation became.
+     *
+     * <p>Insert-only. The row exists only after the observation was committed, so its
+     * presence is the evidence that the commit happened.</p>
+     *
+     * @param revision the revision
+     */
+    public synchronized void recordProbeRevision(ActiveDiscovery.Revision revision) {
+        List<String> existing = probeRevisionContent(revision.id());
+        if (existing != null) {
+            if (existing.equals(probeRevisionContentOf(revision))) {
+                return;
+            }
+            throw new CognitiveConflictException(
+                    CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                    "the probe revision " + revision.id() + " already exists with different "
+                            + "content; a revision is never rewritten");
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO cognitive_probe_revision(id, sequence, workspace_id, episode_id, "
+                        + "execution_id, environment_id, experiment_id, assignment_key, case_id, "
+                        + "post_surviving_count, settled_statement, disposition, recorded_at) "
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, revision.id());
+            ps.setLong(2, revision.sequence());
+            ps.setString(3, revision.workspaceId());
+            ps.setString(4, revision.episodeId());
+            ps.setString(5, revision.executionId());
+            ps.setString(6, revision.environmentId());
+            ps.setString(7, revision.experimentId());
+            ps.setString(8, revision.assignmentKey());
+            ps.setString(9, revision.caseId());
+            ps.setInt(10, revision.postSurvivingCount());
+            ps.setString(11, revision.settledStatement());
+            ps.setString(12, revision.disposition());
+            ps.setString(13, revision.recordedAt());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (isConstraintViolation(e)) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the probe revision " + revision.id() + " already exists");
+            }
+            throw new IllegalStateException("failed to record the probe revision", e);
+        }
+    }
+
+    private List<String> probeRevisionContent(String id) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT sequence, workspace_id, episode_id, execution_id, environment_id, "
+                        + "experiment_id, assignment_key, case_id, post_surviving_count, "
+                        + "settled_statement, disposition, recorded_at "
+                        + "FROM cognitive_probe_revision WHERE id = ?")) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                List<String> content = new ArrayList<>();
+                content.add(Long.toString(rs.getLong("sequence")));
+                content.add(rs.getString("workspace_id"));
+                content.add(rs.getString("episode_id"));
+                content.add(rs.getString("execution_id"));
+                content.add(rs.getString("environment_id"));
+                content.add(rs.getString("experiment_id"));
+                content.add(rs.getString("assignment_key"));
+                content.add(rs.getString("case_id"));
+                content.add(Integer.toString(rs.getInt("post_surviving_count")));
+                content.add(rs.getString("settled_statement"));
+                content.add(rs.getString("disposition"));
+                content.add(rs.getString("recorded_at"));
+                return content;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the probe revision " + id, e);
+        }
+    }
+
+    private static List<String> probeRevisionContentOf(ActiveDiscovery.Revision r) {
+        List<String> content = new ArrayList<>();
+        content.add(Long.toString(r.sequence()));
+        content.add(r.workspaceId());
+        content.add(r.episodeId());
+        content.add(r.executionId());
+        content.add(r.environmentId());
+        content.add(r.experimentId());
+        content.add(r.assignmentKey());
+        content.add(r.caseId());
+        content.add(Integer.toString(r.postSurvivingCount()));
+        content.add(r.settledStatement());
+        content.add(r.disposition());
+        content.add(r.recordedAt());
+        return content;
+    }
+
+    /** The revisions of a workspace, in the durable order they were made. */
+    public synchronized List<ActiveDiscovery.Revision> probeRevisions(String workspaceId) {
+        List<ActiveDiscovery.Revision> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, sequence, workspace_id, episode_id, execution_id, environment_id, "
+                        + "experiment_id, assignment_key, case_id, post_surviving_count, "
+                        + "settled_statement, disposition, recorded_at FROM cognitive_probe_revision "
+                        + "WHERE workspace_id = ? ORDER BY sequence, id")) {
+            ps.setString(1, workspaceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new ActiveDiscovery.Revision(rs.getString("id"),
+                            rs.getLong("sequence"), rs.getString("workspace_id"),
+                            rs.getString("episode_id"), rs.getString("execution_id"),
+                            rs.getString("environment_id"), rs.getString("experiment_id"),
+                            rs.getString("assignment_key"), rs.getString("case_id"),
+                            rs.getInt("post_surviving_count"), rs.getString("settled_statement"),
+                            rs.getString("disposition"), rs.getString("recorded_at")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the probe revisions", e);
+        }
+        return out;
+    }
+
+    /**
+     * Closes an internal task.
+     *
+     * <p><b>This is the ONE direction a task may move in, and it is the same direction an
+     * episode moves in.</b> A task is OPENED and later CLOSED: the opening carries the
+     * reason, the allow-list and the budget, and those are never rewritten — the closing
+     * touches the status and the closing instant alone. An authority that was issued and
+     * never closed would leave the workspace holding an OPEN permission for every probe it
+     * ever made, and a reader could not tell a permission that is still in force from one
+     * that was spent.</p>
+     *
+     * @param workspaceId the workspace the task belongs to
+     * @param taskId      the identity of the task
+     * @param status      the status it moves to
+     * @param completedAt the instant it was closed
+     * @return true when the task was closed by this call, false when it was not open
+     */
+    public synchronized boolean closeTask(String workspaceId, String taskId, String status,
+                                          String completedAt) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "UPDATE cognitive_task SET status = ?, completed_at = ? "
+                        + "WHERE workspace_id = ? AND id = ? AND status = ?")) {
+            ps.setString(1, status);
+            ps.setString(2, completedAt);
+            ps.setString(3, workspaceId);
+            ps.setString(4, taskId);
+            ps.setString(5, CognitiveTask.STATUS_OPEN);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to close the task " + taskId, e);
+        }
+    }
+
+    /**
+     * One internal task of a workspace, by its identity.
+     *
+     * <p>This is the lookup the authorization gate needs: an authority that was never recorded
+     * is not an authority, and the gate has to be able to tell the two apart without reading
+     * the whole task list.</p>
+     *
+     * @param workspaceId the workspace the task belongs to
+     * @param taskId      the identity of the task
+     * @return the task, or null when the workspace holds none under that identity
+     */
+    public synchronized CognitiveTask task(String workspaceId, String taskId) {
+        if (taskId == null || taskId.isBlank()) {
+            return null;
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, workspace_id, origin, reason, serves_goal, expected_benefit, "
+                        + "cost_estimate, completion_condition, stop_condition, allowed_actions, "
+                        + "budget_wall_clock_millis, status, created_at, completed_at "
+                        + "FROM cognitive_task WHERE workspace_id = ? AND id = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, taskId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return new CognitiveTask(rs.getString("id"), rs.getString("workspace_id"),
+                        rs.getString("origin"), rs.getString("reason"), rs.getString("serves_goal"),
+                        rs.getString("expected_benefit"), rs.getString("cost_estimate"),
+                        rs.getString("completion_condition"), rs.getString("stop_condition"),
+                        splitList(rs.getString("allowed_actions")),
+                        rs.getLong("budget_wall_clock_millis"), rs.getString("status"),
+                        rs.getString("created_at"), rs.getString("completed_at"));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the task " + taskId, e);
+        }
     }
 
     // ── events ───────────────────────────────────────────────────────────────
