@@ -55,10 +55,10 @@ and the owner's decision**. **No new simulator and no expansion of the scope are
 | discriminating probes | **NO** | the acquisition is a **document import** chosen by uncovered **terms** (`io.matrix.knowledge.EvidenceAcquisition.forUncoveredTerms`, `:293-306`), not an experiment that separates competing hypotheses. The corpus family has no hidden rule to discover: the rule is the answer, and the workspace holds it or it does not |
 | disjoint learning/revision/validation/evaluation | **YES** | the dev split and the sealed split are separate artefacts (`docs-v2/engineering/CRJ-01-CLOSURE-DEV-CASES.json` and the sealed manifest); the split is a **HARD CONDITION** (CD-052) |
 | distinct later tasks | **YES** | the dev instances and the sealed instances are different questions by construction |
-| passive / fixed / no-learning controls | **YES** | arms A (stateless reference), B (exact replay / cache) and C (governed learned competence) (`docs-v2/engineering/CRJ-01-ACCEPTANCE.md:17-23`) are exactly a passive, a fixed and a learning arm |
+| passive / fixed / no-learning controls | **TO BUILD** | The existing stateless, replay and governed-competence arms control reuse. The experiment also needs explicit observation policies under a matched acquisition budget. |
 
-**F2 is therefore the smallest existing family that has independent instances, disjoint splits,
-distinct later tasks and the three controls — and it is the family the prior milestone already
+**F2 is therefore the smallest existing family with independent instances, split machinery and
+distinct later tasks — and it is the family the prior milestone already
 measured** (CD-056: "**Domain A is the decisive domain** for the sealed measurement").
 
 ### 2.3 The families that are not candidates
@@ -132,11 +132,20 @@ the **existing** route, and the four refusal reasons it already names become enf
 | the dev split | `docs-v2/engineering/CRJ-01-CLOSURE-DEV-CASES.json` | the instances the wave may develop against |
 | the sealed split | the sealed manifest — **not** in the repository, and not to be created by the implementer | the instances the implementer may not read |
 
-**The four disjoint sets** (requirement 3) are taken from the existing split, **not** invented:
-the **learning** set is the dev split; the **revision** set is the arm-C promotion's own
-validation cases; the **evaluation** set is the sealed split; and the **validation** set is the
-promotion's hold-out — which, in this family, is the set the model was **not** built from
-(`CognitiveKernel.independentValidationCandidates`, `:1536-1553`).
+Use the existing fixture and split tooling. Before tuning, independently author and lock a DEV
+manifest with four disjoint sets: initial learning, evidence acquisition consumed by revision,
+promotion validation, and untouched later evaluation. Separate by task lineage and answer
+dependency, and reject overlapping case IDs, paraphrases or shared target derivations. The
+historical DEV/SEALED split does not itself establish these four sets. The sealed material remains
+unused.
+
+For each independently authored task instance, freeze competing candidate accounts and a common
+authorized evidence pool. Require at least one instance where the authorized offers make different
+predictions across the accounts and at least one where all offers have equal discrimination. Under
+the same evidence and resource limits, run system-selected acquisition, a passive stream locked
+before the trial, canonical fixed-order probing, and the system-selected observations with model
+revision disabled. Report exact replay separately. Measure agreement and calibration on the
+untouched later tasks, alongside probe count and total acquisition, validation and execution cost.
 
 ### 5.2 The acceptance criteria
 
@@ -146,7 +155,7 @@ promotion's hold-out — which, in this family, is the set the model was **not**
 | **AC2** | the four refusals **stop** the fulfilment | the number of offered fulfilments refused, by reason — denominator: **every** offer made | a refusal that did not stop anything |
 | **AC3** | the acquisition is **discriminating** | the number of surviving hypotheses the chosen evidence would separate, against the number a term-only choice would — denominator: **every** acquisition in the run | the two numbers being equal, i.e. the criterion changed nothing |
 | **AC4** | the journey's **order** is provable | the durable positions of the request, the decision, the execution and the observation, read from the store **after a restart** — denominator: **one** episode | the positions not increasing |
-| **AC5** | the **arms** are measured as they were | the exact McNemar on the case-level discordant pairs, in integer arithmetic, `UNDEFINED (0 discordant pairs)` when the denominator is zero; the coverage gate at **50 %** of the cells under `ORACLE_ACTIVE_VALID`; the cost boundary at **3×** arm A's median | any of the three gates failing ⇒ **NOT EXERCISED**, whatever the numbers |
+| **AC5** | the four observation/revision arms are measured on matched task instances | the exact McNemar on the case-level discordant pairs, in integer arithmetic, `UNDEFINED (0 discordant pairs)` when the denominator is zero; the coverage gate at **50 %** of the cells under `ORACLE_ACTIVE_VALID`; the cost boundary at **3×** arm A's median | any of the three gates failing ⇒ **NOT EXERCISED**, whatever the numbers |
 | **AC6** | the **replay** is excluded | the exact-repeat arm's score on the distinct tasks — denominator: **every** distinct task | the arm C win being carried by exact repeats |
 | **AC7** | the **evidence is immutable** | the SHA-256 of every retained artefact, before and after an ordinary re-run — denominator: **every** artefact | one artefact's bytes changing |
 
@@ -168,22 +177,12 @@ ones the prior milestone locked, and the implementer does not author a case.
 
 ## 6. The owner's decision
 
-**The assignment of §4 cannot be executed on its own.** Two decisions are the owner's, and
-neither is taken here.
+The next implementation wave requires a separate commission to approve the family and scope.
 
-### 6.1 The decision the assignment depends on: the sealed evaluation
+### 6.1 Evaluation boundary
 
-The corpus family's comparative test lives in the **sealed** split, and the prior milestone's
-retained verdict on isolation is **reused as it stands**: the **sealed evaluation was NOT
-EXECUTED** and **no new isolation probe is run** by this wave or by the next one
-(`CRJ-01-EPISTEMIC-CLOSURE-PREREGISTRATION.md` §2, the "sealed evaluation" row). The prior
-milestone's own superiority hypothesis was **REFUTED** by its own falsifier (the exact McNemar
-gives **p = 1.0**), and **no advantage is claimed**.
-
-> **The owner is asked:** whether the next wave in the corpus family is to be run **against the
-> sealed split** — which needs the owner's isolation decision — or **against a fresh, separately
-> frozen dev split**, which would be a *new* sealed set and therefore a protocol decision the
-> prior milestone's COG-01 row still lists as open (five owner decisions D1–D5).
+The proposed comparison uses separately authored DEV cases with the four partitions above.
+Sealed evaluation remains unexecuted pending verified isolation and owner authorization.
 
 ### 6.2 The decision the counterexample leaves open: the exhausted domain
 
