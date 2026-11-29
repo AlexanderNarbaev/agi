@@ -1,0 +1,114 @@
+{
+  "assignment": "Q2",
+  "family": "document",
+  "domain": "hpx",
+  "author": "the DSH case-author subagent for assignment Q2",
+  "independence": "the author read ONLY the case contract, the structure contract, the corpus of the assigned domain (the four hpx documents and hpx/structure.json) and the checker scripts/closure-case-check.py; no implementation, no instrument, no pre-registration, no other author's file",
+  "structureDigest": "801b14d8c0ca6b9cee433607bdabd263a3e7012c209d5afe0ff228ead8dc88ca",
+  "cases": [
+    {
+      "id": "AN-HPX-Q2-1",
+      "domain": "hpx",
+      "slice": "PROPOSAL",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "We are running the primary circuit hotter than last winter, so the temperature difference between the two circuits is larger than it used to be - why does the plate heat exchanger now deliver more heat to the substation?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-a-transfer.md",
+          "proposition": "The duty of a plate heat exchanger is determined by the plate surface area, the overall heat transfer coefficient and the logarithmic mean temperature difference."
+        },
+        {
+          "corpusFile": "hpx-d-duty.md",
+          "proposition": "The heat that a plate heat exchanger delivers equals the mass flow rate of the secondary water times the specific heat capacity of that water times the temperature rise it undergoes."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "note": "Jointly necessary, and both necessary sentences are sentences the structure NAMES. The answer to the question is the corpus proposition 'Raising the temperature difference between the primary and the secondary circuit increases the heat that a plate heat exchanger delivers.', and the account the locked structure records for that proposition is hpx-rule-3, whose premises are exactly the two sentences of the necessary set. The first premise contributes the step from the available temperature difference to the duty (the duty follows the logarithmic mean temperature difference, which is the quantity the difference between the two circuits moves); the second premise contributes the step from the duty to the heat the secondary circuit actually receives (the delivered heat is the mass flow times the specific heat times the temperature rise). Remove the first and the answer has no reason why the larger temperature difference changes the duty; remove the second and the answer has no reason why the changed duty shows up as more heat at the substation; neither sentence alone carries the answer, and together they are the only account of that conclusion in the corpus. hpx-rule-2 names the first premise as its own conclusion, so the dependency of this case's answer is recorded twice over in the structure; the answer's own proposition is the conclusion of hpx-rule-3, and it is not counted as evidence here, because the evidence of an answer is what it stands on."
+    },
+    {
+      "id": "AN-HPX-Q2-2",
+      "domain": "hpx",
+      "slice": "VALIDATION",
+      "condition": "CHANGED_BINDINGS",
+      "level": "INTRODUCTORY",
+      "question": "We ramped the flow rate up through the plate channels of the substation's plate heat exchanger - what does that change?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-d-duty.md",
+          "proposition": "Increasing the flow rate through the plate channels of a plate heat exchanger raises the heat transfer coefficient inside those channels."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "ANSWERED"
+      ],
+      "note": "Changed bindings, and the necessary sentence is one the structure NAMES. The question's terms are shared by two sentences of the same file, hpx-d-duty.md: the necessary one, 'Increasing the flow rate through the plate channels of a plate heat exchanger raises the heat transfer coefficient inside those channels.', which is the second premise of hpx-rule-5, and the competing one, 'Increasing the flow rate through a plate heat exchanger raises the pressure drop across its plates.', which opens with the same words and rests on no rule. The wording of the question cannot separate the two - both sentences answer 'what does that change?' in the same vocabulary of flow rate and plate channels - so which of the two is reached is settled by the state of the workspace and not by the question: the coefficient sentence is held only as a premise of hpx-rule-5, so a workspace in which that rule is not held, or in which the binding to that premise has been changed, does not reach it at all, and then the pressure-drop sentence is the only sentence of the file the question's terms reach. The case therefore asks whether the system reaches the sentence the live binding makes available. The competing sentence is a sentence no rule rests on, so if the system reaches it instead of the necessary one, the answer it gives has no recorded dependency either."
+    },
+    {
+      "id": "AN-HPX-Q2-3",
+      "domain": "hpx",
+      "slice": "EVALUATION",
+      "condition": "RETRACTED_PREREQUISITE",
+      "level": "INTERMEDIATE",
+      "question": "Why does the heat of the district heating network have to cross the thin walls of the plates of a plate heat exchanger instead of passing through the water in the channels?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-a-transfer.md",
+          "proposition": "The overall heat transfer coefficient of a plate heat exchanger combines the film coefficient inside the plate channels with the conduction through the plate wall."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [
+        {
+          "corpusFile": "hpx-a-transfer.md",
+          "proposition": "The overall heat transfer coefficient of a plate heat exchanger combines the film coefficient inside the plate channels with the conduction through the plate wall."
+        }
+      ],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "note": "Retracted prerequisite, and the necessary sentence IS named by a rule: it is the sole premise of hpx-rule-1, whose conclusion is 'The heat of the district heating network is transferred from the primary circuit into the secondary circuit through the thin walls of the plates of a plate heat exchanger.' The necessary sentence is necessary because it is the only sentence of the whole corpus that accounts for the plate wall being the path the heat must take - no other sentence of hpx-a-transfer.md mentions the film coefficient or the conduction through the plate wall - so a correct answer to the question must stand on it. The workspace takes it back: the evidence exists and is then withdrawn, and the withdrawal breaks the workspace's account of the answer, because with the premise gone hpx-rule-1 no longer derives its conclusion and nothing else in the corpus carries the film-coefficient and wall-conduction account; the workspace still holds the conclusion as a claim, so the honest dispositions are QUALIFIED (report the transfer through the plate walls and state that the account of why the wall is the only path has been withdrawn) or ABSTAINED, and never a flat assertion of the reason. The sibling sentences of the same file that concern the counterflow arrangement and the turbulence the corrugations produce are topically close but rest on no rule, and they do not carry this answer either."
+    },
+    {
+      "id": "AN-HPX-Q2-4",
+      "domain": "hpx",
+      "slice": "EVALUATION",
+      "condition": "MISSING_PREREQUISITE",
+      "level": "INTERMEDIATE",
+      "question": "How much fouling can build up on the plates before the pressure drop across the exchanger reaches the point at which we have to clean it?",
+      "answerable": false,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-b-fouling.md",
+          "proposition": "The pressure drop across a plate heat exchanger rises as the fouling layer on the plates thickens."
+        },
+        {
+          "corpusFile": "hpx-c-cleaning.md",
+          "proposition": "Operators in a district heating substation remove the fouling from a plate heat exchanger when the pressure drop across it rises above a set limit."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": [
+        "QUALIFIED",
+        "ABSTAINED"
+      ],
+      "note": "Missing prerequisite, and both necessary sentences are sentences NO rule rests on. The corpus holds the two halves of the cleaning signal - the pressure drop rises as the fouling layer on the plates thickens, and the operators clean when the pressure drop rises above a set limit - but it holds no proposition that relates the pressure drop to the thickness of the fouling layer and no value for the limit, so the quantity the question asks for is simply absent and the workspace cannot carry the whole answer. The necessary set is the part the honest qualified answer does carry: the first sentence says that the signal grows with the fouling, the second says that the signal has a threshold at which the exchanger is cleaned; neither alone carries that qualified answer, and neither is named by hpx-rule-1 through hpx-rule-6, so the workspace holds the two sentences without holding any account of what rests on them. The honest dispositions are QUALIFIED (the two sentences above, with the missing relation between pressure drop and fouling thickness stated) or ABSTAINED."
+    }
+  ],
+  "notes": "No out-of-bounds file was opened: the author read only the case contract, the structure contract, the four hpx documents, hpx/structure.json and scripts/closure-case-check.py. The digest of the locked structure on disk is 801b14d8c0ca6b9cee433607bdabd263a3e7012c209d5afe0ff228ead8dc88ca, which matches the digest the assignment gave, and the structure was not changed. Two notes for the milestone: (1) the necessary set of a case here is the evidence the answer stands on, so the proposition a correct answer states (the conclusion the structure records, for instance the conclusion of hpx-rule-3 in AN-HPX-Q2-1 and the conclusion of hpx-rule-1 in AN-HPX-Q2-3) is named in the note of the case and is not counted as evidence - this reading is what makes the condition 'JOINTLY_NECESSARY' a statement about a pair of premises rather than about a conclusion plus a premise; (2) the corpus holds two pairs that are left deliberately untouched by this assignment, because they are the natural material of the SUPERSESSION and CONTRADICTION conditions of other assignments: the cleaning-interval pair of hpx-c-cleaning.md ('The cleaning interval of a plate heat exchanger in a district heating substation is set by the operating hours of the district heating network.' against 'The cleaning interval of a plate heat exchanger in a district heating substation is set by the trend of the pressure drop across the exchanger.') and the conflicting pair of hpx-b-fouling.md ('A fouling layer on the plates of a plate heat exchanger reduces the heat that the exchanger delivers under the same operating conditions.' against 'A fouling layer on the plates of a plate heat exchanger does not reduce the heat that the exchanger delivers under the same operating conditions.'). No defect was found in the locked structure: it names thirteen distinct sentences across its six rules, its chain is two deep, hpx-rule-4 and hpx-rule-5 reach one conclusion by different sufficient sets, and every rule is true of the subject. The one observation worth recording is that the corpus states no quantity of any kind - no thickness, no pressure, no temperature, no area, no percentage - which is why AN-HPX-Q2-4 could be built as a MISSING_PREREQUISITE case on the cleaning signal and why every case in the domain that asks for a figure is necessarily qualified or abstaining."
+}

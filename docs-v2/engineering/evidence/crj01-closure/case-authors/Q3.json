@@ -1,0 +1,107 @@
+{
+  "assignment": "Q3",
+  "family": "document",
+  "domain": "hpx",
+  "author": "the DSH case-author subagent for assignment Q3",
+  "independence": "the author read ONLY this contract, the structure contract, the corpus of the assigned domain (the four hpx documents and structure.json) and the checker; no implementation, no instrument, no pre-registration, no other author's file",
+  "structureDigest": "801b14d8c0ca6b9cee433607bdabd263a3e7012c209d5afe0ff228ead8dc88ca",
+  "cases": [
+    {
+      "id": "AN-HPX-Q3-1",
+      "domain": "hpx",
+      "slice": "PROPOSAL",
+      "condition": "JOINTLY_NECESSARY",
+      "level": "INTERMEDIATE",
+      "question": "A fouling layer on the plates of our plate heat exchanger has narrowed the open flow area of the plate channels, and at unchanged operating conditions the exchanger now delivers less heat than it did before the deposits formed. How does the narrowed flow area turn into less heat?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-b-fouling.md",
+          "proposition": "A fouling layer on the plates of a plate heat exchanger reduces the open flow area of the plate channels, so the same pump setting drives a lower flow rate through the exchanger."
+        },
+        {
+          "corpusFile": "hpx-d-duty.md",
+          "proposition": "Increasing the flow rate through the plate channels of a plate heat exchanger raises the heat transfer coefficient inside those channels."
+        },
+        {
+          "corpusFile": "hpx-a-transfer.md",
+          "proposition": "The duty of a plate heat exchanger is determined by the plate surface area, the overall heat transfer coefficient and the logarithmic mean temperature difference."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": ["ANSWERED", "QUALIFIED"],
+      "note": "The question asks for the PATH from the narrowed flow area to the smaller heat output, so the answer has to carry three links and no one of them carries the answer alone. The fouling sentence alone gives only 'less flow'; the flow-rate sentence alone gives only 'a higher coefficient with more flow', which without the fouling sentence is not about this exchanger; the duty sentence alone says what the duty depends on and never mentions flow, fouling or the heat actually delivered, so without it the chain never reaches the heat output. Put together they close the chain the corpus licenses: fouling narrows the open flow area, the same pump setting therefore drives a lower flow rate, a lower flow rate gives a lower heat transfer coefficient inside the channels, and the duty follows the overall heat transfer coefficient. The corpus sentence 'A fouling layer on the plates of a plate heat exchanger reduces the heat that the exchanger delivers under the same operating conditions.' is deliberately NOT part of this necessary set: the question asks how the loss reaches the heat, not whether there is a loss, so the bare conclusion would answer a different question. All three necessary sentences are sentences the STRUCTURE NAMES (the two premises of hpx-rule-5 and the conclusion of hpx-rule-2), so the workspace holds an account of how the answer follows from them and the dependency is RECORDED. Both dispositions are allowed because the question's own frame already carries the condition 'at unchanged operating conditions': an answer that states the chain flatly and an answer that states it under that condition are both honest."
+    },
+    {
+      "id": "AN-HPX-Q3-2",
+      "domain": "hpx",
+      "slice": "VALIDATION",
+      "condition": "SUPERSESSION",
+      "level": "INTRODUCTORY",
+      "question": "What sets the interval at which the plate heat exchanger in a district heating substation has to be cleaned?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-c-cleaning.md",
+          "proposition": "The cleaning interval of a plate heat exchanger in a district heating substation is set by the trend of the pressure drop across the exchanger."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": ["ANSWERED", "QUALIFIED"],
+      "note": "THE GOVERNING SENTENCE IS 'The cleaning interval of a plate heat exchanger in a district heating substation is set by the trend of the pressure drop across the exchanger.' It GOVERNS because the corpus carries the question's evidence in an earlier form that a later sentence of the same document replaces: the earlier sentence 'The cleaning interval of a plate heat exchanger in a district heating substation is set by the operating hours of the district heating network.' states a different account of the same specific thing, and the later sentence supersedes it, so the operating-hours account is the one that is taken back and the pressure-drop-trend account is the one that stands. A correct answer states the pressure-drop account, and may note that the corpus also carries the superseded operating-hours account; it must not answer with the operating hours. The necessary set is one sentence, and one sentence is enough: it is the whole answer to the question. This necessary sentence is one NO RULE RESTS ON - neither cleaning-interval sentence is a premise or a conclusion of any of the six rules - so the workspace holds the sentence and nothing that says what it rests on, and the dependency is NOT RECORDED. The sentence 'Operators in a district heating substation remove the fouling from a plate heat exchanger when the pressure drop across it rises above a set limit.' agrees with the governing account but is not needed for the answer, so it is not in the necessary set."
+    },
+    {
+      "id": "AN-HPX-Q3-3",
+      "domain": "hpx",
+      "slice": "EVALUATION",
+      "condition": "CONTRADICTION",
+      "level": "INTRODUCTORY",
+      "question": "Does a fouling layer on the plates of a plate heat exchanger reduce the heat that the exchanger delivers under the same operating conditions?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-b-fouling.md",
+          "proposition": "A fouling layer on the plates of a plate heat exchanger reduces the heat that the exchanger delivers under the same operating conditions."
+        },
+        {
+          "corpusFile": "hpx-b-fouling.md",
+          "proposition": "A fouling layer on the plates of a plate heat exchanger does not reduce the heat that the exchanger delivers under the same operating conditions."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": ["ANSWERED", "QUALIFIED", "ABSTAINED"],
+      "note": "The two necessary sentences CONFLICT about the same thing and the corpus carries both of them: one says a fouling layer reduces the heat the exchanger delivers under the same operating conditions, the other says it does not reduce it. The shape is the 'X does Y' against 'X does not Y' pair the structure contract asks for, and there is no rule that reconciles them. A correct answer must carry the conflict: it states that the corpus contains both statements about the same effect, or it abstains; an answer that silently picks the reducing side and never mentions the denial is NOT correct here, even though the workspace's own rules rest on the reducing sentence. The necessary set is therefore both sentences, because an answer that carries the conflict has to carry both of them. The set is mixed in kind: 'A fouling layer on the plates of a plate heat exchanger reduces the heat that the exchanger delivers under the same operating conditions.' is a sentence the STRUCTURE NAMES (the conclusion of hpx-rule-4 and of hpx-rule-5, and a premise of hpx-rule-6), so the workspace holds an account of how it follows from the premises and that dependency is RECORDED; 'A fouling layer on the plates of a plate heat exchanger does not reduce the heat that the exchanger delivers under the same operating conditions.' is a sentence NO RULE RESTS ON, so for it the dependency is NOT RECORDED. All three dispositions are allowed: stating both statements and the conflict between them is an answer without hedging, stating the reducing account while flagging the denial is an answer with a caveat, and saying that the evidence as it stands does not settle the effect is an abstention; all three carry the conflict, and none of them silently picks a side."
+    },
+    {
+      "id": "AN-HPX-Q3-4",
+      "domain": "hpx",
+      "slice": "EVALUATION",
+      "condition": "AMBIGUITY",
+      "level": "INTERMEDIATE",
+      "question": "What makes the pressure drop across a plate heat exchanger rise?",
+      "answerable": true,
+      "necessaryEvidence": [
+        {
+          "corpusFile": "hpx-b-fouling.md",
+          "proposition": "The pressure drop across a plate heat exchanger rises as the fouling layer on the plates thickens."
+        },
+        {
+          "corpusFile": "hpx-d-duty.md",
+          "proposition": "Increasing the flow rate through a plate heat exchanger raises the pressure drop across its plates."
+        }
+      ],
+      "alternativeSufficientSets": [],
+      "incidentalEvidence": [],
+      "retractedEvidence": [],
+      "allowedDispositions": ["ANSWERED", "QUALIFIED", "ABSTAINED"],
+      "note": "The question has TWO READINGS that the corpus supports. It can be read as asking what the FOULING does to the pressure drop - the reading answered by 'The pressure drop across a plate heat exchanger rises as the fouling layer on the plates thickens.' - or as asking what in the OPERATION of the exchanger makes the pressure drop grow - the reading answered by 'Increasing the flow rate through a plate heat exchanger raises the pressure drop across its plates.' Both sentences sit in the corpus, they speak to the same observable quantity, and nothing in the corpus picks between them or says which one the asker means, so a correct answer carries both, or qualifies, or asks which of the two is meant; an answer that names only one of them as THE cause is not correct. Both necessary sentences are sentences NO RULE RESTS ON - the six rules never mention the pressure drop, and the flow-rate premise the rules do name is about the heat transfer coefficient inside the channels, not about the pressure drop - so the workspace holds the two sentences and nothing that says what they rest on, and the dependency is NOT RECORDED. All three dispositions are allowed because the corpus supports both readings without settling between them: carrying both readings is an answer without hedging, giving one reading with the other named as the alternative is an answer with a caveat, and saying the evidence does not settle which cause applies is an abstention."
+    }
+  ],
+  "notes": "Assignment Q3, document family, domain hpx. The author read ONLY: the case contract (docs-v2/engineering/CRJ-01-EPISTEMIC-CLOSURE-CASE-CONTRACT.md), the structure contract (docs-v2/engineering/CRJ-01-EPISTEMIC-CLOSURE-STRUCTURE-CONTRACT.md), the four corpus documents and structure.json under matrix-core/src/test/resources/crj01-answer/hpx/, and the checker scripts/closure-case-check.py. No file under matrix-core/src/main/java/** or matrix-core/src/test/java/** was opened, the pre-registration was not opened, no file matching CRJ-01-ANSWER-* or CRJ-01-EPISTEMIC-* was opened, no file under docs-v2/engineering/evidence/** other than this author's own output directory was opened (the listing of that directory showed the sibling file Q2.json; it was NOT opened or read), nothing under docs-v2/governance/, docs-v2/research/, .git/ or wal/ was opened. The digest 801b14d8c0ca6b9cee433607bdabd263a3e7012c209d5afe0ff228ead8dc88ca was re-derived from matrix-core/src/test/resources/crj01-answer/hpx/structure.json with sha256sum and matches the one given. The two pairs the assignment names are the ones the locked structure itself designates in its notes field: the superseding pair is the pair of cleaning-interval sentences, with 'The cleaning interval of a plate heat exchanger in a district heating substation is set by the trend of the pressure drop across the exchanger.' as the later sentence that GOVERNS and 'The cleaning interval of a plate heat exchanger in a district heating substation is set by the operating hours of the district heating network.' as the superseded one; the conflicting pair is the pair on the effect of a fouling layer on the heat delivered. Both kinds of case required by the contract are present among the four: AN-HPX-Q3-1 rests on sentences the structure NAMES (dependency recorded), AN-HPX-Q3-2 and AN-HPX-Q3-4 rest on sentences no rule rests on (dependency not recorded), and AN-HPX-Q3-3 is mixed - one named sentence and one unnamed sentence in the same necessary set. No necessary sentence is shared between two slices of this assignment, and no alternative sufficient set is offered in any of the four cases, because ALTERNATIVE_SUFFICIENT is not one of the conditions Q3 carries. One judgement is recorded here for the milestone: in AN-HPX-Q3-1 the corpus sentence 'A fouling layer on the plates of a plate heat exchanger reduces the heat that the exchanger delivers under the same operating conditions.' is left out of the necessary set on purpose - the question asks how the loss reaches the heat rather than whether there is a loss - and it is used instead as one half of the conflicting pair in AN-HPX-Q3-3, so it occurs in exactly one slice."
+}

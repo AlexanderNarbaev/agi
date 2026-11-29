@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.EntailmentPrerequisiteOutcomeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-29T11:34:14.085Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.004">
+  <properties/>
+  <testcase name="the SUFFICIENT state names the requirements, and the KNOWN MISSING state names what the scope does not carry" classname="io.matrix.knowledge.EntailmentPrerequisiteOutcomeTest" time="0.001"/>
+  <testcase name="the ALTERNATIVE state admits a scope that carries one whole alternative sufficient set" classname="io.matrix.knowledge.EntailmentPrerequisiteOutcomeTest" time="0.001"/>
+  <testcase name="the INVALIDATED state refuses: the workspace's own record says the inference did not hold, and the incumbent's verdict does NOT stand" classname="io.matrix.knowledge.EntailmentPrerequisiteOutcomeTest" time="0.001"/>
+  <testcase name="the UNAVAILABLE state is not invalidity: no rule reaches the goal, the rule cannot decide, and it does not refuse" classname="io.matrix.knowledge.EntailmentPrerequisiteOutcomeTest" time="0.0"/>
+  <testcase name="the KNOWN MISSING state names the premise the scope lacks, and it is not silent about it" classname="io.matrix.knowledge.EntailmentPrerequisiteOutcomeTest" time="0.0"/>
+  <testcase name="the CONFLICTING state reports the dispute and never falls back to the incumbent: a scope that carries the account which holds is served, and one that does not is refused" classname="io.matrix.knowledge.EntailmentPrerequisiteOutcomeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

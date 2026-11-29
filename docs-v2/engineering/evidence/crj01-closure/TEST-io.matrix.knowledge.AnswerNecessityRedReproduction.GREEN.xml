@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.AnswerNecessityRedReproduction" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-29T11:33:53.144Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.304">
+  <properties/>
+  <testcase name="the scope is REFUSED and the missing premise is NAMED — and the reproduction fails when the derivation is switched off, which is the defect" classname="io.matrix.knowledge.AnswerNecessityRedReproduction" time="0.304"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

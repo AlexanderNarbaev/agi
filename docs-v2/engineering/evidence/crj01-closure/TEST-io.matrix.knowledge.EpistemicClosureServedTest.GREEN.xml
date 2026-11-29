@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.EpistemicClosureServedTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-29T11:34:14.089Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="3.55">
+  <properties/>
+  <testcase name="the six states are distinguishable: unavailable, sufficient, known missing, invalidated, conflicting and an alternative sufficient set" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.653"/>
+  <testcase name="the correction survives a restart: the store is closed and reopened and the derivation still says the evidence is invalid" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.247"/>
+  <testcase name="an account that cannot be VERIFIED is not a refutation: a rival account whose premise was never established does not forbid the scope, and the account that holds serves it" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.263"/>
+  <testcase name="the finding survives an empty requirement set: when EVERY account of the answer has been broken, the scope is still refused and never falls back to the incumbent" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.243"/>
+  <testcase name="the evidence is actually offered and actually refused: the production acquisition path decides the four refusals" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.238"/>
+  <testcase name="the workspace's own conflict is seen: the production reasoning path records the contradiction the workspace states, and the derivation reports the dispute" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.3"/>
+  <testcase name="the served route applies the corrected rule when the procedure names it, and the served default is still the incumbent" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.243"/>
+  <testcase name="a KNOWN INVALID prerequisite does not pass by the anchor fallback, and the absence of a derivation does not refuse" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.246"/>
+  <testcase name="a premise withdrawn DEEP in the chain is seen: the dependency is transitive, and a reading that does not cite the intermediate claim does not hide the withdrawal" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.252"/>
+  <testcase name="a revised document that re-states the withdrawn premise does not silently re-admit the scope: the accounts of the answer's evidence disagree, and the scope is refused for a NAMED missing requirement and not by the incumbent's verdict" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.315"/>
+  <testcase name="a competence that names the corrected rule is written and read back on the production path, and the incumbent's version stays active" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.243"/>
+  <testcase name="the withdrawal is reversible on the production path: the premise comes back when a source states it again, and the derivation decides again" classname="io.matrix.knowledge.EpistemicClosureServedTest" time="0.301"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

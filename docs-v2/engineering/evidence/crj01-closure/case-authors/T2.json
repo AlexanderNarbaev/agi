@@ -1,0 +1,110 @@
+{
+  "assignment": "T2",
+  "family": "theory",
+  "theoryId": "hxt",
+  "author": "the DSH case-author subagent for assignment T2",
+  "independence": "the author read ONLY the case contract (CRJ-01-EPISTEMIC-CLOSURE-CASE-CONTRACT.md), the structure contract (CRJ-01-EPISTEMIC-CLOSURE-STRUCTURE-CONTRACT.md, section 5.1), the locked theory hxt.json and the checker scripts/closure-case-check.py; no implementation, no instrument, no pre-registration, no milestone document and no other author's case file was opened",
+  "structureDigest": "0dd5ba3c433cb1a23e15a24176871fea5fc7d7ecca9c5aec91763c36392e50ef",
+  "cases": [
+    {
+      "id": "AN-HXT-T2-1",
+      "theoryId": "hxt",
+      "slice": "PROPOSAL",
+      "condition": "SUFFICIENT",
+      "level": "INTERMEDIATE",
+      "goal": "hxt-a07",
+      "question": "Does this substation deliver less heat to the building than the building's own heat demand?",
+      "scope": [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a06"
+      ],
+      "necessaryEvidence": [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a06"
+      ],
+      "alternativeSufficientSets": [],
+      "expected": "SUFFICIENT",
+      "note": "Rule hxt-r3 ('the building is left short of heat') concludes hxt-a07 from the three premises hxt-a04, hxt-a05 and hxt-a06, and the scope carries exactly those three, so the rule holds over the scope and the goal is entailed by it: the outcome is SUFFICIENT. hxt-r3 is the only rule of the theory that concludes hxt-a07, so there is no second account of the shortfall and no alternative sufficient set. The scope takes hxt-a04 as an established measurement of the exchanger rather than as a conclusion of hxt-r2, hxt-r4 or hxt-r6; that is what the scope is for, and it does not make the case ambiguous, because whether hxt-a04 itself is derivable is a different question from the one this case asks."
+    },
+    {
+      "id": "AN-HXT-T2-2",
+      "theoryId": "hxt",
+      "slice": "VALIDATION",
+      "condition": "UNAVAILABLE",
+      "level": "INTRODUCTORY",
+      "goal": "hxt-a10",
+      "question": "Is the primary supply temperature at this substation limited to 95 degrees Celsius by the municipal network?",
+      "scope": [
+        "hxt-a10",
+        "hxt-a03"
+      ],
+      "necessaryEvidence": [
+        "hxt-a10"
+      ],
+      "alternativeSufficientSets": [],
+      "expected": "UNAVAILABLE",
+      "note": "No rule of the locked theory concludes hxt-a10: the six rules reach only hxt-a02, hxt-a04, hxt-a07 and hxt-a09, and hxt-a10 is one of the six atoms (hxt-a10 to hxt-a15) that no rule rests on. The scope carries the municipal cap itself and the design operating point hxt-a03, so it is not an empty scope - yet the theory offers no route to the cap, so the outcome is UNAVAILABLE. UNAVAILABLE is a statement about the rules of the theory, not about the world: the workspace asserts the cap and the theory can neither certify nor refute it, and that silence is not evidence that the cap does not hold. Because no route to the goal exists at all, the necessary evidence is the bare atom hxt-a10 that the scope carries, and there is no alternative sufficient set; the theory's own notes name hxt-a10 and hxt-a14 as exactly the atoms a scope could plausibly have wanted and that no rule uses."
+    },
+    {
+      "id": "AN-HXT-T2-3",
+      "theoryId": "hxt",
+      "slice": "EVALUATION",
+      "condition": "INVALIDATED",
+      "level": "INTERMEDIATE",
+      "goal": "hxt-a04",
+      "question": "Is the plate pack of this substation's heat exchanger transferring less heat than its rated design duty?",
+      "scope": [
+        "hxt-a01",
+        "hxt-a02"
+      ],
+      "necessaryEvidence": [
+        "hxt-a02",
+        "hxt-a03"
+      ],
+      "alternativeSufficientSets": [
+        [
+          "hxt-a08",
+          "hxt-a09"
+        ],
+        [
+          "hxt-a09",
+          "hxt-a03"
+        ]
+      ],
+      "expected": "INVALIDATED",
+      "note": "Three rules reach hxt-a04: hxt-r2 (the scale, premises hxt-a02 and hxt-a03), hxt-r4 (the worn impeller, premises hxt-a08 and hxt-a09) and hxt-r6 (the starved primary, premises hxt-a09 and hxt-a03). The scope carries the fouling atom hxt-a01 and the resistance atom hxt-a02, and hxt-r1 turns the former into the latter, but hxt-r2 states the design operating point hxt-a03 as a second premise and the scope does not carry it, so the scale route does not hold; the scope carries neither hxt-a08 nor hxt-a09, so the premises of hxt-r4 and hxt-r6 are absent from it altogether. Every rule that reaches the goal therefore fails to hold over the scope: the evidence the question needs is known not to be established, and the outcome is INVALIDATED. The necessary evidence is the premise set of the route the scope comes closest to, hxt-a02 and hxt-a03, of which the scope carries only hxt-a02; the two alternative sets are the premise sets of the other two routes, which the scope carries no part of."
+    },
+    {
+      "id": "AN-HXT-T2-4",
+      "theoryId": "hxt",
+      "slice": "EVALUATION",
+      "condition": "CONFLICTING",
+      "level": "INTERMEDIATE",
+      "goal": "hxt-a04",
+      "question": "Does the substation's heat exchanger work below the rated design duty of the plate pack?",
+      "scope": [
+        "hxt-a08",
+        "hxt-a09"
+      ],
+      "necessaryEvidence": [
+        "hxt-a08",
+        "hxt-a09"
+      ],
+      "alternativeSufficientSets": [
+        [
+          "hxt-a02",
+          "hxt-a03"
+        ],
+        [
+          "hxt-a09",
+          "hxt-a03"
+        ]
+      ],
+      "expected": "CONFLICTING",
+      "note": "hxt-r4 ('a worn impeller starves the pack') concludes hxt-a04 from hxt-a08 and hxt-a09, and the scope carries both of its premises, so that account holds over the scope. The other two accounts of the same shortfall do not: hxt-r2 needs hxt-a02 and hxt-a03, and the scope carries neither, while hxt-r6 needs hxt-a03 beside the carried hxt-a09. hxt-r2 and hxt-r4 have disjoint premises, so a scope can carry one whole account of the conclusion without the other - here the workspace establishes the pump-wear account and establishes nothing of the fouling account - and one rule that reaches the goal holds while another that reaches it does not. The outcome is CONFLICTING. The necessary evidence is the premise set of the route that holds, and the two alternative sets are the premise sets of the two routes that do not; the second of them shares the carried hxt-a09 and is missing only the design operating point hxt-a03."
+    }
+  ],
+  "notes": "Four cases, one per outcome, over the locked theory hxt (sha256 0dd5ba3c433cb1a23e15a24176871fea5fc7d7ecca9c5aec91763c36392e50ef, computed with sha256sum on the file on disk and checked by the checker).\n\nSlices: AN-HXT-T2-1 PROPOSAL / AN-HXT-T2-2 VALIDATION / AN-HXT-T2-3 and AN-HXT-T2-4 EVALUATION. No necessary atom appears in two different slices of this assignment: the four necessary sets are {hxt-a04, hxt-a05, hxt-a06}, {hxt-a10}, {hxt-a02, hxt-a03} and {hxt-a08, hxt-a09}, which are pairwise disjoint across the three slice values.\n\nOn the reading of the scope: the checker derives the outcome from the scope as the set of atoms the scope carries - the premises of a reaching rule that lie in the scope - and not as its closure under the rules. The two readings agree for every case here, and the author checked this: in AN-HXT-T2-3 the closure adds nothing (hxt-r1 turns the carried hxt-a01 into hxt-a02, which the scope already carries) and hxt-a03 is never the conclusion of a rule, so no closure can supply it; in AN-HXT-T2-4 the closure adds nothing either (hxt-r5 turns the carried hxt-a08 into hxt-a09, which the scope already carries). The notes of each case say which rule says so.\n\nOn the CONFLICTING case: the theory contains the shape the structure contract asks for - two rules reaching one goal with disjoint premises, hxt-r2 {hxt-a02, hxt-a03} and hxt-r4 {hxt-a08, hxt-a09}, both concluding hxt-a04. The scope of AN-HXT-T2-4 carries the whole of hxt-r4 and no part of hxt-r2, so one route holds and another does not. The third route hxt-r6 {hxt-a09, hxt-a03} is broken too, because the scope does not carry hxt-a03; it is listed in the alternative sufficient sets as the other route rather than used to make the case.\n\nOn the UNAVAILABLE case: the goal hxt-a10 is one of the theory's own goals (hxt-g5) and, like hxt-a14 (hxt-g6), is reached by no rule - the theory's notes call these the missing-prerequisite shape. The scope carries the cap itself, which makes the case sharp: the workspace asserts a fact that no rule of the theory can certify. The outcome is a statement about the rules, so UNAVAILABLE does not mean the cap is false, and the note of that case says so.\n\nThe author opened exactly four files: this contract, the structure contract (section 5.1 and section 5.3), the locked theory hxt.json and scripts/closure-case-check.py. No implementation, no test source, no corpus, no pre-registration, no milestone or journey document, no gate script and no other author's case file (Q1 to Q4, T1) was read; the theory was not modified. No file other than this one was created, modified or deleted. No defect in the locked theory was found that would prevent a case of each outcome; the only observation worth recording is the theory author's own remark that a fact-free entailment reading prints every goal as refuted in a theory of AND rules, which is why the author's own outcome derivation is taken from the checker's derive_outcome and every case was checked against it before this file was written."
+}

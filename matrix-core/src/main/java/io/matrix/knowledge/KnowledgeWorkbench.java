@@ -116,6 +116,21 @@ public class KnowledgeWorkbench implements AutoCloseable {
      */
     private final boolean derivationEnabled;
 
+    /**
+     * Whether the answer-dependency derivation REPORTS a broken dependency.
+     *
+     * <p><b>Why this is an input and not a switch.</b> The RED reproduction has to show the
+     * defect as it stood before the correction: the derivation ran, it found that the premise
+     * the answer rests on had been withdrawn, and it said nothing — so the rule could not tell
+     * that from the absence of a derivation and fell back to the incumbent, which admitted the
+     * scope. A <b>mutable static</b> would be a global any caller could move; this is an
+     * <b>immutable input of the workbench</b>, exactly like {@link #derivationEnabled}, and the
+     * factory that builds a workbench without the reporting is <b>package-private</b> so that
+     * only the test that needs the negative control can ask for one. <b>Every workbench the
+     * product builds reports.</b></p>
+     */
+    private final boolean invalidationReportingEnabled;
+
     @Inject
     public KnowledgeWorkbench(
             @ConfigProperty(name = "matrix.knowledge.path", defaultValue = "data/knowledge/workbench.sqlite")
@@ -166,6 +181,7 @@ public class KnowledgeWorkbench implements AutoCloseable {
         this.logicAssessmentResource = logicAssessmentResource;
         this.clock = clock == null ? Clock.systemUTC() : clock;
         this.derivationEnabled = true;
+        this.invalidationReportingEnabled = true;
     }
 
     /**
@@ -189,13 +205,44 @@ public class KnowledgeWorkbench implements AutoCloseable {
     }
 
     /**
+     * The workbench over a store at a chosen path, WITHOUT the answer-dependency derivation
+     * reporting a broken dependency.
+     *
+     * <p><b>This is the RED reproduction's negative control for the correction itself</b>, and it
+     * is package-private on purpose: only a test in this package can build a workbench that
+     * cannot say that the answer's evidence has been withdrawn. A workbench that reports is the
+     * only kind the product builds.</p>
+     *
+     * @param databasePath the store's file
+     * @param clock the instant the recorded times come from
+     * @return the workbench
+     */
+    static KnowledgeWorkbench atWithoutInvalidationReporting(String databasePath, Clock clock) {
+        KnowledgeWorkbench workbench = new KnowledgeWorkbench(databasePath,
+                "knowledge/photosynthesis.pack.json", "knowledge/photosynthesis.assessment.json",
+                "knowledge/photosynthesis.adversarial.json", "knowledge/logic.pack.json",
+                "knowledge/logic.assessment.json", clock);
+        return workbench.withoutInvalidationReporting();
+    }
+
+    /**
      * This workbench, without the derivation of the task's prerequisites.
      *
      * @return the workbench
      */
     KnowledgeWorkbench withoutDerivation() {
         return new KnowledgeWorkbench(databasePath, packResource, assessmentResource,
-                adversarialResource, logicPackResource, logicAssessmentResource, clock, false);
+                adversarialResource, logicPackResource, logicAssessmentResource, clock, false, true);
+    }
+
+    /**
+     * This workbench, without the answer-dependency derivation reporting a broken dependency.
+     *
+     * @return the workbench
+     */
+    KnowledgeWorkbench withoutInvalidationReporting() {
+        return new KnowledgeWorkbench(databasePath, packResource, assessmentResource,
+                adversarialResource, logicPackResource, logicAssessmentResource, clock, true, false);
     }
 
     /**
@@ -220,7 +267,8 @@ public class KnowledgeWorkbench implements AutoCloseable {
             String logicPackResource,
             String logicAssessmentResource,
             Clock clock,
-            boolean derivationEnabled) {
+            boolean derivationEnabled,
+            boolean invalidationReportingEnabled) {
         this.databasePath = databasePath;
         this.packResource = packResource;
         this.assessmentResource = assessmentResource;
@@ -229,6 +277,7 @@ public class KnowledgeWorkbench implements AutoCloseable {
         this.logicAssessmentResource = logicAssessmentResource;
         this.clock = clock == null ? Clock.systemUTC() : clock;
         this.derivationEnabled = derivationEnabled;
+        this.invalidationReportingEnabled = invalidationReportingEnabled;
     }
 
     /**
@@ -940,8 +989,8 @@ public class KnowledgeWorkbench implements AutoCloseable {
     public synchronized TaskPrerequisites deriveAnswerDependency(KnowledgeSnapshot view,
             KnowledgeSnapshot statistics, String question, AbstractionLevel level,
             boolean historical) {
-        return new AnswerDependencyDerivation(this).derive(view, statistics, question, level,
-                historical);
+        return new AnswerDependencyDerivation(this, invalidationReportingEnabled)
+                .derive(view, statistics, question, level, historical);
     }
 
     /**
@@ -966,8 +1015,8 @@ public class KnowledgeWorkbench implements AutoCloseable {
             KnowledgeSnapshot statistics, String question, AbstractionLevel level,
             boolean historical) {
         if (rule == ScopeCriterion.ANSWER_DEPENDENCY) {
-            return new AnswerDependencyDerivation(this).derive(view, statistics, question, level,
-                    historical);
+            return new AnswerDependencyDerivation(this, invalidationReportingEnabled)
+                    .derive(view, statistics, question, level, historical);
         }
         return new TaskPrerequisiteDerivation(this).derive(view, statistics, question, level,
                 historical);

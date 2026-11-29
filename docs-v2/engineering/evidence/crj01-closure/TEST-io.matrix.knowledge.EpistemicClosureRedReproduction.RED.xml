@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.EpistemicClosureRedReproduction" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-11-29T11:34:30.785Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.834">
+  <properties/>
+  <testcase name="the scope is REFUSED once the premise the answer rests on has been withdrawn — and the reproduction FAILS when the correction is switched off, which is the defect" classname="io.matrix.knowledge.EpistemicClosureRedReproduction" time="0.822">
+    <failure message="org.opentest4j.AssertionFailedError: [the corrected rule refuses it: the premise the answer rests on has been withdrawn, and a known invalid prerequisite must not pass by the anchor fallback] &#10;Expecting value to be false but was true" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the corrected rule refuses it: the premise the answer rests on has been withdrawn, and a known invalid prerequisite must not pass by the anchor fallback] 
+Expecting value to be false but was true
+	at io.matrix.knowledge.EpistemicClosureRedReproduction.theScopeIsRefusedOnceThePremiseHasBeenWithdrawn(EpistemicClosureRedReproduction.java:143)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

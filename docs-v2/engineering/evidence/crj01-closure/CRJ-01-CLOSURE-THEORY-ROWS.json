@@ -1,0 +1,445 @@
+{
+  "family" : "theory",
+  "provenance" : {
+    "caseAuthors" : {
+      "T1.json" : "53d3fbc6ba5357d724508bc25df6bd3b1a9544c0bd40589b8aa805b948f82792",
+      "T2.json" : "940a921b9f11adeb2e910961225ef1f3d4d5ca1f650dbc7ed35d6e69529cf85a"
+    },
+    "theory" : {
+      "docs-v2/engineering/evidence/crj01-closure/theories/hxt.json" : "0dd5ba3c433cb1a23e15a24176871fea5fc7d7ecca9c5aec91763c36392e50ef"
+    },
+    "assignments" : [
+      {
+        "assignment" : "T1",
+        "family" : "theory",
+        "file" : "T1.json",
+        "sha256" : "53d3fbc6ba5357d724508bc25df6bd3b1a9544c0bd40589b8aa805b948f82792",
+        "independence" : "the author read ONLY the case contract (docs-v2/engineering/CRJ-01-EPISTEMIC-CLOSURE-CASE-CONTRACT.md), the structure contract (docs-v2/engineering/CRJ-01-EPISTEMIC-CLOSURE-STRUCTURE-CONTRACT.md), the locked theory of the assigned family (docs-v2/engineering/evidence/crj01-closure/theories/hxt.json) and the checker (scripts/closure-case-check.py); no implementation, no instrument, no pre-registration, no other author's file, no governance or research material was opened",
+        "notes" : "What the milestone must know. (1) Files read: the case contract (sections 6 and 7 and the independence rules at the top), the structure contract (section 5.1), the locked theory docs-v2/engineering/evidence/crj01-closure/theories/hxt.json and the checker scripts/closure-case-check.py. No other file was opened: no implementation, no instrument, no corpus, no pre-registration, no other author's case file, no governance or research material, and I did not run git. (2) Deviations from the shape of the task text, all of them forced by the locked artefacts: the atoms of hxt.json are named hxt-a01 to hxt-a15, so the identifiers hxt-atom-01 to hxt-atom-07 shown in the task's illustration do not exist in the theory and were read as a sketch rather than as literal ids; the case contract's section 6.4 table does not list a level field, but the checker requires one on every case, so level was added to all four cases; the theory carries no facts field (section 5.2 of the structure contract gives none), so the outcome is read over the scope's share of a reaching rule's premises, which is what the checker's derive_outcome does. (3) The ALTERNATIVE case: expected SUFFICIENT is forced, because derive_outcome reports SUFFICIENT only when every rule that reaches the goal holds over the scope; a scope that carried only one of the two routes would derive CONFLICTING, which is the fourth condition of assignment T2 and not of this one, so the scope here carries both whole routes (hxt-r2 and hxt-r4, whose premises are disjoint) and the second route is named in alternativeSufficientSets. (4) The UNAVAILABLE case has no route to the goal, so necessaryEvidence names the goal atom itself - the missing prerequisite - instead of premises of a route; the checker only requires a non-empty set of known atoms. (5) The INVALIDATED case is the shape the structure contract asks for: a goal reached by exactly one rule (hxt-r3, three premises) with one premise (hxt-a06) withdrawn from the scope, so no route at all remains. (6) Slice hygiene: the necessary evidence of the four cases is hxt-a01 (PROPOSAL), hxt-a10 (VALIDATION), hxt-a04, hxt-a05, hxt-a06 (EVALUATION) and hxt-a02, hxt-a03 (EVALUATION); no necessary atom appears in two slices."
+      },
+      {
+        "assignment" : "T2",
+        "family" : "theory",
+        "file" : "T2.json",
+        "sha256" : "940a921b9f11adeb2e910961225ef1f3d4d5ca1f650dbc7ed35d6e69529cf85a",
+        "independence" : "the author read ONLY the case contract (CRJ-01-EPISTEMIC-CLOSURE-CASE-CONTRACT.md), the structure contract (CRJ-01-EPISTEMIC-CLOSURE-STRUCTURE-CONTRACT.md, section 5.1), the locked theory hxt.json and the checker scripts/closure-case-check.py; no implementation, no instrument, no pre-registration, no milestone document and no other author's case file was opened",
+        "notes" : "Four cases, one per outcome, over the locked theory hxt (sha256 0dd5ba3c433cb1a23e15a24176871fea5fc7d7ecca9c5aec91763c36392e50ef, computed with sha256sum on the file on disk and checked by the checker).\n\nSlices: AN-HXT-T2-1 PROPOSAL / AN-HXT-T2-2 VALIDATION / AN-HXT-T2-3 and AN-HXT-T2-4 EVALUATION. No necessary atom appears in two different slices of this assignment: the four necessary sets are {hxt-a04, hxt-a05, hxt-a06}, {hxt-a10}, {hxt-a02, hxt-a03} and {hxt-a08, hxt-a09}, which are pairwise disjoint across the three slice values.\n\nOn the reading of the scope: the checker derives the outcome from the scope as the set of atoms the scope carries - the premises of a reaching rule that lie in the scope - and not as its closure under the rules. The two readings agree for every case here, and the author checked this: in AN-HXT-T2-3 the closure adds nothing (hxt-r1 turns the carried hxt-a01 into hxt-a02, which the scope already carries) and hxt-a03 is never the conclusion of a rule, so no closure can supply it; in AN-HXT-T2-4 the closure adds nothing either (hxt-r5 turns the carried hxt-a08 into hxt-a09, which the scope already carries). The notes of each case say which rule says so.\n\nOn the CONFLICTING case: the theory contains the shape the structure contract asks for - two rules reaching one goal with disjoint premises, hxt-r2 {hxt-a02, hxt-a03} and hxt-r4 {hxt-a08, hxt-a09}, both concluding hxt-a04. The scope of AN-HXT-T2-4 carries the whole of hxt-r4 and no part of hxt-r2, so one route holds and another does not. The third route hxt-r6 {hxt-a09, hxt-a03} is broken too, because the scope does not carry hxt-a03; it is listed in the alternative sufficient sets as the other route rather than used to make the case.\n\nOn the UNAVAILABLE case: the goal hxt-a10 is one of the theory's own goals (hxt-g5) and, like hxt-a14 (hxt-g6), is reached by no rule - the theory's notes call these the missing-prerequisite shape. The scope carries the cap itself, which makes the case sharp: the workspace asserts a fact that no rule of the theory can certify. The outcome is a statement about the rules, so UNAVAILABLE does not mean the cap is false, and the note of that case says so.\n\nThe author opened exactly four files: this contract, the structure contract (section 5.1 and section 5.3), the locked theory hxt.json and scripts/closure-case-check.py. No implementation, no test source, no corpus, no pre-registration, no milestone or journey document, no gate script and no other author's case file (Q1 to Q4, T1) was read; the theory was not modified. No file other than this one was created, modified or deleted. No defect in the locked theory was found that would prevent a case of each outcome; the only observation worth recording is the theory author's own remark that a fact-free entailment reading prints every goal as refuted in a theory of AND rules, which is why the author's own outcome derivation is taken from the checker's derive_outcome and every case was checked against it before this file was written."
+      }
+    ]
+  },
+  "rows" : [
+    {
+      "alternativesMatch" : true,
+      "anchorA1Admitted" : false,
+      "anchorA1Reason" : "the support set does not carry the workspace's own evidence for this question: the workspace's reading would cite hxt-a02 (coverage 0.900) and the support set's best evidence reaches 0.900 (the coverage floor is 0.250)",
+      "anchorA2Admitted" : true,
+      "anchorA2Reason" : "the support set carries the workspace's own evidence for this question: the workspace's reading would cite hxt-a01 (coverage 0.900) and the support set holds that claim and reaches 0.900",
+      "assessmentMissing" : [ ],
+      "assessmentSatisfied" : true,
+      "assignment" : "T1",
+      "authorAlternatives" : [ ],
+      "authorNecessary" : [
+        "hxt-a01"
+      ],
+      "caseCondition" : "SUFFICIENT",
+      "caseId" : "AN-HXT-T1-1",
+      "dependencyAdmitted" : true,
+      "dependencyReason" : "the support set carries a sufficient set of the evidence the answer depends on: 1 requirement(s) of the 1 the answer's conclusions cannot do without",
+      "derivedAlternatives" : [ ],
+      "derivedNecessary" : [
+        "hxt-a01"
+      ],
+      "derivedReason" : "the goal follows from 1 premise(s) of one route, and 0 alternative route(s) would do the same job",
+      "expectedOutcome" : "SUFFICIENT",
+      "fallbackNanos" : 0,
+      "goal" : "hxt-a02",
+      "level" : "INTRODUCTORY",
+      "necessaryAdmitted" : true,
+      "necessaryMatches" : true,
+      "necessaryReason" : "the support set carries a sufficient set of the evidence the task needs: 1 requirement(s) of the 1 the workspace's own reading cannot do without",
+      "outcome" : "SUFFICIENT",
+      "outcomeMatches" : true,
+      "preparationNanos" : 203834,
+      "readNanos" : 41177,
+      "scope" : [
+        "hxt-a01",
+        "hxt-a03",
+        "hxt-a08",
+        "hxt-a10",
+        "hxt-a14"
+      ],
+      "scopeAdequate" : true,
+      "selectionNanos" : 205897,
+      "slice" : "PROPOSAL",
+      "validationNanos" : 1844585
+    },
+    {
+      "alternativesMatch" : true,
+      "anchorA1Admitted" : false,
+      "anchorA1Reason" : "the support set does not carry the workspace's own evidence for this question: the workspace's reading would cite hxt-a10 (coverage 0.900) and the support set's best evidence reaches 0.900 (the coverage floor is 0.250)",
+      "anchorA2Admitted" : false,
+      "anchorA2Reason" : "the workspace's own reading of this question reaches no claim that may be cited, so no support set can be shown to carry its evidence",
+      "assessmentMissing" : [ ],
+      "assessmentSatisfied" : false,
+      "assignment" : "T1",
+      "authorAlternatives" : [ ],
+      "authorNecessary" : [
+        "hxt-a10"
+      ],
+      "caseCondition" : "UNAVAILABLE",
+      "caseId" : "AN-HXT-T1-2",
+      "dependencyAdmitted" : false,
+      "dependencyReason" : "the answer's dependency was NOT derived, so this rule could not decide and the incumbent's verdict stands: the workspace's own reading of this question reaches no claim that may be cited, so no support set can be shown to carry its evidence",
+      "derivedAlternatives" : [ ],
+      "derivedNecessary" : [ ],
+      "derivedReason" : "the theory holds no rule that reaches the goal, so the task has no evidence that could carry it",
+      "expectedOutcome" : "UNAVAILABLE",
+      "fallbackNanos" : 0,
+      "goal" : "hxt-a10",
+      "level" : "INTRODUCTORY",
+      "necessaryAdmitted" : false,
+      "necessaryMatches" : false,
+      "necessaryReason" : "the task's necessary evidence was NOT derived, so this rule could not decide and the incumbent's verdict stands: the workspace's own reading of this question reaches no claim that may be cited, so no support set can be shown to carry its evidence",
+      "outcome" : "UNAVAILABLE",
+      "outcomeMatches" : true,
+      "preparationNanos" : 220525,
+      "readNanos" : 4368,
+      "scope" : [
+        "hxt-a01",
+        "hxt-a03",
+        "hxt-a07"
+      ],
+      "scopeAdequate" : false,
+      "selectionNanos" : 55274,
+      "slice" : "VALIDATION",
+      "validationNanos" : 94358
+    },
+    {
+      "alternativesMatch" : true,
+      "anchorA1Admitted" : false,
+      "anchorA1Reason" : "the support set does not carry the workspace's own evidence for this question: the workspace's reading would cite hxt-a07 (coverage 0.900) and the support set's best evidence reaches 0.900 (the coverage floor is 0.250)",
+      "anchorA2Admitted" : true,
+      "anchorA2Reason" : "the support set carries the workspace's own evidence for this question: the workspace's reading would cite hxt-a04 (coverage 0.900) and the support set holds that claim and reaches 0.900",
+      "assessmentMissing" : [
+        "hxt-a06"
+      ],
+      "assessmentSatisfied" : false,
+      "assignment" : "T1",
+      "authorAlternatives" : [ ],
+      "authorNecessary" : [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a06"
+      ],
+      "caseCondition" : "INVALIDATED",
+      "caseId" : "AN-HXT-T1-3",
+      "dependencyAdmitted" : false,
+      "dependencyReason" : "the support set does not carry a sufficient set of the evidence the answer depends on: it is missing 1 requirement(s) of the 3 the answer's conclusions cannot do without (hxt-a06)",
+      "derivedAlternatives" : [ ],
+      "derivedNecessary" : [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a06"
+      ],
+      "derivedReason" : "the goal follows from 3 premise(s) of one route, and 0 alternative route(s) would do the same job; the goal does not follow from the candidate premises alone, so the scope does not carry the whole set the goal needs",
+      "expectedOutcome" : "INVALIDATED",
+      "fallbackNanos" : 0,
+      "goal" : "hxt-a07",
+      "level" : "INTERMEDIATE",
+      "necessaryAdmitted" : false,
+      "necessaryMatches" : true,
+      "necessaryReason" : "the support set does not carry a sufficient set of the evidence the task needs: it is missing 1 requirement(s) of the 3 the workspace's own reading cannot do without (hxt-a06)",
+      "outcome" : "SUFFICIENT",
+      "outcomeMatches" : false,
+      "preparationNanos" : 201579,
+      "readNanos" : 221728,
+      "scope" : [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a01",
+        "hxt-a10"
+      ],
+      "scopeAdequate" : false,
+      "selectionNanos" : 1045359,
+      "slice" : "EVALUATION",
+      "validationNanos" : 94998
+    },
+    {
+      "alternativesMatch" : false,
+      "anchorA1Admitted" : false,
+      "anchorA1Reason" : "the support set does not carry the workspace's own evidence for this question: the workspace's reading would cite hxt-a04 (coverage 0.900) and the support set's best evidence reaches 0.900 (the coverage floor is 0.250)",
+      "anchorA2Admitted" : true,
+      "anchorA2Reason" : "the support set carries the workspace's own evidence for this question: the workspace's reading would cite hxt-a02 (coverage 0.900) and the support set holds that claim and reaches 0.900",
+      "assessmentMissing" : [ ],
+      "assessmentSatisfied" : true,
+      "assignment" : "T1",
+      "authorAlternatives" : [
+        [
+          "hxt-a08",
+          "hxt-a09"
+        ],
+        [
+          "hxt-a09",
+          "hxt-a03"
+        ]
+      ],
+      "authorNecessary" : [
+        "hxt-a02",
+        "hxt-a03"
+      ],
+      "caseCondition" : "ALTERNATIVE",
+      "caseId" : "AN-HXT-T1-4",
+      "dependencyAdmitted" : true,
+      "dependencyReason" : "the support set carries a sufficient set of the evidence the answer depends on: 2 requirement(s) of the 2 the answer's conclusions cannot do without",
+      "derivedAlternatives" : [
+        [
+          "hxt-a08"
+        ],
+        [
+          "hxt-a09",
+          "hxt-a03"
+        ]
+      ],
+      "derivedNecessary" : [
+        "hxt-a02",
+        "hxt-a03"
+      ],
+      "derivedReason" : "the goal follows from 2 premise(s) of one route, and 2 alternative route(s) would do the same job",
+      "expectedOutcome" : "SUFFICIENT",
+      "fallbackNanos" : 0,
+      "goal" : "hxt-a04",
+      "level" : "INTERMEDIATE",
+      "necessaryAdmitted" : true,
+      "necessaryMatches" : true,
+      "necessaryReason" : "the support set carries a sufficient set of the evidence the task needs: 2 requirement(s) of the 2 the workspace's own reading cannot do without",
+      "outcome" : "SUFFICIENT",
+      "outcomeMatches" : true,
+      "preparationNanos" : 153649,
+      "readNanos" : 7835,
+      "scope" : [
+        "hxt-a02",
+        "hxt-a03",
+        "hxt-a08",
+        "hxt-a09",
+        "hxt-a01",
+        "hxt-a10"
+      ],
+      "scopeAdequate" : true,
+      "selectionNanos" : 82686,
+      "slice" : "EVALUATION",
+      "validationNanos" : 368264
+    },
+    {
+      "alternativesMatch" : true,
+      "anchorA1Admitted" : false,
+      "anchorA1Reason" : "the support set does not carry the workspace's own evidence for this question: the workspace's reading would cite hxt-a07 (coverage 0.900) and the support set's best evidence reaches 0.900 (the coverage floor is 0.250)",
+      "anchorA2Admitted" : true,
+      "anchorA2Reason" : "the support set carries the workspace's own evidence for this question: the workspace's reading would cite hxt-a04 (coverage 0.900) and the support set holds that claim and reaches 0.900",
+      "assessmentMissing" : [ ],
+      "assessmentSatisfied" : true,
+      "assignment" : "T2",
+      "authorAlternatives" : [ ],
+      "authorNecessary" : [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a06"
+      ],
+      "caseCondition" : "SUFFICIENT",
+      "caseId" : "AN-HXT-T2-1",
+      "dependencyAdmitted" : true,
+      "dependencyReason" : "the support set carries a sufficient set of the evidence the answer depends on: 3 requirement(s) of the 3 the answer's conclusions cannot do without",
+      "derivedAlternatives" : [ ],
+      "derivedNecessary" : [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a06"
+      ],
+      "derivedReason" : "the goal follows from 3 premise(s) of one route, and 0 alternative route(s) would do the same job",
+      "expectedOutcome" : "SUFFICIENT",
+      "fallbackNanos" : 0,
+      "goal" : "hxt-a07",
+      "level" : "INTERMEDIATE",
+      "necessaryAdmitted" : true,
+      "necessaryMatches" : true,
+      "necessaryReason" : "the support set carries a sufficient set of the evidence the task needs: 3 requirement(s) of the 3 the workspace's own reading cannot do without",
+      "outcome" : "SUFFICIENT",
+      "outcomeMatches" : true,
+      "preparationNanos" : 142519,
+      "readNanos" : 5059,
+      "scope" : [
+        "hxt-a04",
+        "hxt-a05",
+        "hxt-a06"
+      ],
+      "scopeAdequate" : true,
+      "selectionNanos" : 54473,
+      "slice" : "PROPOSAL",
+      "validationNanos" : 144772
+    },
+    {
+      "alternativesMatch" : true,
+      "anchorA1Admitted" : true,
+      "anchorA1Reason" : "the support set carries the workspace's own evidence for this question: the workspace's reading would cite hxt-a10 (coverage 0.900) and the support set holds that claim and reaches 0.900",
+      "anchorA2Admitted" : false,
+      "anchorA2Reason" : "the workspace's own reading of this question reaches no claim that may be cited, so no support set can be shown to carry its evidence",
+      "assessmentMissing" : [ ],
+      "assessmentSatisfied" : false,
+      "assignment" : "T2",
+      "authorAlternatives" : [ ],
+      "authorNecessary" : [
+        "hxt-a10"
+      ],
+      "caseCondition" : "UNAVAILABLE",
+      "caseId" : "AN-HXT-T2-2",
+      "dependencyAdmitted" : false,
+      "dependencyReason" : "the answer's dependency was NOT derived, so this rule could not decide and the incumbent's verdict stands: the workspace's own reading of this question reaches no claim that may be cited, so no support set can be shown to carry its evidence",
+      "derivedAlternatives" : [ ],
+      "derivedNecessary" : [ ],
+      "derivedReason" : "the theory holds no rule that reaches the goal, so the task has no evidence that could carry it",
+      "expectedOutcome" : "UNAVAILABLE",
+      "fallbackNanos" : 0,
+      "goal" : "hxt-a10",
+      "level" : "INTRODUCTORY",
+      "necessaryAdmitted" : false,
+      "necessaryMatches" : false,
+      "necessaryReason" : "the task's necessary evidence was NOT derived, so this rule could not decide and the incumbent's verdict stands: the workspace's own reading of this question reaches no claim that may be cited, so no support set can be shown to carry its evidence",
+      "outcome" : "UNAVAILABLE",
+      "outcomeMatches" : true,
+      "preparationNanos" : 174850,
+      "readNanos" : 1273,
+      "scope" : [
+        "hxt-a10",
+        "hxt-a03"
+      ],
+      "scopeAdequate" : true,
+      "selectionNanos" : 38753,
+      "slice" : "VALIDATION",
+      "validationNanos" : 200197
+    },
+    {
+      "alternativesMatch" : false,
+      "anchorA1Admitted" : false,
+      "anchorA1Reason" : "the support set does not carry the workspace's own evidence for this question: the workspace's reading would cite hxt-a04 (coverage 0.900) and the support set's best evidence reaches 0.900 (the coverage floor is 0.250)",
+      "anchorA2Admitted" : true,
+      "anchorA2Reason" : "the support set carries the workspace's own evidence for this question: the workspace's reading would cite hxt-a02 (coverage 0.900) and the support set holds that claim and reaches 0.900",
+      "assessmentMissing" : [
+        "hxt-a03"
+      ],
+      "assessmentSatisfied" : false,
+      "assignment" : "T2",
+      "authorAlternatives" : [
+        [
+          "hxt-a08",
+          "hxt-a09"
+        ],
+        [
+          "hxt-a09",
+          "hxt-a03"
+        ]
+      ],
+      "authorNecessary" : [
+        "hxt-a02",
+        "hxt-a03"
+      ],
+      "caseCondition" : "INVALIDATED",
+      "caseId" : "AN-HXT-T2-3",
+      "dependencyAdmitted" : false,
+      "dependencyReason" : "the support set does not carry a sufficient set of the evidence the answer depends on: it is missing 1 requirement(s) of the 2 the answer's conclusions cannot do without (hxt-a03)",
+      "derivedAlternatives" : [
+        [
+          "hxt-a08"
+        ],
+        [
+          "hxt-a09",
+          "hxt-a03"
+        ]
+      ],
+      "derivedNecessary" : [
+        "hxt-a02",
+        "hxt-a03"
+      ],
+      "derivedReason" : "the goal follows from 2 premise(s) of one route, and 2 alternative route(s) would do the same job; the goal does not follow from the candidate premises alone, so the scope does not carry the whole set the goal needs",
+      "expectedOutcome" : "INVALIDATED",
+      "fallbackNanos" : 0,
+      "goal" : "hxt-a04",
+      "level" : "INTERMEDIATE",
+      "necessaryAdmitted" : false,
+      "necessaryMatches" : true,
+      "necessaryReason" : "the support set does not carry a sufficient set of the evidence the task needs: it is missing 1 requirement(s) of the 2 the workspace's own reading cannot do without (hxt-a03)",
+      "outcome" : "SUFFICIENT",
+      "outcomeMatches" : false,
+      "preparationNanos" : 127190,
+      "readNanos" : 6803,
+      "scope" : [
+        "hxt-a01",
+        "hxt-a02"
+      ],
+      "scopeAdequate" : false,
+      "selectionNanos" : 63219,
+      "slice" : "EVALUATION",
+      "validationNanos" : 114626
+    },
+    {
+      "alternativesMatch" : false,
+      "anchorA1Admitted" : false,
+      "anchorA1Reason" : "the support set does not carry the workspace's own evidence for this question: the workspace's reading would cite hxt-a04 (coverage 0.900) and the support set's best evidence reaches 0.900 (the coverage floor is 0.250)",
+      "anchorA2Admitted" : false,
+      "anchorA2Reason" : "the support set does not carry the workspace's own evidence for this question: the workspace's reading would cite hxt-a02 (coverage 0.900) and the support set's best evidence reaches 0.900 (the coverage floor is 0.250)",
+      "assessmentMissing" : [ ],
+      "assessmentSatisfied" : true,
+      "assignment" : "T2",
+      "authorAlternatives" : [
+        [
+          "hxt-a02",
+          "hxt-a03"
+        ],
+        [
+          "hxt-a09",
+          "hxt-a03"
+        ]
+      ],
+      "authorNecessary" : [
+        "hxt-a08",
+        "hxt-a09"
+      ],
+      "caseCondition" : "CONFLICTING",
+      "caseId" : "AN-HXT-T2-4",
+      "dependencyAdmitted" : true,
+      "dependencyReason" : "the support set carries a sufficient set of the evidence the answer depends on: 1 requirement(s) of the 2 the answer's conclusions cannot do without",
+      "derivedAlternatives" : [
+        [
+          "hxt-a08"
+        ],
+        [
+          "hxt-a09",
+          "hxt-a03"
+        ]
+      ],
+      "derivedNecessary" : [
+        "hxt-a02",
+        "hxt-a03"
+      ],
+      "derivedReason" : "the goal follows from 2 premise(s) of one route, and 2 alternative route(s) would do the same job",
+      "expectedOutcome" : "CONFLICTING",
+      "fallbackNanos" : 0,
+      "goal" : "hxt-a04",
+      "level" : "INTERMEDIATE",
+      "necessaryAdmitted" : true,
+      "necessaryMatches" : false,
+      "necessaryReason" : "the support set carries a sufficient set of the evidence the task needs: 1 requirement(s) of the 2 the workspace's own reading cannot do without",
+      "outcome" : "SUFFICIENT",
+      "outcomeMatches" : false,
+      "preparationNanos" : 126930,
+      "readNanos" : 4108,
+      "scope" : [
+        "hxt-a08",
+        "hxt-a09"
+      ],
+      "scopeAdequate" : true,
+      "selectionNanos" : 30738,
+      "slice" : "EVALUATION",
+      "validationNanos" : 163087
+    }
+  ],
+  "theory" : "docs-v2/engineering/evidence/crj01-closure/theories/hxt.json"
+}

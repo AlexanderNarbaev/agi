@@ -1,0 +1,182 @@
+[
+  {
+    "agreement" : 0.0,
+    "condition" : "BASELINE",
+    "domain" : "hpx",
+    "strategy" : "CITATION_DERIVED",
+    "support" : [
+      "src-59c3990a",
+      "src-6ca815a0",
+      "src-f3663ea6",
+      "src-e4588f5"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "BASELINE",
+    "domain" : "hpx",
+    "strategy" : "DECLARED",
+    "support" : [
+      "src-59c3990a",
+      "src-e4588f5",
+      "src-f3663ea6",
+      "src-6ca815a0"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "BASELINE",
+    "domain" : "hpx",
+    "strategy" : "EVIDENCE_DERIVED",
+    "support" : [
+      "src-59c3990a",
+      "src-6ca815a0",
+      "src-f3663ea6",
+      "src-e4588f5"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "CHANGED_BINDINGS",
+    "domain" : "hpx",
+    "strategy" : "CITATION_DERIVED",
+    "support" : [
+      "src-d829d31a",
+      "src-236c2930",
+      "src-d92d3276",
+      "src-66afb1c5"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "CHANGED_BINDINGS",
+    "domain" : "hpx",
+    "strategy" : "DECLARED",
+    "support" : [
+      "src-d829d31a",
+      "src-66afb1c5",
+      "src-d92d3276",
+      "src-236c2930"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "CHANGED_BINDINGS",
+    "domain" : "hpx",
+    "strategy" : "EVIDENCE_DERIVED",
+    "support" : [
+      "src-d829d31a",
+      "src-236c2930",
+      "src-d92d3276",
+      "src-66afb1c5"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "SUPERSEDED",
+    "domain" : "hpx",
+    "strategy" : "CITATION_DERIVED",
+    "support" : [
+      "src-fe305947",
+      "src-8d723965",
+      "src-344db6d5",
+      "src-584a9996"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "SUPERSEDED",
+    "domain" : "hpx",
+    "strategy" : "DECLARED",
+    "support" : [
+      "src-344db6d5",
+      "src-584a9996",
+      "src-8d723965",
+      "src-fe305947"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "SUPERSEDED",
+    "domain" : "hpx",
+    "strategy" : "EVIDENCE_DERIVED",
+    "support" : [
+      "src-fe305947",
+      "src-8d723965",
+      "src-344db6d5",
+      "src-584a9996"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "RETRACTED",
+    "domain" : "hpx",
+    "strategy" : "CITATION_DERIVED",
+    "support" : [
+      "src-265b3707",
+      "src-65c668d7",
+      "src-5a02f8b5",
+      "src-f22bde0"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "RETRACTED",
+    "domain" : "hpx",
+    "strategy" : "DECLARED",
+    "support" : [
+      "src-265b3707",
+      "src-f22bde0",
+      "src-65c668d7",
+      "src-5a02f8b5"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  },
+  {
+    "agreement" : 0.0,
+    "condition" : "RETRACTED",
+    "domain" : "hpx",
+    "strategy" : "EVIDENCE_DERIVED",
+    "support" : [
+      "src-265b3707",
+      "src-65c668d7",
+      "src-5a02f8b5",
+      "src-f22bde0"
+    ],
+    "validated" : false,
+    "validationCases" : 4,
+    "validationReason" : "the candidate was validated on 4 held-out case(s) and at least 5 are required before a promotion can be decided"
+  }
+]
