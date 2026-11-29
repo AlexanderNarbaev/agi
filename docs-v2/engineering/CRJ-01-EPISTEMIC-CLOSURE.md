@@ -286,11 +286,10 @@ same descriptive-and-correlated label as §5.6):
 | **B** — the ablation | 54 | 42 | 0 | 0 | 1.000000 | 0.000000 |
 | **C** — the closure | 30 | 30 | **24** | **12** | 0.714286 | 0.444444 |
 
-**What the secondary oracle adds to the story.** The closure's false-rejection rate is **higher**
-under this oracle (0.444 against 0.375) and its false-admission rate is **higher** too
-(0.714 against 0.625) — so the trade is **not** an artefact of one oracle. **Both oracles agree
-that the closure refuses more and admits more.** That is the part of the result that survives
-both readings, and it is the part that says the correction is **not** an improvement.
+Under both oracles, closure has a lower false-admission rate and a higher false-rejection rate
+than the incumbent. The secondary oracle counts superseded premises differently, so closure's
+false-admission and false-rejection rates are both higher under the secondary labels than
+under the primary labels. The case-level comparison provides no evidence of overall superiority.
 
 ### 5.6 The row-level TP/FP/FN/TN matrices, and the conventional rates
 
