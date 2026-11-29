@@ -63,6 +63,10 @@ FILES = (
     "matrix-core/src/test/resources/crj01-answer/hpx/hpx-d-duty.md",
     # THE LOCKED THEORY.
     EVIDENCE + "/theories/hxt.json",
+    # THE CI DIAGNOSIS OF THE H2 TRANSFER TEST — the reproduction evidence for the single
+    # failure on pull request #93, retained because it is evidence about this milestone's
+    # blast radius and about what it did NOT cause.
+    "docs-v2/engineering/evidence/crj01-h2-ci-diagnosis/CI-DIAGNOSIS.json",
 )
 
 # THE SCRIPTS — the only link between the artefacts and the published numbers. A silent edit of

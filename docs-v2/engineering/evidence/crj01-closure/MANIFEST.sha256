@@ -28,6 +28,7 @@ cdcc90783c6cd0fc7496f16be896a3155fe36bf74c2a2df13c21a6642533df1e  docs-v2/engine
 53d3fbc6ba5357d724508bc25df6bd3b1a9544c0bd40589b8aa805b948f82792  docs-v2/engineering/evidence/crj01-closure/case-authors/T1.json
 940a921b9f11adeb2e910961225ef1f3d4d5ca1f650dbc7ed35d6e69529cf85a  docs-v2/engineering/evidence/crj01-closure/case-authors/T2.json
 0dd5ba3c433cb1a23e15a24176871fea5fc7d7ecca9c5aec91763c36392e50ef  docs-v2/engineering/evidence/crj01-closure/theories/hxt.json
+7b51ce32c2d64e06aac14e7119eb9677998a23f9d571337d8adb542bb466cae3  docs-v2/engineering/evidence/crj01-h2-ci-diagnosis/CI-DIAGNOSIS.json
 c7d34b142e946929fafdf3013212bf0207869e2915bb58ddc2514fad10297e6e  matrix-core/src/test/resources/crj01-answer/hpx/hpx-a-transfer.md
 7f28e4c1f57051d814a09760bb8a8188fd285b450f52d566e04602c070520ae4  matrix-core/src/test/resources/crj01-answer/hpx/hpx-b-fouling.md
 4bd296f28b43b307104fe8ce2a3e8c7bbd20a2f63b8deb897e62ef6c6b115906  matrix-core/src/test/resources/crj01-answer/hpx/hpx-c-cleaning.md
@@ -39,7 +40,7 @@ e2988ec0ebd096d2967a6baf23a857ec9f8b8fbd38431d677ca0bf73e938e270  scripts/closur
 7206d13a180953ccb65e8e6732fe901f20683b06299028a337de8c0038e2d7b8  scripts/closure-corpus-check.py
 e579002be51492942bc1f69956f339523ce4ffbe930ffb649dcfff236cf58640  scripts/closure-gate.py
 38468039ba5cbc51d63aa36570622f706881ae2bed3c22794b71ec064973f58f  scripts/closure-manifest-check.py
-51bdfb7a037bc6fb9701473125c1046f7bd9b781d1b227cbb10ea9f20538ec29  scripts/closure-manifest.py
+0c547be905127dcfd68ea6901a1c644f61f3086db2ad8b74bfad578a508b42f9  scripts/closure-manifest.py
 82e407860e8d630d00a063368a217d39e548580df373f44812be447f9eba16aa  scripts/closure-matrices.py
 3ab0bddb31be462cea5dd15fe30edb288ef4462c6842ecba77b97702b1616782  scripts/closure-report-check.py
 9aa96718c7a7a53f0f27d3232a952ae6d28e7cc9fac838dac3f704db3c8b4a87  scripts/closure-theory-check.py

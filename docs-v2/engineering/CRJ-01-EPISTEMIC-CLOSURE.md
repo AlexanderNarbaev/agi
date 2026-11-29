@@ -706,7 +706,7 @@ items M1/M2/M3 are genuinely fixed, the RED control is genuinely RED for the rig
 
 | artefact | what it is |
 |---|---|
-| `docs-v2/engineering/evidence/crj01-closure/MANIFEST.sha256` | **the immutable manifest** — the SHA-256 digest of **38** retained artefacts, one line each: the two grids' raw rows, every JUnit XML, the six author files, the locked theory, the locked corpus and its `structure.json`, the derived case set, **and the analysis scripts** — because the scripts are the only link between the artefacts and the published numbers, and a silent edit of one would change every number the report prints while the manifest still passed. `MANIFEST.sha256.sha256` holds the manifest's own digest, and that digest is quoted in the capability registry, so the chain is artefacts → manifest → registry. The report and the registry are **outside** the manifest **by construction** — the registry quotes the manifest's digest, so pinning the registry in the manifest would be circular |
+| `docs-v2/engineering/evidence/crj01-closure/MANIFEST.sha256` | **the immutable manifest** — the SHA-256 digest of **39** retained artefacts, one line each: the two grids' raw rows, every JUnit XML, the six author files, the locked theory, the locked corpus and its `structure.json`, the derived case set, **and the analysis scripts** — because the scripts are the only link between the artefacts and the published numbers, and a silent edit of one would change every number the report prints while the manifest still passed. `MANIFEST.sha256.sha256` holds the manifest's own digest, and that digest is quoted in the capability registry, so the chain is artefacts → manifest → registry. The report and the registry are **outside** the manifest **by construction** — the registry quotes the manifest's digest, so pinning the registry in the manifest would be circular |
 | `docs-v2/engineering/evidence/crj01-closure/CRJ-01-CLOSURE-GRID-ROWS.json` | **576 raw paired rows** — every cell, with the case id, the condition, the strategy, the arm, the oracle's label, the decision, the reason, the outcome, the requirement sets, the alternatives and the five cost phases |
 | `docs-v2/engineering/evidence/crj01-closure/CRJ-01-CLOSURE-SCOPES.json` | the scope rows — the support set and the validation outcome of every scope |
 | `docs-v2/engineering/evidence/crj01-closure/CRJ-01-CLOSURE-THEORY-ROWS.json` | the **theory family's** rows — 8 cases × 4 arms, with each case's outcome, the author's expectation, the requirement sets, the alternative sets, the four arms' decisions and reasons, and the five cost phases |
@@ -884,3 +884,12 @@ Every item is a **limit of the claim**, not a defect of the implementation.
    episode record, M3 the unmeasured distinct-task outcome, M4 the exhausted domain), and the
    comparative test needs an environment with a larger input domain.
 6. **The sealed evaluation** — NOT EXECUTED, as preregistered.
+
+### H2 transfer CI diagnosis
+
+One GitHub run failed the historical H2 test's learned-method selection assertion after a successful
+served request. Seven local candidate runs and the baseline probe passed. Both H2 paths bypass the
+structured criterion. The selector's fixed promotion-time cost and variable reference cost explain
+how a different method can win. The GitHub log omitted the selected plan, so the exact selection on
+that failing run remains unverified. The probe and commands are retained in
+[CI-DIAGNOSIS.json](evidence/crj01-h2-ci-diagnosis/CI-DIAGNOSIS.json).
