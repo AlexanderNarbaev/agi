@@ -47,6 +47,10 @@
 | CRJ-01 the retained evidence of the premise-refutation negative result | [engineering/evidence/crj01-premise-negative/README.md](engineering/evidence/crj01-premise-negative/README.md) |
 | CRJ-01 the checkout consolidation: two checkouts → one canonical repository | [engineering/CRJ-01-CHECKOUT-CONSOLIDATION-REPORT.md](engineering/CRJ-01-CHECKOUT-CONSOLIDATION-REPORT.md) |
 | CRJ-01 the retained manifests, classified: what verifies where, and what is held back | [engineering/evidence/crj01-source-revision/MANIFESTS.md](engineering/evidence/crj01-source-revision/MANIFESTS.md) |
+| CRJ-01 the durable, versioned world model on the served route — the wave's report, with its two retained negatives | [engineering/CRJ-01-WORLD-MODEL-REVISION.md](engineering/CRJ-01-WORLD-MODEL-REVISION.md) |
+| CRJ-01 the world-model revision's contract: the hypotheses, the falsifiers and the controls, written before it ran | [engineering/CRJ-01-WORLD-MODEL-REVISION-PREREGISTRATION.md](engineering/CRJ-01-WORLD-MODEL-REVISION-PREREGISTRATION.md) |
+| CRJ-01 the next experiment's design: independently specified worlds and a controlled real rule change | [engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md](engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md) |
+| CRJ-01 the durable world model's retained evidence, its two independent reviews and its manifest | [engineering/evidence/crj01-wmr/README.md](engineering/evidence/crj01-wmr/README.md) |
 | текущее состояние проекта | [governance/PROJECT-STATE.md](governance/PROJECT-STATE.md) |
 | дорожная карта и задачи | [governance/ROADMAP.md](governance/ROADMAP.md) |
 | принятые решения | [governance/DECISION-REGISTER.md](governance/DECISION-REGISTER.md) |

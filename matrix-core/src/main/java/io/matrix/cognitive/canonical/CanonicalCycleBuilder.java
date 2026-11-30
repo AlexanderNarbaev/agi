@@ -254,6 +254,15 @@ public final class CanonicalCycleBuilder {
         if (internal == null) {
             return null;
         }
+        // CRJ-01 / WORLD-MODEL-REVISION. A cycle that did NOT act has no ACTION, and the
+        // canonical experiment is an EXPERIMENT THAT RAN: it carries the action it ran and
+        // the outcome it produced. Building one with no action is not a record of anything,
+        // and the contract refuses it. A cycle that only predicted — the prediction-only
+        // answer of a reserved assignment — therefore has no canonical experiment, and it
+        // says so by having none rather than by failing.
+        if (action == null) {
+            return null;
+        }
         List<String> hypothesisIds = new ArrayList<>();
         for (Hypothesis hypothesis : hypotheses) {
             hypothesisIds.add(hypothesis.id());

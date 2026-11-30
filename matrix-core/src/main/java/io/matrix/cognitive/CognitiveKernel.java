@@ -8,6 +8,7 @@ import io.matrix.cognitive.algorithms.ValidationKind;
 import io.matrix.cognitive.algorithms.ProblemRequest;
 import io.matrix.cognitive.microworld.Experiment;
 import io.matrix.cognitive.microworld.HypothesisPrediction;
+import io.matrix.cognitive.microworld.HypothesisSpace;
 import io.matrix.cognitive.microworld.MicroWorldSession;
 import io.matrix.cognitive.microworld.RuleHypothesis;
 import io.matrix.cognitive.microworld.Observation;
@@ -189,6 +190,17 @@ public final class CognitiveKernel {
      * container never does.</p>
      */
     private final boolean enforceProbeAuthorization;
+
+    /**
+     * CRJ-01 / WORLD-MODEL-REVISION — the policy of the durable world-model mechanism, or
+     * {@code null} when the mechanism is not in force.
+     *
+     * <p>It is {@code null} by default and the default cycle is therefore exactly the cycle it
+     * was: the unrestricted candidate space, the constant prediction basis, and no row in the
+     * world-model table. The policy is a configuration of the <b>model</b>, not a permission:
+     * it cannot make a probe happen without the authorization gate's decision.</p>
+     */
+    private final WorldModelRevisionPolicy worldModelPolicy;
 
     /**
      * CRJ-01 / ACTIVE-DISCOVERY — how many probes this cycle actually executed.
@@ -424,6 +436,46 @@ public final class CognitiveKernel {
                            ActiveDiscovery.Issuer probeIssuer,
                            boolean enforceProbeAuthorization,
                            LongSupplier monotonicNanos) {
+        this(workbench, store, sessionFactory, environment, selector, regulator, timestamps,
+                probeIssuer, enforceProbeAuthorization, monotonicNanos, null);
+    }
+
+    /**
+     * CRJ-01 / WORLD-MODEL-REVISION — the kernel with every collaborator <b>and</b> the policy
+     * of the durable world-model mechanism.
+     *
+     * <p>The policy is the mechanism's opt-in switch. With {@code null} the kernel behaves
+     * exactly as it did before: the unrestricted candidate space, the constant prediction
+     * basis, and no row in the world-model table. With a policy the kernel records a durable
+     * version of the model every time an observation revises it, names that version in the
+     * prediction, and answers a reserved assignment <b>prediction-only</b>.</p>
+     *
+     * <p>The policy is not a permission: it cannot make a probe happen without the
+     * authorization gate's decision, and it cannot widen any authority.</p>
+     *
+     * @param workbench     the epistemic store
+     * @param store         the cognitive store
+     * @param sessionFactory how a session is rebuilt
+     * @param environment   the world the cycle probes
+     * @param selector      the algorithm selector
+     * @param regulator     the regulator
+     * @param timestamps    the wall-clock timestamp source
+     * @param probeIssuer   who issues the authority for a probe
+     * @param enforceProbeAuthorization whether the authorization correction is in force
+     * @param monotonicNanos the monotonic clock, in nanoseconds
+     * @param worldModelPolicy the policy of the durable world-model mechanism, or null
+     */
+    public CognitiveKernel(KnowledgeWorkbench workbench,
+                           CognitiveStore store,
+                           MicroWorldSession.Factory sessionFactory,
+                           io.matrix.cognitive.microworld.MicroWorldEnvironment environment,
+                           AlgorithmSelectorBridge selector,
+                           RegulatoryBridge regulator,
+                           Supplier<String> timestamps,
+                           ActiveDiscovery.Issuer probeIssuer,
+                           boolean enforceProbeAuthorization,
+                           LongSupplier monotonicNanos,
+                           WorldModelRevisionPolicy worldModelPolicy) {
         this.workbench = workbench;
         this.store = store;
         this.sessionFactory = sessionFactory;
@@ -434,6 +486,7 @@ public final class CognitiveKernel {
         this.probeIssuer = probeIssuer;
         this.enforceProbeAuthorization = enforceProbeAuthorization;
         this.monotonicNanos = monotonicNanos == null ? System::nanoTime : monotonicNanos;
+        this.worldModelPolicy = worldModelPolicy;
     }
 
     /** Creates a kernel with an explicit timestamp source, so a test can be deterministic. */
@@ -580,6 +633,16 @@ public final class CognitiveKernel {
                 "the world state was rebuilt: revision " + world.revision()
                         + ", " + world.state().entities().size() + " situation(s) known, "
                         + world.transitions().size() + " transition(s)");
+        // CRJ-01 / WORLD-MODEL-REVISION — the durable model the cycle reasons with.
+        //
+        // The RESTORE path DETECTS and never REPAIRS. A repair writes a version, and a
+        // cycle that only ANSWERS must not write one: it would mutate the model by
+        // answering a question. The repair is therefore performed on the LEARNING path —
+        // the path that is allowed to write — and an answer that arrives while a repair is
+        // pending FAILS CLOSED.
+        WorldModelRecovery recovery = detectWorldModelRecovery(session, remembered, world,
+                episodeId, now, trace);
+        WorldModelRevision modelVersion = recovery.current();
 
         deadline.check("RESTORE");
         // ── 3. READ THE REQUESTED ASSIGNMENT ──────────────────────────────────
@@ -595,16 +658,134 @@ public final class CognitiveKernel {
                     percept, null, null, null, persist(trace, episodeId, now), notes);
         }
 
+        // ── 3a. THE CHAIN IS ESTABLISHED OR REPAIRED — ON THE PATH THAT MAY WRITE ──
+        // CRJ-01 / WORLD-MODEL-REVISION. A RESERVED request is answered prediction-only and
+        // writes NOTHING. Every other request may write, and it must: the chain has to
+        // EXIST before a prediction can be attributed to a durable producer, and the
+        // unrestricted fallback ("surviving-hypotheses" / "v1") must never be presented as
+        // the restricted model's answer.
+        //
+        // So the chain is established here, before the prediction, and a pending repair is
+        // performed here too — before the prediction, so that the prediction names the
+        // REPAIRED version rather than the stale one. Neither the world nor the interrupted
+        // observation is touched: the repair reads the committed cases.
+        if (worldModelPolicy != null && !worldModelPolicy.isReserved(requested.key())) {
+            if (recovery.pending()) {
+                modelVersion = repairWorldModel(recovery, session, remembered, world,
+                        episodeId, now, trace);
+            } else if (modelVersion == null) {
+                modelVersion = establishWorldModel(session, world, episodeId, now, trace);
+            }
+        }
+
+        // ── 3b. THE PREDICTION-ONLY PATH FAILS CLOSED WHILE A REPAIR IS PENDING ──
+        // CRJ-01 / WORLD-MODEL-REVISION. A request for a RESERVED assignment is answered
+        // PREDICTION-ONLY: the world is not asked and the model is not written. That
+        // includes the case where the durable chain and the rebuilt model DISAGREE — the
+        // signature of a request that died between the durable commit of an observation
+        // and the write of the version that observation should have produced.
+        //
+        // The repair writes a version, so it cannot happen on a path that must not write.
+        // The answer therefore FAILS CLOSED: it says that a repair is pending and it
+        // writes NOTHING. The world is not asked again, the committed observation is not
+        // re-probed, and the chain is exactly as it was.
+        boolean reservedRequest = worldModelPolicy != null
+                && worldModelPolicy.isReserved(requested.key());
+        if (reservedRequest && worldModelPolicy != null) {
+            if (recovery.pending()) {
+                trace.step("REFUSE", "WorldModelRevision",
+                        "the durable chain and the rebuilt model DISAGREE: " + recovery.reason()
+                                + "; a repair is pending and the repair writes a version, so the "
+                                + "prediction-only path FAILS CLOSED. The world was not asked, "
+                                + "the committed observation was not re-probed, and nothing "
+                                + "was written.");
+                store.closeEpisode(episodeId, now);
+                return new CognitiveOutcome(episodeId, CognitiveOutcome.Status.REFUSED,
+                        "The model needs a repair before it can answer, and the answer would "
+                                + "have to be prediction-only: " + recovery.reason(),
+                        percept, null, null, null, persist(trace, episodeId, now), notes);
+            }
+            if (modelVersion == null) {
+                trace.step("REFUSE", "WorldModelRevision",
+                        "the model " + worldModelPolicy.modelId() + " has NO durable version "
+                                + "yet, so an answer cannot be attributed to a durable "
+                                + "producer; the prediction-only path FAILS CLOSED and writes "
+                                + "nothing.");
+                store.closeEpisode(episodeId, now);
+                return new CognitiveOutcome(episodeId, CognitiveOutcome.Status.REFUSED,
+                        "The model has no durable version yet, so the assignment was not "
+                                + "answered: the learner must establish the model first.",
+                        percept, null, null, null, persist(trace, episodeId, now), notes);
+            }
+        }
+
         // ── 4. PREDICT ────────────────────────────────────────────────────────
+        // CRJ-01 / WORLD-MODEL-REVISION — a model with NO candidate left answers with an
+        // explicit abstention and not with a value. There is nothing to predict from, and a
+        // prediction made from an empty model would be a guess wearing a model's name.
+        //
+        // A model that is INSUFFICIENT but still has candidates is a different case: it is
+        // EXHAUSTED — no observation the system is permitted to make can narrow it further —
+        // and it answers where its candidates agree. Where they disagree the prediction is
+        // not unanimous and carries no confidence, and the notes say why.
+        if (modelVersion != null && session.survivingHypotheses().isEmpty()) {
+            // The model has NO candidate left. There is nothing to predict from, whatever the
+            // chain's state says, and a prediction made from an empty model would be a guess
+            // wearing a model's name. The guard fires on the SURVIVORS and not on the chain's
+            // state, so that a chain that was written before the state was computed — or that
+            // was repaired by a reconciliation — cannot make the served route crash.
+            prediction = new Prediction("prd-" + episodeId, WORKSPACE_ID, episodeId,
+                    "lamp@" + MicroWorldCodec.describe(requested),
+                    "insufficient", worldModelPolicy.basis(), modelVersion.version(),
+                    0.0, false, List.of(), now);
+            store.recordPrediction(prediction);
+            listener.at(RequestCheckpoint.PREDICTION_WRITTEN);
+            trace.step("PREDICT", "WorldModelRevision",
+                    "the model " + worldModelPolicy.modelId() + " holds NO candidate at version "
+                            + modelVersion.version() + ": " + modelVersion.reason()
+                            + "; the cycle answers with an abstention and does not probe");
+            store.closeEpisode(episodeId, now);
+            return new CognitiveOutcome(episodeId, CognitiveOutcome.Status.REFUSED,
+                    "The model is insufficient and the assignment was not answered: "
+                            + modelVersion.reason(),
+                    percept, prediction, null, null, persist(trace, episodeId, now), notes);
+        }
+        if (modelVersion != null && modelVersion.isInsufficient()) {
+            notes.add("the model " + worldModelPolicy.modelId() + " is INSUFFICIENT at version "
+                    + modelVersion.version() + ": " + modelVersion.reason());
+        }
         HypothesisPrediction forecast = session.predict(requested);
+        // CRJ-01 / WORLD-MODEL-REVISION — the ABSTENTION. The legacy record writes the
+        // majority's value and lets the confidence of 0.0 say that the model was not sure.
+        // That is the established convention and the DEFAULT does not change. But a durable
+        // answer that a reader must decode through a confidence field is one that can be
+        // misread as an assertion, and the reserved evaluation's whole point is that the
+        // system's answer is compared against an independent oracle. So in the OPT-IN
+        // mechanism the durable value is an explicit abstention whenever the model's
+        // candidates disagree about the assignment, and the majority's value is kept in the
+        // trace rather than in the answer.
+        boolean abstains = modelVersion != null && !forecast.unanimous();
         prediction = new Prediction("prd-" + episodeId, WORKSPACE_ID, episodeId,
                 "lamp@" + MicroWorldCodec.describe(requested),
-                Boolean.toString(forecast.value()),
-                "surviving-hypotheses", "v1",
+                abstains ? "abstained" : Boolean.toString(forecast.value()),
+                // CRJ-01 / WORLD-MODEL-REVISION — the basis names the MODEL and its durable
+                // VERSION, so that the answer is attributable to the version that produced it.
+                // Without the mechanism the constant is what it always was.
+                modelVersion == null ? "surviving-hypotheses" : worldModelPolicy.basis(),
+                modelVersion == null ? "v1" : modelVersion.version(),
                 forecast.unanimous() ? 1.0 : 0.0,
                 false,
                 forecast.supportingCaseIds(),
                 now);
+        if (abstains) {
+            notes.add("the model's surviving candidates disagree about the requested "
+                    + "assignment; the majority holds lamp=" + forecast.value()
+                    + " and the durable answer is an ABSTENTION");
+            trace.step("PREDICT", "CognitiveKernel",
+                    "the surviving candidates disagree about " + requested.key()
+                            + "; the majority holds lamp=" + forecast.value()
+                            + " and the durable answer is an ABSTENTION, not a value");
+        }
         store.recordPrediction(prediction);
         listener.at(RequestCheckpoint.PREDICTION_WRITTEN);
         trace.step("PREDICT", "MicroWorldSession",
@@ -755,7 +936,24 @@ public final class CognitiveKernel {
         boolean confirmingNew = !unsettled && !alreadyObserved;
         boolean confirmatory = regulationAsks && !unsettled && !confirmingNew;
 
+        // CRJ-01 / WORLD-MODEL-REVISION — a RESERVED assignment is answered PREDICTION-ONLY.
+        // The world is not asked about it at all — not about it and not about anything else —
+        // and the model is not mutated by the answer. The reservation is a property of the
+        // split, not of the request: a reserved assignment never becomes a selection signal and
+        // never narrows the model.
+        boolean reserved = worldModelPolicy != null && worldModelPolicy.isReserved(requested.key());
+        if (reserved) {
+            learning = false;
+            confirmingNew = false;
+            confirmatory = false;
+        }
         WorldInput probed = null;
+        // The experiment that DESCRIBES the probe that will happen. It is the session's own
+        // proposal until the cycle decides to probe a different assignment — the W51 rule
+        // probes the assignment the CALLER asked about — and then it is the session's
+        // description of THAT assignment. The durable record always describes the probe
+        // that really happened.
+        Experiment described = null;
         String probeReason = "";
         if (learning) {
             probed = experiment.input();
@@ -772,6 +970,11 @@ public final class CognitiveKernel {
                         + " expected-information-gain=" + gain
                         + " unsettled=" + unsettled
                         + " the-regulation-asks-for-evidence=" + regulationAsks
+                        + (reserved
+                                ? "; the requested assignment is RESERVED and is answered "
+                                        + "prediction-only: the world is not asked and the "
+                                        + "model is not mutated"
+                                : "")
                         + " rationale=" + experiment.rationale());
 
         deadline.check("PROPOSE");
@@ -781,7 +984,8 @@ public final class CognitiveKernel {
                 WORKSPACE_ID, episodeId,
                 "lamp@" + MicroWorldCodec.describe(probed),
                 Boolean.toString(probedForecast.value()),
-                "surviving-hypotheses", "v1",
+                modelVersion == null ? "surviving-hypotheses" : worldModelPolicy.basis(),
+                modelVersion == null ? "v1" : modelVersion.version(),
                 probedForecast.unanimous() ? 1.0 : 0.0,
                 false,
                 probedForecast.supportingCaseIds(),
@@ -825,12 +1029,39 @@ public final class CognitiveKernel {
                     }
                 }
             }
+            // CRJ-01 / WORLD-MODEL-REVISION. The durable proposal must describe the probe that
+            // is REALLY going to happen. The cycle may probe an assignment OTHER than the
+            // session's own proposal — the W51 "confirmation of a new assignment" rule probes
+            // the assignment the CALLER asked about — and a durable proposal that named the
+            // session's assignment while the probe ran on another one would make the record
+            // describe a journey that did not happen: the proposal's assignment, its gain and
+            // its rationale would all belong to a different probe.
+            //
+            // The rule the cycle follows is NOT changed here. What changes is that the record
+            // tells the truth about it: when the probed assignment is not the session's
+            // proposal, the session is asked to describe the probed assignment instead, and
+            // the same gain formula and the same wording are used.
+            described = experiment;
+            if (!probed.key().equals(experiment.assignmentKey())) {
+                described = session.proposalFor(probed);
+                trace.step("PROPOSE", "MicroWorldSession",
+                        "the cycle probes " + probed.key() + " rather than the session's own "
+                                + "proposal " + experiment.assignmentKey() + "; the durable "
+                                + "proposal describes the assignment that will really be probed, "
+                                + "with its own gain of " + described.expectedInformationGain());
+            }
             proposal = new ActiveDiscovery.Proposal(
                     "prp-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId, WORKSPACE_ID,
-                    world.environmentId(), experiment.id(), experiment.assignmentKey(),
-                    world.revision(), experiment.expectedInformationGain(),
-                    ActiveDiscovery.RATIONALE_INFORMATION_GAIN, experiment.rationale(),
+                    world.environmentId(), described.id(), described.assignmentKey(),
+                    world.revision(), described.expectedInformationGain(),
+                    ActiveDiscovery.RATIONALE_INFORMATION_GAIN, described.rationale(),
                     priorSurvivors, priorSurvivors.size(),
+                    // CRJ-01 / WORLD-MODEL-REVISION — the MODEL VERSION the proposal was
+                    // computed from is precommitted HERE, before the probe, together with the
+                    // prior prediction. A reader can therefore check that the proposal, the
+                    // prediction and the version were all committed before the world was asked.
+                    modelVersion == null ? "" : worldModelPolicy.modelId(),
+                    modelVersion == null ? "" : modelVersion.version(),
                     probed.key(),
                     probedForecast == null ? null : Boolean.toString(probedForecast.value()),
                     probedForecast == null ? null : probedForecast.unanimous(),
@@ -843,11 +1074,11 @@ public final class CognitiveKernel {
                     signal.id(), now);
             store.recordProbeProposal(proposal);
             trace.step("PROPOSAL", "ActiveDiscovery",
-                    "the proposal " + experiment.id() + " named "
-                            + experiment.assignmentKey()
+                    "the proposal " + described.id() + " named "
+                            + described.assignmentKey()
                             + " with an expected information gain of "
-                            + experiment.expectedInformationGain()
-                            + "; the rationale was " + experiment.rationale()
+                            + described.expectedInformationGain()
+                            + "; the rationale was " + described.rationale()
                             + "; the model held " + priorSurvivors.size()
                             + " surviving hypothesis(es)"
                             + "; the survivors split " + splitTrue + " true against " + splitFalse
@@ -872,7 +1103,7 @@ public final class CognitiveKernel {
             // says what its bearer may do. The decision is made BEFORE the world is touched,
             // and a refusal means the world is not touched at all: no probe, no observation,
             // no case, no evidence.
-            AuthorizationOutcome authorizationOutcome = authorizeProbe(experiment, probed,
+            AuthorizationOutcome authorizationOutcome = authorizeProbe(described, probed,
                     world, session, episodeId, now, signal);
             ActiveDiscovery.Decision authorizationDecision = authorizationOutcome.decision();
             authorization = authorizationOutcome.authorization();
@@ -880,7 +1111,7 @@ public final class CognitiveKernel {
                 // ── THE REFUSAL ───────────────────────────────────────────────────────────
                 ActiveDiscovery.Execution skipped = new ActiveDiscovery.Execution(
                         "exe-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId,
-                        WORKSPACE_ID, world.environmentId(), experiment.id(), probed.key(),
+                        WORKSPACE_ID, world.environmentId(), described.id(), probed.key(),
                         ActiveDiscovery.Execution.NOT_EXECUTED, null, null,
                         probedForecast == null ? null : Boolean.toString(probedForecast.value()),
                         probedForecast == null ? null : probedForecast.unanimous(),
@@ -923,7 +1154,7 @@ public final class CognitiveKernel {
                             + " and the state revision "
                             + (authorization == null ? "(none)"
                                     : authorization.boundStateRevision()));
-            observed = probeTheWorld(probed, experiment, world, session, episodeId, now, signal,
+            observed = probeTheWorld(probed, described, world, session, episodeId, now, signal,
                     authorization, priorSurvivingCount, probedForecast);
             probesExecuted++;
             experimentExecuted = true;
@@ -941,7 +1172,7 @@ public final class CognitiveKernel {
             probedPredictionDisagrees = probedForecast.value() != observed.lamp();
             ActiveDiscovery.Execution executed = new ActiveDiscovery.Execution(
                     "exe-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId, WORKSPACE_ID,
-                    world.environmentId(), experiment.id(), probed.key(),
+                    world.environmentId(), described.id(), probed.key(),
                     ActiveDiscovery.Execution.EXECUTED, observed.id(), observed.lamp(),
                     Boolean.toString(probedForecast.value()), probedForecast.unanimous(),
                     probedForecast.disagreeingHypothesisIds(),
@@ -1049,7 +1280,7 @@ public final class CognitiveKernel {
                     ? survivorsAfter.get(0).statement() : null;
             ActiveDiscovery.Revision revision = new ActiveDiscovery.Revision(
                     "rev-" + episodeId, store.nextSequence(PROBE_SEQUENCE), episodeId, WORKSPACE_ID,
-                    "exe-" + episodeId, world.environmentId(), experiment.id(), probed.key(),
+                    "exe-" + episodeId, world.environmentId(), described.id(), probed.key(),
                     caseId, survivorsAfter.size(), settledStatement, disposition.name(), now);
             store.recordProbeRevision(revision);
             trace.step("REVISION", "ActiveDiscovery",
@@ -1063,6 +1294,33 @@ public final class CognitiveKernel {
                     + "claim " + model.id() + " (the model "
                     + (explained ? "explains it" : "does NOT explain it") + ")");
             listener.at(RequestCheckpoint.OBSERVATION_COMMITTED);
+            // ── THE DURABLE WORLD-MODEL VERSION ──────────────────────────────────────────
+            // CRJ-01 / WORLD-MODEL-REVISION. The versioned model is written HERE, after the
+            // observation is committed and after the OBSERVATION_COMMITTED checkpoint. That
+            // position is deliberate: a request interrupted between the commit and this write
+            // leaves a durable observation and no version, and the recovery has to repair
+            // exactly that state — without asking the world again.
+            //
+            // Three outcomes, and the mechanism tells them apart:
+            //   1. an ADMISSIBLE observation that narrows the model → a new version;
+            //   2. an ADMISSIBLE observation after which NO candidate remains → a new version
+            //      that declares the model INSUFFICIENT, so that the system abstains instead
+            //      of settling on a candidate it cannot support;
+            //   3. an INELIGIBLE or CONFLICTING observation → NO version at all. The model is
+            //      not mutated by an observation the disposition keeps out of it.
+            if (worldModelPolicy != null) {
+                // CRJ-01 / WORLD-MODEL-REVISION. This is the LEARNING path: it is the path
+                // that is allowed to write, and it is where the chain is ESTABLISHED and
+                // where a pending REPAIR is performed. The answer path only reads.
+                // The chain was already established or repaired before the prediction, so
+                // that the prediction names a version that EXISTS.
+                WorldModelRevision written = writeWorldModelVersion(session, modelVersion,
+                        observed, caseId, probed, priorSurvivingCount, disposition, applied,
+                        world, episodeId, now, trace);
+                if (written != null) {
+                    modelVersion = written;
+                }
+            }
             trace.step("OBSERVE", "CognitiveStore",
                     "the outcome was written as case " + caseId
                             + " and as evidence on claim " + model.id()
@@ -1421,6 +1679,362 @@ public final class CognitiveKernel {
      * @param now        the instant of the writing
      * @return the procedure, or null when the model has not settled
      */
+    // ── CRJ-01 / WORLD-MODEL-REVISION ───────────────────────────────────────
+
+    /**
+     * Brings the durable model chain into agreement with the model the session was rebuilt
+     * from.
+     *
+     * <p><b>Why this is needed.</b> The observation and the version are two writes, and a
+     * request that died between them leaves the workspace with a durable observation and a
+     * chain that does not describe the model the observation produced. On the next start the
+     * restored model and the recorded chain disagree, and a prediction attributed to the chain
+     * would be attributed to a model that no longer exists.</p>
+     *
+     * <p><b>Why the recovery does not re-probe.</b> The world already answered; the answer is
+     * durable. Asking again would produce a second answer to a question that was already
+     * answered, and it would move the world's own counter — the witness that says how often
+     * the system asked. The repair reads the restored model and writes a version that NAMES
+     * the discrepancy.</p>
+     *
+     * @param session    the rebuilt session
+     * @param remembered the durable observations the session was rebuilt from
+     * @param world      the rebuilt world state
+     * @param episodeId  the episode the repair belongs to
+     * @param now        the instant of the repair
+     * @param trace      the cycle's trace
+     * @return the version the model is at, or null when the mechanism is not in force
+     */
+    /**
+     * What the RESTORE path learns about the durable model — and it only LEARNS.
+     *
+     * @param pending whether the chain and the rebuilt model disagree
+     * @param current the chain's current version, or null when there is no chain yet
+     * @param reason the words that say what disagrees, when something does
+     */
+    private record WorldModelRecovery(boolean pending, WorldModelRevision current, String reason) {
+    }
+
+    /**
+     * DETECTS whether the durable chain and the rebuilt model disagree.
+     *
+     * <p>This method <b>writes nothing</b>. The repair of a disagreement writes a version,
+     * and a version is a change of the model's durable state; the answer path must not make
+     * one. The repair is performed by {@link #repairWorldModel}, which the LEARNING path
+     * calls, and an answer that arrives while a repair is pending fails closed.</p>
+     *
+     * @return what the restore learned
+     */
+    private WorldModelRecovery detectWorldModelRecovery(MicroWorldSession session,
+                                                        List<Observation> remembered,
+                                                        WorldStateMemory world,
+                                                        String episodeId, String now,
+                                                        LearningTrace.Builder trace) {
+        if (worldModelPolicy == null) {
+            return new WorldModelRecovery(false, null, "");
+        }
+        List<String> survivors = new ArrayList<>();
+        for (RuleHypothesis hypothesis : session.survivingHypotheses()) {
+            survivors.add(hypothesis.id());
+        }
+        WorldModelRevision current = store.activeWorldModelRevision(WORKSPACE_ID,
+                worldModelPolicy.modelId());
+        if (current == null) {
+            // There is no chain yet. The model has to be ESTABLISHED, and that is a write:
+            // it belongs to the learning path, which is the path allowed to write.
+            trace.step("WORLD-MODEL", "WorldModelRevision",
+                    "the model " + worldModelPolicy.modelId() + " has no durable version yet; "
+                            + "the model will be established on the learning path, which is "
+                            + "the path that is allowed to write");
+            return new WorldModelRecovery(false, null, "");
+        }
+        if (current.survivingHypothesisIds().equals(survivors)) {
+            return new WorldModelRecovery(false, current, "");
+        }
+        // The restored model and the chain disagree: the signature of a request that died
+        // between the commit and the version.
+        String reason = "the durable model was rebuilt from " + remembered.size()
+                + " committed observation(s) and holds " + survivors.size()
+                + " candidate(s), while the last recorded version " + current.version()
+                + " held " + current.survivorCount();
+        trace.step("WORLD-MODEL", "WorldModelRevision",
+                "the restored model and the recorded chain DISAGREED: the chain was at version "
+                        + current.version() + " with " + current.survivorCount()
+                        + " candidate(s) and the rebuilt model holds " + survivors.size()
+                        + "; a repair is PENDING. The repair writes a version, so it happens "
+                        + "on the learning path; an answer that arrives before it FAILS CLOSED, "
+                        + "and the world is not asked again either way");
+        return new WorldModelRecovery(true, current, reason);
+    }
+
+    /**
+     * REPAIRS the durable chain when the restored model and the chain disagree.
+     *
+     * <p>Only the learning path calls this. The version it writes names the observation that
+     * was committed before the process died, so that the record of what the world said is
+     * durable and is not lost; it does not probe the world and it does not re-ask the
+     * interrupted question.</p>
+     *
+     * @return the reconciled version
+     */
+    private WorldModelRevision repairWorldModel(WorldModelRecovery recovery,
+                                                MicroWorldSession session,
+                                                List<Observation> remembered,
+                                                WorldStateMemory world,
+                                                String episodeId, String now,
+                                                LearningTrace.Builder trace) {
+        WorldModelRevision current = recovery.current();
+        List<String> survivors = new ArrayList<>();
+        for (RuleHypothesis hypothesis : session.survivingHypotheses()) {
+            survivors.add(hypothesis.id());
+        }
+        String sourceCase = remembered.isEmpty() ? null
+                : MicroWorldCodec.caseIdFor(remembered.get(remembered.size() - 1).input(),
+                        remembered.get(remembered.size() - 1).lamp());
+        String sourceObservation = remembered.isEmpty() ? null
+                : remembered.get(remembered.size() - 1).id();
+        String sourceAssignment = remembered.isEmpty() ? null
+                : remembered.get(remembered.size() - 1).assignmentKey();
+        WorldModelRevision reconciled = new WorldModelRevision(worldModelPolicy.modelId(),
+                store.nextWorldModelVersion(WORKSPACE_ID, worldModelPolicy.modelId()),
+                WORKSPACE_ID, episodeId, store.nextSequence(PROBE_SEQUENCE), world.environmentId(),
+                worldModelPolicy.familyId(), worldModelPolicy.familyVersion(),
+                current.version(), survivors, survivors.size(), current.survivorCount(),
+                sourceObservation, sourceCase, sourceAssignment,
+                WorldModelRevision.DISPOSITION_RECONCILED,
+                "RECONCILED after an interrupted request: " + recovery.reason()
+                        + "; the world was NOT asked again and the interrupted question was "
+                        + "NOT re-probed",
+                worldModelPolicy.assumptions(), worldModelPolicy.scope(),
+                // The state is COMPUTED, never assumed. A reconciled model with no candidate
+                // left is INSUFFICIENT, and the served route must ABSTAIN on it rather than
+                // try to predict from nothing.
+                stateOf(session, survivors), now);
+        store.recordWorldModelRevision(reconciled);
+        trace.step("WORLD-MODEL", "WorldModelRevision",
+                "the chain was REPAIRED: a reconciled version " + reconciled.version()
+                        + " was written with " + survivors.size() + " candidate(s), and the "
+                        + "world was not asked again");
+        return reconciled;
+    }
+
+    /**
+     * ESTABLISHES the model when the workspace has no chain yet.
+     *
+     * <p>Only the learning path calls this. The version it writes is truthful about the
+     * observations the workspace already held: a workspace that already had durable
+     * observations has an ALREADY NARROWED model, and a record that says "no observation
+     * has constrained it yet" would be a lie in a durable record.</p>
+     *
+     * @return the initial version
+     */
+    private WorldModelRevision establishWorldModel(MicroWorldSession session,
+                                                   WorldStateMemory world, String episodeId,
+                                                   String now, LearningTrace.Builder trace) {
+        List<String> survivors = new ArrayList<>();
+        for (RuleHypothesis hypothesis : session.survivingHypotheses()) {
+            survivors.add(hypothesis.id());
+        }
+        int appliedCount = session.appliedObservations().size();
+        boolean builtFromPrior = appliedCount > 0;
+        WorldModelRevision initial = new WorldModelRevision(worldModelPolicy.modelId(),
+                store.nextWorldModelVersion(WORKSPACE_ID, worldModelPolicy.modelId()),
+                WORKSPACE_ID, episodeId, store.nextSequence(PROBE_SEQUENCE),
+                world.environmentId(), worldModelPolicy.familyId(),
+                worldModelPolicy.familyVersion(), null, survivors, survivors.size(),
+                survivors.size(), null, null, null,
+                builtFromPrior ? WorldModelRevision.DISPOSITION_PRIOR
+                        : WorldModelRevision.DISPOSITION_INITIAL,
+                builtFromPrior
+                        ? "the initial model of the family " + worldModelPolicy.familyId()
+                                + " " + worldModelPolicy.familyVersion() + " of a workspace "
+                                + "that ALREADY held " + appliedCount + " committed "
+                                + "observation(s): the model was rebuilt from them and holds "
+                                + survivors.size() + " candidate(s). The count before those "
+                                + "observations was never recorded, because the mechanism was "
+                                + "not in force then, and no observation has constrained the "
+                                + "model SINCE."
+                        : "the initial model of the family " + worldModelPolicy.familyId()
+                                + " " + worldModelPolicy.familyVersion() + "; no observation has "
+                                + "constrained it yet, and it holds " + survivors.size()
+                                + " candidate(s)",
+                worldModelPolicy.assumptions(), worldModelPolicy.scope(),
+                stateOf(session, survivors), now);
+        store.recordWorldModelRevision(initial);
+        trace.step("WORLD-MODEL", "WorldModelRevision",
+                "the model " + initial.id() + " is ESTABLISHED at version " + initial.version()
+                        + " with " + initial.survivorCount() + " candidate(s) of the family "
+                        + worldModelPolicy.familyId() + " " + worldModelPolicy.familyVersion());
+        return initial;
+    }
+
+    /**
+     * Writes the version of the model that an observation produced.
+     *
+     * <p>Three outcomes, and the mechanism tells them apart:</p>
+     * <ol>
+     *   <li>the observation's disposition does <b>not</b> constrain the model — nothing is
+     *       written at all, and the active version is left alone;</li>
+     *   <li>the observation constrains the model and candidates remain — a new version, and
+     *       the survivors of the new version are a strict subset of the old ones;</li>
+     *   <li>the observation constrains the model and <b>no</b> candidate remains — a new
+     *       version that declares the model INSUFFICIENT, so that the system abstains rather
+     *       than settling on a candidate that the world has already contradicted.</li>
+     * </ol>
+     *
+     * <p><b>Why an observation that changes nothing writes no version.</b> The chain is the
+     * model's history of CHANGES. An observation the surviving candidates already explained
+     * leaves the model exactly as it was, and a version that says "the same model, again"
+     * would make the chain longer without making it more informative. The observation is
+     * still durable — it is a case, and the probe's own revision row names its disposition —
+     * but the MODEL did not move, so the chain does not move either.</p>
+     *
+     * @return the version that was written, or null when nothing was written
+     */
+    private WorldModelRevision writeWorldModelVersion(MicroWorldSession session,
+                                                      WorldModelRevision parent,
+                                                      Observation observed, String caseId,
+                                                      WorldInput probed, int priorSurvivingCount,
+                                                      ObservationDisposition disposition,
+                                                      boolean applied, WorldStateMemory world,
+                                                      String episodeId, String now,
+                                                      LearningTrace.Builder trace) {
+        if (!applied || !disposition.constrainsModel()) {
+            trace.step("WORLD-MODEL", "WorldModelRevision",
+                    "the observation " + observed.id() + " has the disposition "
+                            + disposition.name() + ", which does NOT constrain the model: no "
+                            + "version was written and the active version is unchanged");
+            return null;
+        }
+        List<String> survivors = new ArrayList<>();
+        for (RuleHypothesis hypothesis : session.survivingHypotheses()) {
+            survivors.add(hypothesis.id());
+        }
+        List<String> before = parent == null ? List.of() : parent.survivingHypothesisIds();
+        if (survivors.equals(before)) {
+            trace.step("WORLD-MODEL", "WorldModelRevision",
+                    "the observation " + observed.id() + " is admissible and the model ALREADY "
+                            + "explained it: the survivors are unchanged at " + survivors.size()
+                            + ", the model did not move, and no version was written");
+            return null;
+        }
+        boolean exhausted = survivors.isEmpty();
+        String state = stateOf(session, survivors);
+        String reason = exhausted
+                ? "the observation " + observed.id() + " at " + probed.key() + " was applied and "
+                        + "NO candidate of the family " + worldModelPolicy.familyId() + " "
+                        + worldModelPolicy.familyVersion() + " remains consistent with it; the "
+                        + "admissible family is exhausted, so the model declares itself "
+                        + "INSUFFICIENT and will abstain rather than settle on a candidate the "
+                        + "world has contradicted"
+                : state != null && state.startsWith(WorldModelRevision.STATE_INSUFFICIENT)
+                        ? "the observation " + observed.id() + " at " + probed.key() + " was "
+                                + "applied to the model; the survivors went from "
+                                + priorSurvivingCount + " to " + survivors.size() + ", and "
+                                + exhaustionReason(session) + ": the model has not settled on "
+                                + "a single candidate, so it declares itself INSUFFICIENT and "
+                                + "abstains where its candidates disagree"
+                        : "the observation " + observed.id() + " at " + probed.key() + " was "
+                                + "applied to the model; the survivors went from "
+                                + priorSurvivingCount + " to " + survivors.size() + ", and the "
+                                + "candidates it eliminated are exactly those the observation "
+                                + "contradicts";
+        WorldModelRevision written = new WorldModelRevision(worldModelPolicy.modelId(),
+                store.nextWorldModelVersion(WORKSPACE_ID, worldModelPolicy.modelId()),
+                WORKSPACE_ID, episodeId, store.nextSequence(PROBE_SEQUENCE),
+                world.environmentId(), worldModelPolicy.familyId(),
+                worldModelPolicy.familyVersion(),
+                parent == null ? null : parent.version(),
+                survivors, survivors.size(), priorSurvivingCount,
+                observed.id(), caseId, probed.key(), disposition.name(), reason,
+                worldModelPolicy.assumptions(), worldModelPolicy.scope(),
+                state, now);
+        store.recordWorldModelRevision(written);
+        trace.step("WORLD-MODEL", "WorldModelRevision",
+                "the model " + written.id() + " advanced from version "
+                        + (parent == null ? "(none)" : parent.version()) + " to version "
+                        + written.version() + "; the state is " + written.state()
+                        + "; the survivors went from " + priorSurvivingCount + " to "
+                        + survivors.size());
+        return written;
+    }
+
+    /**
+     * The state of a model version.
+     *
+     * <p><b>Three states, and the mechanism tells them apart.</b> A model that has settled on
+     * one candidate is {@code ACTIVE}: it knows its rule and it can answer. A model that has
+     * candidates left but that <b>no observation the system is permitted to make can narrow
+     * further</b> is {@code INSUFFICIENT}: it is exhausted, and where its candidates disagree
+     * it must abstain rather than pick a side. A model with no candidate left is also
+     * {@code INSUFFICIENT}, and it cannot even answer the assignments it observed.</p>
+     *
+     * <p>The exhaustion is computed from the <b>current</b> survivors and the assignments the
+     * system may still observe: an assignment that is reserved is not one of them, and an
+     * assignment that was observed separates nothing.</p>
+     *
+     * @param session   the session holding the model
+     * @param survivors the model's surviving candidate ids
+     * @return the state
+     */
+    private String stateOf(MicroWorldSession session, List<String> survivors) {
+        if (survivors.isEmpty()) {
+            // The model's family has been REFUTED: nothing it proposed survives what the
+            // world actually did. This is a different state from an exhausted model, and
+            // the record says which one it is.
+            return WorldModelRevision.STATE_INSUFFICIENT_NO_SURVIVOR;
+        }
+        if (survivors.size() == 1) {
+            return WorldModelRevision.STATE_ACTIVE;
+        }
+        // CRJ-01 / WORLD-MODEL-REVISION. The set of assignments the model has SETTLED is the
+        // set it was actually BUILT FROM — the APPLIED observations. A HELD observation is
+        // recorded and durable but does not constrain the model, so that corner is still
+        // unsettled: counting it as observed would let a model with a live unresolved
+        // contradiction declare itself exhausted and hide the conflict.
+        Set<String> observed = session.appliedAssignments();
+        for (WorldInput assignment : session.space().allAssignments()) {
+            if (observed.contains(assignment.key())) {
+                continue;
+            }
+            if (worldModelPolicy != null && worldModelPolicy.isReserved(assignment.key())) {
+                continue;
+            }
+            if (HypothesisSpace.informationGain(assignment,
+                    session.survivingHypotheses()) > 0.0) {
+                return WorldModelRevision.STATE_ACTIVE;
+            }
+        }
+        // The model has candidates and no permitted probe can narrow it. If a contradiction
+        // is still OPEN, that is a third thing and it is typed as one.
+        return session.heldAssignments().isEmpty()
+                ? WorldModelRevision.STATE_INSUFFICIENT_EXHAUSTED
+                : WorldModelRevision.STATE_INSUFFICIENT_CONFLICTED;
+    }
+
+    /**
+     * Why the model cannot be narrowed further — the words that go into the version's reason.
+     *
+     * <p>Two different things end the same way and they must not be confused in the durable
+     * record. A model with an <b>unresolved contradiction</b> is not exhausted: the world has
+     * told it something it cannot accept, and that is an open question, not a closed one. A
+     * model with no contradiction and no permitted probe left is genuinely exhausted. The
+     * reason says which one it is.</p>
+     */
+    private String exhaustionReason(MicroWorldSession session) {
+        Set<String> held = session.heldAssignments();
+        if (!held.isEmpty()) {
+            return "the model is NOT exhausted: it holds an unresolved contradiction at "
+                    + String.join(", ", held) + " — the observation was recorded and held and "
+                    + "does NOT constrain the model, so that corner is still unsettled";
+        }
+        return "no observation the system is allowed to make can narrow it further: every "
+                + "assignment it is allowed to probe has been observed and the remaining "
+                + "candidates agree on all of them. (The system's ALLOWANCES are exhausted; "
+                + "a probe it is not allowed to make would not narrow the model either, "
+                + "because no candidate of it disagrees anywhere the world has been asked.)";
+    }
+
     private Procedure procedureOfTheSettledModel(MicroWorldSession session,
                                                  List<Observation> remembered,
                                                  String episodeId, String now) {

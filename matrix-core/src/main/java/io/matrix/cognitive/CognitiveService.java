@@ -72,6 +72,7 @@ public class CognitiveService {
     private MicroWorldEnvironment environment;
     private ActiveDiscovery.Issuer probeIssuer;
     private boolean withoutProbeAuthorization;
+    private WorldModelRevisionPolicy worldModelPolicy;
 
     /**
      * The workbench the service reads and writes through.
@@ -152,6 +153,39 @@ public class CognitiveService {
      */
     void environment(MicroWorldEnvironment environment) {
         this.environment = environment;
+        this.kernel = null;
+    }
+
+    /**
+     * The policy of the durable world-model mechanism, or null for the mechanism's default.
+     *
+     * <p><b>This is the seam a test uses to put the mechanism in force.</b> The mechanism is
+     * off by default, and with it off the served route behaves exactly as it did: the
+     * unrestricted candidate space, the constant prediction basis, no row in the world-model
+     * table. The policy is a configuration of the MODEL — which family the learner starts
+     * from and which assignment is reserved — and it widens no permission: the probe's
+     * authorization gate is unconditional and no policy can make a probe happen without the
+     * gate's decision.</p>
+     *
+     * <p>In the container nothing calls this and the mechanism is off.</p>
+     *
+     * <p><b>What this seam is, precisely.</b> It is a <b>DEV seam</b>: a package-private
+     * setter whose only caller is the wave's own gate, and the one place where the
+     * mechanism can be put in force at all. A production deployment that wants the
+     * mechanism would supply the policy through the serving application's own
+     * configuration — the same object, from a different source. The seam widens no
+     * permission: the probe's authorization gate is unconditional, no policy can make a
+     * probe happen without the gate's decision, and a policy cannot turn a refusal into a
+     * probe.</p>
+     *
+     * <p>The method is <b>package-private on purpose</b>. A public setter would be a
+     * production surface for a mechanism whose contracts are still being measured, and the
+     * wave's own RED switch would then be reachable from outside the test tree.</p>
+     *
+     * @param policy the policy, or null for the default
+     */
+    void worldModelPolicy(WorldModelRevisionPolicy policy) {
+        this.worldModelPolicy = policy;
         this.kernel = null;
     }
 
@@ -296,6 +330,20 @@ public class CognitiveService {
         }
         return failpoint;
     }
+
+    /**
+     * The failpoint this process stops at, or null for the absent one.
+     *
+     * <p><b>This is the seam a test uses to interrupt a request at an exact point of its
+     * lifecycle.</b> It is the same mechanism the production build reads its failpoint from
+     * the system properties with, and it is absent unless a test or an operator sets it. It is
+     * not an endpoint: a request can never make the process stop because a caller said so.</p>
+     *
+     * @param failpoint the failpoint, or null for the absent one
+     */
+    synchronized void failpoint(RequestFailpoint failpoint) {
+        this.failpoint = failpoint;
+    }
     /**
      * The recovery of the requests that a terminated process left behind.
      *
@@ -347,7 +395,14 @@ public class CognitiveService {
     private CognitiveKernel build() {
         MicroWorldEnvironment environment = this.environment == null
                 ? new LampEnvironment() : this.environment;
-        MicroWorldSession.Factory sessionFactory = new MicroWorldSession.DefaultFactory(environment);
+        // CRJ-01 / WORLD-MODEL-REVISION — the session factory carries the FAMILY the learner
+        // starts from and the assignments it may never propose. With no policy the factory is
+        // the production one: the unrestricted space and nothing reserved.
+        MicroWorldSession.Factory sessionFactory = worldModelPolicy == null
+                ? new MicroWorldSession.DefaultFactory(environment)
+                : new MicroWorldSession.DefaultFactory(environment,
+                        worldModelPolicy.effectiveSpace(),
+                        worldModelPolicy.reservedAssignments());
         // ONE registry holds the whole portfolio and the two micro-world methods, and ONE
         // ledger holds the measured costs of all of them. A method's cost is only comparable
         // with another method's cost when they were measured the same way.
@@ -386,7 +441,8 @@ public class CognitiveService {
                 // needs the pre-correction behaviour — and it reaches it through the one
                 // seam below, which the served path never takes.
                 !withoutProbeAuthorization,
-                monotonicNanos == null ? System::nanoTime : monotonicNanos);
+                monotonicNanos == null ? System::nanoTime : monotonicNanos,
+                worldModelPolicy);
         // W45.0. The regulatory state is restored ONCE, when the application starts. ADR-W44-01
         // lists the drives among the cognitive state the store persists, and until W45 they
         // were the one item on that list that was not persisted: the adapter held them in

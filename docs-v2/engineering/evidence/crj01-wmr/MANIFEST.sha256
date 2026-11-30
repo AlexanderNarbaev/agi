@@ -1,0 +1,33 @@
+# CRJ-01 / WORLD-MODEL-REVISION — the evidence manifest
+#
+# Every artefact of the wave, with the SHA-256 that pins it.
+#
+# Verify with:  sha256sum -c MANIFEST.sha256   (run from the repository root)
+#
+# The digests of the production files AS THEY WERE at the pinned baseline
+# 77b55b9a7bb063c9300125b436333423bccf07d5 — the bytes the family author had in front of
+# them — are in MANIFEST-BASELINE-77b55b9a.sha256 in this directory.
+#
+# THIS MANIFEST IS WRITTEN BY scripts/wmr-retain.py --write. It is never hand-edited:
+# a hand-edited manifest is a manifest nobody can check.
+
+a45e18d1ee3b2fe7a2c22df3e3ccca29c0c7ec199e3315bfb04eff791a7999b5  matrix-core/src/test/resources/crj01-wmr/wmr-families-v1.json
+eb9d2719fb6597129057454e07d63a7a8b8dd60d1a7b8616413c65b016dbbf24  matrix-core/src/test/resources/crj01-wmr/wmr-families-v2.json
+6849cf52eba24aef1df3c2c53236b31c3653076e4dd7e48ff7cdd8bf3d5d64d4  matrix-core/src/main/java/io/matrix/cognitive/microworld/HypothesisSpace.java
+cbcd2d300a0dad63815010a66bb29ecca3f2ab06d4b02429121a947ee75a6af6  matrix-core/src/main/java/io/matrix/cognitive/microworld/MicroWorldSession.java
+51f9a6bab3d029958f42c3c8be7789b6e5f509c5eecc540fd5e53164076fc625  matrix-core/src/main/java/io/matrix/cognitive/CognitiveKernel.java
+c04dae8eef28c6a3d8782dadf1457b911297d4a12ea9f24142875cb1ac3a3823  matrix-core/src/main/java/io/matrix/cognitive/CognitiveStore.java
+c93d54e89fb7ebbcde51b98db5cfc152770412fc5aced2ca66f9c340015f9617  matrix-core/src/main/java/io/matrix/cognitive/ActiveDiscovery.java
+22074f153d4ac0432f51353fe0e8f22a460665ff83962bd177759bcd1f282d62  matrix-core/src/main/java/io/matrix/cognitive/WorldModelRevision.java
+de2876e2269cd6693ae3a4170b4f8b7b14b566ffc3dd3c895e281540aad29fce  matrix-core/src/main/java/io/matrix/cognitive/WorldModelRevisionPolicy.java
+a22a6bff269584c28c2a90ded5362e5765a1488b793bab9f0d7ad636c44239bf  matrix-core/src/test/java/io/matrix/cognitive/WorldModelRevisionServedTest.java
+c08479525864f317b13511e39f521704480ad1dbcacd11885184e7478aa3ef0e  matrix-core/src/test/java/io/matrix/crj/microworld/WorldModelFamilyCatalogue.java
+eec47d028063a598dd97c14ee99c2896d96cc9629b23bdd38afedba24b067156  docs-v2/engineering/CRJ-01-WORLD-MODEL-REVISION-PREREGISTRATION.md
+962c413c855a257beb9169a77b14c6f5433df7c37f12d0214232d71586a206d6  docs-v2/engineering/CRJ-01-WORLD-MODEL-REVISION.md
+08b4c5ec44e5e37d56853cafa1f845b46121baffa286688853ffba07b9930a11  docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md
+869ba7541cdcc14f38d49c564a476f153298c5a585f387368a27db7fd5681be0  docs-v2/engineering/evidence/crj01-wmr/CRJ-01-WMR-REPRODUCTION-green.xml
+bf34ca7a1e89c598f442e4868002f16f6099862154eef00794443821e6dc8061  docs-v2/engineering/evidence/crj01-wmr/CRJ-01-WMR-REPRODUCTION-red.xml
+568e04b5270904983d0755fde0a9af94aafa81bf7d0972a540eb1ef9875051ee  docs-v2/engineering/evidence/crj01-wmr/CRJ-01-WMR-ROWS.json
+6995074fc347da2511dbeb88a96f60f96e66e50ceb9ade27567fec74ae10c5de  docs-v2/engineering/evidence/crj01-wmr/README.md
+e269bb5722f9f7cd9c3e20d9878630f6a5412e535bb382fd66692d8098af5c05  docs-v2/engineering/evidence/crj01-wmr/REVIEW-1.md
+0a32ce7fdd4d6f4ef192fd3ee265dadd8e7e87fba3ef7a532eb07562975adace  docs-v2/engineering/evidence/crj01-wmr/REVIEW-2.md

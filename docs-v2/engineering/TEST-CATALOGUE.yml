@@ -48,6 +48,21 @@ refreshed:
       Gradle console summary. The scope belongs to the commit 71b5b5c6 of the branch
       develop, together with the W50 documentation that is not committed yet. The full
       matrix-core suite was NOT run and is not in this catalogue.
+  - date: '2026-11-30'
+    note: >-
+      The CRJ-01 / WORLD-MODEL-REVISION wave added two scopes below -
+      SCOPE-CRJ01-WORLD-MODEL-REVISION and SCOPE-CRJ01-WORLD-MODEL-REVISION-RED - and
+      refreshed none of the scopes that were already there: a scope nobody re-ran is not
+      refreshed by a wave that touched something else. The GREEN scope's counts were read
+      from the JUnit XML that the run of 2026-11-30 left on disk under
+      matrix-core/build/test-results/test/, not from the Gradle console summary, and the
+      XML is RETAINED under docs-v2/engineering/evidence/crj01-wmr/ with its SHA-256 in
+      that directory's manifest. The RED scope is the SAME run with the environment
+      variable CRJ01_WMR_RED=true in front of it: the switch lives in the test class and
+      not in the production code, so with the mechanism off the class reproduces the code
+      as it was BEFORE the wave and 14 of its 20 methods fail. The scope belongs to the
+      commit 77b55b9a of the branch develop, together with the wave's code that is not
+      committed yet. The full matrix-core suite was NOT run and is not in this catalogue.
 
 evidence_model:
   primary: the JUnit XML under <module>/build/test-results/test/*.xml
@@ -493,6 +508,148 @@ scopes:
       a change to the applicability criterion, to the reused retrieval statistics, to the
       fallback's reason or to the competence revision path requires this scope to be re-run
       and GATE-CRJ01-ADAPTIVE-COMPETENCE to be re-run with it
+
+  - id: GATE-CRJ01-WORLD-MODEL-REVISION-EVIDENCE
+    purpose: >-
+      verify the WORLD-MODEL-REVISION wave's evidence and RE-DERIVE every figure its report
+      publishes - the manifest's digests, the GREEN and RED counts, the per-family rows and
+      the contradiction signal - so that a published number that stops following from the
+      artefacts is a FAILURE and not a quiet change. It exists because the first independent
+      review found the published gate count, the RED count and the manifest count all
+      DRIFTED from the source while the report still presented them as verified
+    task: 'python3 scripts/wmr-retain.py --check'
+    filters: []
+    evidence: 'the script''s own printed counts and its exit code'
+    last_verified_commit: 77b55b9a7bb063c9300125b436333423bccf07d5
+    last_execution: '2026-11-30'
+    result:
+      checks: 6
+      failed: 0
+      exit_code: 0
+    what_it_proves: >-
+      that the retained manifest verifies against the files it pins - the two frozen family
+      catalogues, the production files, the INSTRUMENT that reads the freeze, the gate, the
+      preregistration, the report, the next experiment's design, the retained GREEN and RED
+      XMLs, the measured rows, the evidence README and the two independent reviews - and that
+      the GREEN and RED counts, the per-family rows and the contradiction signal in the report
+      follow from the retained artefacts rather than from a hand-typed number
+    what_it_does_not_prove: >-
+      it does not run the suite: it reads the evidence the suite left, so a stale retained XML
+      would pass a gate whose source has changed. The suite is the scope above, and the two
+      together are the wave''s verification. It also does not verify anything the wave does
+      not claim - the reserved evaluation has ZERO answered cases and no correctness score
+    destructive_side_effects: none - the script only reads
+    environment_dependencies:
+      - python3
+    next_verification_condition: >-
+      any change to the gate, the retained artefacts, the report, the canonical registers or
+      the manifest
+
+  - id: SCOPE-CRJ01-WORLD-MODEL-REVISION
+    purpose: the DURABLE, VERSIONED world model on the REAL served cognitive route - the
+      revision chain in the cognitive store, the prediction that names its ACTUAL durable
+      producer, the atomic revision and its activation, the idempotency, the replay, the
+      stale-version refusal, the recovery after an interrupted observation WITHOUT a
+      re-probe, the workspace isolation, and the RESERVED assignment answered
+      prediction-only with no probe and no model mutation
+    task: ':matrix-core:test'
+    filters:
+      - 'io.matrix.cognitive.WorldModelRevisionServedTest'
+    source_packages: [io.matrix.cognitive, io.matrix.crj.microworld]
+    test_packages: [io.matrix.cognitive, io.matrix.crj.microworld]
+    last_verified_commit: 77b55b9a7bb063c9300125b436333423bccf07d5
+    last_execution: '2026-11-30'
+    result:
+      classes_discovered: 1
+      classes_executed: 1
+      methods_executed: 24
+      successful: 24
+      failed: 0
+      errored: 0
+      skipped: 0
+      aborted: 0
+      filtered: 0
+      not_executed: 0
+    evidence: >-
+      the JUnit XML under matrix-core/build/test-results/test/ and RETAINED under
+      docs-v2/engineering/evidence/crj01-wmr/ - the file of this scope and no other:
+      TEST-io.matrix.cognitive.WorldModelRevisionServedTest.xml, retained as
+      CRJ-01-WMR-REPRODUCTION-green.xml - together with the measured rows
+      CRJ-01-WMR-ROWS.json and the SHA-256 manifest MANIFEST.sha256 of that directory.
+    what_it_proves: >-
+      that the durable world model works on the served route and that its assertions can
+      go red: the revision chain carries the model, the family, the parent, the
+      survivors, the observation provenance, the reason and the scope; a prediction made
+      by the mechanism names a version that EXISTS in the chain; the revision and its
+      activation are atomic; the same version with the same content has no second effect
+      and a different content is an explicit conflict; a stale parent is refused; a
+      request interrupted between the durable observation and the version is repaired by
+      a RECONCILED version WITHOUT the world being asked again; a wrong, a missing and a
+      stale authorization leave the world unasked and the model unmutated; a held
+      observation writes NO version; two workspaces hold two independent models of the
+      same identity; the restricted family NEVER expands; and the RESERVED assignment is
+      never proposed, never probed and never a case, and is answered prediction-only.
+    what_it_does_not_prove: >-
+      it does not score the reserved evaluation: on this world the answer was an
+      ABSTENTION in 9 of 9 families, so the evaluation has ZERO answered cases and no
+      accuracy, no p-value and no comparison. It does not show that a MISSPECIFIED
+      family is detected: the three misspecified families end in exactly the same
+      observable state as the well-specified ones, so the mechanism detects EXHAUSTION
+      and not MISSPECIFICATION. It does not establish the atomicity claim for a
+      CONCURRENT writer: the claim is exercised by one writer.
+    known_skips: []
+    environment_dependencies:
+      - the JDK 25 at /home/alexandr-narbaev/jdk25
+    next_verification_condition: >-
+      any change to the kernel's revision path, the store's world-model table, the
+      session's proposal rule, the reserved-assignment branch, or to the frozen family
+      catalogue
+
+  - id: SCOPE-CRJ01-WORLD-MODEL-REVISION-RED
+    purpose: >-
+      prove that the WORLD-MODEL-REVISION gate CAN go red - a gate that cannot fail is
+      not a gate. The switch lives in the TEST class and not in the production code: with
+      it on, the durable mechanism is not in force and the class reproduces the code as
+      it was BEFORE the wave
+    task: ':matrix-core:test'
+    filters:
+      - 'io.matrix.cognitive.WorldModelRevisionServedTest'
+    source_packages: [io.matrix.cognitive, io.matrix.crj.microworld]
+    test_packages: [io.matrix.cognitive, io.matrix.crj.microworld]
+    last_verified_commit: 77b55b9a7bb063c9300125b436333423bccf07d5
+    last_execution: '2026-11-30'
+    result:
+      classes_discovered: 1
+      classes_executed: 1
+      methods_executed: 24
+      successful: 6
+      failed: 18
+      errored: 0
+      skipped: 0
+      aborted: 0
+      filtered: 0
+      not_executed: 0
+    evidence: >-
+      the JUnit XML under matrix-core/build/test-results/test/ and RETAINED under
+      docs-v2/engineering/evidence/crj01-wmr/ as CRJ-01-WMR-REPRODUCTION-red.xml, with
+      its SHA-256 in MANIFEST.sha256. The run is the scope above with the environment
+      variable CRJ01_WMR_RED=true in front of it.
+    what_it_proves: >-
+      that the mechanism's assertions are SENSITIVE: with the mechanism off, 18 of the 24
+      methods fail. The 6 that stay green are the ones that SHOULD stay green - the two
+      catalogue-provenance tests, the equal-score control and the revision-disabled
+      control, because they test the LEGACY behaviour, which the mechanism does not
+      change. The served path cannot reach the switch: the policy is absent by default
+      and the only seam is the package-private CognitiveService.worldModelPolicy(...),
+      which the container never calls.
+    what_it_does_not_prove: >-
+      it does not prove that EVERY assertion is sensitive: five methods are green in both
+      runs, and each of them tests something the mechanism deliberately does not change.
+    known_skips: []
+    environment_dependencies:
+      - the JDK 25 at /home/alexandr-narbaev/jdk25
+    next_verification_condition: >-
+      any change to the gate, to the switch, or to the mechanism it exercises
 
   - id: SCOPE-CRJ01-COMPETENCE-REACH
     purpose: the competence reach milestone on the REAL served route - the SCOPE CRITERION

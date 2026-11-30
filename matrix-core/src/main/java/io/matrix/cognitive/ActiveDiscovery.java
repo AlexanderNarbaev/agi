@@ -547,6 +547,9 @@ public final class ActiveDiscovery {
      * @param rationale               the rationale the proposal carried
      * @param priorSurvivingHypothesisIds the hypotheses that survived before the probe
      * @param priorSurvivingCount     how many survived before the probe
+     * @param modelId                  the identity of the model the proposal was computed from,
+     *                                or the empty string when no versioned model is in force
+     * @param modelVersion             the version of that model, or the empty string
      * @param probedPredictionAssignmentKey the assignment the probe's own prediction is about
      * @param probedPredictionValue   what the model predicted for the probed assignment, or null
      * @param probedPredictionUnanimous whether that prediction was unanimous, or null
@@ -566,6 +569,7 @@ public final class ActiveDiscovery {
                            long stateRevision, double expectedInformationGain, String rationaleKind,
                            String rationale,
                            List<String> priorSurvivingHypothesisIds, int priorSurvivingCount,
+                           String modelId, String modelVersion,
                            String probedPredictionAssignmentKey, String probedPredictionValue,
                            Boolean probedPredictionUnanimous,
                            List<String> probedDisagreeingHypothesisIds,
@@ -587,6 +591,8 @@ public final class ActiveDiscovery {
                             : requestedDisagreeingHypothesisIds);
             rationale = rationale == null ? "" : rationale;
             rationaleKind = rationaleKind == null ? "" : rationaleKind;
+            modelId = modelId == null ? "" : modelId;
+            modelVersion = modelVersion == null ? "" : modelVersion;
         }
 
         /**

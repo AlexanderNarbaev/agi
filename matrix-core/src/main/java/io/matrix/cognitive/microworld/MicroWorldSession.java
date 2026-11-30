@@ -58,6 +58,18 @@ public final class MicroWorldSession {
     private final String episodeId;
     private final MicroWorldEnvironment environment;
     private final HypothesisSpace space;
+    /**
+     * CRJ-01 / WORLD-MODEL-REVISION — the assignments this learner may never propose.
+     *
+     * <p>A reserved assignment is <b>reserved</b>: it is not a candidate for learning, it is
+     * never a selection signal, and the world is never asked about it. It exists so that an
+     * assignment can be held back from the model and answered later, <b>prediction-only</b>,
+     * without the answer ever having influenced the model.</p>
+     *
+     * <p>The set is empty by default, and the default behaviour of every existing session is
+     * therefore exactly what it was.</p>
+     */
+    private final Set<String> reservedAssignments;
 
     private final List<Observation> observations = new ArrayList<>();
     private final List<Observation> applied = new ArrayList<>();
@@ -97,12 +109,32 @@ public final class MicroWorldSession {
      */
     public MicroWorldSession(String episodeId, MicroWorldEnvironment environment,
                              HypothesisSpace space) {
+        this(episodeId, environment, space, Set.of());
+    }
+
+    /**
+     * A session over an explicit hypothesis space, with RESERVED assignments.
+     *
+     * <p>CRJ-01 / WORLD-MODEL-REVISION. A reserved assignment is held back from the learner:
+     * it is never proposed, never probed and never a selection signal. The reservation is a
+     * property of the session, not of the caller, so that no route into the learner can use a
+     * reserved assignment without going through the same rule.</p>
+     *
+     * @param episodeId   the episode this session belongs to
+     * @param environment the world to probe
+     * @param space       the candidate rules the session starts from
+     * @param reservedAssignments the canonical keys the session may never propose
+     */
+    public MicroWorldSession(String episodeId, MicroWorldEnvironment environment,
+                             HypothesisSpace space, Set<String> reservedAssignments) {
         if (episodeId == null || episodeId.isBlank()) {
             throw new IllegalArgumentException("a session needs an episode id");
         }
         this.episodeId = episodeId;
         this.environment = Objects.requireNonNull(environment, "environment");
         this.space = Objects.requireNonNull(space, "space");
+        this.reservedAssignments = reservedAssignments == null || reservedAssignments.isEmpty()
+                ? Set.of() : Set.copyOf(reservedAssignments);
         if (!environment.variables().equals(space.variables().stream()
                 .collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))) {
             throw new IllegalArgumentException("the environment's variables " + environment.variables()
@@ -138,17 +170,45 @@ public final class MicroWorldSession {
     public static final class DefaultFactory implements Factory {
 
         private final MicroWorldEnvironment environment;
+        private final HypothesisSpace space;
+        private final Set<String> reservedAssignments;
 
         /**
          * @param environment the world the sessions probe
          */
         public DefaultFactory(MicroWorldEnvironment environment) {
+            this(environment, null, Set.of());
+        }
+
+        /**
+         * CRJ-01 / WORLD-MODEL-REVISION — a factory over an explicit space, with RESERVED
+         * assignments.
+         *
+         * <p>The one-argument factory is the production one and it builds the <b>unrestricted</b>
+         * space with nothing reserved, exactly as before. This overload exists so that a
+         * restriction and a reservation can be in force for a run that asked for them, and it
+         * is the same object that builds the session in both cases.</p>
+         *
+         * @param environment         the world the sessions probe
+         * @param space               the candidate rules the sessions start from, or null for
+         *                            the unrestricted space
+         * @param reservedAssignments the canonical keys the sessions may never propose
+         */
+        public DefaultFactory(MicroWorldEnvironment environment, HypothesisSpace space,
+                              Set<String> reservedAssignments) {
             this.environment = Objects.requireNonNull(environment, "environment");
+            this.space = space;
+            this.reservedAssignments = reservedAssignments == null || reservedAssignments.isEmpty()
+                    ? Set.of() : Set.copyOf(reservedAssignments);
         }
 
         @Override
         public MicroWorldSession create(String episodeId, List<Observation> observations) {
-            MicroWorldSession session = new MicroWorldSession(episodeId, environment);
+            MicroWorldSession session = space == null && reservedAssignments.isEmpty()
+                    ? new MicroWorldSession(episodeId, environment)
+                    : new MicroWorldSession(episodeId, environment,
+                            space == null ? HypothesisSpace.unbiased() : space,
+                            reservedAssignments);
             if (observations != null) {
                 for (Observation observation : observations) {
                     session.observe(observation);
@@ -434,7 +494,16 @@ public final class MicroWorldSession {
      * @return the proposal
      */
     public Experiment proposeExperiment() {
-        List<WorldInput> pool = space.allAssignments();
+        // CRJ-01 / WORLD-MODEL-REVISION — a RESERVED assignment is not a candidate at all. It
+        // is not proposed, so it is never probed, so it never becomes a selection signal and
+        // never narrows the model. The pool is the whole space minus the reserved keys; with
+        // nothing reserved the pool is exactly what it was.
+        List<WorldInput> pool = new ArrayList<>();
+        for (WorldInput assignment : space.allAssignments()) {
+            if (!reservedAssignments.contains(assignment.key())) {
+                pool.add(assignment);
+            }
+        }
         Set<String> observed = observedAssignments();
         List<WorldInput> unobserved = new ArrayList<>();
         for (WorldInput assignment : pool) {
@@ -468,6 +537,61 @@ public final class MicroWorldSession {
         return List.copyOf(proposals);
     }
 
+    /**
+     * A proposal that describes ONE given assignment.
+     *
+     * <p>The session's own {@link #proposeExperiment()} picks the assignment that separates
+     * the survivors best. A caller that is about to probe a <b>different</b> assignment — one
+     * the model already settles, that the caller asked about — still needs that assignment's
+     * gain and its rationale, so that the durable record describes the probe that is really
+     * going to happen.</p>
+     *
+     * <p>The gain is the session's own computation and the rationale is its own wording: this
+     * is the same formula and the same rule, asked about a different assignment. It is not a
+     * second measure.</p>
+     *
+     * @param input the assignment to describe
+     * @return the proposal
+     */
+    public Experiment proposalFor(WorldInput input) {
+        Objects.requireNonNull(input, "input");
+        if (reservedAssignments.contains(input.key())) {
+            // The reservation is a property of the DATA, and the guarantee belongs with the
+            // data rather than with the caller. A proposal for a reserved assignment would
+            // put it into the durable record, and the reserved assignment's whole property
+            // is that it is never proposed.
+            throw new IllegalArgumentException("the assignment " + input.key()
+                    + " is reserved and must never be proposed");
+        }
+        double gain = HypothesisSpace.informationGain(input, surviving);
+        return new Experiment(EXPERIMENT_ID_PREFIX + episodeId + "-" + (++proposalCounter), input,
+                gain, rationaleFor(input, gain));
+    }
+
+    /**
+     * The hypothesis space this session reasons over.
+     *
+     * <p>Exposed so that a caller can ask which assignments the session COULD observe and
+     * which it may not — the question the exhaustion of a model turns on.</p>
+     *
+     * @return the space
+     */
+    public HypothesisSpace space() {
+        return space;
+    }
+
+    /**
+     * The assignments this session may never propose.
+     *
+     * <p>CRJ-01 / WORLD-MODEL-REVISION. Empty by default; the reservation is opt-in and it is
+     * the session's own property, so that every route into the learner honours it.</p>
+     *
+     * @return the reserved assignment keys
+     */
+    public Set<String> reservedAssignments() {
+        return reservedAssignments;
+    }
+
     /** The proposals that an outcome has answered, in order. */
     public List<Experiment> answeredExperiments() {
         return List.copyOf(answered);
@@ -487,6 +611,41 @@ public final class MicroWorldSession {
     public Set<String> observedAssignments() {
         Set<String> keys = new LinkedHashSet<>();
         for (Observation observation : observations) {
+            keys.add(observation.assignmentKey());
+        }
+        return Collections.unmodifiableSet(keys);
+    }
+
+    /**
+     * The assignments whose observations the model was ACTUALLY BUILT FROM.
+     *
+     * <p>This is not the same set as {@link #observedAssignments()}. A HELD observation — one
+     * that contradicted a unanimous prediction, or one a review rejected — is recorded and
+     * durable but it does **not** constrain the model, so the model does not "know" that
+     * corner. A computation that asks "is there anything left to learn?" must use THIS set:
+     * an assignment whose only observation was held is still a corner the model has not
+     * settled, and treating it as settled would let a model with a live unresolved
+     * contradiction declare itself exhausted.</p>
+     *
+     * @return the assignments the model was built from
+     */
+    public Set<String> appliedAssignments() {
+        Set<String> keys = new LinkedHashSet<>();
+        for (Observation observation : applied) {
+            keys.add(observation.assignmentKey());
+        }
+        return Collections.unmodifiableSet(keys);
+    }
+
+    /**
+     * The assignments whose observations are HELD — recorded, durable, and deliberately
+     * outside the model.
+     *
+     * @return the assignments with a held observation
+     */
+    public Set<String> heldAssignments() {
+        Set<String> keys = new LinkedHashSet<>();
+        for (Observation observation : quarantined) {
             keys.add(observation.assignmentKey());
         }
         return Collections.unmodifiableSet(keys);

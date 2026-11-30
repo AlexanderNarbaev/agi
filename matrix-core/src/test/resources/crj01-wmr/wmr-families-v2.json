@@ -1,0 +1,276 @@
+{
+  "schema": "crj01-wmr/family-catalogue/1",
+  "catalogue_id": "crj01-wmr-families",
+  "catalogue_version": "v2",
+  "authored_at": "2026-11-30T05:30:21Z",
+  "baseline_commit": "77b55b9a7bb063c9300125b436333423bccf07d5",
+  "author_role": "independent family author, second round (not the implementer, not the reviewer)",
+  "domain": {
+    "variables": [
+      "power",
+      "switch"
+    ],
+    "assignment_keys": [
+      "power=0,switch=0",
+      "power=0,switch=1",
+      "power=1,switch=0",
+      "power=1,switch=1"
+    ]
+  },
+  "candidate_convention": "h-XXXX, the four bits in the assignment_keys order, 1 = the rule is true at that assignment",
+  "gain_formula": "gain(x, S) = 1 - (p^2 + q^2) over the surviving candidates' own split at x",
+  "forbidden_sources": [
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/LampEnvironment.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/HypothesisSpace.java",
+    "matrix-core/src/test/java/io/matrix/crj/microworld/LampTruthOracle.java",
+    "matrix-core/src/test/java/io/matrix/crj/microworld/LampHeldOutSplitTest.java",
+    "matrix-core/src/test/java/io/matrix/crj/microworld/WorldModelFamilyCatalogue.java",
+    "matrix-core/src/test/java/io/matrix/cognitive/microworld/",
+    "matrix-core/src/test/java/io/matrix/cognitive/ActiveDiscoveryServedTest.java",
+    "matrix-core/src/test/java/io/matrix/cognitive/InformationGuidedAcquisitionServedTest.java",
+    "matrix-core/src/test/java/io/matrix/knowledge/InformationGuidedAcquisitionServedTest.java",
+    "matrix-core/src/test/resources/crj01-iga/",
+    "docs-v2/engineering/CRJ-01-ACTIVE-DISCOVERY*.md",
+    "docs-v2/engineering/CRJ-01-INFORMATION-GUIDED-ACQUISITION*.md",
+    "docs-v2/engineering/evidence/crj01-iga/",
+    "docs-v2/engineering/evidence/crj01-active-discovery/"
+  ],
+  "sources_read": [
+    "matrix-core/src/test/resources/crj01-wmr/wmr-families-v1.json"
+  ],
+  "split": {
+    "reserved_assignment": "power=1,switch=1",
+    "learning_assignments": [
+      "power=0,switch=0",
+      "power=0,switch=1",
+      "power=1,switch=0"
+    ],
+    "selection_rule": "Reserve the assignment in which both inputs take their second value, 'power=1,switch=1' - equivalently the last of the four assignment keys in the declared canonical order. The choice is fixed by the key ordering alone: it uses no guess, no estimate and no assumption about which of the sixteen truth tables the world obeys, and it was fixed before any observation of the world. A priori rationale: of the four corners, 'power=1,switch=1' is the only one that cannot be reached from the all-OFF corner by changing a single input, so the held-out prediction must be an extrapolation rather than a one-variable read-off, while the three learning assignments are exactly the three probes that separate rules depending on a single input from rules depending on both inputs. The rule applies uniformly to every family, so no family is advantaged by the split."
+  },
+  "families": [
+    {
+      "id": "wmr-fam-f",
+      "version": "v1",
+      "selection_rule": "Retain every candidate that is TRUE at the all-OFF corner, 'power=0,switch=0'; the three remaining bits are left completely unconstrained. In bits (b0 at 'power=0,switch=0', b1 at 'power=0,switch=1', b2 at 'power=1,switch=0', b3 at 'power=1,switch=1') this is exactly the condition b0 = 1. Applied to the sixteen tables this selects the eight candidates whose first bit is 1 and nothing else.",
+      "uses_variable_names": false,
+      "assumptions": "The world is assumed to be alive already in its resting corner: the outcome is reachable with both inputs OFF. The prior commits to the presence of a TRUE at 'power=0,switch=0' and treats every other corner as free, so the family asserts a positive occurrence without asserting any dependence between the two inputs.",
+      "scope": "Covers the eight rules that are TRUE at 'power=0,switch=0' and arbitrary elsewhere: the lone all-OFF trigger, that trigger combined with any subset of the three other corners, and the always-true rule. Does not cover any rule that is FALSE at 'power=0,switch=0', so the never-true rule and the seven rules that first fire at one of the other three corners are excluded. Every member is TRUE at 'power=0,switch=0', so probing that assignment splits the family not at all (gain 0.0) and carries no information; each of the other two learning assignments splits it exactly four-and-four, so the family rates 'power=0,switch=1' and 'power=1,switch=0' equally at 0.5 and does not prefer either.",
+      "candidates": [
+        {
+          "id": "h-1000",
+          "bits": "1000",
+          "statement": "the outcome is true exactly when power=0,switch=0"
+        },
+        {
+          "id": "h-1001",
+          "bits": "1001",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=1,switch=1"
+        },
+        {
+          "id": "h-1010",
+          "bits": "1010",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=1,switch=0"
+        },
+        {
+          "id": "h-1011",
+          "bits": "1011",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=1,switch=0 or power=1,switch=1"
+        },
+        {
+          "id": "h-1100",
+          "bits": "1100",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=0,switch=1"
+        },
+        {
+          "id": "h-1101",
+          "bits": "1101",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=0,switch=1 or power=1,switch=1"
+        },
+        {
+          "id": "h-1110",
+          "bits": "1110",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=0,switch=1 or power=1,switch=0"
+        },
+        {
+          "id": "h-1111",
+          "bits": "1111",
+          "statement": "the outcome is always true"
+        }
+      ],
+      "declared_step0_gains": {
+        "power=0,switch=0": 0.0,
+        "power=0,switch=1": 0.5,
+        "power=1,switch=0": 0.5
+      },
+      "declared_step0_unique_max": null
+    },
+    {
+      "id": "wmr-fam-g",
+      "version": "v1",
+      "selection_rule": "Retain every candidate that is TRUE at the mixed corner 'power=0,switch=1'; the three remaining bits are left completely unconstrained. In bits (b0 at 'power=0,switch=0', b1 at 'power=0,switch=1', b2 at 'power=1,switch=0', b3 at 'power=1,switch=1') this is exactly the condition b1 = 1. Applied to the sixteen tables this selects the eight candidates whose second bit is 1 and nothing else.",
+      "uses_variable_names": false,
+      "assumptions": "The world is assumed to fire at the corner where the first input is OFF but the second is ON. The prior commits to a TRUE at 'power=0,switch=1' and leaves the other three corners free; it constrains only the presence of one TRUE and asserts nothing about how the two inputs combine.",
+      "scope": "Covers the eight rules that are TRUE at 'power=0,switch=1' and arbitrary elsewhere: the lone mixed-corner trigger, that trigger combined with any subset of the other three corners, and the always-true rule. Does not cover any rule that is FALSE at 'power=0,switch=1', so the never-true rule and the seven rules that first fire at one of the other three corners are excluded. Every member is TRUE at 'power=0,switch=1', so probing that assignment splits the family not at all (gain 0.0) and carries no information; each of the other two learning assignments splits it exactly four-and-four, so the family rates 'power=0,switch=0' and 'power=1,switch=0' equally at 0.5 and does not prefer either.",
+      "candidates": [
+        {
+          "id": "h-0100",
+          "bits": "0100",
+          "statement": "the outcome is true exactly when power=0,switch=1"
+        },
+        {
+          "id": "h-0101",
+          "bits": "0101",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=1"
+        },
+        {
+          "id": "h-0110",
+          "bits": "0110",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=0"
+        },
+        {
+          "id": "h-0111",
+          "bits": "0111",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=0 or power=1,switch=1"
+        },
+        {
+          "id": "h-1100",
+          "bits": "1100",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=0,switch=1"
+        },
+        {
+          "id": "h-1101",
+          "bits": "1101",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=0,switch=1 or power=1,switch=1"
+        },
+        {
+          "id": "h-1110",
+          "bits": "1110",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=0,switch=1 or power=1,switch=0"
+        },
+        {
+          "id": "h-1111",
+          "bits": "1111",
+          "statement": "the outcome is always true"
+        }
+      ],
+      "declared_step0_gains": {
+        "power=0,switch=0": 0.5,
+        "power=0,switch=1": 0.0,
+        "power=1,switch=0": 0.5
+      },
+      "declared_step0_unique_max": null
+    },
+    {
+      "id": "wmr-fam-h",
+      "version": "v1",
+      "selection_rule": "Retain every candidate that is TRUE at the mixed corner 'power=1,switch=0'; the three remaining bits are left completely unconstrained. In bits (b0 at 'power=0,switch=0', b1 at 'power=0,switch=1', b2 at 'power=1,switch=0', b3 at 'power=1,switch=1') this is exactly the condition b2 = 1. Applied to the sixteen tables this selects the eight candidates whose third bit is 1 and nothing else.",
+      "uses_variable_names": false,
+      "assumptions": "The world is assumed to fire at the corner where the first input is ON but the second is OFF. The prior commits to a TRUE at 'power=1,switch=0' and leaves the other three corners free; it constrains only the presence of one TRUE and asserts nothing about how the two inputs combine.",
+      "scope": "Covers the eight rules that are TRUE at 'power=1,switch=0' and arbitrary elsewhere: the lone mixed-corner trigger, that trigger combined with any subset of the other three corners, and the always-true rule. Does not cover any rule that is FALSE at 'power=1,switch=0', so the never-true rule and the seven rules that first fire at one of the other three corners are excluded. Every member is TRUE at 'power=1,switch=0', so probing that assignment splits the family not at all (gain 0.0) and carries no information; each of the other two learning assignments splits it exactly four-and-four, so the family rates 'power=0,switch=0' and 'power=0,switch=1' equally at 0.5 and does not prefer either.",
+      "candidates": [
+        {
+          "id": "h-0010",
+          "bits": "0010",
+          "statement": "the outcome is true exactly when power=1,switch=0"
+        },
+        {
+          "id": "h-0011",
+          "bits": "0011",
+          "statement": "the outcome is true exactly when power=1,switch=0 or power=1,switch=1"
+        },
+        {
+          "id": "h-0110",
+          "bits": "0110",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=0"
+        },
+        {
+          "id": "h-0111",
+          "bits": "0111",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=0 or power=1,switch=1"
+        },
+        {
+          "id": "h-1010",
+          "bits": "1010",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=1,switch=0"
+        },
+        {
+          "id": "h-1011",
+          "bits": "1011",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=1,switch=0 or power=1,switch=1"
+        },
+        {
+          "id": "h-1110",
+          "bits": "1110",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=0,switch=1 or power=1,switch=0"
+        },
+        {
+          "id": "h-1111",
+          "bits": "1111",
+          "statement": "the outcome is always true"
+        }
+      ],
+      "declared_step0_gains": {
+        "power=0,switch=0": 0.5,
+        "power=0,switch=1": 0.5,
+        "power=1,switch=0": 0.0
+      },
+      "declared_step0_unique_max": null
+    },
+    {
+      "id": "wmr-fam-i",
+      "version": "v1",
+      "selection_rule": "Retain every candidate that is FALSE at the all-OFF corner, 'power=0,switch=0'; the three remaining bits are left completely unconstrained. In bits (b0 at 'power=0,switch=0', b1 at 'power=0,switch=1', b2 at 'power=1,switch=0', b3 at 'power=1,switch=1') this is exactly the condition b0 = 0. Applied to the sixteen tables this selects the eight candidates whose first bit is 0 and nothing else.",
+      "uses_variable_names": false,
+      "assumptions": "The world is assumed to be inert in its resting corner: the outcome is either unreachable there or requires at least one input to be changed. The prior commits to a FALSE at 'power=0,switch=0' and treats every other corner as free; it is the exact complement of the wmr-fam-f prior and asserts only the absence of one TRUE.",
+      "scope": "Covers the eight rules that are FALSE at 'power=0,switch=0': the never-true rule, the three single-trigger rules at the other corners, and the four rules that are TRUE at two or three of the other corners. Does not cover any rule that is TRUE at 'power=0,switch=0', so the lone all-OFF trigger, the always-true rule and the six rules that add the all-OFF corner to a subset of the others are excluded. Every member is FALSE at 'power=0,switch=0', so probing that assignment splits the family not at all (gain 0.0) and carries no information; each of the other two learning assignments splits it exactly four-and-four, so the family rates 'power=0,switch=1' and 'power=1,switch=0' equally at 0.5 and does not prefer either.",
+      "candidates": [
+        {
+          "id": "h-0000",
+          "bits": "0000",
+          "statement": "the outcome is never true"
+        },
+        {
+          "id": "h-0001",
+          "bits": "0001",
+          "statement": "the outcome is true exactly when power=1,switch=1"
+        },
+        {
+          "id": "h-0010",
+          "bits": "0010",
+          "statement": "the outcome is true exactly when power=1,switch=0"
+        },
+        {
+          "id": "h-0011",
+          "bits": "0011",
+          "statement": "the outcome is true exactly when power=1,switch=0 or power=1,switch=1"
+        },
+        {
+          "id": "h-0100",
+          "bits": "0100",
+          "statement": "the outcome is true exactly when power=0,switch=1"
+        },
+        {
+          "id": "h-0101",
+          "bits": "0101",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=1"
+        },
+        {
+          "id": "h-0110",
+          "bits": "0110",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=0"
+        },
+        {
+          "id": "h-0111",
+          "bits": "0111",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=0 or power=1,switch=1"
+        }
+      ],
+      "declared_step0_gains": {
+        "power=0,switch=0": 0.0,
+        "power=0,switch=1": 0.5,
+        "power=1,switch=0": 0.5
+      },
+      "declared_step0_unique_max": null
+    }
+  ]
+}
