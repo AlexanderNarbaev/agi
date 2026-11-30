@@ -72,6 +72,7 @@ public record WorldModelRevision(
         String episodeId,
         long sequence,
         String environmentId,
+        String epoch,
         String familyId,
         String familyVersion,
         String parentVersion,
@@ -141,6 +142,61 @@ public record WorldModelRevision(
      */
     public static final String DISPOSITION_RECONCILED = "RECONCILED";
 
+    /**
+     * The disposition of a version that ESTABLISHED A NEW EPOCH.
+     *
+     * <p>CRJ-01 / DYNAMIC-WORLD-ADAPTATION. A version produced by an observation NARROWS the
+     * model: its survivors are a subset of its parent's. A version that establishes a new epoch
+     * does the opposite — the new regime may need a rule that the old regime's observations had
+     * excluded, and the model of the new epoch starts from the whole frozen family. The two
+     * kinds of version therefore carry different dispositions, and a reader that checks "the
+     * survivors are a subset of the parent's" checks it against the versions that claim to
+     * narrow.</p>
+     */
+    public static final String DISPOSITION_EPOCH = "EPOCH";
+
+    /**
+     * The version without an epoch.
+     *
+     * <p>The shape of the record before the adaptation wave added the epoch. It is kept so that
+     * a caller that does not reason about epochs keeps compiling and keeps meaning the same
+     * thing: a version that names no epoch is a version of the initial one.</p>
+     *
+     * @param id                  the model's identity
+     * @param version             the version
+     * @param workspaceId         the workspace
+     * @param episodeId           the episode that produced it
+     * @param sequence            the durable position
+     * @param environmentId       the environment the model is bound to
+     * @param familyId            the family the model was built from
+     * @param familyVersion       the family's version
+     * @param parentVersion       the version it replaces
+     * @param survivingHypothesisIds the surviving candidates
+     * @param survivorCount       how many survive
+     * @param priorSurvivingCount how many survived before
+     * @param observationId       the observation that caused it
+     * @param caseId              the case that recorded the observation
+     * @param assignmentKey       the assignment the observation was made under
+     * @param disposition         the disposition
+     * @param reason              the reason in words
+     * @param assumptions         the assumptions the model claims
+     * @param scope               the scope the model claims
+     * @param state               the lifecycle state
+     * @param recordedAt          when it was written
+     */
+    public WorldModelRevision(String id, String version, String workspaceId, String episodeId,
+                               long sequence, String environmentId, String familyId,
+                               String familyVersion, String parentVersion,
+                               List<String> survivingHypothesisIds, int survivorCount,
+                               int priorSurvivingCount, String observationId, String caseId,
+                               String assignmentKey, String disposition, String reason,
+                               String assumptions, String scope, String state, String recordedAt) {
+        this(id, version, workspaceId, episodeId, sequence, environmentId, "", familyId,
+                familyVersion, parentVersion, survivingHypothesisIds, survivorCount,
+                priorSurvivingCount, observationId, caseId, assignmentKey, disposition, reason,
+                assumptions, scope, state, recordedAt);
+    }
+
     public WorldModelRevision {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("a world model revision needs a model identity");
@@ -158,6 +214,7 @@ public record WorldModelRevision(
         scope = scope == null ? "" : scope;
         state = state == null ? STATE_ACTIVE : state;
         disposition = disposition == null ? "" : disposition;
+        epoch = epoch == null ? "" : epoch;
     }
 
     /** Whether this version is the one the model currently is. */
@@ -201,6 +258,7 @@ public record WorldModelRevision(
      */
     public List<String> content() {
         return List.of(version, workspaceId, episodeId, Long.toString(sequence), environmentId,
+                epoch == null ? "" : epoch,
                 familyId, familyVersion, parentVersion == null ? "" : parentVersion,
                 String.join(",", survivingHypothesisIds), Integer.toString(survivorCount),
                 Integer.toString(priorSurvivingCount),

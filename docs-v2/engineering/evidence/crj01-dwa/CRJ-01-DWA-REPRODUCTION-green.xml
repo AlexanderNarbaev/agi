@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.DynamicWorldAdaptationServedTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-11-30T09:49:34.745Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="21.037">
+  <properties/>
+  <testcase name="W1, arm B — the UNANNOUNCED adaptation: a prediction discrepancy is recorded, an AUTHORISED investigation discriminates, and the epoch advances" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="1.439"/>
+  <testcase name="CONTROL — the FAMILY never expands: every ledger event names the SAME frozen family, and no candidate is added" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.893"/>
+  <testcase name="W2, arm A — the ANNOUNCED adaptation: the epoch advances on a STRUCTURAL change of the rule" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.891"/>
+  <testcase name="CONTROL — the PREDICTION-ONLY path writes NOTHING: no version, no probe, no observation and no ledger event" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.852"/>
+  <testcase name="W2 — the RESERVED instance that CAN tell the regimes apart is scored against the oracle, and the score is NOT a superiority claim" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.85"/>
+  <testcase name="the FROZEN evaluation instrument declares the protocol and MEASURES the sensitivity of its own reserved instances" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.004"/>
+  <testcase name="the HISTORICAL PROVENANCE and the RECOVERY: the model of the new epoch names its parent, and a restart recovers the epoch from the ledger alone" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.873"/>
+  <testcase name="CONTROL — the WORKSPACES are isolated: another workspace's ledger is invisible here" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.823"/>
+  <testcase name="CONTROL — the AUTHORIZATION refusals: a missing, a stale and a mismatched authority leave the world unasked and the model unmutated" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="2.522"/>
+  <testcase name="W1 — the UNCHANGED control: the same journey, the same world, and no change of regime at all" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.797"/>
+  <testcase name="W1 — the RESERVED instances are never probed, the forecast is committed PREDICTION-ONLY after a restart, and the oracle is consulted only afterwards" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.833"/>
+  <testcase name="W1, arm A — the ANNOUNCED adaptation: the epoch advances, the model is re-derived from the whole frozen family, and the change is on the record" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.83"/>
+  <testcase name="W1 — the INSUFFICIENT EVIDENCE: an instrument that misreports the same corner every time cannot be told from a world that changed in one place, and the mechanism KEEPS THE AMBIGUITY" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.845"/>
+  <testcase name="CONTROL — the REVISION-OFF arm: the world-model mechanism is on and the adaptation mechanism is off, and the model does NOT move" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.665"/>
+  <testcase name="W1, arm C — the DISABLED variant: the mechanism is off and the model does NOT move" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.683"/>
+  <testcase name="CONTROL — the MECHANISM DISABLED leaves the world-model mechanism and the legacy behaviour exactly as they were" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.664"/>
+  <testcase name="W1 — the WRONG PRIOR: a family that does not contain the world's rule is NOT refuted by the permitted observations, and the model ABSTAINS" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.85"/>
+  <testcase name="W2, arm C — the DISABLED variant: the mechanism is off and the model does NOT move" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.714"/>
+  <testcase name="CONTROL — the LEARNING-EPISODE route is OUT OF SCOPE and is not touched by this wave" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.859"/>
+  <testcase name="the BEFORE and AFTER counts: the forecast committed for the reserved instances is counted against the oracle in BOTH regimes" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.833"/>
+  <testcase name="W1 — the TRANSIENT FAULT: the world answers wrongly once and then behaves, and the model does NOT move" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.829"/>
+  <testcase name="the FROZEN families were authored by an author who did not read either world's rule and did not read the oracle" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.009"/>
+  <testcase name="CONTROL — a STALE model version is refused: a stale writer may not replace a newer model" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.813"/>
+  <testcase name="CONTROL — the INTERRUPTED adaptation: a restart in the middle of an investigation resumes it, and the model is not silently rewritten" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="1.647"/>
+  <testcase name="the FROZEN worlds were authored by authors who declare what they read, and neither of them read the families, the oracle or the other world" classname="io.matrix.cognitive.DynamicWorldAdaptationServedTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

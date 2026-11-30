@@ -51,6 +51,9 @@
 | CRJ-01 the world-model revision's contract: the hypotheses, the falsifiers and the controls, written before it ran | [engineering/CRJ-01-WORLD-MODEL-REVISION-PREREGISTRATION.md](engineering/CRJ-01-WORLD-MODEL-REVISION-PREREGISTRATION.md) |
 | CRJ-01 the next experiment's design: independently specified worlds and a controlled real rule change | [engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md](engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md) |
 | CRJ-01 the durable world model's retained evidence, its two independent reviews and its manifest | [engineering/evidence/crj01-wmr/README.md](engineering/evidence/crj01-wmr/README.md) |
+| CRJ-01 the adaptation to a changing world — the wave's report, with the measured rows and the two retained structural blockers | [engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION.md](engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION.md) |
+| CRJ-01 the dynamic-world adaptation's contract: the falsifiers, the arms and the chronology, written before it ran | [engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-PREREGISTRATION.md](engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-PREREGISTRATION.md) |
+| CRJ-01 the dynamic-world adaptation's retained evidence, its two independent reviews and its manifest | [engineering/evidence/crj01-dwa/README.md](engineering/evidence/crj01-dwa/README.md) |
 | текущее состояние проекта | [governance/PROJECT-STATE.md](governance/PROJECT-STATE.md) |
 | дорожная карта и задачи | [governance/ROADMAP.md](governance/ROADMAP.md) |
 | принятые решения | [governance/DECISION-REGISTER.md](governance/DECISION-REGISTER.md) |

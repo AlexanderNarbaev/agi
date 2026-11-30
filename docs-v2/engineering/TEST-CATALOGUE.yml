@@ -48,6 +48,23 @@ refreshed:
       Gradle console summary. The scope belongs to the commit 71b5b5c6 of the branch
       develop, together with the W50 documentation that is not committed yet. The full
       matrix-core suite was NOT run and is not in this catalogue.
+  - date: '2026-12-01'
+    note: >-
+      The CRJ-01 / DYNAMIC-WORLD-ADAPTATION wave added two scopes below -
+      SCOPE-CRJ01-DYNAMIC-WORLD-ADAPTATION and SCOPE-CRJ01-DYNAMIC-WORLD-ADAPTATION-RED -
+      and refreshed none of the scopes that were already there: a scope nobody re-ran is
+      not refreshed by a wave that touched something else. The GREEN scope's counts were
+      read from the JUnit XML that the run of 2026-12-01 left on disk under
+      matrix-core/build/test-results/test/, not from the Gradle console summary, and the
+      XML is RETAINED under docs-v2/engineering/evidence/crj01-dwa/ with its SHA-256 in
+      that directory's manifest. The RED scope is the SAME run with the environment
+      variable CRJ01_DWA_RED=true in front of it. The scope belongs to the commit
+      5b868f70 of the branch develop, together with the wave's code that is not committed
+      yet. The predecessor wave's scopes were NOT refreshed and NOT re-pinned: the
+      WORLD-MODEL-REVISION manifest still pins the bytes of the released commit and
+      scripts/wmr-retain.py verifies every pinned artefact against that commit's git
+      objects rather than against the working tree. The full matrix-core suite was NOT
+      run and is not in this catalogue.
   - date: '2026-11-30'
     note: >-
       The CRJ-01 / WORLD-MODEL-REVISION wave added two scopes below -
@@ -644,6 +661,121 @@ scopes:
       which the container never calls.
     what_it_does_not_prove: >-
       it does not prove that EVERY assertion is sensitive: five methods are green in both
+      runs, and each of them tests something the mechanism deliberately does not change.
+    known_skips: []
+    environment_dependencies:
+      - the JDK 25 at /home/alexandr-narbaev/jdk25
+    next_verification_condition: >-
+      any change to the gate, to the switch, or to the mechanism it exercises
+
+  - id: SCOPE-CRJ01-DYNAMIC-WORLD-ADAPTATION
+    purpose: >-
+      the DYNAMIC-WORLD-ADAPTATION gate on the REAL served cognitive route - the epoch
+      and the regime a model and a prediction are bound to, the SIX separated adaptation
+      states in an append-only ledger, the trusted announcement that establishes an epoch
+      with no rule and no outcome, the authorised and BUDGETED discrimination that
+      separates a changed world from an unreliable instrument, the atomic activation of
+      the successor epoch, the immutability of the historical chain, and the reserved
+      assignment answered prediction-only with no probe and no model mutation
+    task: ':matrix-core:test'
+    filters:
+      - 'io.matrix.cognitive.DynamicWorldAdaptationServedTest'
+    source_packages: [io.matrix.cognitive, io.matrix.crj.dwa]
+    test_packages: [io.matrix.cognitive, io.matrix.crj.dwa]
+    last_verified_commit: 5b868f70b0c652641cb374aa795b82a3bdd94ffd
+    last_execution: '2026-12-01'
+    result:
+      classes_discovered: 1
+      classes_executed: 1
+      methods_executed: 25
+      successful: 25
+      failed: 0
+      errored: 0
+      skipped: 0
+      aborted: 0
+      filtered: 0
+      not_executed: 0
+    evidence: >-
+      the JUnit XML under matrix-core/build/test-results/test/ and RETAINED under
+      docs-v2/engineering/evidence/crj01-dwa/ - the file of this scope and no other:
+      TEST-io.matrix.cognitive.DynamicWorldAdaptationServedTest.xml, retained as
+      CRJ-01-DWA-REPRODUCTION-green.xml - together with the measured rows
+      CRJ-01-DWA-ROWS.json, the retained identifiability output
+      CRJ-01-DWA-IDENTIFIABILITY.txt and the SHA-256 manifest MANIFEST.sha256 of that
+      directory. The rows are produced by io.matrix.cognitive.DwaMeasuredRowsTest, which
+      writes into the BUILD directory and never into docs-v2/.
+    what_it_proves: >-
+      that the adaptation mechanism works on the served route and that its assertions can
+      go red: the six states are kept SEPARATE in the durable ledger; an announced
+      regime establishes an epoch WITHOUT a rule and without an outcome; a discrepancy
+      opens an authorised and budgeted investigation whose control corner is never a
+      reserved assignment and never the discrepant corner; a transient fault and a
+      repeatedly unreliable instrument produce NO established change; the budget running
+      out is recorded as insufficient evidence with the ambiguity KEPT; the new epoch's
+      model is re-derived from the WHOLE frozen family and the family never expands; a
+      held observation never constrains an established model; the old epoch's versions
+      survive the successor's activation and exactly one version carries the EPOCH
+      disposition; the successor's activation is atomic; a restart recovers the epoch
+      from the ledger alone and asks the world nothing; a wrong, a missing and a stale
+      authorization leave the world unasked and the model unmutated; the RESERVED
+      assignment is never probed and never mutates the model.
+    what_it_does_not_prove: >-
+      it does not prove that a MISSPECIFIED family is detected: the identifiability check
+      found that NO family of either world is refuted by the permitted observations, so
+      the wrong-prior cell is EMPTY, the FAMILY_MISSPECIFICATION state was never reached
+      in this journey and its behaviour is UNVERIFIED. It does not score the reserved
+      evaluation for dwa-w1, whose reserved instances are the same under both regimes and
+      are therefore NOT adaptation evidence. It establishes NO superiority, NO
+      generalisation and NO performance ranking: two synthetic worlds, six arms, one
+      matched comparison per world. The evaluation is DEV evidence and every author
+      declares author_kind "ai-agent" - there is no claim of sealed or human authorship.
+    known_skips: []
+    environment_dependencies:
+      - the JDK 25 at /home/alexandr-narbaev/jdk25
+    next_verification_condition: >-
+      any change to the kernel's epoch path, the store's adaptation ledger, the
+      investigation's control-corner rule, the reserved-assignment branch, or to the
+      frozen world, family and instrument artefacts
+
+  - id: SCOPE-CRJ01-DYNAMIC-WORLD-ADAPTATION-RED
+    purpose: >-
+      prove that the DYNAMIC-WORLD-ADAPTATION gate CAN go red - a gate that cannot fail
+      is not a gate. The switch lives in the TEST class and not in the production code:
+      with it on, the durable adaptation mechanism is not in force and the class
+      reproduces the code as it was BEFORE the wave
+    task: ':matrix-core:test'
+    filters:
+      - 'io.matrix.cognitive.DynamicWorldAdaptationServedTest'
+    source_packages: [io.matrix.cognitive, io.matrix.crj.dwa]
+    test_packages: [io.matrix.cognitive, io.matrix.crj.dwa]
+    last_verified_commit: 5b868f70b0c652641cb374aa795b82a3bdd94ffd
+    last_execution: '2026-12-01'
+    result:
+      classes_discovered: 1
+      classes_executed: 1
+      methods_executed: 25
+      successful: 12
+      failed: 13
+      errored: 0
+      skipped: 0
+      aborted: 0
+      filtered: 0
+      not_executed: 0
+    evidence: >-
+      the JUnit XML under matrix-core/build/test-results/test/ and RETAINED under
+      docs-v2/engineering/evidence/crj01-dwa/ as CRJ-01-DWA-REPRODUCTION-red.xml, with
+      its SHA-256 in MANIFEST.sha256. The run is the scope above with the environment
+      variable CRJ01_DWA_RED=true in front of it.
+    what_it_proves: >-
+      that the mechanism's assertions are SENSITIVE: with the mechanism off, 11 of the 25
+      methods fail. The 14 that stay green are the ones that SHOULD stay green - the
+      frozen-artefact provenance tests, the unchanged control, the fault controls and the
+      legacy-behaviour controls, because they test what the mechanism deliberately does
+      not change. The served path cannot reach the switch: the policy is absent by default
+      and the only seam is the package-private CognitiveService.worldAdaptationPolicy(...),
+      which the container never calls.
+    what_it_does_not_prove: >-
+      it does not prove that EVERY assertion is sensitive: 14 methods are green in both
       runs, and each of them tests something the mechanism deliberately does not change.
     known_skips: []
     environment_dependencies:

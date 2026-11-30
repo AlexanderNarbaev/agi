@@ -33,4 +33,40 @@ public interface MicroWorldEnvironment {
 
     /** The name of the outcome variable, for example {@code "lamp"}. */
     String outcomeVariable();
+
+    /**
+     * CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the regime this world says it is in.
+     *
+     * <p><b>The world's own state, and nothing else.</b> A world that changes its rule may
+     * ANNOUNCE the regime it entered, and the announcement carries the regime identity and
+     * nothing else: never the rule, never a corner, never an outcome. The learner still has to
+     * work out what the new regime <b>is</b> from the observations it makes after the
+     * announcement.</p>
+     *
+     * <p>The default is EMPTY, which is what the existing lamp world returns: it does not
+     * announce anything, and the existing behaviour of every caller is unchanged. A world that
+     * does not announce is not a world that cannot change — it is a world whose change has to
+     * be found by observation, which is the harder case and the one the experiment's
+     * unannounced arm measures.</p>
+     *
+     * @return the announced regime, or the empty string when the world announces nothing
+     */
+    default String announcedRegime() {
+        return "";
+    }
+
+    /**
+     * The identity of the environment that answers.
+     *
+     * <p>An announcement is a claim made BY an environment ABOUT itself, and a claim has to
+     * come from the right speaker to be evidence. The mechanism compares this identity with
+     * the one the model is bound to, and refuses an announcement that came from anywhere
+     * else. The default is the empty string, which means "this environment declares no
+     * identity" — the legacy lamp world, and the behaviour is unchanged.</p>
+     *
+     * @return the environment's identity, empty when it declares none
+     */
+    default String environmentId() {
+        return "";
+    }
 }

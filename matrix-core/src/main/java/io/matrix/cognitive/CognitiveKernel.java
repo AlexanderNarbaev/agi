@@ -23,6 +23,7 @@ import io.matrix.knowledge.Evidence;
 import io.matrix.knowledge.KnowledgeStore;
 import io.matrix.knowledge.KnowledgeWorkbench;
 
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -201,7 +202,16 @@ public final class CognitiveKernel {
      * it cannot make a probe happen without the authorization gate's decision.</p>
      */
     private final WorldModelRevisionPolicy worldModelPolicy;
-
+    /**
+     * CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the policy of the adaptation mechanism.
+     *
+     * <p>It is {@code null} by default, and the default cycle is therefore exactly the cycle
+     * it was: no adaptation ledger, no epoch, no investigation and no change of regime. The
+     * policy configures the <b>model</b> and the <b>budget</b> of the mechanism; it widens no
+     * permission, and every probe the mechanism causes goes through the same authorization
+     * gate as every other probe.</p>
+     */
+    private final WorldAdaptationPolicy adaptationPolicy;
     /**
      * CRJ-01 / ACTIVE-DISCOVERY — how many probes this cycle actually executed.
      *
@@ -476,6 +486,51 @@ public final class CognitiveKernel {
                            boolean enforceProbeAuthorization,
                            LongSupplier monotonicNanos,
                            WorldModelRevisionPolicy worldModelPolicy) {
+        this(workbench, store, sessionFactory, environment, selector, regulator, timestamps,
+                probeIssuer, enforceProbeAuthorization, monotonicNanos, worldModelPolicy, null);
+    }
+
+    /**
+     * CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the kernel with the world-model mechanism AND the
+     * adaptation mechanism.
+     *
+     * <p>The adaptation policy adds the second durable artefact — the adaptation ledger — and
+     * one new behaviour on the served route: when the world disagrees with a <b>settled</b>
+     * prediction, the mechanism may spend an <b>authorised</b> observation to find out what the
+     * disagreement means, and it may establish a new <b>epoch</b> when the evidence
+     * justifies one.</p>
+     *
+     * <p>With a {@code null} adaptation policy the kernel behaves exactly as it did before:
+     * the same candidates, the same prediction basis, no ledger row and no epoch. The
+     * mechanism's probes are ordinary probes — they are issued under the same authority, they
+     * are recorded the same way, and a refusal refuses them exactly as it refuses a learning
+     * probe.</p>
+     *
+     * @param workbench          the epistemic store
+     * @param store              the cognitive store
+     * @param sessionFactory     how a session is rebuilt
+     * @param environment        the world the cycle probes
+     * @param selector           the algorithm selector
+     * @param regulator          the regulator
+     * @param timestamps         the wall-clock timestamp source
+     * @param probeIssuer        who issues the authority for a probe
+     * @param enforceProbeAuthorization whether the authorization correction is in force
+     * @param monotonicNanos     the monotonic clock, in nanoseconds
+     * @param worldModelPolicy   the policy of the durable world-model mechanism, or null
+     * @param adaptationPolicy   the policy of the adaptation mechanism, or null
+     */
+    public CognitiveKernel(KnowledgeWorkbench workbench,
+                           CognitiveStore store,
+                           MicroWorldSession.Factory sessionFactory,
+                           io.matrix.cognitive.microworld.MicroWorldEnvironment environment,
+                           AlgorithmSelectorBridge selector,
+                           RegulatoryBridge regulator,
+                           Supplier<String> timestamps,
+                           ActiveDiscovery.Issuer probeIssuer,
+                           boolean enforceProbeAuthorization,
+                           LongSupplier monotonicNanos,
+                           WorldModelRevisionPolicy worldModelPolicy,
+                           WorldAdaptationPolicy adaptationPolicy) {
         this.workbench = workbench;
         this.store = store;
         this.sessionFactory = sessionFactory;
@@ -487,6 +542,7 @@ public final class CognitiveKernel {
         this.enforceProbeAuthorization = enforceProbeAuthorization;
         this.monotonicNanos = monotonicNanos == null ? System::nanoTime : monotonicNanos;
         this.worldModelPolicy = worldModelPolicy;
+        this.adaptationPolicy = adaptationPolicy;
     }
 
     /** Creates a kernel with an explicit timestamp source, so a test can be deterministic. */
@@ -614,15 +670,35 @@ public final class CognitiveKernel {
         deadline.check("PERCEIVE");
         // ── 2. RESTORE ───────────────────────────────────────────────────────
         List<Observation> remembered = MicroWorldCodec.readCases(workbench.storeForValidation(),
-                WORKSPACE_ID);
-        MicroWorldSession session = sessionFactory.create(episodeId, remembered);
+                WORKSPACE_ID, worldVocabulary());
+        // CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the ADAPTATION MECHANISM and the EPOCH the
+        // session is rebuilt for.
+        //
+        // A world that changed its rule means that the observations of the OLD rule do not
+        // constrain the model of the NEW one. The mechanism therefore decides which
+        // observations belong to the epoch the model is in, and the session is rebuilt from
+        // THOSE. The cases themselves are untouched: they are the history, and the history is
+        // not rewritten when the world moves on.
+        WorldAdaptationMechanism adaptation = null;
+        List<Observation> epochRemembered = remembered;
+        if (adaptationPolicy != null) {
+            adaptation = new WorldAdaptationMechanism(store, WORKSPACE_ID, adaptationPolicy,
+                    environment,
+                    io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID);
+            epochRemembered = adaptation.epochObservations(remembered);
+        }
+        MicroWorldSession session = sessionFactory.create(episodeId, epochRemembered);
         trace.step("RESTORE", "MicroWorldSession",
                 "the session was rebuilt from " + remembered.size()
                         + " recorded case(s); " + session.appliedObservations().size()
                         + " of them constrain the model and "
                         + session.quarantinedObservations().size()
                         + " are held as unresolved conflicts; the model holds "
-                        + session.survivingHypotheses().size() + " surviving hypothesis(es)");
+                        + session.survivingHypotheses().size() + " surviving hypothesis(es)"
+                        + (adaptation == null ? ""
+                                : "; the model is in the epoch " + adaptation.currentEpoch()
+                                        + " and was rebuilt from the " + epochRemembered.size()
+                                        + " observation(s) of that epoch"));
         // W51 §4 — the WORLD-STATE MEMORY. It is rebuilt by replaying the durable case
         // log, so it survives a restart without a database of its own, and it is the
         // component that answers "do we already know this situation?". The session holds
@@ -648,7 +724,7 @@ public final class CognitiveKernel {
         // ── 3. READ THE REQUESTED ASSIGNMENT ──────────────────────────────────
         WorldInput requested;
         try {
-            requested = MicroWorldCodec.parseAssignment(signal.rawText());
+            requested = MicroWorldCodec.parseAssignment(signal.rawText(), worldVocabulary());
         } catch (IllegalArgumentException e) {
             trace.step("REFUSE", "CognitiveKernel", "the assignment could not be read: "
                     + e.getMessage());
@@ -669,12 +745,13 @@ public final class CognitiveKernel {
         // performed here too — before the prediction, so that the prediction names the
         // REPAIRED version rather than the stale one. Neither the world nor the interrupted
         // observation is touched: the repair reads the committed cases.
-        if (worldModelPolicy != null && !worldModelPolicy.isReserved(requested.key())) {
+        if (worldModelPolicy != null && !isReservedAssignment(requested.key())) {
             if (recovery.pending()) {
                 modelVersion = repairWorldModel(recovery, session, remembered, world,
-                        episodeId, now, trace);
+                        currentEpoch(), episodeId, now, trace);
             } else if (modelVersion == null) {
-                modelVersion = establishWorldModel(session, world, episodeId, now, trace);
+                modelVersion = establishWorldModel(session, world, currentEpoch(), episodeId,
+                        now, trace);
             }
         }
 
@@ -689,8 +766,7 @@ public final class CognitiveKernel {
         // The answer therefore FAILS CLOSED: it says that a repair is pending and it
         // writes NOTHING. The world is not asked again, the committed observation is not
         // re-probed, and the chain is exactly as it was.
-        boolean reservedRequest = worldModelPolicy != null
-                && worldModelPolicy.isReserved(requested.key());
+        boolean reservedRequest = isReservedAssignment(requested.key());
         if (reservedRequest && worldModelPolicy != null) {
             if (recovery.pending()) {
                 trace.step("REFUSE", "WorldModelRevision",
@@ -716,6 +792,51 @@ public final class CognitiveKernel {
                         "The model has no durable version yet, so the assignment was not "
                                 + "answered: the learner must establish the model first.",
                         percept, null, null, null, persist(trace, episodeId, now), notes);
+            }
+        }
+
+        // ── 3c. THE EPOCH — THE REGIME THE MODEL IS IN ────────────────────────────
+        // CRJ-01 / DYNAMIC-WORLD-ADAPTATION.
+        //
+        // A world that announces a new regime puts the model in a new epoch, and the model of
+        // a new epoch starts from the WHOLE FROZEN FAMILY: the new regime may need a rule
+        // that the old regime's observations had excluded, and inheriting those exclusions
+        // unconditionally would forbid the very rule that is now true.
+        //
+        // The advance WRITES a version, so it belongs on the path that may write. A request
+        // for a RESERVED assignment is answered prediction-only and FAILS CLOSED while an
+        // advance is pending: the world was not asked, the model was not changed, and nothing
+        // was written.
+        if (adaptation != null) {
+            if (reservedRequest) {
+                if (adaptation.announcementPending()) {
+                    trace.step("REFUSE", "WorldAdaptation",
+                            "the world announced the regime " + adaptation.announcedRegime().orElse("")
+                                    + " and the epoch that carries it is not in force yet; the "
+                                    + "advance writes a version, so the prediction-only path "
+                                    + "FAILS CLOSED. The world was not asked, the model was not "
+                                    + "changed, and nothing was written.");
+                    store.closeEpisode(episodeId, now);
+                    return new CognitiveOutcome(episodeId, CognitiveOutcome.Status.REFUSED,
+                            "The world changed regime and the model has not been rebuilt for it "
+                                    + "yet, so the assignment was not answered.",
+                            percept, null, null, null, persist(trace, episodeId, now), notes);
+                }
+            } else {
+                EpochAdvance advance = advanceEpoch(adaptation, modelVersion, session, episodeId,
+                        now, trace);
+                if (advance.advanced()) {
+                    modelVersion = advance.version();
+                    session = sessionFactory.create(episodeId,
+                            adaptation.epochObservations(remembered));
+                    trace.step("RESTORE", "MicroWorldSession",
+                            "the epoch advanced to " + adaptation.currentEpoch() + " and the "
+                                    + "session was rebuilt for it: the model of the new epoch "
+                                    + "starts from the whole frozen family "
+                                    + adaptationPolicy.familyId() + " "
+                                    + adaptationPolicy.familyVersion() + " and does NOT inherit "
+                                    + "the constraints of the epoch it replaces");
+                }
             }
         }
 
@@ -941,7 +1062,7 @@ public final class CognitiveKernel {
         // and the model is not mutated by the answer. The reservation is a property of the
         // split, not of the request: a reserved assignment never becomes a selection signal and
         // never narrows the model.
-        boolean reserved = worldModelPolicy != null && worldModelPolicy.isReserved(requested.key());
+        boolean reserved = isReservedAssignment(requested.key());
         if (reserved) {
             learning = false;
             confirmingNew = false;
@@ -964,6 +1085,48 @@ public final class CognitiveKernel {
         } else if (confirmatory) {
             probed = experiment.input();
             probeReason = "a confirmation the regulation asked for";
+        }
+        // CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the INVESTIGATION overrides the ordinary choice.
+        //
+        // When the world has contradicted a SETTLED prediction, the mechanism may spend an
+        // authorised observation to find out what the contradiction means. The probe it asks
+        // for is an ordinary probe: it is issued under the same authority, it is recorded the
+        // same way, and a refusal refuses it exactly as it refuses a learning probe. What
+        // makes it an investigation is only WHY it was chosen — and that reason is in the
+        // ledger, not in the probe's own record.
+        WorldInput investigation = null;
+        if (adaptation != null && !reserved) {
+            // A RESERVED request is INERT: the world is not asked, the ledger is not written
+            // and the model is not moved — not even by an open investigation. The
+            // investigation waits: the next ordinary request carries it. A reserved
+            // assignment that caused a probe would make the held-out set part of the
+            // experiment, and the experiment would then be measuring itself.
+            Optional<String> investigationKey =
+                    adaptation.investigationAssignment(remembered);
+            if (investigationKey.isPresent()) {
+                investigation = assignmentOf(investigationKey.get());
+                probed = investigation;
+                probeReason = "an authorised investigation of the discrepancy at "
+                        + investigationKey.get();
+            } else if (adaptation.openDiscrepancy().isPresent()
+                    && adaptation.investigationBudgetSpent()) {
+                // The investigation's budget ran out WITHOUT a verdict. That is not a change
+                // and it is not a standing: it is the end of the measurement. The honest
+                // record is an explicit BUDGET-EXHAUSTED event — the ambiguity is KEPT, the
+                // model does not move, and the investigation is OVER. The record CLOSES the
+                // open question, so it is written once and not on every later request.
+                adaptation.recordBudgetExhausted(
+                        adaptation.openDiscrepancy().get().assignmentKey(),
+                        store.nextSequence(PROBE_SEQUENCE),
+                        modelVersion == null ? "" : modelVersion.version(), now);
+                trace.step("WORLD-MODEL", "WorldAdaptation",
+                        "the investigation spent its budget of "
+                                + adaptationPolicy.maxProbesPerInvestigation() + " probe(s) and the "
+                                + "evidence still does not separate a changed world from an "
+                                + "unreliable instrument: the evidence is INSUFFICIENT, the "
+                                + "ambiguity is KEPT, the model did not move, and the "
+                                + "investigation is OVER");
+            }
         }
         trace.step("PROPOSE", "MicroWorldSession",
                 "experiment=" + MicroWorldCodec.describe(experiment.input())
@@ -1316,9 +1479,55 @@ public final class CognitiveKernel {
                 // that the prediction names a version that EXISTS.
                 WorldModelRevision written = writeWorldModelVersion(session, modelVersion,
                         observed, caseId, probed, priorSurvivingCount, disposition, applied,
-                        world, episodeId, now, trace);
+                        world, currentEpoch(), episodeId, now, trace);
                 if (written != null) {
                     modelVersion = written;
+                }
+            }
+            // CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the ADAPTATION LEDGER.
+            //
+            // Every committed observation is recorded with the epoch it was made in, and the
+            // mechanism's judgement about it is recorded next to it. The judgement is made
+            // HERE, where the three facts it needs are all in hand: whether the observation
+            // constrained the model, whether the model was SETTLED about the assignment, and
+            // whether the probe was an investigation.
+            if (adaptation != null) {
+                String version = modelVersion == null ? "" : modelVersion.version();
+                long observationSequence = store.nextSequence(PROBE_SEQUENCE);
+                adaptation.recordObservation(observed, applied,
+                        store.nextSequence(PROBE_SEQUENCE), observationSequence, version, now);
+                boolean discrepancy = !applied && probedForecast != null
+                        && probedForecast.unanimous()
+                        && probedForecast.value() != observed.lamp();
+                if (investigation != null) {
+                    adaptation.recordDiscrimination(probed.key(), observed.lamp(),
+                            store.nextSequence(PROBE_SEQUENCE), version, now);
+                    WorldModelRevision adjudicated = adjudicateInvestigation(adaptation,
+                            modelVersion, probed, observed, remembered, episodeId, now, trace);
+                    if (adjudicated != null) {
+                        modelVersion = adjudicated;
+                    }
+                } else if (discrepancy) {
+                    adaptation.recordDiscrepancy(probed.key(), probedForecast.value(),
+                            observed.lamp(), store.nextSequence(PROBE_SEQUENCE), version,
+                            observationSequence, now);
+                    trace.step("WORLD-MODEL", "WorldAdaptation",
+                            "the world answered " + observed.lamp() + " at " + probed.key()
+                                    + " and the model was SETTLED about " + probedForecast.value()
+                                    + " there: a PREDICTION DISCREPANCY was recorded, the model "
+                                    + "did not move, and an authorised discrimination may now "
+                                    + "tell a changed world from an unreliable instrument");
+                }
+                if (session.survivingHypotheses().isEmpty() && priorSurvivingCount > 0) {
+                    adaptation.recordFamilyMisspecification(probed.key(),
+                            store.nextSequence(PROBE_SEQUENCE), version, now);
+                    trace.step("WORLD-MODEL", "WorldAdaptation",
+                            "the verified evidence of the epoch " + adaptation.currentEpoch()
+                                    + " excludes EVERY candidate of the family "
+                                    + adaptationPolicy.familyId() + " "
+                                    + adaptationPolicy.familyVersion()
+                                    + ": the PRIOR is refuted, the family is NOT enlarged, and "
+                                    + "the model abstains");
                 }
             }
             trace.step("OBSERVE", "CognitiveStore",
@@ -1781,7 +1990,7 @@ public final class CognitiveKernel {
                                                 MicroWorldSession session,
                                                 List<Observation> remembered,
                                                 WorldStateMemory world,
-                                                String episodeId, String now,
+                                                String epoch, String episodeId, String now,
                                                 LearningTrace.Builder trace) {
         WorldModelRevision current = recovery.current();
         List<String> survivors = new ArrayList<>();
@@ -1798,7 +2007,7 @@ public final class CognitiveKernel {
         WorldModelRevision reconciled = new WorldModelRevision(worldModelPolicy.modelId(),
                 store.nextWorldModelVersion(WORKSPACE_ID, worldModelPolicy.modelId()),
                 WORKSPACE_ID, episodeId, store.nextSequence(PROBE_SEQUENCE), world.environmentId(),
-                worldModelPolicy.familyId(), worldModelPolicy.familyVersion(),
+                epoch, worldModelPolicy.familyId(), worldModelPolicy.familyVersion(),
                 current.version(), survivors, survivors.size(), current.survivorCount(),
                 sourceObservation, sourceCase, sourceAssignment,
                 WorldModelRevision.DISPOSITION_RECONCILED,
@@ -1829,8 +2038,9 @@ public final class CognitiveKernel {
      * @return the initial version
      */
     private WorldModelRevision establishWorldModel(MicroWorldSession session,
-                                                   WorldStateMemory world, String episodeId,
-                                                   String now, LearningTrace.Builder trace) {
+                                                   WorldStateMemory world, String epoch,
+                                                   String episodeId, String now,
+                                                   LearningTrace.Builder trace) {
         List<String> survivors = new ArrayList<>();
         for (RuleHypothesis hypothesis : session.survivingHypotheses()) {
             survivors.add(hypothesis.id());
@@ -1840,7 +2050,7 @@ public final class CognitiveKernel {
         WorldModelRevision initial = new WorldModelRevision(worldModelPolicy.modelId(),
                 store.nextWorldModelVersion(WORKSPACE_ID, worldModelPolicy.modelId()),
                 WORKSPACE_ID, episodeId, store.nextSequence(PROBE_SEQUENCE),
-                world.environmentId(), worldModelPolicy.familyId(),
+                world.environmentId(), epoch, worldModelPolicy.familyId(),
                 worldModelPolicy.familyVersion(), null, survivors, survivors.size(),
                 survivors.size(), null, null, null,
                 builtFromPrior ? WorldModelRevision.DISPOSITION_PRIOR
@@ -1897,6 +2107,7 @@ public final class CognitiveKernel {
                                                       WorldInput probed, int priorSurvivingCount,
                                                       ObservationDisposition disposition,
                                                       boolean applied, WorldStateMemory world,
+                                                      String epoch,
                                                       String episodeId, String now,
                                                       LearningTrace.Builder trace) {
         if (!applied || !disposition.constrainsModel()) {
@@ -1942,7 +2153,7 @@ public final class CognitiveKernel {
         WorldModelRevision written = new WorldModelRevision(worldModelPolicy.modelId(),
                 store.nextWorldModelVersion(WORKSPACE_ID, worldModelPolicy.modelId()),
                 WORKSPACE_ID, episodeId, store.nextSequence(PROBE_SEQUENCE),
-                world.environmentId(), worldModelPolicy.familyId(),
+                world.environmentId(), epoch, worldModelPolicy.familyId(),
                 worldModelPolicy.familyVersion(),
                 parent == null ? null : parent.version(),
                 survivors, survivors.size(), priorSurvivingCount,
@@ -1957,6 +2168,401 @@ public final class CognitiveKernel {
                         + "; the survivors went from " + priorSurvivingCount + " to "
                         + survivors.size());
         return written;
+    }
+
+    // ── CRJ-01 / DYNAMIC-WORLD-ADAPTATION — THE EPOCH AND THE INVESTIGATION ─────
+
+    /**
+     * The outcome of an epoch advance.
+     *
+     * @param version  the version that is now the model, unchanged when nothing advanced
+     * @param advanced whether the epoch advanced
+     */
+    private record EpochAdvance(WorldModelRevision version, boolean advanced) {
+    }
+
+    /**
+     * Advances the epoch when the world has announced a regime the model is not in.
+     *
+     * <p>An announcement that arrives when the mechanism knows no regime at all is a
+     * <b>binding</b>: the world is telling the mechanism which regime it is in and there is
+     * nothing to compare it against. Only an announcement that DIFFERS from a regime the
+     * mechanism already knows is a change, and only a change advances the epoch.</p>
+     *
+     * @param adaptation the mechanism
+     * @param parent     the current model version
+     * @param session    the session the cycle is reasoning with
+     * @param episodeId  the episode
+     * @param now        the instant of the write
+     * @param trace      the trace to narrate into
+     * @return what happened
+     */
+    private EpochAdvance advanceEpoch(WorldAdaptationMechanism adaptation,
+                                      WorldModelRevision parent, MicroWorldSession session,
+                                      String episodeId, String now, LearningTrace.Builder trace) {
+        Optional<String> announced = adaptation.announcedRegime();
+        if (announced.isEmpty()) {
+            if (adaptation.announcementUnbound()) {
+                // The announcement could not be checked against an environment. It is
+                // trusted but UNBOUND, and the record says so rather than letting a
+                // checkless claim look like a checked one.
+                trace.step("WORLD-MODEL", "WorldAdaptation",
+                        "the world announced a regime but the announcement is UNBOUND: neither "
+                                + "the policy nor the environment names the environment the model "
+                                + "is bound to, so the announcement's origin could not be checked. "
+                                + "It is not used to advance the epoch, and the model did not move.");
+            }
+            return new EpochAdvance(parent, false);
+        }
+        if (adaptation.knownRegime().isBlank()) {
+            adaptation.recordRegimeBinding(announced.get(), store.nextSequence(PROBE_SEQUENCE),
+                    parent == null ? "" : parent.version(), now);
+            trace.step("WORLD-MODEL", "WorldAdaptation",
+                    "the world announced the regime " + announced.get() + " and the mechanism "
+                            + "knew no regime before: the announcement BINDS the epoch "
+                            + adaptation.currentEpoch() + " to that regime and it is NOT a "
+                            + "change — the epoch stays the epoch and the model stays the model");
+            return new EpochAdvance(parent, false);
+        }
+        if (announced.get().equals(adaptation.knownRegime())) {
+            return new EpochAdvance(parent, false);
+        }
+        String newEpoch = adaptation.nextEpoch();
+        long boundary = store.nextSequence(PROBE_SEQUENCE);
+        String reason = "the world announced the regime " + announced.get() + " and the "
+                + "mechanism was in the regime " + adaptation.knownRegime() + ": the world "
+                + "changed regime, and the announcement is TRUSTED — it carries the regime "
+                + "identity only, never the rule, never a corner and never an outcome";
+        List<WorldAdaptationEvent> announcement = List.of(adaptation.announcementEvent(newEpoch,
+                boundary, announced.get(), store.nextSequence(PROBE_SEQUENCE),
+                parent == null ? "" : parent.version(), now));
+        WorldModelRevision successor = establishEpochVersion(adaptation, parent, newEpoch,
+                boundary, announced.get(), "", reason, announcement, episodeId, now, trace);
+        trace.step("WORLD-MODEL", "WorldAdaptation",
+                "the epoch advanced from " + adaptation.currentEpoch() + " to " + newEpoch
+                        + " on a TRUSTED announcement; the model of the new epoch starts from "
+                        + "the whole frozen family and does NOT inherit the constraints of the "
+                        + "epoch it replaces");
+        return new EpochAdvance(successor, true);
+    }
+
+    /**
+     * Writes the version that starts a new epoch, together with the ledger events that
+     * establish it — in ONE transaction.
+     *
+     * <p>The version says which epoch the model is in; the ledger says why that epoch exists.
+     * Either half alone would be a claim nothing backs, so they land together.</p>
+     *
+     * @param adaptation    the mechanism
+     * @param parent        the version the new epoch's version replaces
+     * @param newEpoch      the new epoch's identity
+     * @param boundary      the durable position at which the epoch starts
+     * @param regimeId      the regime identity, empty when the world did not announce one
+     * @param assignmentKey the assignment the change was noticed at
+     * @param reason        the grounds, in words
+     * @param extra         further ledger events to write with it
+     * @param episodeId     the episode
+     * @param now           the instant of the write
+     * @param trace         the trace to narrate into
+     * @return the version that starts the epoch
+     */
+    private WorldModelRevision establishEpochVersion(WorldAdaptationMechanism adaptation,
+                                                     WorldModelRevision parent, String newEpoch,
+                                                     long boundary, String regimeId,
+                                                     String assignmentKey, String reason,
+                                                     List<WorldAdaptationEvent> extra,
+                                                     String episodeId, String now,
+                                                     LearningTrace.Builder trace) {
+        List<String> family = new ArrayList<>();
+        for (RuleHypothesis candidate : adaptationPolicy.effectiveSpace().candidates()) {
+            family.add(candidate.id());
+        }
+        long sequence = store.nextSequence(PROBE_SEQUENCE);
+        long candidateSequence = store.nextSequence(PROBE_SEQUENCE);
+        long establishedSequence = store.nextSequence(PROBE_SEQUENCE);
+        String version = store.nextWorldModelVersion(WORKSPACE_ID, adaptationPolicy.modelId());
+        WorldModelRevision successor = new WorldModelRevision(adaptationPolicy.modelId(), version,
+                WORKSPACE_ID, episodeId, sequence,
+                io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID, newEpoch,
+                adaptationPolicy.familyId(), adaptationPolicy.familyVersion(),
+                parent == null ? null : parent.version(), family, family.size(),
+                parent == null ? 0 : parent.survivorCount(), "", "", assignmentKey,
+                WorldModelRevision.DISPOSITION_EPOCH, reason, adaptationPolicy.assumptions(),
+                adaptationPolicy.scope(), WorldModelRevision.STATE_ACTIVE, now);
+        List<WorldAdaptationEvent> events = new ArrayList<>(extra);
+        events.addAll(adaptation.epochEstablishingEvents(newEpoch, boundary, regimeId,
+                assignmentKey, candidateSequence, establishedSequence,
+                parent == null ? "" : parent.version(), reason, now));
+        store.activateEpoch(successor, events);
+        trace.step("WORLD-MODEL", "WorldAdaptation",
+                "the epoch " + newEpoch + " was established at the durable position " + boundary
+                        + ": the model version " + version + " carries the epoch, the "
+                        + "environment and the assumptions, and the whole frozen family ("
+                        + family.size() + " candidate(s)) is the model of the new epoch");
+        return successor;
+    }
+
+    /**
+     * Judges the outcome of an authorised discriminating probe.
+     *
+     * <p>The judgement is the whole point of the investigation, and it has exactly three
+     * possible outcomes, each of which is a different fact about the world:</p>
+     *
+     * <ul>
+     *   <li>the world <b>reverted</b> — the disagreement was a transient fault, the model's
+     *       standing is unaffected and the model does not move;</li>
+     *   <li>the world <b>repeated</b> — the disagreement is not a one-off, and the control
+     *       corner becomes the next question;</li>
+     *   <li>the world <b>contradicted the model at the control corner too</b> — the change is
+     *       not confined to one corner, the world changed, and a new epoch is established.</li>
+     * </ul>
+     *
+     * <p>And one refusal: when the control corner agrees with the model, the evidence does not
+     * separate a world that changed in one place from an instrument that misreports one
+     * place. The mechanism keeps the ambiguity and the model does not move.</p>
+     *
+     * @param adaptation the mechanism
+     * @param parent     the current model version
+     * @param probed     the assignment that was probed
+     * @param observed   the observation the world produced
+     * @param episodeId  the episode
+     * @param now        the instant of the write
+     * @param trace      the trace to narrate into
+     * @return the new model version when an epoch was established, null otherwise
+     */
+    private WorldModelRevision adjudicateInvestigation(WorldAdaptationMechanism adaptation,
+                                                       WorldModelRevision parent, WorldInput probed,
+                                                       Observation observed,
+                                                       List<Observation> remembered,
+                                                       String episodeId, String now,
+                                                       LearningTrace.Builder trace) {
+        Optional<WorldAdaptationEvent> open = adaptation.openDiscrepancy();
+        if (open.isEmpty()) {
+            return null;
+        }
+        WorldAdaptationEvent discrepancy = open.get();
+        String version = parent == null ? "" : parent.version();
+        boolean value = observed.lamp();
+        if (probed.key().equals(discrepancy.assignmentKey())) {
+            String predicted = discrepancy.predictedValue();
+            String firstSeen = discrepancy.observedValue();
+            if (Boolean.toString(value).equals(predicted)) {
+                adaptation.recordInstrumentStanding(probed.key(),
+                        store.nextSequence(PROBE_SEQUENCE), version, now);
+                trace.step("WORLD-MODEL", "WorldAdaptation",
+                        "the world was asked about " + probed.key() + " again and it REVERTED to "
+                                + "the value the model was settled about: the disagreement was a "
+                                + "transient fault, the model's STANDING is unaffected, and the "
+                                + "model did not move");
+                return null;
+            }
+            if (Boolean.toString(value).equals(firstSeen)) {
+                Boolean prior = adaptation.priorObservation(remembered, probed.key());
+                if (prior != null && prior != value) {
+                    // The learner saw this assignment BEFORE, and the world gave a different
+                    // answer then: the same assignment, a different answer before and after.
+                    // That is a temporal contrast, and it is a CANDIDATE until the world
+                    // repeats it.
+                    adaptation.recordCandidateChange(probed.key(), prior, value,
+                            store.nextSequence(PROBE_SEQUENCE), version, now);
+                    trace.step("WORLD-MODEL", "WorldAdaptation",
+                            "the world was asked about " + probed.key() + " again and it REPEATED "
+                                    + "the answer " + value + ", and it had answered " + prior
+                                    + " there before: the same assignment, a different answer "
+                                    + "before and after — a TEMPORAL CONTRAST, and a CANDIDATE "
+                                    + "CHANGE. It is not yet established: the world must repeat "
+                                    + "the new value, and the model did not move");
+                    return null;
+                }
+                trace.step("WORLD-MODEL", "WorldAdaptation",
+                        "the world was asked about " + probed.key() + " again and it REPEATED "
+                                + "the answer " + value + ": the disagreement is not a one-off, "
+                                + "but the learner had never observed that assignment before, so "
+                                + "there is no temporal contrast to build there and the next "
+                                + "question is a WITNESS corner — one the learner HAS observed and "
+                                + "the model is settled about");
+                return null;
+            }
+            adaptation.recordInsufficientEvidence(probed.key(),
+                    store.nextSequence(PROBE_SEQUENCE), version,
+                    "the world answered a THIRD value (" + value + ") at " + probed.key()
+                            + ", so the observations do not describe a world that is stable and "
+                            + "they do not describe an instrument that is stable: the evidence "
+                            + "is INSUFFICIENT and the mechanism keeps the ambiguity", now);
+            trace.step("WORLD-MODEL", "WorldAdaptation",
+                    "the world answered a third value at " + probed.key()
+                            + ": the evidence is INSUFFICIENT, the ambiguity is kept, and the "
+                            + "model did not move");
+            return null;
+        }
+        // A CANDIDATE CHANGE is confirmed at the SAME assignment: the world must repeat the
+        // new value. One answer can be a fault; two answers at the same assignment, after a
+        // different answer before, are a change the learner can see.
+        Optional<WorldAdaptationEvent> candidate = adaptation.openCandidateChange();
+        if (candidate.isPresent() && probed.key().equals(candidate.get().assignmentKey())) {
+            if (Boolean.toString(value).equals(candidate.get().observedValue())) {
+                String newEpoch = adaptation.nextEpoch();
+                long boundary = parseLong(discrepancy.epochBoundarySequence());
+                String reason = "the world gave a different answer at " + probed.key()
+                        + " than it gave there before, and it gave it again when it was asked a "
+                        + "second time: the same assignment, a different answer before and "
+                        + "after, confirmed twice. That is a TEMPORAL CONTRAST and it is not "
+                        + "what a wrong prior produces — a wrong prior changes the model's "
+                        + "belief and never the world's answers. The world CHANGED, and the "
+                        + "epoch " + adaptation.currentEpoch() + " is replaced by the epoch "
+                        + newEpoch;
+                WorldModelRevision successor = establishEpochVersion(adaptation, parent, newEpoch,
+                        boundary, "", discrepancy.assignmentKey(), reason, List.of(), episodeId,
+                        now, trace);
+                trace.step("WORLD-MODEL", "WorldAdaptation",
+                        "the temporal contrast at " + probed.key() + " was CONFIRMED: the world "
+                                + "repeated the new value, so a CANDIDATE CHANGE became an "
+                                + "ESTABLISHED CHANGE and the epoch " + newEpoch + " is in force "
+                                + "from the durable position " + boundary);
+                return successor;
+            }
+            adaptation.recordInsufficientEvidence(probed.key(),
+                    store.nextSequence(PROBE_SEQUENCE), version,
+                    "the world did not repeat the value it gave at " + probed.key() + " when it "
+                            + "was asked again, so the contrast is not stable: a fault and a "
+                            + "change are not separated by this evidence, the evidence is "
+                            + "INSUFFICIENT and the mechanism keeps the ambiguity", now);
+            trace.step("WORLD-MODEL", "WorldAdaptation",
+                    "the world did not repeat the value at " + probed.key()
+                            + ": the contrast is not stable, the evidence is INSUFFICIENT, the "
+                            + "ambiguity is kept, and the model did not move");
+            return null;
+        }
+
+        // A WITNESS corner: an assignment the learner has OBSERVED and the model is SETTLED
+        // about. The question here is whether the world has MOVED at that assignment.
+        Boolean modelValue = adaptation.settledPredictions().get(probed.key());
+        Boolean prior = adaptation.priorObservationBefore(discrepancy, probed.key());
+        if (prior == null) {
+            adaptation.recordInsufficientEvidence(probed.key(),
+                    store.nextSequence(PROBE_SEQUENCE), version,
+                    "the learner had never observed " + probed.key() + " before, so there is no "
+                            + "temporal contrast to build there: the observations do not "
+                            + "separate a world that changed from a model whose prior was "
+                            + "wrong, the evidence is INSUFFICIENT and the mechanism keeps the "
+                            + "ambiguity", now);
+            return null;
+        }
+        if (prior == value) {
+            if (modelValue != null && modelValue != value) {
+                // The world says the SAME thing it said before, and it disagrees with the
+                // model both times: the model's PRIOR is refuted here, not the world.
+                adaptation.recordFamilyMisspecification(probed.key(),
+                        store.nextSequence(PROBE_SEQUENCE), version, now);
+                trace.step("WORLD-MODEL", "WorldAdaptation",
+                        "the world answered " + value + " at " + probed.key() + " and it had "
+                                + "answered " + prior + " there before: the world has NOT changed "
+                                + "at that assignment, and the model has been wrong about it "
+                                + "all along. The PRIOR is refuted, the family is NOT enlarged, "
+                                + "and the model abstains");
+                return null;
+            }
+            adaptation.recordInsufficientEvidence(probed.key(),
+                    store.nextSequence(PROBE_SEQUENCE), version,
+                    "the world answered " + value + " at " + probed.key() + " and it had "
+                            + "answered " + prior + " there before: the world has not changed "
+                            + "there, so the disagreement at " + discrepancy.assignmentKey()
+                            + " is not explained, the evidence is INSUFFICIENT and the mechanism "
+                            + "keeps the ambiguity", now);
+            trace.step("WORLD-MODEL", "WorldAdaptation",
+                    "the world answered at " + probed.key() + " exactly as it answered there "
+                            + "before: the world has not changed there, the evidence is "
+                            + "INSUFFICIENT, the ambiguity is kept, and the model did not move");
+            return null;
+        }
+        // The world says something DIFFERENT from what it said before, at the same
+        // assignment. That is a temporal contrast. It is a CANDIDATE until the world repeats
+        // it, and it is never a ground on its own.
+        adaptation.recordCandidateChange(probed.key(), prior, value,
+                store.nextSequence(PROBE_SEQUENCE), version, now);
+        trace.step("WORLD-MODEL", "WorldAdaptation",
+                "the world answered " + value + " at " + probed.key() + " and it had answered "
+                        + prior + " there before: the same assignment, a different answer before "
+                        + "and after — a TEMPORAL CONTRAST, and a CANDIDATE CHANGE. It is not "
+                        + "yet established: the world must repeat the new value, and the model "
+                        + "did not move");
+        return null;
+    }
+
+    /**
+     * The assignment a canonical key names.
+     *
+     * @param key the canonical key
+     * @return the assignment
+     */
+    /**
+     * The vocabulary of the world this kernel probes.
+     *
+     * <p>The micro-world's own two variables when the kernel probes the micro-world, and the
+     * world's own variables when it probes a world with a vocabulary of its own. The world's
+     * vocabulary is the shape of the questions it accepts; it is not its rule.</p>
+     *
+     * @return the variables the world accepts
+     */
+    /**
+     * Whether an assignment is RESERVED — by the world-model mechanism or by the adaptation
+     * mechanism.
+     *
+     * <p>A reserved assignment is never probed, never a selection signal and answered
+     * prediction-only. The reservation is a property of the session rather than of the
+     * caller, and whichever policy reserved it, the answer is the same one.</p>
+     *
+     * @param assignmentKey the canonical assignment key
+     * @return true when the assignment may never be probed
+     */
+    /**
+     * The epoch the model is in.
+     *
+     * <p>With no adaptation mechanism in force there is no epoch to name, and the empty
+     * string says exactly that. With the mechanism in force the epoch is the one the
+     * mechanism's ledger says is in force, and every version the cycle writes carries it —
+     * so a reader of any version can ask which regime the model was about.</p>
+     *
+     * @return the epoch identity
+     */
+    private String currentEpoch() {
+        if (adaptationPolicy == null) {
+            return "";
+        }
+        return new WorldAdaptationMechanism(store, WORKSPACE_ID, adaptationPolicy, environment,
+                io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID)
+                .currentEpoch();
+    }
+
+    private boolean isReservedAssignment(String assignmentKey) {
+        if (worldModelPolicy != null && worldModelPolicy.isReserved(assignmentKey)) {
+            return true;
+        }
+        return adaptationPolicy != null && adaptationPolicy.isReserved(assignmentKey);
+    }
+
+    private java.util.Set<String> worldVocabulary() {
+        return environment == null ? WorldInput.KNOWN_VARIABLES : environment.variables();
+    }
+
+    private static WorldInput assignmentOf(String key) {
+        java.util.Map<String, Boolean> assignment = new java.util.LinkedHashMap<>();
+        for (String part : key.split(",")) {
+            String[] pair = part.split("=");
+            assignment.put(pair[0].trim(), "1".equals(pair[1].trim()));
+        }
+        return new WorldInput(assignment);
+    }
+
+    private static long parseLong(String text) {
+        if (text == null || text.isBlank()) {
+            return Long.MIN_VALUE;
+        }
+        try {
+            return Long.parseLong(text);
+        } catch (NumberFormatException notANumber) {
+            return Long.MIN_VALUE;
+        }
     }
 
     /**
@@ -1997,7 +2603,7 @@ public final class CognitiveKernel {
             if (observed.contains(assignment.key())) {
                 continue;
             }
-            if (worldModelPolicy != null && worldModelPolicy.isReserved(assignment.key())) {
+            if (isReservedAssignment(assignment.key())) {
                 continue;
             }
             if (HypothesisSpace.informationGain(assignment,

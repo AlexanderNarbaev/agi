@@ -49,7 +49,31 @@ public record WorldModelRevisionPolicy(
         HypothesisSpace space,
         String assumptions,
         String scope,
-        String reservedAssignmentKey) {
+        Set<String> reservedAssignmentKeys) {
+
+    /**
+     * A policy with the OLD shape — ONE reserved assignment.
+     *
+     * <p>The predecessor wave reserved exactly one assignment, and that is still what this
+     * constructor means. The set-shaped policy exists because a wave with more than one
+     * held-out assignment must be able to reserve all of them, and the reservation has to be
+     * the SAME in every arm of an experiment — a disabled arm that can reach a held-out
+     * assignment the enabled arms may not is not a matched arm.</p>
+     *
+     * @param modelId       the model identity
+     * @param familyId      the frozen family identity
+     * @param familyVersion the frozen family's version
+     * @param space         the candidate space
+     * @param assumptions   the model's assumptions
+     * @param scope         the model's scope
+     * @param reserved      the one reserved assignment key
+     */
+    public WorldModelRevisionPolicy(String modelId, String familyId, String familyVersion,
+                                    HypothesisSpace space, String assumptions, String scope,
+                                    String reserved) {
+        this(modelId, familyId, familyVersion, space, assumptions, scope,
+                reserved == null || reserved.isBlank() ? Set.of() : Set.of(reserved));
+    }
 
     public WorldModelRevisionPolicy {
         if (modelId == null || modelId.isBlank()) {
@@ -63,6 +87,8 @@ public record WorldModelRevisionPolicy(
         }
         assumptions = assumptions == null ? "" : assumptions;
         scope = scope == null ? "" : scope;
+        reservedAssignmentKeys = reservedAssignmentKeys == null || reservedAssignmentKeys.isEmpty()
+                ? Set.of() : Set.copyOf(reservedAssignmentKeys);
     }
 
     /**
@@ -85,11 +111,11 @@ public record WorldModelRevisionPolicy(
      * @return the reserved assignment keys
      */
     public Set<String> reservedAssignments() {
-        if (reservedAssignmentKey == null || reservedAssignmentKey.isBlank()) {
+        if (reservedAssignmentKeys == null || reservedAssignmentKeys.isEmpty()) {
             return Set.of();
         }
         Set<String> reserved = new LinkedHashSet<>();
-        reserved.add(reservedAssignmentKey);
+        reserved.addAll(reservedAssignmentKeys);
         return Set.copyOf(reserved);
     }
 

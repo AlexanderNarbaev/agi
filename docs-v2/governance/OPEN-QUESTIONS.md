@@ -759,3 +759,60 @@ experiment measures revision at all.
 `docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md` §1 and §7;
 `docs-v2/engineering/evidence/crj01-wmr/CRJ-01-WMR-ROWS.json`. **Status:** OPEN — the wave
 designed the next experiment and did not commission the world.
+
+### Q-DWA-01 — the wrong-prior cell is EMPTY in both worlds, so the third separation is unmeasured
+
+**Question.** The DYNAMIC-WORLD-ADAPTATION wave established the separation of a **changed
+world** from an **erroneous observation** — a transient fault and a repeatedly unreliable
+instrument produced **7 false ALERTS** — discrepancies that were never confirmed — across
+the two worlds, and **0 false ESTABLISHED changes**: the mechanism flagged seven times and
+was wrong to be sure zero times. It did **not** establish the separation of a **changed world** from a **wrong
+prior**, and the reason is structural rather than mechanical: the identifiability check,
+computed from the frozen artefacts alone, **without reading the implementation**, found that
+**no family of `dwa-w1` and no family of `dwa-w2` is refuted by the permitted
+observations**. The
+wrong-prior arm therefore cannot be exercised end-to-end by the canonical journey: the
+`FAMILY_MISSPECIFICATION` state exists, is kept separate and is gated, but it was **never
+reached** in the measured rows, and a state that was never reached has **unverified**
+behaviour.
+
+**Why it is an owner question.** Closing it needs **a new blind authoring round**: a world
+whose rule is **outside** the learner's family, paired with a family that contains it. That
+is the same scope decision the predecessor wave raised in `Q-WMR-02`, and the answer decides
+whether the third separation is ever measured or stays a claim the wave does not make. The
+**smaller** alternative is not a new world at all: it is to re-run the `pm` families' journey
+with the reserved instances **un-reserved**, to measure whether the predecessor's abstention
+is a property of the **domain** or of the **reservation rule**. That is a change to the
+instrument, not to the mechanism, and it is the cheaper of the two.
+
+**Evidence.** `docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION.md` §5, §10 and §12;
+`docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-IDENTIFIABILITY.txt` (the two blockers);
+`docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-ROWS.json` (`family_misspecification` is
+0 in 14 of the 16 rows, and 2 in `dwa-w2`'s control arm — where an instrument that lies
+consistently produces the signal that the model was wrong, which the wave does **not** claim
+to separate from a lying instrument). **Status:** OPEN — the wave preregistered the next
+experiment and did not commission the world.
+
+### Q-DWA-02 — `dwa-w1`'s reserved instances cannot tell the regimes apart, so W1's reserved counts are not adaptation evidence
+
+**Question.** The evaluation instrument fixed the reserved instances by a **blind structural
+rule** — the first and the last canonical assignment key — and warned **in advance** that in
+`dwa-w1` those two assignments are the same under **both** regimes. The measurement confirmed
+it: the **disabled** arm of `dwa-w1` asserted **no wrong** reserved value, because there was
+nothing wrong to assert. The wrong assertion in the disabled arm appears only in `dwa-w2`,
+whose reserved instances do discriminate. So `dwa-w1`'s before/after reserved counts measure
+**the instrument**, not the adaptation, and only `dwa-w2`'s do.
+
+**Why it is an owner question.** The wave's headline unit is the **world**, and two worlds
+whose reserved instances behave differently cannot be counted the same way. The honest
+reading — "the reserved evaluation is informative in one of the two worlds" — is a weaker
+result than "in two of two", and whether the wave is accepted on that reading is the owner's
+call. The alternative is to commission a **third** world whose reserved instances
+discriminate, which raises `Q-DWA-5` in the design from its default of two worlds to three.
+
+**Evidence.** `docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION.md` §1, §4 and §6;
+`docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-ROWS.json` (`dwa-w1` arm C:
+`reserved_after` 2 correct / 0 incorrect; `dwa-w2` arm C: 1 correct / 1 incorrect);
+`docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-REPRODUCTION-green.xml` (the oracle
+crosscheck). **Status:** OPEN — the wave reported the asymmetry and did not commission a
+third world.

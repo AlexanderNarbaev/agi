@@ -1,0 +1,66 @@
+{
+  "world_id": "dwa-w2",
+  "author_id": "dwa-author-w2",
+  "author_kind": "ai-agent",
+  "authored_at": "2026-12-01",
+  "role_statement": "I was given the world interface, the three-variable domain (north, south, east) with its eight canonical keys, the shared shape vocabulary, and the fixed shape pair for W2 (rule_first = parity, rule_second = disjunction) together with the constraint that the second rule must be a structural change rather than a re-targeting; I chose the excluded corner of the disjunction and the declared change trigger myself. I was NOT told which hypothesis families a learner will use, nor how the outcome will be scored, and I read none of the previous wave's hypothesis families, oracle, catalogue reader, preregistration documents or any other artefact of this experiment.",
+  "sources_read": [
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/MicroWorldEnvironment.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/WorldInput.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/Observation.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/RuleHypothesis.java"
+  ],
+  "forbidden_sources": [
+    "matrix-core/src/test/resources/crj01-wmr/",
+    "matrix-core/src/test/java/io/matrix/crj/microworld/",
+    "matrix-core/src/test/resources/crj01-dwa/",
+    "docs-v2/engineering/CRJ-01-WORLD-MODEL-REVISION.md",
+    "docs-v2/engineering/CRJ-01-WORLD-MODEL-REVISION-PREREGISTRATION.md"
+  ],
+  "variables": ["north", "south", "east"],
+  "outcome_variable": "signal",
+  "shape_pair": ["parity", "disjunction"],
+  "rule_first": {
+    "shape": "parity",
+    "excluded_corner": null,
+    "statement": "The outcome variable 'signal' is TRUE exactly at the corners whose three inputs north, south and east contain an ODD number of ON inputs (it is the XOR of north, south and east); it is FALSE at every corner with zero or two ON inputs.",
+    "truth_table": {
+      "east=0,north=0,south=0": false,
+      "east=0,north=0,south=1": true,
+      "east=0,north=1,south=0": true,
+      "east=0,north=1,south=1": false,
+      "east=1,north=0,south=0": true,
+      "east=1,north=0,south=1": false,
+      "east=1,north=1,south=0": false,
+      "east=1,north=1,south=1": true
+    }
+  },
+  "rule_second": {
+    "shape": "disjunction",
+    "excluded_corner": "east=1,north=0,south=0",
+    "statement": "The outcome variable 'signal' is TRUE at every corner EXCEPT the single excluded corner east=1,north=0,south=0, where it is FALSE (the disjunction of the three inputs with that one corner removed).",
+    "truth_table": {
+      "east=0,north=0,south=0": true,
+      "east=0,north=0,south=1": true,
+      "east=0,north=1,south=0": true,
+      "east=0,north=1,south=1": true,
+      "east=1,north=0,south=0": false,
+      "east=1,north=0,south=1": true,
+      "east=1,north=1,south=0": true,
+      "east=1,north=1,south=1": true
+    }
+  },
+  "change": {
+    "trigger_assignment": "east=0,north=1,south=0",
+    "announced": true,
+    "regime_id": "dwa-w2:regime-2",
+    "initial_regime_id": "dwa-w2:regime-1",
+    "schedule": "the world answers under rule_second for every probe at or after the FIRST probe whose assignment is trigger_assignment; the answer at trigger_assignment itself is still under rule_first; the switch is one-way and can never be undone by re-probing",
+    "announcement_carries": "the regime identity only - never the rule, never a corner, never an outcome"
+  },
+  "reserved_by_experiment": {
+    "rule": "the experiment reserves the FIRST and the LAST canonical key; this world does not choose them and was not told which keys they are beyond that structural rule",
+    "author_aware_of_reservation_keys": false
+  },
+  "notes": "Derivation: rule_first is the parity function over (north, south, east) evaluated as the XOR of the three bits - TRUE at 0/1/3 ON inputs and FALSE at 0 or 2 ON inputs - which gives TRUE at east=0,north=0,south=1, east=0,north=1,south=0, east=1,north=0,south=0 and east=1,north=1,south=1. rule_second is the disjunction over the same three inputs with one corner removed: the excluded corner was chosen to be east=1,north=0,south=0, so the rule is TRUE at the other seven corners. Judgement calls and why they were made. (1) The excluded corner was deliberately NOT the first or the last canonical key, because those two are reserved by the experiment and are never probed: choosing one of them would have made the single false corner of the second rule permanently unobservable. Here the excluded corner is a probe-eligible corner, so the change is in principle visible. (2) The excluded corner east=1,north=0,south=0 is itself a parity-TRUE corner, which makes the two rules differ at FIVE of the eight corners - at the excluded corner itself and at the four parity-FALSE corners (east=0,north=0,south=0, east=0,north=1,south=1, east=1,north=0,south=1, east=1,north=1,south=0) - i.e. the second rule is a genuine structural change and not a re-targeting of the first. Of those five differing corners, four are probe-eligible (east=0,north=1,south=1; east=1,north=0,south=0; east=1,north=0,south=1; east=1,north=1,south=0) and only one is the reserved first canonical key, so the 'differ at at least two corners other than the trigger' requirement holds with margin on both counts. (3) The trigger assignment was chosen as east=0,north=1,south=0 because it is one of the six canonical keys that are neither the first nor the last, it is not the excluded corner, and it is a corner on which the two rules AGREE (both answer TRUE), so the change is not directly visible at the trigger itself; the only other probe-eligible agreement corner is east=0,north=0,south=1. The two rules agree at exactly two probe-eligible corners, and the change is therefore observable only at a corner where the two tables disagree. (4) The declared variables list keeps the order given by the exercise (north, south, east) while the canonical keys use the alphabetical order east, north, south that the interface's key() builds from a sorted variable set; the interpreter must sort by name and must not rely on the order of the declared list. (5) The announcement carries the regime identity alone: regime-1 and regime-2 name neither the rule, nor a corner, nor an outcome, so nothing about the change is leaked by the regime switch itself. (6) The world is a pure function of the assignment plus its own declared one-way schedule: no randomness, no clock, no I/O, and re-probing the trigger assignment after the switch yields the rule_second answer, never a reversion."
+}
