@@ -1,0 +1,17 @@
+# CRJ-01 / WORLD-MODEL-REVISION — the BASELINE digests
+#
+# The digests of the production files AS THEY WERE at the pinned baseline
+# 77b55b9a7bb063c9300125b436333423bccf07d5 — the bytes the independent family author had
+# in front of them, and the bytes the wave's "defaults unchanged" claim is measured against.
+#
+# They are computed with:
+#   git show 77b55b9a7bb063c9300125b436333423bccf07d5:<path> | sha256sum
+#
+# and they are recorded here so that a reader can tell, without checking out the baseline,
+# exactly which version of the production code the frozen catalogue was written against.
+
+6849cf52eba24aef1df3c2c53236b31c3653076e4dd7e48ff7cdd8bf3d5d64d4  matrix-core/src/main/java/io/matrix/cognitive/microworld/HypothesisSpace.java
+036de18090ef60864da1bd9f8592793bf07c9e8a5f73f71f38304f5083bc980e  matrix-core/src/main/java/io/matrix/cognitive/microworld/MicroWorldSession.java
+6dc9275c050ea4e716489426447e603469edfe29c446a0ee436fcb9e8c0c8973  matrix-core/src/main/java/io/matrix/cognitive/CognitiveKernel.java
+87e1a5c75a94f8a4ffe7c3b9960619f6ec906272a9a4ed1d83e3c2c116ca4ebf  matrix-core/src/main/java/io/matrix/cognitive/CognitiveStore.java
+1c20ac445fc39e1fb69590779dbeb05b715f499674453a9bd80c1d58f237dadb  matrix-core/src/main/java/io/matrix/cognitive/ActiveDiscovery.java

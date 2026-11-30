@@ -323,7 +323,11 @@ public final class AcquisitionEpisode {
                 request.workspaceId(), InformationGuidedAcquisition.ENVIRONMENT_CORPUS,
                 request.requestId(), chosen.candidateId(), binding,
                 choice.expectedInformationGain(), choice.rationaleKind(), choice.rationale(),
-                accountIds(accounts), accounts.size(), chosen.candidateId(), predicted, null,
+                accountIds(accounts), accounts.size(),
+                // CRJ-01 / WORLD-MODEL-REVISION — the corpus journey reasons over claims, not
+                // over a versioned world model, so it names no model and no version.
+                "", "",
+                chosen.candidateId(), predicted, null,
                 chosen.refutesAccountIds(), chosen.supportsAccountIds().size(),
                 chosen.refutesAccountIds().size(), request.requestId(), predicted, null,
                 chosen.refutesAccountIds(), request.requestId(), now));

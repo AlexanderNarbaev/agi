@@ -96,7 +96,7 @@ public final class CognitiveStore
         implements AutoCloseable, io.matrix.cognitive.algorithms.MethodMeasurementStore {
 
     /** The schema version this build writes. */
-    public static final int SCHEMA_VERSION = 4;
+    public static final int SCHEMA_VERSION = 5;
 
     private static final System.Logger LOG = System.getLogger(CognitiveStore.class.getName());
 
@@ -667,10 +667,53 @@ public final class CognitiveStore
                         capability TEXT NOT NULL,
                         issued_at TEXT NOT NULL
                     )""");
+            // CRJ-01 / WORLD-MODEL-REVISION — the VERSIONED WORLD MODEL. It is keyed by the
+            // PAIR (id, version) for the same reason the procedure and the learned claim are:
+            // a revision is a new version BESIDE the old one, never an edit of it. The row
+            // carries the model's identity, the family it was built from, its parent, the
+            // survivors, the provenance of the observation that caused it, the reason and the
+            // disposition, and the assumptions and the scope the model claims.
+            //
+            // The one column that MOVES is `state`: a version is inserted current and is
+            // retired when its successor arrives, and that retirement happens in the SAME
+            // transaction as the successor's insert. Everything else is written once.
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS cognitive_world_model_revision (
+                        id TEXT NOT NULL,
+                        version TEXT NOT NULL,
+                        workspace_id TEXT NOT NULL,
+                        episode_id TEXT NOT NULL,
+                        sequence INTEGER NOT NULL,
+                        environment_id TEXT NOT NULL,
+                        family_id TEXT NOT NULL,
+                        family_version TEXT NOT NULL,
+                        parent_version TEXT,
+                        surviving_hypothesis_ids TEXT NOT NULL,
+                        survivor_count INTEGER NOT NULL,
+                        prior_surviving_count INTEGER NOT NULL,
+                        observation_id TEXT,
+                        case_id TEXT,
+                        assignment_key TEXT,
+                        disposition TEXT NOT NULL,
+                        reason TEXT NOT NULL,
+                        assumptions TEXT NOT NULL,
+                        scope TEXT NOT NULL,
+                        state TEXT NOT NULL,
+                        recorded_at TEXT NOT NULL,
+                        PRIMARY KEY (workspace_id, id, version)
+                    )""");
             // A database that already holds these tables — one written by an earlier shape
             // of this wave — gains the columns it lacks. The tables are NEW in this wave and
             // were never released, so the migration is a convenience for a developer's local
             // database and not a promise about any released schema.
+            // CRJ-01 / WORLD-MODEL-REVISION — the PROPOSAL now names the MODEL VERSION it was
+            // computed from, so that the proposal, the prior prediction and the model version
+            // are all precommitted BEFORE the authorised probe. The default is the empty
+            // string: a row written before the mechanism existed names no model, and says so.
+            addColumnIfMissing(st, "cognitive_probe_proposal", "model_id",
+                    "TEXT NOT NULL DEFAULT ''");
+            addColumnIfMissing(st, "cognitive_probe_proposal", "model_version",
+                    "TEXT NOT NULL DEFAULT ''");
             addColumnIfMissing(st, "cognitive_probe_proposal", "rationale_kind",
                     "TEXT NOT NULL DEFAULT ''");
             addColumnIfMissing(st, "cognitive_probe_proposal",
@@ -716,6 +759,14 @@ public final class CognitiveStore
                     + "ON cognitive_probe_revision(episode_id, sequence)");
             st.execute("CREATE INDEX IF NOT EXISTS idx_cognitive_probe_revision_workspace "
                     + "ON cognitive_probe_revision(workspace_id, sequence)");
+            // The world-model chain carries the same two indexes the probe tables carry: the
+            // UNIQUE one that makes a duplicate durable position impossible, and the workspace
+            // one the read filters by. Isolation is the workspace column's job: one
+            // workspace's chain is invisible to another.
+            st.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_cognitive_world_model_revision_position "
+                    + "ON cognitive_world_model_revision(episode_id, sequence)");
+            st.execute("CREATE INDEX IF NOT EXISTS idx_cognitive_world_model_revision_workspace "
+                    + "ON cognitive_world_model_revision(workspace_id, sequence)");
         }
         migrateProcedureTable();
         createEventPositionIndex();
@@ -2635,13 +2686,14 @@ public final class CognitiveStore
                         + "environment_id, experiment_id, assignment_key, state_revision, "
                         + "expected_information_gain, rationale_kind, rationale, "
                         + "prior_surviving_hypothesis_ids, prior_surviving_count, "
+                        + "model_id, model_version, "
                         + "probed_prediction_assignment_key, probed_prediction_value, "
                         + "probed_prediction_unanimous, probed_disagreeing_hypothesis_ids, "
                         + "probed_split_true, probed_split_false, "
                         + "requested_prediction_assignment_key, requested_prediction_value, "
                         + "requested_prediction_unanimous, "
                         + "requested_disagreeing_hypothesis_ids, signal_id, recorded_at) "
-                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
             ps.setString(1, proposal.id());
             ps.setLong(2, proposal.sequence());
             ps.setString(3, proposal.workspaceId());
@@ -2655,26 +2707,28 @@ public final class CognitiveStore
             ps.setString(11, proposal.rationale());
             ps.setString(12, String.join(",", proposal.priorSurvivingHypothesisIds()));
             ps.setInt(13, proposal.priorSurvivingCount());
-            ps.setString(14, proposal.probedPredictionAssignmentKey());
-            ps.setString(15, proposal.probedPredictionValue());
+            ps.setString(14, proposal.modelId());
+            ps.setString(15, proposal.modelVersion());
+            ps.setString(16, proposal.probedPredictionAssignmentKey());
+            ps.setString(17, proposal.probedPredictionValue());
             if (proposal.probedPredictionUnanimous() == null) {
-                ps.setNull(16, java.sql.Types.INTEGER);
+                ps.setNull(18, java.sql.Types.INTEGER);
             } else {
-                ps.setInt(16, proposal.probedPredictionUnanimous() ? 1 : 0);
+                ps.setInt(18, proposal.probedPredictionUnanimous() ? 1 : 0);
             }
-            ps.setString(17, String.join(",", proposal.probedDisagreeingHypothesisIds()));
-            ps.setInt(18, proposal.probedSplitTrue());
-            ps.setInt(19, proposal.probedSplitFalse());
-            ps.setString(20, proposal.requestedPredictionAssignmentKey());
-            ps.setString(21, proposal.requestedPredictionValue());
+            ps.setString(19, String.join(",", proposal.probedDisagreeingHypothesisIds()));
+            ps.setInt(20, proposal.probedSplitTrue());
+            ps.setInt(21, proposal.probedSplitFalse());
+            ps.setString(22, proposal.requestedPredictionAssignmentKey());
+            ps.setString(23, proposal.requestedPredictionValue());
             if (proposal.requestedPredictionUnanimous() == null) {
-                ps.setNull(22, java.sql.Types.INTEGER);
+                ps.setNull(24, java.sql.Types.INTEGER);
             } else {
-                ps.setInt(22, proposal.requestedPredictionUnanimous() ? 1 : 0);
+                ps.setInt(24, proposal.requestedPredictionUnanimous() ? 1 : 0);
             }
-            ps.setString(23, String.join(",", proposal.requestedDisagreeingHypothesisIds()));
-            ps.setString(24, proposal.signalId());
-            ps.setString(25, proposal.recordedAt());
+            ps.setString(25, String.join(",", proposal.requestedDisagreeingHypothesisIds()));
+            ps.setString(26, proposal.signalId());
+            ps.setString(27, proposal.recordedAt());
             ps.executeUpdate();
         } catch (SQLException e) {
             if (isConstraintViolation(e)) {
@@ -2692,6 +2746,7 @@ public final class CognitiveStore
                         + "assignment_key, state_revision, expected_information_gain, "
                         + "rationale_kind, rationale, "
                         + "prior_surviving_hypothesis_ids, prior_surviving_count, "
+                        + "model_id, model_version, "
                         + "probed_prediction_assignment_key, probed_prediction_value, "
                         + "probed_prediction_unanimous, probed_disagreeing_hypothesis_ids, "
                         + "probed_split_true, probed_split_false, "
@@ -2717,6 +2772,8 @@ public final class CognitiveStore
                 content.add(rs.getString("rationale"));
                 content.add(rs.getString("prior_surviving_hypothesis_ids"));
                 content.add(Integer.toString(rs.getInt("prior_surviving_count")));
+                content.add(rs.getString("model_id"));
+                content.add(rs.getString("model_version"));
                 content.add(rs.getString("probed_prediction_assignment_key"));
                 content.add(rs.getString("probed_prediction_value"));
                 int probedUnanimous = rs.getInt("probed_prediction_unanimous");
@@ -2752,6 +2809,8 @@ public final class CognitiveStore
         content.add(proposal.rationale());
         content.add(String.join(",", proposal.priorSurvivingHypothesisIds()));
         content.add(Integer.toString(proposal.priorSurvivingCount()));
+        content.add(proposal.modelId());
+        content.add(proposal.modelVersion());
         content.add(proposal.probedPredictionAssignmentKey());
         content.add(proposal.probedPredictionValue());
         content.add(proposal.probedPredictionUnanimous() == null ? null
@@ -2777,6 +2836,7 @@ public final class CognitiveStore
                         + "assignment_key, state_revision, expected_information_gain, "
                         + "rationale_kind, rationale, "
                         + "prior_surviving_hypothesis_ids, prior_surviving_count, "
+                        + "model_id, model_version, "
                         + "probed_prediction_assignment_key, probed_prediction_value, "
                         + "probed_prediction_unanimous, probed_disagreeing_hypothesis_ids, "
                         + "probed_split_true, probed_split_false, "
@@ -2803,6 +2863,8 @@ public final class CognitiveStore
                             rs.getString("rationale"),
                             splitList(rs.getString("prior_surviving_hypothesis_ids")),
                             rs.getInt("prior_surviving_count"),
+                            rs.getString("model_id"),
+                            rs.getString("model_version"),
                             rs.getString("probed_prediction_assignment_key"),
                             rs.getString("probed_prediction_value"), probedUnanimousValue,
                             splitList(rs.getString("probed_disagreeing_hypothesis_ids")),
@@ -3370,6 +3432,328 @@ public final class CognitiveStore
             throw new IllegalStateException("failed to read the probe revisions", e);
         }
         return out;
+    }
+
+    // ── the versioned world model ─────────────────────────────────────────────
+
+    /**
+     * The version a new world-model revision should carry.
+     *
+     * <p>The repository's own convention: a string {@code "v" + n}, counted from the versions
+     * that already exist for this model in this workspace. A version is never reused and never
+     * renumbered, so a chain is a chain.</p>
+     *
+     * @param workspaceId the workspace the model belongs to
+     * @param modelId     the model's identity
+     * @return the next version
+     */
+    public synchronized String nextWorldModelVersion(String workspaceId, String modelId) {
+        int highest = 0;
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT version FROM cognitive_world_model_revision "
+                        + "WHERE workspace_id = ? AND id = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, modelId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String version = rs.getString("version");
+                    if (version != null && version.startsWith("v")) {
+                        try {
+                            highest = Math.max(highest, Integer.parseInt(version.substring(1)));
+                        } catch (NumberFormatException ignored) {
+                            // A version that is not of the convention's shape is not counted;
+                            // it is still a version and is never renumbered.
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the world model versions", e);
+        }
+        return "v" + (highest + 1);
+    }
+
+    /**
+     * Records a version of a world model, and retires its parent — in ONE transaction.
+     *
+     * <p><b>Why the insert and the retirement are one transaction.</b> A reader that finds two
+     * current versions, or none, cannot tell what the model was. The retirement of the parent
+     * and the arrival of the successor therefore either both happen or neither happens.</p>
+     *
+     * <p><b>Why a repeated write is a no-op.</b> The same version with the same content is
+     * written once: the mechanism may be re-entered — by a retry, by a recovery, by a replayed
+     * request — and a second effect is exactly what a replay must not have.</p>
+     *
+     * <p><b>Why a stale parent is refused.</b> A revision that names a parent which is not the
+     * current version was computed against a model that is no longer the model. Letting it
+     * through would overwrite a newer model with an older view of the world.</p>
+     *
+     * @param revision the version to record
+     */
+    public synchronized void recordWorldModelRevision(WorldModelRevision revision) {
+        List<String> existing = worldModelRevisionContent(revision.workspaceId(), revision.id(),
+                revision.version());
+        if (existing != null) {
+            if (existing.equals(revision.content())) {
+                return;
+            }
+            throw new CognitiveConflictException(
+                    CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                    "the world model revision " + revision.id() + "/" + revision.version()
+                            + " already exists with different content; a version is never "
+                            + "rewritten");
+        }
+        String parent = revision.parentVersion();
+        boolean autoCommit = true;
+        try {
+            autoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            // CRJ-01 / WORLD-MODEL-REVISION. The staleness check is INSIDE the transaction
+            // that inserts the version and retires its parent. It used to run before the
+            // transaction opened, which left a window: a second writer could advance the
+            // model between the check and the insert. The check now reads the current
+            // version under the same transaction that writes the new one, so the check and
+            // the write see the same state.
+            //
+            // This store is `synchronized` and so is every other reader and writer of this
+            // table, so two threads of ONE store cannot interleave here at all. Two SEPARATE
+            // store instances over the same file are not mutually excluded — that is the
+            // deployment's one-writer rule, and it is stated rather than assumed.
+            if (parent != null && !parent.isBlank()) {
+                String current = activeWorldModelVersion(revision.workspaceId(), revision.id());
+                if (current == null) {
+                    throw new CognitiveConflictException(
+                            CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                            "the world model revision " + revision.id() + "/" + revision.version()
+                                    + " names the parent " + parent + " but the model has no "
+                                    + "current version in this workspace");
+                }
+                if (!current.equals(parent)) {
+                    throw new CognitiveConflictException(
+                            CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                            "the world model revision " + revision.id() + "/" + revision.version()
+                                    + " names the parent " + parent + " but the current version "
+                                    + "is " + current + "; a stale writer may not replace a "
+                                    + "newer model");
+                }
+            }
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO cognitive_world_model_revision(id, version, workspace_id, "
+                            + "episode_id, sequence, environment_id, family_id, family_version, "
+                            + "parent_version, surviving_hypothesis_ids, survivor_count, "
+                            + "prior_surviving_count, observation_id, case_id, assignment_key, "
+                            + "disposition, reason, assumptions, scope, state, recorded_at) "
+                            + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                ps.setString(1, revision.id());
+                ps.setString(2, revision.version());
+                ps.setString(3, revision.workspaceId());
+                ps.setString(4, revision.episodeId());
+                ps.setLong(5, revision.sequence());
+                ps.setString(6, revision.environmentId());
+                ps.setString(7, revision.familyId());
+                ps.setString(8, revision.familyVersion());
+                ps.setString(9, revision.parentVersion());
+                ps.setString(10, String.join(",", revision.survivingHypothesisIds()));
+                ps.setInt(11, revision.survivorCount());
+                ps.setInt(12, revision.priorSurvivingCount());
+                ps.setString(13, revision.observationId());
+                ps.setString(14, revision.caseId());
+                ps.setString(15, revision.assignmentKey());
+                ps.setString(16, revision.disposition());
+                ps.setString(17, revision.reason());
+                ps.setString(18, revision.assumptions());
+                ps.setString(19, revision.scope());
+                ps.setString(20, revision.state());
+                ps.setString(21, revision.recordedAt());
+                ps.executeUpdate();
+            }
+            if (parent != null && !parent.isBlank()) {
+                try (PreparedStatement ps = connection.prepareStatement(
+                        "UPDATE cognitive_world_model_revision SET state = ? "
+                                + "WHERE workspace_id = ? AND id = ? AND version = ?")) {
+                    ps.setString(1, WorldModelRevision.STATE_SUPERSEDED);
+                    ps.setString(2, revision.workspaceId());
+                    ps.setString(3, revision.id());
+                    ps.setString(4, parent);
+                    ps.executeUpdate();
+                }
+            }
+            connection.commit();
+        } catch (SQLException e) {
+            try {
+                connection.rollback();
+            } catch (SQLException ignored) {
+                LOG.log(System.Logger.Level.WARNING, "failed to roll the revision back", ignored);
+            }
+            if (isConstraintViolation(e)) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the world model revision " + revision.id() + "/" + revision.version()
+                                + " already exists");
+            }
+            throw new IllegalStateException("failed to record the world model revision", e);
+        } finally {
+            try {
+                connection.setAutoCommit(autoCommit);
+            } catch (SQLException ignored) {
+                LOG.log(System.Logger.Level.WARNING,
+                        "failed to restore the auto-commit", ignored);
+            }
+        }
+    }
+
+    private List<String> worldModelRevisionContent(String workspaceId, String id, String version) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT version, workspace_id, episode_id, sequence, environment_id, family_id, "
+                        + "family_version, parent_version, surviving_hypothesis_ids, "
+                        + "survivor_count, prior_surviving_count, observation_id, case_id, "
+                        + "assignment_key, disposition, reason, assumptions, scope "
+                        + "FROM cognitive_world_model_revision "
+                        + "WHERE workspace_id = ? AND id = ? AND version = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, id);
+            ps.setString(3, version);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                List<String> content = new ArrayList<>();
+                content.add(rs.getString("version"));
+                content.add(rs.getString("workspace_id"));
+                content.add(rs.getString("episode_id"));
+                content.add(Long.toString(rs.getLong("sequence")));
+                content.add(rs.getString("environment_id"));
+                content.add(rs.getString("family_id"));
+                content.add(rs.getString("family_version"));
+                content.add(rs.getString("parent_version"));
+                content.add(rs.getString("surviving_hypothesis_ids"));
+                content.add(Integer.toString(rs.getInt("survivor_count")));
+                content.add(Integer.toString(rs.getInt("prior_surviving_count")));
+                content.add(rs.getString("observation_id"));
+                content.add(rs.getString("case_id"));
+                content.add(rs.getString("assignment_key"));
+                content.add(rs.getString("disposition"));
+                content.add(rs.getString("reason"));
+                content.add(rs.getString("assumptions"));
+                content.add(rs.getString("scope"));
+                // The timestamp is NOT part of the comparable content: a retry is the same
+                // version written again and it carries a new timestamp. See
+                // WorldModelRevision.content().
+                return content;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the world model revision", e);
+        }
+    }
+
+    private String activeWorldModelVersion(String workspaceId, String modelId) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT version FROM cognitive_world_model_revision WHERE workspace_id = ? "
+                        + "AND id = ? AND (state = ? OR state LIKE ?) "
+                        + "ORDER BY sequence DESC LIMIT 1")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, modelId);
+            ps.setString(3, WorldModelRevision.STATE_ACTIVE);
+            ps.setString(4, WorldModelRevision.STATE_INSUFFICIENT + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString("version") : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the active world model version", e);
+        }
+    }
+
+    /** The versions of one model in one workspace, in the durable order they were made. */
+    public synchronized List<WorldModelRevision> worldModelRevisions(String workspaceId,
+                                                                      String modelId) {
+        List<WorldModelRevision> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, version, workspace_id, episode_id, sequence, environment_id, "
+                        + "family_id, family_version, parent_version, surviving_hypothesis_ids, "
+                        + "survivor_count, prior_surviving_count, observation_id, case_id, "
+                        + "assignment_key, disposition, reason, assumptions, scope, state, "
+                        + "recorded_at FROM cognitive_world_model_revision "
+                        + "WHERE workspace_id = ? AND id = ? ORDER BY sequence, version")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, modelId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(readWorldModelRevision(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the world model revisions", e);
+        }
+        return out;
+    }
+
+    /** Every version of every model in a workspace, in the durable order they were made. */
+    public synchronized List<WorldModelRevision> worldModelRevisions(String workspaceId) {
+        List<WorldModelRevision> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, version, workspace_id, episode_id, sequence, environment_id, "
+                        + "family_id, family_version, parent_version, surviving_hypothesis_ids, "
+                        + "survivor_count, prior_surviving_count, observation_id, case_id, "
+                        + "assignment_key, disposition, reason, assumptions, scope, state, "
+                        + "recorded_at FROM cognitive_world_model_revision "
+                        + "WHERE workspace_id = ? ORDER BY sequence, id, version")) {
+            ps.setString(1, workspaceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(readWorldModelRevision(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the world model revisions", e);
+        }
+        return out;
+    }
+
+    /**
+     * The version of a model that is current right now.
+     *
+     * <p>The current version is the one that is {@code ACTIVE} or that declares the model
+     * {@code INSUFFICIENT}: an insufficient model is still the model, and pretending it is not
+     * there would hide the very thing the wave is about.</p>
+     *
+     * @param workspaceId the workspace
+     * @param modelId     the model's identity
+     * @return the current version, or null when the model has none
+     */
+    public synchronized WorldModelRevision activeWorldModelRevision(String workspaceId,
+                                                                     String modelId) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, version, workspace_id, episode_id, sequence, environment_id, "
+                        + "family_id, family_version, parent_version, surviving_hypothesis_ids, "
+                        + "survivor_count, prior_surviving_count, observation_id, case_id, "
+                        + "assignment_key, disposition, reason, assumptions, scope, state, "
+                        + "recorded_at FROM cognitive_world_model_revision "
+                        + "WHERE workspace_id = ? AND id = ? AND (state = ? OR state LIKE ?) "
+                        + "ORDER BY sequence DESC LIMIT 1")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, modelId);
+            ps.setString(3, WorldModelRevision.STATE_ACTIVE);
+            ps.setString(4, WorldModelRevision.STATE_INSUFFICIENT + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? readWorldModelRevision(rs) : null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the active world model revision", e);
+        }
+    }
+
+    private static WorldModelRevision readWorldModelRevision(ResultSet rs) throws SQLException {
+        return new WorldModelRevision(rs.getString("id"), rs.getString("version"),
+                rs.getString("workspace_id"), rs.getString("episode_id"),
+                rs.getLong("sequence"), rs.getString("environment_id"),
+                rs.getString("family_id"), rs.getString("family_version"),
+                rs.getString("parent_version"),
+                splitList(rs.getString("surviving_hypothesis_ids")),
+                rs.getInt("survivor_count"), rs.getInt("prior_surviving_count"),
+                rs.getString("observation_id"), rs.getString("case_id"),
+                rs.getString("assignment_key"), rs.getString("disposition"),
+                rs.getString("reason"), rs.getString("assumptions"), rs.getString("scope"),
+                rs.getString("state"), rs.getString("recorded_at"));
     }
 
     /**

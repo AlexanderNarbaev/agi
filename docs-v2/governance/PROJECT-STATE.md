@@ -411,6 +411,59 @@ DEV-only follow-up**, which is a development measurement on the dev split that r
 gold and publishes no comparative claim; **no owner question was added to the register** for
 them.
 
+**The CRJ-01 / WORLD-MODEL-REVISION wave — EXECUTED on DEV, REVIEWED TWICE, with an honest
+NEGATIVE.** The
+durable, versioned world model is **BUILT, GATED and MEASURED** on the **existing** served
+route (`docs-v2/engineering/CRJ-01-WORLD-MODEL-REVISION.md`, 2026-11-30, baseline `77b55b9a`):
+one new durable artefact (`cognitive_world_model_revision`, keyed `(workspace_id, id, version)`,
+`SCHEMA_VERSION` 4 → 5) in the **existing** `CognitiveStore`; the prediction names the
+**actual durable producer** (the model **and** a version that **exists** in the chain); the
+proposal **precommits** the model version and the prior predictions **before** the authorised
+probe; the revision and its **activation** are **atomic**; a **stale** writer is refused; a
+request **interrupted between the durable observation and the version** is repaired by a
+**reconciled** version **without re-probing** the world; and a **reserved assignment** is
+answered **prediction-only** — no probe, no case, no revision, no model mutation. The gate is
+`io.matrix.cognitive.WorldModelRevisionServedTest` — **24 tests, 0 failures** — and the
+retained **RED** is **24 tests, 18 failures** (`CRJ01_WMR_RED=true`, a switch that lives in the
+test class only). The historical suites are **unchanged and green** (179 tests, 0 failures); **no fixture was edited and no published number moved**. The families were
+**independently commissioned and frozen before the mechanism existed** — two catalogues, nine
+blind families, SHA-256 in `docs-v2/engineering/evidence/crj01-wmr/MANIFEST.sha256` (**18 of 18
+OK**). **A SECOND INDEPENDENT ACCEPTANCE REVIEW** — the file `docs-v2/engineering/evidence/crj01-wmr/REVIEW-2.md` —
+gave a **qualified approval of the mechanism and "NOT ready for acceptance"** on the wave as it
+stood, with **four blockers**, all in the layer of evidence and reporting: the published gate
+numbers did not derive from the gate, the "genuine no-survivor" state was not distinguishable
+from probe-exhaustion and was not gated, the **prediction-only path could change the model**
+(the wave's own C11 grew the chain on the reserved answer), and the INITIAL version could
+**lie** about the observations a workspace already held. **All four are resolved**: the
+reconciliation is **split** so that the RESTORE path only **detects** and the **repair** —
+which writes — happens on the **learning** path, and a reserved answer that arrives while a
+repair is pending **FAILS CLOSED** (no version, no probe, no observation, no case, the chain
+unchanged, the world unasked); the three insufficiency states are **TYPED**
+(`INSUFFICIENT_NO_SURVIVOR`, `INSUFFICIENT_EXHAUSTED`, `INSUFFICIENT_CONFLICTED`); the
+**empty-set state is reported as NOT REACHED on the served path with a PROOF** (an applied
+observation always leaves a candidate standing, and an observation that would empty the model
+makes the prediction unanimous, which makes it HELD, which writes no version); a new
+**`PRIOR`** disposition makes the INITIAL version **truthful** about the observations a
+workspace already held; and `scripts/wmr-retain.py --check` now **re-derives every published
+figure** from the retained artefacts and **fails** on a drift. **Two negatives are RETAINED and
+are the wave's real findings.** (1) **The reserved
+evaluation produced NO correctness score**: the answer was an **abstention in 9 of 9** families,
+because the micro-world's four-assignment domain leaves one assignment reserved and the
+surviving candidates then **disagree** about it — and the surviving majority's value was
+**wrong in 9 of 9** against the independent oracle, so the abstention is the correct epistemic
+act and the score is **zero answered cases, not a bad score**. (2) **A wrong prior is NOT
+distinguished from a right one** (`H8` **NOT ESTABLISHED**, strong form **falsified**): the
+three **misspecified** families end in **exactly the same** observable state as the six
+well-specified ones (2 survivors, `INSUFFICIENT`, an abstention) — the mechanism detects
+**exhaustion**, not **misspecification**, because on this world the one assignment that could
+have separated them is the one the learner was not allowed to ask about. **No superiority is
+claimed, no sealed claim is made, and the learning-episode bypass was neither closed nor used.**
+The next experiment is **DESIGNED** —
+`docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md` — with **independently
+specified worlds** and a **controlled real rule change**, and its two design requirements are
+forced by the negatives: the world's domain must be **larger than the family's discrimination**,
+and it must be able to **change its rule for real**.
+
 ---
 
 ## 7. The authoritative records — where each subject is written down

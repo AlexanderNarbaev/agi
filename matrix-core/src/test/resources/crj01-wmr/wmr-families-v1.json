@@ -1,0 +1,244 @@
+{
+  "schema": "crj01-wmr/family-catalogue/1",
+  "catalogue_id": "crj01-wmr-families",
+  "catalogue_version": "v1",
+  "authored_at": "2026-11-30T05:26:41Z",
+  "baseline_commit": "77b55b9a7bb063c9300125b436333423bccf07d5",
+  "author_role": "independent family author (not the implementer, not the reviewer)",
+  "domain": {
+    "variables": [
+      "power",
+      "switch"
+    ],
+    "assignment_keys": [
+      "power=0,switch=0",
+      "power=0,switch=1",
+      "power=1,switch=0",
+      "power=1,switch=1"
+    ]
+  },
+  "candidate_convention": "h-XXXX, the four bits in the assignment_keys order, 1 = the rule is true at that assignment",
+  "gain_formula": "gain(x, S) = 1 - (p^2 + q^2) over the surviving candidates' own split at x",
+  "forbidden_sources": [
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/LampEnvironment.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/HypothesisSpace.java",
+    "matrix-core/src/test/java/io/matrix/crj/microworld/LampTruthOracle.java",
+    "matrix-core/src/test/java/io/matrix/crj/microworld/LampHeldOutSplitTest.java",
+    "matrix-core/src/test/java/io/matrix/cognitive/microworld/",
+    "matrix-core/src/test/java/io/matrix/cognitive/ActiveDiscoveryServedTest.java",
+    "matrix-core/src/test/java/io/matrix/cognitive/InformationGuidedAcquisitionServedTest.java",
+    "matrix-core/src/test/java/io/matrix/knowledge/InformationGuidedAcquisitionServedTest.java",
+    "matrix-core/src/test/resources/crj01-iga/",
+    "docs-v2/engineering/CRJ-01-ACTIVE-DISCOVERY*.md",
+    "docs-v2/engineering/CRJ-01-INFORMATION-GUIDED-ACQUISITION*.md",
+    "docs-v2/engineering/evidence/crj01-iga/",
+    "docs-v2/engineering/evidence/crj01-active-discovery/"
+  ],
+  "sources_read": [],
+  "split": {
+    "reserved_assignment": "power=1,switch=1",
+    "learning_assignments": [
+      "power=0,switch=0",
+      "power=0,switch=1",
+      "power=1,switch=0"
+    ],
+    "selection_rule": "Reserve the assignment in which both inputs take their second value, 'power=1,switch=1' - equivalently the last of the four assignment keys in the declared canonical order. The choice is fixed by the key ordering alone: it uses no guess, no estimate and no assumption about which of the sixteen truth tables the world obeys, and it was fixed before any observation of the world. A priori rationale: of the four corners, 'power=1,switch=1' is the only one that cannot be reached from the all-OFF corner by changing a single input, so the held-out prediction must be an extrapolation rather than a one-variable read-off, while the three learning assignments are exactly the three probes that separate rules depending on a single input from rules depending on both inputs. The rule applies uniformly to every family, so no family is advantaged by the split."
+  },
+  "families": [
+    {
+      "id": "wmr-fam-a",
+      "version": "v1",
+      "selection_rule": "Retain every candidate whose truth table is non-decreasing in each input: flipping power from 0 to 1, or flipping switch from 0 to 1, never turns the outcome from TRUE to FALSE. In bits (b0 at 'power=0,switch=0', b1 at 'power=0,switch=1', b2 at 'power=1,switch=0', b3 at 'power=1,switch=1') this is exactly b0 <= b1 <= b3 together with b0 <= b2 <= b3. Applied to the sixteen tables this selects the six monotone non-decreasing rules and nothing else.",
+      "uses_variable_names": false,
+      "assumptions": "The world is assumed to behave like a dose-response system: turning an input ON can never switch the outcome OFF. Either input may be individually sufficient (a disjunction), both may be jointly necessary (a conjunction), one may imply the other, or the outcome may even be constant.",
+      "scope": "Covers the six monotone non-decreasing rules over the two inputs: never true, always true, the two single-input rules, the conjunction and the disjunction. Does not cover any rule that can be switched OFF by turning an input ON (XOR, NOR, the negated single-input rules) nor any rule that is TRUE only at a mixed corner. Because the family is invariant under exchanging the two variables, 'power=0,switch=1' and 'power=1,switch=0' receive identical gain, so this family cannot rank those two learning assignments against each other; it separates them only jointly against the all-OFF corner, which it rates strictly lower than either of them.",
+      "candidates": [
+        {
+          "id": "h-0000",
+          "bits": "0000",
+          "statement": "the outcome is never true"
+        },
+        {
+          "id": "h-0001",
+          "bits": "0001",
+          "statement": "the outcome is true exactly when power=1,switch=1"
+        },
+        {
+          "id": "h-0011",
+          "bits": "0011",
+          "statement": "the outcome is true exactly when power=1,switch=0 or power=1,switch=1"
+        },
+        {
+          "id": "h-0101",
+          "bits": "0101",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=1"
+        },
+        {
+          "id": "h-0111",
+          "bits": "0111",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=0 or power=1,switch=1"
+        },
+        {
+          "id": "h-1111",
+          "bits": "1111",
+          "statement": "the outcome is always true"
+        }
+      ],
+      "declared_step0_gains": {
+        "power=0,switch=0": 0.277777777778,
+        "power=0,switch=1": 0.5,
+        "power=1,switch=0": 0.5
+      },
+      "declared_step0_unique_max": null
+    },
+    {
+      "id": "wmr-fam-b",
+      "version": "v1",
+      "selection_rule": "Retain every candidate that is FALSE at both assignments in which power=0, namely at 'power=0,switch=0' and at 'power=0,switch=1'; the two bits at the power=1 assignments are left unconstrained. Equivalently: the outcome may only be TRUE when power=1. Applied to the sixteen tables this selects exactly four candidates.",
+      "uses_variable_names": true,
+      "assumptions": "The name 'power' is taken to indicate that the outcome is an effect of the powered device, so it cannot fire while the device is unpowered; 'switch' is treated as a secondary modifier that may or may not matter.",
+      "scope": "Covers the four rules that are FALSE whenever power=0: never true, true only at 'power=1,switch=1', true only at 'power=1,switch=0', and true whenever power=1. Does not cover any rule that can be TRUE while power=0, so the constants, the single-switch rules and every rule that is TRUE at a mixed corner are excluded. This is the 'power matters' member of a deliberately paired set: wmr-fam-c is its mirror image with the two variables exchanged, so that the evaluation can score a 'power matters' prior against a 'switch matters' prior on the same gain metric.",
+      "candidates": [
+        {
+          "id": "h-0000",
+          "bits": "0000",
+          "statement": "the outcome is never true"
+        },
+        {
+          "id": "h-0001",
+          "bits": "0001",
+          "statement": "the outcome is true exactly when power=1,switch=1"
+        },
+        {
+          "id": "h-0010",
+          "bits": "0010",
+          "statement": "the outcome is true exactly when power=1,switch=0"
+        },
+        {
+          "id": "h-0011",
+          "bits": "0011",
+          "statement": "the outcome is true exactly when power=1,switch=0 or power=1,switch=1"
+        }
+      ],
+      "declared_step0_gains": {
+        "power=0,switch=0": 0.0,
+        "power=0,switch=1": 0.0,
+        "power=1,switch=0": 0.5
+      },
+      "declared_step0_unique_max": "power=1,switch=0"
+    },
+    {
+      "id": "wmr-fam-c",
+      "version": "v1",
+      "selection_rule": "Retain every candidate that is FALSE at both assignments in which switch=0, namely at 'power=0,switch=0' and at 'power=1,switch=0'; the two bits at the switch=1 assignments are left unconstrained. Equivalently: the outcome may only be TRUE when switch=1. Applied to the sixteen tables this selects exactly four candidates.",
+      "uses_variable_names": true,
+      "assumptions": "The name 'switch' is taken to indicate that the outcome is triggered by the switch, so it cannot fire while the switch is open; 'power' is treated as a secondary modifier that may or may not matter.",
+      "scope": "Covers the four rules that are FALSE whenever switch=0: never true, true only at 'power=1,switch=1', true only at 'power=0,switch=1', and true whenever switch=1. Does not cover any rule that can be TRUE while switch=0, so the constants and every single-power rule are excluded. Mirror image of wmr-fam-b: the pair lets the evaluation score a 'switch matters' prior against a 'power matters' prior, and shows how much the choice of which input is trusted changes the recommended first probe.",
+      "candidates": [
+        {
+          "id": "h-0000",
+          "bits": "0000",
+          "statement": "the outcome is never true"
+        },
+        {
+          "id": "h-0001",
+          "bits": "0001",
+          "statement": "the outcome is true exactly when power=1,switch=1"
+        },
+        {
+          "id": "h-0100",
+          "bits": "0100",
+          "statement": "the outcome is true exactly when power=0,switch=1"
+        },
+        {
+          "id": "h-0101",
+          "bits": "0101",
+          "statement": "the outcome is true exactly when power=0,switch=1 or power=1,switch=1"
+        }
+      ],
+      "declared_step0_gains": {
+        "power=0,switch=0": 0.0,
+        "power=0,switch=1": 0.5,
+        "power=1,switch=0": 0.0
+      },
+      "declared_step0_unique_max": "power=0,switch=1"
+    },
+    {
+      "id": "wmr-fam-d",
+      "version": "v1",
+      "selection_rule": "Retain every candidate that is FALSE at both mixed assignments, namely at 'power=0,switch=1' and at 'power=1,switch=0'. Equivalently: the outcome may only be TRUE where the two inputs take the same value. The two bits at the agreement corners ('power=0,switch=0' and 'power=1,switch=1') are left unconstrained. Applied to the sixteen tables this selects exactly four candidates.",
+      "uses_variable_names": false,
+      "assumptions": "The world is assumed to respond to the consistency of its inputs: the outcome is a property of a coherent state (both inputs off, or both on) and is inactive whenever the two inputs disagree.",
+      "scope": "Covers the four rules that are FALSE at both mixed assignments: never true, true only at 'power=0,switch=0', true only at 'power=1,switch=1', and true whenever the two inputs agree. Does not cover any rule that is TRUE at a mixed corner, so the whole disagreement region (XOR, NOR, the negated single-input rules, the disjunction, the always-true rule) is excluded. At either mixed corner no candidate of the family fires at all, while the all-OFF corner splits the family two-to-two, so the family prefers 'power=0,switch=0' over both mixed corners.",
+      "candidates": [
+        {
+          "id": "h-0000",
+          "bits": "0000",
+          "statement": "the outcome is never true"
+        },
+        {
+          "id": "h-0001",
+          "bits": "0001",
+          "statement": "the outcome is true exactly when power=1,switch=1"
+        },
+        {
+          "id": "h-1000",
+          "bits": "1000",
+          "statement": "the outcome is true exactly when power=0,switch=0"
+        },
+        {
+          "id": "h-1001",
+          "bits": "1001",
+          "statement": "the outcome is true exactly when power=0,switch=0 or power=1,switch=1"
+        }
+      ],
+      "declared_step0_gains": {
+        "power=0,switch=0": 0.5,
+        "power=0,switch=1": 0.0,
+        "power=1,switch=0": 0.0
+      },
+      "declared_step0_unique_max": "power=0,switch=0"
+    },
+    {
+      "id": "wmr-fam-e",
+      "version": "v1",
+      "selection_rule": "Retain every candidate that is TRUE at most once, i.e. every truth table with zero or one 1-bits: the constant-false rule plus the four 'single trigger' rules, each of which fires at exactly one of the four assignments. Applied to the sixteen tables this selects exactly five candidates.",
+      "uses_variable_names": false,
+      "assumptions": "The outcome is assumed to be an exception rather than the norm: the rule fires in at most one of the four assignments, and possibly in none of them.",
+      "scope": "Covers the five rules with at most one TRUE assignment: never true, and the four single-trigger rules. Does not cover any rule that is TRUE at two or more assignments, so every conjunction, disjunction, XOR, NOR and constant-true rule is excluded. Because each learning assignment is the unique trigger of exactly one candidate, all three learning assignments receive the same gain; this family is therefore a deliberate control case in which a plausible prior yields no preference among the three probes.",
+      "candidates": [
+        {
+          "id": "h-0000",
+          "bits": "0000",
+          "statement": "the outcome is never true"
+        },
+        {
+          "id": "h-0001",
+          "bits": "0001",
+          "statement": "the outcome is true exactly when power=1,switch=1"
+        },
+        {
+          "id": "h-0010",
+          "bits": "0010",
+          "statement": "the outcome is true exactly when power=1,switch=0"
+        },
+        {
+          "id": "h-0100",
+          "bits": "0100",
+          "statement": "the outcome is true exactly when power=0,switch=1"
+        },
+        {
+          "id": "h-1000",
+          "bits": "1000",
+          "statement": "the outcome is true exactly when power=0,switch=0"
+        }
+      ],
+      "declared_step0_gains": {
+        "power=0,switch=0": 0.32,
+        "power=0,switch=1": 0.32,
+        "power=1,switch=0": 0.32
+      },
+      "declared_step0_unique_max": null
+    }
+  ]
+}

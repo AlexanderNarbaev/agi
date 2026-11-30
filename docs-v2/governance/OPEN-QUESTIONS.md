@@ -675,3 +675,87 @@ partition freeze `docs-v2/engineering/CRJ-01-IGA-PARTITIONS.json` and
 `scripts/iga-partitions.py --check`. **Status:** OPEN — the wave withdrew the global change,
 solved the problem narrowly and disclosed both the measurement and the limit; it did not decide
 the release question.
+
+---
+
+### Q-WMR-01 — the durable world model detects EXHAUSTION, not MISSPECIFICATION, and only a larger world can tell them apart
+
+**Question.** The CRJ-01 / WORLD-MODEL-REVISION wave built a durable, versioned world model and
+measured it on the served route. It also measured a negative it did not expect. **Two
+independent reviews** examined it — the first found the wave's own control non-discriminating,
+and the **acceptance** review found the published figures not deriving from the gate; both
+sets of findings are resolved and recorded in `docs-v2/engineering/evidence/crj01-wmr/`. The wave
+preregistered that a **misspecified** family would be **detected** — the model would discover
+that its prior could not explain the world. The wave's **own mechanism** does not do it. The
+three **misspecified** families (`wmr-fam-f`, `wmr-fam-g`, `wmr-fam-h`) end in **exactly the
+same observable state** as the six **well-specified** ones: **2 surviving candidates**, the state
+**`INSUFFICIENT`**, and an **abstention** on the reserved assignment with confidence **0.0**. The
+world-model chain detects that it **cannot learn any more**; it does not detect that its **prior
+was wrong**.
+
+**What the system does, and what is not the wave's.** The **system** does separate them: every
+**misspecified** family's journey records a **HELD** revision — the model was unanimous at a
+corner and the world contradicted it — and **no well-specified family records any**: **3 of 3
+against 0 of 6**, under both journey orders. The wave's own **typed states** narrow the gap
+but do not close it: the chain's final state names an open contradiction for **2 of 3**
+misspecified families under one journey order and for **none** under the other, and for **no**
+well-specified one — a partial, order-dependent signal is **not** a discriminator. That rule is the **pre-existing W45 disposition
+rule** and it does not depend on the world-model mechanism at all. So the honest statement is
+split: **the system detects that a prior is wrong; the mechanism this wave built contributes
+nothing to that detection.** The independent review found that the wave's own control "would
+have passed unchanged for a family that contains the truth", and the wave withdrew the claim
+from the gate and replaced it with the **falsification**, which is now asserted.
+
+**Why.** The cause is structural and was measured, not guessed. The micro-world's domain has
+**four** assignments. Reserving one leaves **three** to learn from, and after the three the
+surviving candidates **disagree** about the reserved one. The one assignment that could have
+separated a wrong prior from a right one is **exactly the one the learner was not allowed to
+ask about**. On this world the two states are the same fact, and the wave's instrumentation can
+tell them apart only by consulting the oracle — which is the **oracle's** privilege, not the
+learner's. The next experiment's design requirement follows directly: the next world's domain
+must be **larger than the family's discrimination**, so that a wrong prior exhausts while a
+right one does not.
+
+**Why it is an owner question.** It is **not** a defect and there is nothing to fix: the
+mechanism does what it says, the wave disclosed it, and `H8` is recorded as **NOT
+ESTABLISHED** with the strong form **falsified**. What the owner decides is whether the
+programme accepts a wave whose **central hypothesis did not hold** and whose **usable result is
+the abstention**, or whether the durable model is **held back** from `develop` until a world
+exists on which the misspecification question can be answered. The first option keeps the
+mechanism available and the question open; the second keeps the release clean and delays the
+capability.
+
+**Evidence.** `docs-v2/engineering/CRJ-01-WORLD-MODEL-REVISION.md` §5, §6 (`H8`) and §9.2;
+`docs-v2/engineering/evidence/crj01-wmr/CRJ-01-WMR-ROWS.json` — the per-family rows, in which
+the misspecified and the well-specified families are visibly identical; the gate
+`io.matrix.cognitive.WorldModelRevisionServedTest` (24 tests, 0 failures; the retained RED is
+24 tests, 18 failures). **Status:** OPEN — the wave executed, measured and disclosed; it did not
+decide whether the mechanism lands in `develop` on this basis.
+
+### Q-WMR-02 — the reserved evaluation produced ZERO answered cases, and the next wave's world must be commissioned to carry it
+
+**Question.** The same wave reserved one assignment (`power=1,switch=1`) **before** the
+experiments, never proposed it, never probed it, never made it a case, and answered it
+**prediction-only** after a restart. Every part of that held. And the answer was an
+**abstention in 9 of 9** families, so the evaluation yielded **zero answered cases** and
+therefore **no accuracy, no p-value and no comparison**. The surviving candidates' majority
+holds `false` about the reserved assignment and the **independent oracle** says `true` — so a
+system that had answered with the majority's value would have been **wrong in 9 of 9**. The
+abstention is the correct epistemic act; the **score** is an empty denominator, not a bad score.
+
+**Why it is an owner question.** The wave's own next-experiment design states the requirement
+this exposes: the next world must have a domain **larger than the family's discrimination**, or
+the reserved evaluation will again be **arithmetically out of reach** — the same shape as
+`TASK-CRJ01-AD-04` and `TASK-CRJ01-AD-05`, which the ACTIVE-DISCOVERY wave already found
+out of reach on the four-assignment world. Commissioning such a world is a **scope** decision:
+it is a **new** micro-world fixture in the test tree, specified by an author who does not see
+the candidate families. The design for it is
+`docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md`, and it carries **four open
+sub-questions** (`Q-DWA-1 … Q-DWA-4`), the first of which — whether the rule change is
+**announced** through the world's state or must be **inferred** — decides whether the next
+experiment measures revision at all.
+
+**Evidence.** `docs-v2/engineering/CRJ-01-WORLD-MODEL-REVISION.md` §5 and §9.1;
+`docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md` §1 and §7;
+`docs-v2/engineering/evidence/crj01-wmr/CRJ-01-WMR-ROWS.json`. **Status:** OPEN — the wave
+designed the next experiment and did not commission the world.

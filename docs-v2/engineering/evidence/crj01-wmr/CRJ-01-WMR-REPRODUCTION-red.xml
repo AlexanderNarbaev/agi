@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.WorldModelRevisionServedTest" tests="24" skipped="0" failures="18" errors="0" timestamp="2026-11-30T06:52:38.909Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="5.358">
+  <properties/>
+  <testcase name="the RESERVED assignment is untouched: it is never proposed, never probed, never observed — and after a restart it is answered PREDICTION-ONLY" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.724">
+    <failure message="org.opentest4j.AssertionFailedError: [and the world was NOT asked about it] &#10;expected: 3&#10; but was: 4" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [and the world was NOT asked about it] 
+expected: 3
+ but was: 4
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theReservedAssignmentIsUntouchedAndAnsweredPredictionOnly(WorldModelRevisionServedTest.java:700)
+</failure>
+  </testcase>
+  <testcase name="the PREDICTION names the ACTUAL durable producer: its basis is the model and its version is a version that EXISTS in the chain" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.188">
+    <failure message="org.opentest4j.AssertionFailedError: [the basis names the MODEL, not a constant] &#10;expected: &quot;world-model:wmr-micro-world.lamp&quot;&#10; but was: &quot;surviving-hypotheses&quot;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the basis names the MODEL, not a constant] 
+expected: &quot;world-model:wmr-micro-world.lamp&quot;
+ but was: &quot;surviving-hypotheses&quot;
+	at io.matrix.cognitive.WorldModelRevisionServedTest.thePredictionNamesTheActualDurableProducer(WorldModelRevisionServedTest.java:350)
+</failure>
+  </testcase>
+  <testcase name="ATOMICITY: exactly one version of a model is current, and a version that is replaced is retired" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.179">
+    <failure message="org.opentest4j.AssertionFailedError: [exactly one version of the model is current at any time] &#10;expected: 1L&#10; but was: 0L" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [exactly one version of the model is current at any time] 
+expected: 1L
+ but was: 0L
+	at io.matrix.cognitive.WorldModelRevisionServedTest.exactlyOneVersionIsCurrent(WorldModelRevisionServedTest.java:415)
+</failure>
+  </testcase>
+  <testcase name="the model NEVER GROWS: every version of the chain carries the same family, the same assumptions and the same scope" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.177">
+    <failure message="java.lang.AssertionError: &#10;Expecting actual not to be empty" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting actual not to be empty
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theFamilyNeverExpands(WorldModelRevisionServedTest.java:319)
+</failure>
+  </testcase>
+  <testcase name="the model is revised DURABLY: every committed observation that constrains the model writes a version, and the versions form a chain with parents" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.181">
+    <failure message="java.lang.AssertionError: [the initial model plus one version per committed observation] &#10;Expecting size of:&#10;  []&#10;to be greater than or equal to 2 but was 0" type="java.lang.AssertionError">java.lang.AssertionError: [the initial model plus one version per committed observation] 
+Expecting size of:
+  []
+to be greater than or equal to 2 but was 0
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theModelIsRevisedDurablyAndTheVersionsFormAChain(WorldModelRevisionServedTest.java:252)
+</failure>
+  </testcase>
+  <testcase name="the PRECOMMITMENT is real: the proposal names the model version, the prior prediction and the assignment BEFORE the authorised probe" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.178">
+    <failure message="org.opentest4j.AssertionFailedError: [the proposal names the model it was computed from] &#10;expected: &quot;wmr-micro-world.lamp&quot;&#10; but was: &quot;&quot;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the proposal names the model it was computed from] 
+expected: &quot;wmr-micro-world.lamp&quot;
+ but was: &quot;&quot;
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theProposalPrecommitsThePriorPredictionAndTheModelVersion(WorldModelRevisionServedTest.java:383)
+</failure>
+  </testcase>
+  <testcase name="the catalogue holds at least one WELL-SPECIFIED family and at least one MISSPECIFIED one — the misspecification control needs the second and the mechanism needs the first" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.004"/>
+  <testcase name="the answer on the reserved assignment is scored against the INDEPENDENT oracle: every family either agrees with the oracle or ABSTAINS, and the abstention is what a wrong assertion would have cost" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="1.536">
+    <failure message="org.opentest4j.AssertionFailedError: [the system asserted a value that DISAGREED with the oracle] &#10;expected: 0&#10; but was: 9" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the system asserted a value that DISAGREED with the oracle] 
+expected: 0
+ but was: 9
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theReservedAnswerIsScoredAgainstTheIndependentOracle(WorldModelRevisionServedTest.java:811)
+</failure>
+  </testcase>
+  <testcase name="CONTROL — the REVISION DISABLED: with the mechanism off the served route is exactly the legacy journey — the unrestricted sixteen, the constant basis and no version at all" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.171"/>
+  <testcase name="CONTROL — the WORKSPACE SEPARATION: another workspace's version is invisible here and does not change the active version" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.162">
+    <failure message="java.lang.AssertionError: [the model has a durable chain to separate] &#10;Expecting actual not to be empty" type="java.lang.AssertionError">java.lang.AssertionError: [the model has a durable chain to separate] 
+Expecting actual not to be empty
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theWorkspacesAreIsolated(WorldModelRevisionServedTest.java:1066)
+</failure>
+  </testcase>
+  <testcase name="CONTROL — the INTERRUPTED observation-to-revision: the recovery repairs the chain with a reconciled version and does NOT ask the world again" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.215">
+    <failure message="org.opentest4j.AssertionFailedError: [the interrupted cycle probed [power=0,switch=0]; the executions are [exe-ep-sig-token-2@power=0,switch=0/16]; the proposals are [prp-ep-sig-token-2@power=0,switch=0/16/0.5]] &#10;Expecting actual:&#10;  [&quot;power=0,switch=0&quot;]&#10;to contain exactly (and in same order):&#10;  [&quot;power=1,switch=0&quot;]&#10;but some elements were not found:&#10;  [&quot;power=1,switch=0&quot;]&#10;and others were not expected:&#10;  [&quot;power=0,switch=0&quot;]&#10;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the interrupted cycle probed [power=0,switch=0]; the executions are [exe-ep-sig-token-2@power=0,switch=0/16]; the proposals are [prp-ep-sig-token-2@power=0,switch=0/16/0.5]] 
+Expecting actual:
+  [&quot;power=0,switch=0&quot;]
+to contain exactly (and in same order):
+  [&quot;power=1,switch=0&quot;]
+but some elements were not found:
+  [&quot;power=1,switch=0&quot;]
+and others were not expected:
+  [&quot;power=0,switch=0&quot;]
+
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theInterruptedObservationToRevisionIsRepairedWithoutReProbing(WorldModelRevisionServedTest.java:1146)
+</failure>
+  </testcase>
+  <testcase name="the MEASURED ROWS: one row per family, with the chain, the exhaustion and the reserved answer, written to the BUILD directory" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.182">
+    <failure message="java.lang.AssertionError: [family wmr-fam-a has a durable version chain; without the mechanism there is none, and that is what the RED run shows] &#10;Expecting actual not to be empty" type="java.lang.AssertionError">java.lang.AssertionError: [family wmr-fam-a has a durable version chain; without the mechanism there is none, and that is what the RED run shows] 
+Expecting actual not to be empty
+	at io.matrix.cognitive.WorldModelRevisionServedTest.measureJourney(WorldModelRevisionServedTest.java:1403)
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theMeasuredRowsAreWritten(WorldModelRevisionServedTest.java:1368)
+</failure>
+  </testcase>
+  <testcase name="CONTROL — the authorization refusals: a wrong, a missing and a stale authority leave the world unasked and the model unmutated" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.098">
+    <failure message="java.lang.NullPointerException: Cannot invoke &quot;io.matrix.cognitive.WorldModelRevision.survivorCount()&quot; because the return value of &quot;io.matrix.cognitive.CognitiveStore.activeWorldModelRevision(String, String)&quot; is null" type="java.lang.NullPointerException">java.lang.NullPointerException: Cannot invoke &quot;io.matrix.cognitive.WorldModelRevision.survivorCount()&quot; because the return value of &quot;io.matrix.cognitive.CognitiveStore.activeWorldModelRevision(String, String)&quot; is null
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theAuthorizationRefusalsLeaveNoModelMutation(WorldModelRevisionServedTest.java:984)
+</failure>
+  </testcase>
+  <testcase name="the ZERO-SURVIVOR state is NOT REACHABLE on the served path — and the reason is a PROOF, not an excuse: an applied observation always leaves a survivor, and a unanimous disagreement is HELD" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.004"/>
+  <testcase name="CONTROL — the MODEL REPLAY: the same version with the same content has no second effect, and the same version with different content is an explicit conflict" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.161">
+    <failure message="java.lang.AssertionError: [the model has a durable chain to replay] &#10;Expecting actual not to be empty" type="java.lang.AssertionError">java.lang.AssertionError: [the model has a durable chain to replay] 
+Expecting actual not to be empty
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theModelReplayHasNoSecondEffectAndTheConflictIsExplicit(WorldModelRevisionServedTest.java:1032)
+</failure>
+  </testcase>
+  <testcase name="the FALSIFICATION: the WORLD-MODEL CHAIN does NOT reliably distinguish a MISSPECIFIED family from a WELL-SPECIFIED one — every family ends with the same candidates and the same abstention, and the final state names an open contradiction only when one is still open at the END of the journey — while the PRE-EXISTING contradiction rule separates them PERFECTLY, and that is its work and not this wave's" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.174">
+    <failure message="java.lang.AssertionError: [family wmr-fam-a has a chain] &#10;Expecting actual not to be null" type="java.lang.AssertionError">java.lang.AssertionError: [family wmr-fam-a has a chain] 
+Expecting actual not to be null
+	at io.matrix.cognitive.WorldModelRevisionServedTest.aMisspecifiedFamilyIsNOTDistinguishedByTheWorldModelChain(WorldModelRevisionServedTest.java:582)
+</failure>
+  </testcase>
+  <testcase name="the catalogue holds at least one family that DISCRIMINATES — the gains are not all equal and the maximum is attained at exactly ONE assignment — and at least one that does not" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.004"/>
+  <testcase name="the FROZEN catalogue is versioned, has provenance, and was authored without the world's hidden rule or the oracle" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.003"/>
+  <testcase name="an INELIGIBLE observation does NOT mutate the model: no version is written and the active version is unchanged" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.169">
+    <failure message="java.lang.AssertionError: &#10;Expecting actual not to be empty" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting actual not to be empty
+	at io.matrix.cognitive.WorldModelRevisionServedTest.anIneligibleObservationDoesNotMutateTheModel(WorldModelRevisionServedTest.java:509)
+</failure>
+  </testcase>
+  <testcase name="the EQUAL-SCORE CONTROL: on the unrestricted sixteen every gain is equal and the proposal is the documented tie-break — the canonically first key" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.167"/>
+  <testcase name="the INITIAL version is TRUTHFUL: a model established on a workspace that ALREADY held observations says so, and does not claim that no observation has constrained it" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.193">
+    <failure message="java.lang.AssertionError: [the chain was established] &#10;Expecting actual not to be empty" type="java.lang.AssertionError">java.lang.AssertionError: [the chain was established] 
+Expecting actual not to be empty
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theInitialVersionIsTruthfulAboutPriorObservations(WorldModelRevisionServedTest.java:945)
+</failure>
+  </testcase>
+  <testcase name="the selector's choice is a DISCRIMINATION: the gain is unequal over the candidates and the proposal is the UNIQUE maximum, recomputed from the durable record" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.146">
+    <failure message="org.opentest4j.AssertionFailedError: [and the system proposed exactly that assignment] &#10;expected: &quot;power=1,switch=0&quot;&#10; but was: &quot;power=0,switch=0&quot;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [and the system proposed exactly that assignment] 
+expected: &quot;power=1,switch=0&quot;
+ but was: &quot;power=0,switch=0&quot;
+	at io.matrix.cognitive.WorldModelRevisionServedTest.theSelectorChoosesByDiscriminationAndNotByTheTieBreak(WorldModelRevisionServedTest.java:462)
+</failure>
+  </testcase>
+  <testcase name="CONTROL — the STALE model version: a revision that names a parent that is not the current version is REFUSED" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.159">
+    <failure message="java.lang.AssertionError: [the model has a durable chain to go stale against] &#10;Expecting actual not to be empty" type="java.lang.AssertionError">java.lang.AssertionError: [the model has a durable chain to go stale against] 
+Expecting actual not to be empty
+	at io.matrix.cognitive.WorldModelRevisionServedTest.aStaleModelVersionIsRefused(WorldModelRevisionServedTest.java:1002)
+</failure>
+  </testcase>
+  <testcase name="the DEFECT D1, GATED: a cycle that does NOT probe completes — and the LEGACY path's observable behaviour is unchanged, so the fix is a LATENT repair there" classname="io.matrix.cognitive.WorldModelRevisionServedTest" time="0.161">
+    <failure message="org.opentest4j.AssertionFailedError: [and the world was not asked at all] &#10;expected: 3&#10; but was: 4" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [and the world was not asked at all] 
+expected: 3
+ but was: 4
+	at io.matrix.cognitive.WorldModelRevisionServedTest.aCycleThatDoesNotProbeCompletes(WorldModelRevisionServedTest.java:1313)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
