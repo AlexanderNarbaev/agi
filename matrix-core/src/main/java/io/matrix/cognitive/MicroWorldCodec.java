@@ -53,17 +53,44 @@ public final class MicroWorldCodec {
      * @throws IllegalArgumentException when the assignment cannot be read
      */
     public static WorldInput parseAssignment(String text) {
+        return parseAssignment(text, null);
+    }
+
+    /**
+     * CRJ-01 / DYNAMIC-WORLD-ADAPTATION — reads an assignment from a payload, in a world's
+     * own vocabulary.
+     *
+     * <p>A world with its own variables names them, and a learner must be able to ask it a
+     * well-formed question. The micro-world's own two variables are the default and the
+     * behaviour for them is <b>byte-for-byte what it was</b>: a world whose vocabulary IS the
+     * micro-world's vocabulary takes exactly the same assignments and refuses exactly the
+     * same ones.</p>
+     *
+     * <p>A world with a vocabulary of its own takes an assignment that names exactly that
+     * vocabulary — every one of its variables and nothing else — and refuses anything else.
+     * A partially readable assignment is refused rather than silently completed, because a
+     * missing variable is not a false variable.</p>
+     *
+     * @param text           the payload
+     * @param worldVariables the world's own variables, or null for the micro-world's
+     * @return the assignment
+     * @throws IllegalArgumentException when the assignment cannot be read
+     */
+    public static WorldInput parseAssignment(String text, Set<String> worldVariables) {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("the request carries no assignment");
         }
         String trimmed = text.strip();
+        Map<String, Boolean> assignment;
         if (trimmed.startsWith("{")) {
-            return parseJsonAssignment(trimmed);
+            assignment = parseJsonAssignment(trimmed);
+        } else {
+            assignment = parseKeyValueAssignment(trimmed);
         }
-        return parseKeyValueAssignment(trimmed);
+        return build(assignment, worldVariables);
     }
 
-    private static WorldInput parseKeyValueAssignment(String text) {
+    private static Map<String, Boolean> parseKeyValueAssignment(String text) {
         Map<String, Boolean> assignment = new TreeMap<>();
         for (String part : text.split(",")) {
             String piece = part.strip();
@@ -78,10 +105,10 @@ public final class MicroWorldCodec {
             String value = piece.substring(equals + 1).strip();
             assignment.put(name, readBoolean(value));
         }
-        return build(assignment);
+        return assignment;
     }
 
-    private static WorldInput parseJsonAssignment(String text) {
+    private static Map<String, Boolean> parseJsonAssignment(String text) {
         String body = text.substring(1, text.lastIndexOf('}')).strip();
         Map<String, Boolean> assignment = new TreeMap<>();
         if (body.isEmpty()) {
@@ -100,7 +127,7 @@ public final class MicroWorldCodec {
             String value = piece.substring(colon + 1).strip().replace("\"", "");
             assignment.put(name, readBoolean(value));
         }
-        return build(assignment);
+        return assignment;
     }
 
     private static Boolean readBoolean(String value) {
@@ -114,8 +141,22 @@ public final class MicroWorldCodec {
     }
 
     private static WorldInput build(Map<String, Boolean> assignment) {
+        return build(assignment, null);
+    }
+
+    private static WorldInput build(Map<String, Boolean> assignment, Set<String> worldVariables) {
         if (assignment.isEmpty()) {
             throw new IllegalArgumentException("the assignment names no variable");
+        }
+        // CRJ-01 / DYNAMIC-WORLD-ADAPTATION — a world with its OWN vocabulary takes an
+        // assignment that names exactly that vocabulary: every one of its variables and
+        // nothing else. The micro-world's own vocabulary falls through to the rules below,
+        // and those rules are unchanged — the lamp world takes the same assignments and
+        // refuses the same ones as it always did.
+        if (worldVariables != null && !worldVariables.isEmpty()
+                && !worldVariables.equals(WorldInput.KNOWN_VARIABLES)
+                && worldVariables.equals(assignment.keySet())) {
+            return new WorldInput(assignment);
         }
         for (String name : assignment.keySet()) {
             if (!WorldInput.KNOWN_VARIABLES.contains(name)) {
@@ -186,12 +227,30 @@ public final class MicroWorldCodec {
      * @return every observation the workspace holds, each carrying its disposition
      */
     public static List<Observation> readCases(KnowledgeStore store, String workspaceId) {
+        return readCases(store, workspaceId, null);
+    }
+
+    /**
+     * CRJ-01 / DYNAMIC-WORLD-ADAPTATION — reads the observations back in a world's own
+     * vocabulary.
+     *
+     * <p>The restoration path must read what the learner saw, and a learner of a world with
+     * its own variables saw assignments in that world's vocabulary. The overload is the same
+     * read with that vocabulary; with no vocabulary it is the read that always was.</p>
+     *
+     * @param store         the store to read from
+     * @param workspaceId   the workspace
+     * @param worldVariables the world's own variables, or null for the micro-world's
+     * @return every observation the workspace holds
+     */
+    public static List<Observation> readCases(KnowledgeStore store, String workspaceId,
+                                              Set<String> worldVariables) {
         List<Observation> out = new ArrayList<>();
         Map<String, ObservationDisposition> dispositions = store.caseDispositions(workspaceId);
         for (Case observation : store.cases(workspaceId)) {
             WorldInput input;
             try {
-                input = parseAssignment(observation.conditions());
+                input = parseAssignment(observation.conditions(), worldVariables);
             } catch (IllegalArgumentException e) {
                 // A case whose conditions cannot be read is not silently dropped: the caller
                 // cannot be told about it here, so the case is skipped and the gap shows up as

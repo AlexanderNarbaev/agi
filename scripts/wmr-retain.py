@@ -44,6 +44,31 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 EVIDENCE = "docs-v2/engineering/evidence/crj01-wmr"
 MANIFEST = f"{EVIDENCE}/MANIFEST.sha256"
 BASELINE_MANIFEST = f"{EVIDENCE}/MANIFEST-BASELINE-77b55b9a.sha256"
+
+# THE RELEASED COMMIT. The wave was RELEASED as this commit, and the historical manifest's
+# digests are the digests of the files AS THEY STOOD AT THAT COMMIT. The manifest is NOT
+# re-pinned against later code: a manifest that is regenerated whenever the source moves is
+# a manifest that can no longer fail, and the history it protects would be rewritten with
+# every wave. Instead the check below validates EVERY pinned artefact against the RELEASED
+# COMMIT's bytes, and a working-tree difference is only ever accepted for a file that a
+# LATER wave legitimately changed — and then it is REPORTED, never silently absorbed.
+RELEASED_COMMIT = "5b868f70b0c652641cb374aa795b82a3bdd94ffd"
+
+# The SHARED production files that the FOLLOWING wave changed. Each entry says WHY. These
+# are the only artefacts whose working-tree digest may differ from the historical manifest,
+# and the historical pin for each of them is verified against the RELEASED COMMIT.
+DOWNSTREAM_CHANGED = {
+    "matrix-core/src/main/java/io/matrix/cognitive/CognitiveKernel.java":
+        "the epoch and the adaptation mechanism of the DYNAMIC-WORLD-ADAPTATION wave",
+    "matrix-core/src/main/java/io/matrix/cognitive/CognitiveStore.java":
+        "the adaptation ledger table and the epoch column of the DYNAMIC-WORLD-ADAPTATION wave",
+    "matrix-core/src/main/java/io/matrix/cognitive/WorldModelRevision.java":
+        "the epoch component of the DYNAMIC-WORLD-ADAPTATION wave",
+    "matrix-core/src/main/java/io/matrix/cognitive/WorldModelRevisionPolicy.java":
+        "the set-shaped reserved-assignment policy of the DYNAMIC-WORLD-ADAPTATION wave; the "
+        "single-key constructor is preserved and the predecessor wave's behaviour is "
+        "unchanged",
+}
 GREEN = f"{EVIDENCE}/CRJ-01-WMR-REPRODUCTION-green.xml"
 RED = f"{EVIDENCE}/CRJ-01-WMR-REPRODUCTION-red.xml"
 ROWS = f"{EVIDENCE}/CRJ-01-WMR-ROWS.json"
@@ -80,6 +105,36 @@ PINNED = [
 
 def digest(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def released_digest(name: str):
+    """The digest of a file AS IT STOOD AT THE RELEASED COMMIT.
+
+    <p>It is read from the git OBJECT, not from the working tree, so that the historical
+    pin is checked against the bytes that were actually released and not against whatever
+    the tree happens to hold now. It returns {@code None} when the released commit does not
+    carry the file at all.</p>
+
+    <p>The environment is cleaned of the broken git configuration the shell carries, because
+    a repository that cannot be read is not evidence of anything.</p>
+
+    :param name the repository-relative path
+    :return the digest, or None
+    """
+    import os
+    import subprocess
+
+    environment = dict(os.environ)
+    for key in ("GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_KEY_1"):
+        environment.pop(key, None)
+    try:
+        completed = subprocess.run(["git", "cat-file", "blob", f"{RELEASED_COMMIT}:{name}"],
+                                   capture_output=True, cwd=str(ROOT), env=environment)
+    except OSError:
+        return None
+    if completed.returncode != 0:
+        return None
+    return hashlib.sha256(completed.stdout).hexdigest()
 
 
 def manifest_entries(path: pathlib.Path) -> dict:
@@ -132,11 +187,21 @@ def xml_counts(path: pathlib.Path) -> dict:
     }
 
 
-def check_manifest(problems: list) -> None:
+def check_manifest(problems: list) -> list:
+    """The historical pin, checked against the RELEASED COMMIT.
+
+    <p>Every artefact the manifest pins must have the SAME digest at the released commit as
+    the manifest records. That is the historical check: it does not depend on the working
+    tree at all, so no later wave can weaken it by editing a file.</p>
+
+    :param problems: the list the defects are appended to
+    :return the artefacts whose working-tree bytes a later wave legitimately changed
+    """
+    downstream: list = []
     manifest = ROOT / MANIFEST
     if not manifest.exists():
         problems.append(f"the manifest {MANIFEST} does not exist")
-        return
+        return downstream
     entries = manifest_entries(manifest)
     for name in PINNED:
         if name not in entries:
@@ -148,8 +213,23 @@ def check_manifest(problems: list) -> None:
             continue
         actual = digest(target)
         if actual != entries[name]:
-            problems.append(f"the digest of {name} drifted: the manifest says "
-                            f"{entries[name]} and the file is {actual}")
+            if name in DOWNSTREAM_CHANGED:
+                # A LATER wave changed this shared file. The historical pin is not broken
+                # by that, and it is NOT re-pinned either: the manifest must still record
+                # the digest of the bytes that were RELEASED.
+                released = released_digest(name)
+                if released is None:
+                    problems.append(f"the released commit {RELEASED_COMMIT} does not carry "
+                                    f"{name}, so the historical pin for it cannot be checked")
+                elif released != entries[name]:
+                    problems.append(f"the HISTORICAL PIN of {name} is broken: the manifest "
+                                    f"records {entries[name]}, the released commit "
+                                    f"{RELEASED_COMMIT} holds {released}")
+                else:
+                    downstream.append(name)
+            else:
+                problems.append(f"the digest of {name} drifted: the manifest says "
+                                f"{entries[name]} and the file is {actual}")
     for name in entries:
         if name not in PINNED:
             problems.append(f"the manifest covers {name}, which the retention step does not "
@@ -157,6 +237,18 @@ def check_manifest(problems: list) -> None:
     baseline = ROOT / BASELINE_MANIFEST
     if not baseline.exists():
         problems.append(f"the baseline manifest {BASELINE_MANIFEST} does not exist")
+    # THE HISTORICAL CHECK: the released commit must hold the bytes the manifest records.
+    for name in PINNED:
+        if name not in entries:
+            continue
+        released = released_digest(name)
+        if released is None:
+            problems.append(f"the released commit {RELEASED_COMMIT} does not carry {name} — "
+                            f"the historical pin for it cannot be checked")
+        elif released != entries[name]:
+            problems.append(f"the HISTORICAL PIN of {name} is broken: the manifest records "
+                            f"{entries[name]} and the released commit holds {released}")
+    return downstream
 
 
 def check_counts(problems: list) -> None:
@@ -269,11 +361,16 @@ def main() -> int:
         return write_manifest()
 
     problems: list = []
-    check_manifest(problems)
+    downstream = check_manifest(problems)
     green, red = check_counts(problems)
     rows = check_rows(problems)
 
     print("CRJ-01 / WORLD-MODEL-REVISION — the verification of the wave's evidence")
+    print(f"  the historical pin is checked against the RELEASED commit {RELEASED_COMMIT}")
+    if downstream:
+        print(f"  the shared files a LATER wave changed: {len(downstream)}")
+        for name in downstream:
+            print(f"    {name} — {DOWNSTREAM_CHANGED.get(name, '')}")
     if green:
         print(f"  the retained GREEN run: {green['tests']} tests, {green['failures']} failures, "
               f"{green['errors']} errors")

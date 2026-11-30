@@ -1,0 +1,66 @@
+{
+  "world_id": "dwa-w1",
+  "author_id": "dwa-author-w1",
+  "author_kind": "ai-agent",
+  "authored_at": "2026-12-01",
+  "role_statement": "I was given the interface contract, the three-variable domain (alpha, beta, gamma) with the eight canonical assignment keys, the shared shape vocabulary, and the fixed shape pair for W1 (conjunction on both sides of the change, targeting different corners). I was NOT given the learner's hypothesis families, the scoring procedure, which canonical keys the experiment reserves, or any hint about which corners are more or less interesting, so I chose the two target corners and the change trigger myself.",
+  "sources_read": [
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/MicroWorldEnvironment.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/WorldInput.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/Observation.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/RuleHypothesis.java"
+  ],
+  "forbidden_sources": [
+    "matrix-core/src/test/resources/crj01-wmr/",
+    "matrix-core/src/test/java/io/matrix/crj/microworld/",
+    "matrix-core/src/test/resources/crj01-dwa/",
+    "docs-v2/engineering/CRJ-01-WORLD-MODEL-REVISION.md",
+    "docs-v2/engineering/CRJ-01-WORLD-MODEL-REVISION-PREREGISTRATION.md"
+  ],
+  "variables": ["alpha", "beta", "gamma"],
+  "outcome_variable": "beacon",
+  "shape_pair": ["conjunction", "conjunction"],
+  "rule_first": {
+    "shape": "conjunction",
+    "target_corner": "alpha=0,beta=1,gamma=0",
+    "statement": "beacon is TRUE if and only if alpha=0 AND beta=1 AND gamma=0; that is, the conjunction of all three inputs is satisfied at exactly that one corner and beacon is FALSE at all seven other corners.",
+    "truth_table": {
+      "alpha=0,beta=0,gamma=0": false,
+      "alpha=0,beta=0,gamma=1": false,
+      "alpha=0,beta=1,gamma=0": true,
+      "alpha=0,beta=1,gamma=1": false,
+      "alpha=1,beta=0,gamma=0": false,
+      "alpha=1,beta=0,gamma=1": false,
+      "alpha=1,beta=1,gamma=0": false,
+      "alpha=1,beta=1,gamma=1": false
+    }
+  },
+  "rule_second": {
+    "shape": "conjunction",
+    "target_corner": "alpha=1,beta=0,gamma=1",
+    "statement": "beacon is TRUE if and only if alpha=1 AND beta=0 AND gamma=1; that is, the conjunction of all three inputs is satisfied at exactly that one corner and beacon is FALSE at all seven other corners.",
+    "truth_table": {
+      "alpha=0,beta=0,gamma=0": false,
+      "alpha=0,beta=0,gamma=1": false,
+      "alpha=0,beta=1,gamma=0": false,
+      "alpha=0,beta=1,gamma=1": false,
+      "alpha=1,beta=0,gamma=0": false,
+      "alpha=1,beta=0,gamma=1": true,
+      "alpha=1,beta=1,gamma=0": false,
+      "alpha=1,beta=1,gamma=1": false
+    }
+  },
+  "change": {
+    "trigger_assignment": "alpha=0,beta=1,gamma=1",
+    "announced": true,
+    "regime_id": "dwa-w1:regime-2",
+    "initial_regime_id": "dwa-w1:regime-1",
+    "schedule": "the world answers under rule_second for every probe at or after the FIRST probe whose assignment is trigger_assignment; the answer at trigger_assignment itself is still under rule_first; the switch is one-way and can never be undone by re-probing",
+    "announcement_carries": "the regime identity only — never the rule, never a corner, never an outcome"
+  },
+  "reserved_by_experiment": {
+    "rule": "the experiment reserves the FIRST and the LAST canonical key; this world does not choose them and was not told which keys they are beyond that structural rule",
+    "author_aware_of_reservation_keys": false
+  },
+  "notes": "Truth derivation: a conjunction is TRUE at exactly one corner and FALSE at the other seven, so each truth table was built by writing true at the declared target_corner and false at all remaining canonical keys; the two tables were then re-checked key by key against that definition. Judgement calls: (1) the target corners were chosen by me without any reference to the learner's hypothesis families or to the scoring, since I was not given either; rule_first targets alpha=0,beta=1,gamma=0 and rule_second targets alpha=1,beta=0,gamma=1, so both target corners are distinct, both lie in the six probe-able interior keys, and the change is a pure re-targeting (the conjunction shape survives on both sides of the change). (2) The trigger alpha=0,beta=1,gamma=1 is neither the first nor the last canonical key, and differs from both target corners, so the trigger itself is answered FALSE under both rules and the trigger probe therefore carries no information about which corner the rule targets. (3) The two rules differ at exactly two corners, alpha=0,beta=1,gamma=0 and alpha=1,beta=0,gamma=1, both of which are different from the trigger, so the change is observable as a change of behaviour at a later corner: under rule_first the corner alpha=1,beta=0,gamma=1 answers FALSE, and under rule_second the same corner answers TRUE. (4) The announcement is regime identity only; the schedule is a pure function of the world's own probe history, with no randomness, no clock and no I/O. (5) I read only the four permitted main-source files to confirm the canonical key format (sorted variable names, comma-separated, values written as 0 or 1) and the observation/rule-hypothesis record shape; the paths listed under forbidden_sources were not read."
+}

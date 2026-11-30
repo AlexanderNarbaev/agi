@@ -73,6 +73,7 @@ public class CognitiveService {
     private ActiveDiscovery.Issuer probeIssuer;
     private boolean withoutProbeAuthorization;
     private WorldModelRevisionPolicy worldModelPolicy;
+    private WorldAdaptationPolicy adaptationPolicy;
 
     /**
      * The workbench the service reads and writes through.
@@ -186,6 +187,24 @@ public class CognitiveService {
      */
     void worldModelPolicy(WorldModelRevisionPolicy policy) {
         this.worldModelPolicy = policy;
+        this.kernel = null;
+    }
+
+    /**
+     * CRJ-01 / DYNAMIC-WORLD-ADAPTATION — puts the adaptation mechanism in force.
+     *
+     * <p>The same kind of DEV seam as {@link #worldModelPolicy(WorldModelRevisionPolicy)}:
+     * package-private, absent by default, and reachable by nothing that runs in production.
+     * With no policy the cycle reasons with one epoch and writes no ledger row.</p>
+     *
+     * <p>The policy widens no permission. Every probe the mechanism causes — the
+     * investigation probes included — is issued under the same authority, is authorized by the
+     * same gate and is recorded the same way as a learning probe.</p>
+     *
+     * @param policy the policy, or null for the default
+     */
+    void worldAdaptationPolicy(WorldAdaptationPolicy policy) {
+        this.adaptationPolicy = policy;
         this.kernel = null;
     }
 
@@ -398,11 +417,23 @@ public class CognitiveService {
         // CRJ-01 / WORLD-MODEL-REVISION — the session factory carries the FAMILY the learner
         // starts from and the assignments it may never propose. With no policy the factory is
         // the production one: the unrestricted space and nothing reserved.
-        MicroWorldSession.Factory sessionFactory = worldModelPolicy == null
+        // CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the adaptation policy may reserve assignments of
+        // its own, and the reservation is a property of the session rather than of the caller,
+        // so the two policies' reservations are UNIONED: a reserved assignment is never
+        // proposed, whichever policy reserved it.
+        java.util.Set<String> reserved = worldModelPolicy == null
+                ? java.util.Set.of()
+                : worldModelPolicy.reservedAssignments();
+        if (adaptationPolicy != null) {
+            reserved = adaptationPolicy.reservedAssignmentsWith(reserved);
+        }
+        MicroWorldSession.Factory sessionFactory = (worldModelPolicy == null
+                && adaptationPolicy == null)
                 ? new MicroWorldSession.DefaultFactory(environment)
                 : new MicroWorldSession.DefaultFactory(environment,
-                        worldModelPolicy.effectiveSpace(),
-                        worldModelPolicy.reservedAssignments());
+                        worldModelPolicy == null ? adaptationPolicy.effectiveSpace()
+                                : worldModelPolicy.effectiveSpace(),
+                        reserved);
         // ONE registry holds the whole portfolio and the two micro-world methods, and ONE
         // ledger holds the measured costs of all of them. A method's cost is only comparable
         // with another method's cost when they were measured the same way.
@@ -442,7 +473,8 @@ public class CognitiveService {
                 // seam below, which the served path never takes.
                 !withoutProbeAuthorization,
                 monotonicNanos == null ? System::nanoTime : monotonicNanos,
-                worldModelPolicy);
+                worldModelPolicy,
+                adaptationPolicy);
         // W45.0. The regulatory state is restored ONCE, when the application starts. ADR-W44-01
         // lists the drives among the cognitive state the store persists, and until W45 they
         // were the one item on that list that was not persisted: the adapter held them in

@@ -685,6 +685,7 @@ public final class CognitiveStore
                         episode_id TEXT NOT NULL,
                         sequence INTEGER NOT NULL,
                         environment_id TEXT NOT NULL,
+                        epoch TEXT NOT NULL DEFAULT '',
                         family_id TEXT NOT NULL,
                         family_version TEXT NOT NULL,
                         parent_version TEXT,
@@ -736,6 +737,47 @@ public final class CognitiveStore
                     "requested_disagreeing_hypothesis_ids", "TEXT NOT NULL DEFAULT ''");
             addColumnIfMissing(st, "cognitive_probe_execution",
                     "predicted_disagreeing_hypothesis_ids", "TEXT NOT NULL DEFAULT ''");
+            // CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the EPOCH a version belongs to. A model is
+            // bound to an environment, an epoch and a set of assumptions, and the epoch is what
+            // says WHICH REGIME the version is about. The default is the empty string: a row
+            // written before the adaptation wave existed names no epoch, and says so.
+            addColumnIfMissing(st, "cognitive_world_model_revision", "epoch",
+                    "TEXT NOT NULL DEFAULT ''");
+            // CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the ADAPTATION LEDGER. It is an append-only
+            // log of what happened when the world stopped being the world the model was built
+            // for: the observations and the epoch each of them belongs to, the trusted
+            // announcement, the prediction discrepancies, the discriminating measurements, and
+            // the six adaptation states the mechanism tells apart.
+            //
+            // It is a SEPARATE table from the world-model chain on purpose. The chain says
+            // which candidates survive; the ledger says which regime the world is in. Merging
+            // them would make "the model did not move" and "the world did not change" the same
+            // sentence, and they are not.
+            st.execute("""
+                    CREATE TABLE IF NOT EXISTS cognitive_world_adaptation (
+                        id TEXT NOT NULL,
+                        workspace_id TEXT NOT NULL,
+                        model_id TEXT NOT NULL,
+                        sequence INTEGER NOT NULL,
+                        environment_id TEXT NOT NULL,
+                        epoch TEXT NOT NULL,
+                        epoch_parent TEXT,
+                        epoch_boundary_sequence TEXT,
+                        regime_id TEXT NOT NULL DEFAULT '',
+                        kind TEXT NOT NULL,
+                        assignment_key TEXT,
+                        predicted_value TEXT,
+                        observed_value TEXT,
+                        observation_id TEXT,
+                        case_id TEXT,
+                        model_version TEXT,
+                        state TEXT NOT NULL DEFAULT '',
+                        reason TEXT NOT NULL,
+                        assumptions TEXT NOT NULL,
+                        scope TEXT NOT NULL,
+                        recorded_at TEXT NOT NULL,
+                        PRIMARY KEY (workspace_id, model_id, id)
+                    )""");
             // The execution table's EARLIER shape carried three columns the new contract
             // does not have, and one of them was NOT NULL. The table is rebuilt when that
             // shape is found.
@@ -767,6 +809,14 @@ public final class CognitiveStore
                     + "ON cognitive_world_model_revision(episode_id, sequence)");
             st.execute("CREATE INDEX IF NOT EXISTS idx_cognitive_world_model_revision_workspace "
                     + "ON cognitive_world_model_revision(workspace_id, sequence)");
+            // The adaptation ledger is read by (workspace, model) and ordered by the durable
+            // position, so the index is over exactly that. The ledger is append-only and its
+            // positions are unique inside a model, so the UNIQUE index makes a duplicate
+            // durable position impossible — the same guarantee the probe tables carry.
+            st.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_cognitive_world_adaptation_position "
+                    + "ON cognitive_world_adaptation(workspace_id, model_id, sequence)");
+            st.execute("CREATE INDEX IF NOT EXISTS idx_cognitive_world_adaptation_workspace "
+                    + "ON cognitive_world_adaptation(workspace_id, model_id, sequence)");
         }
         migrateProcedureTable();
         createEventPositionIndex();
@@ -3503,81 +3553,11 @@ public final class CognitiveStore
                             + " already exists with different content; a version is never "
                             + "rewritten");
         }
-        String parent = revision.parentVersion();
         boolean autoCommit = true;
         try {
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
-            // CRJ-01 / WORLD-MODEL-REVISION. The staleness check is INSIDE the transaction
-            // that inserts the version and retires its parent. It used to run before the
-            // transaction opened, which left a window: a second writer could advance the
-            // model between the check and the insert. The check now reads the current
-            // version under the same transaction that writes the new one, so the check and
-            // the write see the same state.
-            //
-            // This store is `synchronized` and so is every other reader and writer of this
-            // table, so two threads of ONE store cannot interleave here at all. Two SEPARATE
-            // store instances over the same file are not mutually excluded — that is the
-            // deployment's one-writer rule, and it is stated rather than assumed.
-            if (parent != null && !parent.isBlank()) {
-                String current = activeWorldModelVersion(revision.workspaceId(), revision.id());
-                if (current == null) {
-                    throw new CognitiveConflictException(
-                            CognitiveConflictException.Kind.IMMUTABLE_RECORD,
-                            "the world model revision " + revision.id() + "/" + revision.version()
-                                    + " names the parent " + parent + " but the model has no "
-                                    + "current version in this workspace");
-                }
-                if (!current.equals(parent)) {
-                    throw new CognitiveConflictException(
-                            CognitiveConflictException.Kind.IMMUTABLE_RECORD,
-                            "the world model revision " + revision.id() + "/" + revision.version()
-                                    + " names the parent " + parent + " but the current version "
-                                    + "is " + current + "; a stale writer may not replace a "
-                                    + "newer model");
-                }
-            }
-            try (PreparedStatement ps = connection.prepareStatement(
-                    "INSERT INTO cognitive_world_model_revision(id, version, workspace_id, "
-                            + "episode_id, sequence, environment_id, family_id, family_version, "
-                            + "parent_version, surviving_hypothesis_ids, survivor_count, "
-                            + "prior_surviving_count, observation_id, case_id, assignment_key, "
-                            + "disposition, reason, assumptions, scope, state, recorded_at) "
-                            + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
-                ps.setString(1, revision.id());
-                ps.setString(2, revision.version());
-                ps.setString(3, revision.workspaceId());
-                ps.setString(4, revision.episodeId());
-                ps.setLong(5, revision.sequence());
-                ps.setString(6, revision.environmentId());
-                ps.setString(7, revision.familyId());
-                ps.setString(8, revision.familyVersion());
-                ps.setString(9, revision.parentVersion());
-                ps.setString(10, String.join(",", revision.survivingHypothesisIds()));
-                ps.setInt(11, revision.survivorCount());
-                ps.setInt(12, revision.priorSurvivingCount());
-                ps.setString(13, revision.observationId());
-                ps.setString(14, revision.caseId());
-                ps.setString(15, revision.assignmentKey());
-                ps.setString(16, revision.disposition());
-                ps.setString(17, revision.reason());
-                ps.setString(18, revision.assumptions());
-                ps.setString(19, revision.scope());
-                ps.setString(20, revision.state());
-                ps.setString(21, revision.recordedAt());
-                ps.executeUpdate();
-            }
-            if (parent != null && !parent.isBlank()) {
-                try (PreparedStatement ps = connection.prepareStatement(
-                        "UPDATE cognitive_world_model_revision SET state = ? "
-                                + "WHERE workspace_id = ? AND id = ? AND version = ?")) {
-                    ps.setString(1, WorldModelRevision.STATE_SUPERSEDED);
-                    ps.setString(2, revision.workspaceId());
-                    ps.setString(3, revision.id());
-                    ps.setString(4, parent);
-                    ps.executeUpdate();
-                }
-            }
+            writeWorldModelRevisionInTransaction(revision);
             connection.commit();
         } catch (SQLException e) {
             try {
@@ -3602,10 +3582,100 @@ public final class CognitiveStore
         }
     }
 
+    /**
+     * Writes a world-model version inside an OPEN transaction: the staleness check, the insert
+     * and the retirement of the parent.
+     *
+     * <p>CRJ-01 / DYNAMIC-WORLD-ADAPTATION. The epoch advance writes a version AND the ledger
+     * events that establish the epoch, and the two must land together: a version that says
+     * "the model is in the new epoch" without the ledger event that established it would be a
+     * reader's guess, and a ledger event that says "the epoch is in force" without the version
+     * would be a claim no model backs. The two therefore share one transaction, and this
+     * method is the half of it that concerns the version.</p>
+     *
+     * @param revision the version to write
+     * @throws SQLException when the write fails
+     */
+    private void writeWorldModelRevisionInTransaction(WorldModelRevision revision)
+            throws SQLException {
+        String parent = revision.parentVersion();
+        // CRJ-01 / WORLD-MODEL-REVISION. The staleness check is INSIDE the transaction that
+        // inserts the version and retires its parent. It used to run before the transaction
+        // opened, which left a window: a second writer could advance the model between the
+        // check and the insert. The check now reads the current version under the same
+        // transaction that writes the new one, so the check and the write see the same state.
+        //
+        // This store is `synchronized` and so is every other reader and writer of this
+        // table, so two threads of ONE store cannot interleave here at all. Two SEPARATE
+        // store instances over the same file are not mutually excluded — that is the
+        // deployment's one-writer rule, and it is stated rather than assumed.
+        if (parent != null && !parent.isBlank()) {
+            String current = activeWorldModelVersion(revision.workspaceId(), revision.id());
+            if (current == null) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the world model revision " + revision.id() + "/" + revision.version()
+                                + " names the parent " + parent + " but the model has no "
+                                + "current version in this workspace");
+            }
+            if (!current.equals(parent)) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the world model revision " + revision.id() + "/" + revision.version()
+                                + " names the parent " + parent + " but the current version "
+                                + "is " + current + "; a stale writer may not replace a "
+                                + "newer model");
+            }
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO cognitive_world_model_revision(id, version, workspace_id, "
+                        + "episode_id, sequence, environment_id, epoch, family_id, "
+                        + "family_version, parent_version, surviving_hypothesis_ids, "
+                        + "survivor_count, prior_surviving_count, observation_id, case_id, "
+                        + "assignment_key, disposition, reason, assumptions, scope, state, "
+                        + "recorded_at) "
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, revision.id());
+            ps.setString(2, revision.version());
+            ps.setString(3, revision.workspaceId());
+            ps.setString(4, revision.episodeId());
+            ps.setLong(5, revision.sequence());
+            ps.setString(6, revision.environmentId());
+            ps.setString(7, revision.epoch() == null ? "" : revision.epoch());
+            ps.setString(8, revision.familyId());
+            ps.setString(9, revision.familyVersion());
+            ps.setString(10, revision.parentVersion());
+            ps.setString(11, String.join(",", revision.survivingHypothesisIds()));
+            ps.setInt(12, revision.survivorCount());
+            ps.setInt(13, revision.priorSurvivingCount());
+            ps.setString(14, revision.observationId());
+            ps.setString(15, revision.caseId());
+            ps.setString(16, revision.assignmentKey());
+            ps.setString(17, revision.disposition());
+            ps.setString(18, revision.reason());
+            ps.setString(19, revision.assumptions());
+            ps.setString(20, revision.scope());
+            ps.setString(21, revision.state());
+            ps.setString(22, revision.recordedAt());
+            ps.executeUpdate();
+        }
+        if (parent != null && !parent.isBlank()) {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "UPDATE cognitive_world_model_revision SET state = ? "
+                            + "WHERE workspace_id = ? AND id = ? AND version = ?")) {
+                ps.setString(1, WorldModelRevision.STATE_SUPERSEDED);
+                ps.setString(2, revision.workspaceId());
+                ps.setString(3, revision.id());
+                ps.setString(4, parent);
+                ps.executeUpdate();
+            }
+        }
+    }
+
     private List<String> worldModelRevisionContent(String workspaceId, String id, String version) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT version, workspace_id, episode_id, sequence, environment_id, family_id, "
-                        + "family_version, parent_version, surviving_hypothesis_ids, "
+                "SELECT version, workspace_id, episode_id, sequence, environment_id, epoch, "
+                        + "family_id, family_version, parent_version, surviving_hypothesis_ids, "
                         + "survivor_count, prior_surviving_count, observation_id, case_id, "
                         + "assignment_key, disposition, reason, assumptions, scope "
                         + "FROM cognitive_world_model_revision "
@@ -3623,6 +3693,7 @@ public final class CognitiveStore
                 content.add(rs.getString("episode_id"));
                 content.add(Long.toString(rs.getLong("sequence")));
                 content.add(rs.getString("environment_id"));
+                content.add(rs.getString("epoch"));
                 content.add(rs.getString("family_id"));
                 content.add(rs.getString("family_version"));
                 content.add(rs.getString("parent_version"));
@@ -3668,7 +3739,7 @@ public final class CognitiveStore
                                                                       String modelId) {
         List<WorldModelRevision> out = new ArrayList<>();
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT id, version, workspace_id, episode_id, sequence, environment_id, "
+                "SELECT id, version, workspace_id, episode_id, sequence, environment_id, epoch, "
                         + "family_id, family_version, parent_version, surviving_hypothesis_ids, "
                         + "survivor_count, prior_surviving_count, observation_id, case_id, "
                         + "assignment_key, disposition, reason, assumptions, scope, state, "
@@ -3691,7 +3762,7 @@ public final class CognitiveStore
     public synchronized List<WorldModelRevision> worldModelRevisions(String workspaceId) {
         List<WorldModelRevision> out = new ArrayList<>();
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT id, version, workspace_id, episode_id, sequence, environment_id, "
+                "SELECT id, version, workspace_id, episode_id, sequence, environment_id, epoch, "
                         + "family_id, family_version, parent_version, surviving_hypothesis_ids, "
                         + "survivor_count, prior_surviving_count, observation_id, case_id, "
                         + "assignment_key, disposition, reason, assumptions, scope, state, "
@@ -3723,7 +3794,7 @@ public final class CognitiveStore
     public synchronized WorldModelRevision activeWorldModelRevision(String workspaceId,
                                                                      String modelId) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT id, version, workspace_id, episode_id, sequence, environment_id, "
+                "SELECT id, version, workspace_id, episode_id, sequence, environment_id, epoch, "
                         + "family_id, family_version, parent_version, surviving_hypothesis_ids, "
                         + "survivor_count, prior_surviving_count, observation_id, case_id, "
                         + "assignment_key, disposition, reason, assumptions, scope, state, "
@@ -3746,6 +3817,7 @@ public final class CognitiveStore
         return new WorldModelRevision(rs.getString("id"), rs.getString("version"),
                 rs.getString("workspace_id"), rs.getString("episode_id"),
                 rs.getLong("sequence"), rs.getString("environment_id"),
+                rs.getString("epoch"),
                 rs.getString("family_id"), rs.getString("family_version"),
                 rs.getString("parent_version"),
                 splitList(rs.getString("surviving_hypothesis_ids")),
@@ -3754,6 +3826,257 @@ public final class CognitiveStore
                 rs.getString("assignment_key"), rs.getString("disposition"),
                 rs.getString("reason"), rs.getString("assumptions"), rs.getString("scope"),
                 rs.getString("state"), rs.getString("recorded_at"));
+    }
+
+    // ── CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the ADAPTATION LEDGER ───────────
+
+    /**
+     * Appends an event to the adaptation ledger.
+     *
+     * <p><b>The ledger is append-only.</b> No row is rewritten: a repeated write of the same
+     * event with the same content is a no-op, and a repeated write with different content is
+     * an explicit conflict — the same rule the world-model chain follows, and for the same
+     * reason. A decision that was taken and later reversed is two rows, and the order of the
+     * rows is what a reader replays.</p>
+     *
+     * @param event the event to append
+     */
+    public synchronized void recordWorldAdaptationEvent(WorldAdaptationEvent event) {
+        List<String> existing = worldAdaptationEventContent(event.workspaceId(), event.modelId(),
+                event.id());
+        if (existing != null) {
+            if (existing.equals(event.content())) {
+                return;
+            }
+            throw new CognitiveConflictException(
+                    CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                    "the adaptation event " + event.id() + " already exists with different "
+                            + "content; a ledger event is never rewritten");
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO cognitive_world_adaptation(id, workspace_id, model_id, sequence, "
+                        + "environment_id, epoch, epoch_parent, epoch_boundary_sequence, "
+                        + "regime_id, kind, assignment_key, predicted_value, observed_value, "
+                        + "observation_id, case_id, model_version, state, reason, assumptions, "
+                        + "scope, recorded_at) "
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, event.id());
+            ps.setString(2, event.workspaceId());
+            ps.setString(3, event.modelId());
+            ps.setLong(4, event.sequence());
+            ps.setString(5, event.environmentId());
+            ps.setString(6, event.epoch());
+            ps.setString(7, event.epochParent());
+            ps.setString(8, event.epochBoundarySequence());
+            ps.setString(9, event.regimeId());
+            ps.setString(10, event.kind());
+            ps.setString(11, event.assignmentKey());
+            ps.setString(12, event.predictedValue());
+            ps.setString(13, event.observedValue());
+            ps.setString(14, event.observationId());
+            ps.setString(15, event.caseId());
+            ps.setString(16, event.modelVersion());
+            ps.setString(17, event.state());
+            ps.setString(18, event.reason());
+            ps.setString(19, event.assumptions());
+            ps.setString(20, event.scope());
+            ps.setString(21, event.recordedAt());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (isConstraintViolation(e)) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the adaptation event " + event.id() + " already exists");
+            }
+            throw new IllegalStateException("failed to record the adaptation event", e);
+        }
+    }
+
+    /**
+     * The adaptation events of one model, in durable order.
+     *
+     * @param workspaceId the workspace
+     * @param modelId     the model
+     * @return the events
+     */
+    public synchronized List<WorldAdaptationEvent> worldAdaptationEvents(String workspaceId,
+                                                                          String modelId) {
+        List<WorldAdaptationEvent> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, workspace_id, model_id, sequence, environment_id, epoch, "
+                        + "epoch_parent, epoch_boundary_sequence, regime_id, kind, "
+                        + "assignment_key, predicted_value, observed_value, observation_id, "
+                        + "case_id, model_version, state, reason, assumptions, scope, recorded_at "
+                        + "FROM cognitive_world_adaptation WHERE workspace_id = ? AND model_id = ? "
+                        + "ORDER BY sequence, id")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, modelId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(readWorldAdaptationEvent(rs));
+                }
+            }
+            return List.copyOf(out);
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the adaptation events", e);
+        }
+    }
+
+    /**
+     * Establishes a new epoch: the version that starts it and the ledger events that record
+     * it land in ONE transaction.
+     *
+     * <p><b>Why they are one transaction.</b> The version says which epoch the model is in;
+     * the ledger says why that epoch exists. A reader that finds the version without the event
+     * has a model in an epoch nobody justified, and a reader that finds the event without the
+     * version has a regime nobody models. Either half alone is a lie, so they land together or
+     * not at all.</p>
+     *
+     * @param revision the version that starts the epoch
+     * @param events   the ledger events that establish it, in order
+     */
+    public synchronized void activateEpoch(WorldModelRevision revision,
+                                           List<WorldAdaptationEvent> events) {
+        List<String> existing = worldModelRevisionContent(revision.workspaceId(), revision.id(),
+                revision.version());
+        if (existing != null && !existing.equals(revision.content())) {
+            throw new CognitiveConflictException(
+                    CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                    "the world model revision " + revision.id() + "/" + revision.version()
+                            + " already exists with different content; a version is never "
+                            + "rewritten");
+        }
+        boolean autoCommit = true;
+        try {
+            autoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            if (existing == null) {
+                writeWorldModelRevisionInTransaction(revision);
+            }
+            for (WorldAdaptationEvent event : events) {
+                List<String> known = worldAdaptationEventContent(event.workspaceId(),
+                        event.modelId(), event.id());
+                if (known == null) {
+                    insertWorldAdaptationEvent(event);
+                } else if (!known.equals(event.content())) {
+                    throw new CognitiveConflictException(
+                            CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                            "the adaptation event " + event.id() + " already exists with "
+                                    + "different content; a ledger event is never rewritten");
+                }
+            }
+            connection.commit();
+        } catch (SQLException e) {
+            try {
+                connection.rollback();
+            } catch (SQLException ignored) {
+                LOG.log(System.Logger.Level.WARNING,
+                        "failed to roll the epoch activation back", ignored);
+            }
+            if (isConstraintViolation(e)) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the epoch activation collides with an existing record");
+            }
+            throw new IllegalStateException("failed to activate the epoch", e);
+        } finally {
+            try {
+                connection.setAutoCommit(autoCommit);
+            } catch (SQLException ignored) {
+                LOG.log(System.Logger.Level.WARNING,
+                        "failed to restore the auto-commit", ignored);
+            }
+        }
+    }
+
+    private void insertWorldAdaptationEvent(WorldAdaptationEvent event) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO cognitive_world_adaptation(id, workspace_id, model_id, sequence, "
+                        + "environment_id, epoch, epoch_parent, epoch_boundary_sequence, "
+                        + "regime_id, kind, assignment_key, predicted_value, observed_value, "
+                        + "observation_id, case_id, model_version, state, reason, assumptions, "
+                        + "scope, recorded_at) "
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, event.id());
+            ps.setString(2, event.workspaceId());
+            ps.setString(3, event.modelId());
+            ps.setLong(4, event.sequence());
+            ps.setString(5, event.environmentId());
+            ps.setString(6, event.epoch());
+            ps.setString(7, event.epochParent());
+            ps.setString(8, event.epochBoundarySequence());
+            ps.setString(9, event.regimeId());
+            ps.setString(10, event.kind());
+            ps.setString(11, event.assignmentKey());
+            ps.setString(12, event.predictedValue());
+            ps.setString(13, event.observedValue());
+            ps.setString(14, event.observationId());
+            ps.setString(15, event.caseId());
+            ps.setString(16, event.modelVersion());
+            ps.setString(17, event.state());
+            ps.setString(18, event.reason());
+            ps.setString(19, event.assumptions());
+            ps.setString(20, event.scope());
+            ps.setString(21, event.recordedAt());
+            ps.executeUpdate();
+        }
+    }
+
+    private List<String> worldAdaptationEventContent(String workspaceId, String modelId,
+                                                      String id) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT id, workspace_id, model_id, sequence, environment_id, epoch, "
+                        + "epoch_parent, epoch_boundary_sequence, regime_id, kind, "
+                        + "assignment_key, predicted_value, observed_value, observation_id, "
+                        + "case_id, model_version, state, reason, assumptions, scope "
+                        + "FROM cognitive_world_adaptation "
+                        + "WHERE workspace_id = ? AND model_id = ? AND id = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, modelId);
+            ps.setString(3, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                List<String> content = new ArrayList<>();
+                content.add(rs.getString("id"));
+                content.add(rs.getString("workspace_id"));
+                content.add(rs.getString("model_id"));
+                content.add(Long.toString(rs.getLong("sequence")));
+                content.add(rs.getString("environment_id"));
+                content.add(rs.getString("epoch"));
+                content.add(rs.getString("epoch_parent"));
+                content.add(rs.getString("epoch_boundary_sequence"));
+                content.add(rs.getString("regime_id"));
+                content.add(rs.getString("kind"));
+                content.add(rs.getString("assignment_key"));
+                content.add(rs.getString("predicted_value"));
+                content.add(rs.getString("observed_value"));
+                content.add(rs.getString("observation_id"));
+                content.add(rs.getString("case_id"));
+                content.add(rs.getString("model_version"));
+                content.add(rs.getString("state"));
+                content.add(rs.getString("reason"));
+                content.add(rs.getString("assumptions"));
+                content.add(rs.getString("scope"));
+                return content;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the adaptation event", e);
+        }
+    }
+
+    private static WorldAdaptationEvent readWorldAdaptationEvent(ResultSet rs)
+            throws SQLException {
+        return new WorldAdaptationEvent(
+                rs.getString("id"), rs.getString("workspace_id"), rs.getString("model_id"),
+                rs.getLong("sequence"), rs.getString("environment_id"), rs.getString("epoch"),
+                rs.getString("epoch_parent"), rs.getString("epoch_boundary_sequence"),
+                rs.getString("regime_id"), rs.getString("kind"), rs.getString("assignment_key"),
+                rs.getString("predicted_value"), rs.getString("observed_value"),
+                rs.getString("observation_id"), rs.getString("case_id"),
+                rs.getString("model_version"), rs.getString("state"), rs.getString("reason"),
+                rs.getString("assumptions"), rs.getString("scope"), rs.getString("recorded_at"));
     }
 
     /**

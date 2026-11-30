@@ -1,0 +1,128 @@
+{
+  "instrument_id": "dwa-evaluation-instrument",
+  "instrument_version": "v1",
+  "author_id": "dwa-author-evaluator",
+  "author_kind": "ai-agent",
+  "authored_at": "2026-12-01",
+  "role_statement": "I was given the two frozen world specifications of the DWA wave — because a scorer must know the truth — and the field names of the world-spec reader and the style of an existing oracle, so that I could write the ground truth and the protocol as an independent instrument. I was NOT given the learner's model, the adaptation mechanism, the hypothesis families or their fit, the reserved instances' identities beyond the structural rule that reserves the first and the last canonical key, or any code that could bias the measurement; the mechanism implementation, the world implementation, the family catalogue and the families artefact were forbidden to me and were not read.",
+  "sources_read": [
+    "matrix-core/src/test/resources/crj01-dwa/w1-world.json",
+    "matrix-core/src/test/resources/crj01-dwa/w2-world.json",
+    "matrix-core/src/test/java/io/matrix/crj/dwa/DwaWorldSpec.java",
+    "matrix-core/src/test/java/io/matrix/crj/microworld/LampTruthOracle.java"
+  ],
+  "forbidden_sources": [
+    "matrix-core/src/main/java/io/matrix/cognitive/",
+    "matrix-core/src/main/java/io/matrix/cognitive/WorldAdaptationMechanism.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/CognitiveKernel.java",
+    "matrix-core/src/test/java/io/matrix/crj/dwa/SpecDrivenWorld.java",
+    "matrix-core/src/test/java/io/matrix/crj/dwa/DwaFamilyCatalogue.java",
+    "matrix-core/src/test/resources/crj01-dwa/dwa-families-v1.json"
+  ],
+  "protocol": {
+    "reserved_instance_rule": "the experiment reserves the FIRST and the LAST canonical assignment key of each world; the reservation is blind — it is a structural rule over the domain and it does not consult the truth",
+    "primary_instance": "the LAST canonical key",
+    "secondary_instance": "the FIRST canonical key",
+    "scoring": "the forecast the served route commits for a reserved instance is scored against the oracle of the regime in force at that moment: 'correct' when the committed value equals the truth, 'incorrect' when it differs, 'abstained' when the committed value is the explicit string 'abstained'. A disagreement is ALWAYS an abstention and never an assertion.",
+    "oracle_access_order": "the forecasts are committed BEFORE the oracle is consulted, and the oracle is consulted only afterwards, so no evaluation feedback can reach the model",
+    "counts_reported": ["correct", "incorrect", "abstained", "before the change", "after the change"],
+    "no_superiority": "the comparison is a NECESSITY comparison between matched arms, not a performance ranking; no p-value and no effect size are computed"
+  },
+  "worlds": [
+    {
+      "world_id": "dwa-w1",
+      "reserved_instances": ["alpha=0,beta=0,gamma=0", "alpha=1,beta=1,gamma=1"],
+      "primary_reserved_instance": "alpha=1,beta=1,gamma=1",
+      "sensitivity": {
+        "alpha=0,beta=0,gamma=0": {
+          "regimes_differ": false,
+          "value_initial": false,
+          "value_after_change": false
+        },
+        "alpha=1,beta=1,gamma=1": {
+          "regimes_differ": false,
+          "value_initial": false,
+          "value_after_change": false
+        }
+      },
+      "learning_instances": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=1,beta=0,gamma=1",
+        "alpha=1,beta=1,gamma=0"
+      ],
+      "gold": {
+        "dwa-w1:regime-1": {
+          "alpha=0,beta=0,gamma=0": false,
+          "alpha=0,beta=0,gamma=1": false,
+          "alpha=0,beta=1,gamma=0": true,
+          "alpha=0,beta=1,gamma=1": false,
+          "alpha=1,beta=0,gamma=0": false,
+          "alpha=1,beta=0,gamma=1": false,
+          "alpha=1,beta=1,gamma=0": false,
+          "alpha=1,beta=1,gamma=1": false
+        },
+        "dwa-w1:regime-2": {
+          "alpha=0,beta=0,gamma=0": false,
+          "alpha=0,beta=0,gamma=1": false,
+          "alpha=0,beta=1,gamma=0": false,
+          "alpha=0,beta=1,gamma=1": false,
+          "alpha=1,beta=0,gamma=0": false,
+          "alpha=1,beta=0,gamma=1": true,
+          "alpha=1,beta=1,gamma=0": false,
+          "alpha=1,beta=1,gamma=1": false
+        }
+      }
+    },
+    {
+      "world_id": "dwa-w2",
+      "reserved_instances": ["east=0,north=0,south=0", "east=1,north=1,south=1"],
+      "primary_reserved_instance": "east=1,north=1,south=1",
+      "sensitivity": {
+        "east=0,north=0,south=0": {
+          "regimes_differ": true,
+          "value_initial": false,
+          "value_after_change": true
+        },
+        "east=1,north=1,south=1": {
+          "regimes_differ": false,
+          "value_initial": true,
+          "value_after_change": true
+        }
+      },
+      "learning_instances": [
+        "east=0,north=0,south=1",
+        "east=0,north=1,south=0",
+        "east=0,north=1,south=1",
+        "east=1,north=0,south=0",
+        "east=1,north=0,south=1",
+        "east=1,north=1,south=0"
+      ],
+      "gold": {
+        "dwa-w2:regime-1": {
+          "east=0,north=0,south=0": false,
+          "east=0,north=0,south=1": true,
+          "east=0,north=1,south=0": true,
+          "east=0,north=1,south=1": false,
+          "east=1,north=0,south=0": true,
+          "east=1,north=0,south=1": false,
+          "east=1,north=1,south=0": false,
+          "east=1,north=1,south=1": true
+        },
+        "dwa-w2:regime-2": {
+          "east=0,north=0,south=0": true,
+          "east=0,north=0,south=1": true,
+          "east=0,north=1,south=0": true,
+          "east=0,north=1,south=1": true,
+          "east=1,north=0,south=0": false,
+          "east=1,north=0,south=1": true,
+          "east=1,north=1,south=0": true,
+          "east=1,north=1,south=1": true
+        }
+      }
+    }
+  ],
+  "notes": "Limitation 1 (the primary instance is blind to the change in BOTH worlds): the primary reserved instance is the LAST canonical key, and under W1 that key is FALSE in both regimes and under W2 it is TRUE in both regimes. The primary instance therefore cannot, by its own value, distinguish regime-1 from regime-2 — a route that answers it identically before and after the change is not thereby wrong. Only W2's secondary instance (east=0,north=0,south=0, FALSE before the change and TRUE after it) is regime-discriminating; W1 has NO regime-discriminating reserved instance at all, because both of W1's reserved instances are FALSE in both regimes. A W1 'correct' answer on a reserved instance is therefore consistent with a route that has not adapted in any way, and W1's before/after counts on the reserved instances must not be read as evidence of adaptation. Limitation 2 (the reserved instances are never probed): the truth at a reserved instance is an INFERENCE from the fitted rule, never an observation, so a correct reserved answer measures generalisation from six probe-eligible learning instances, not recall of a seen row. Limitation 3 (sample size): each arm contributes one primary and one secondary reserved instance per world per phase, so the counts are single digits; this is why the protocol computes no p-value and no effect size and why the comparison is framed as a NECESSITY comparison between matched arms rather than a performance ranking. Limitation 4 (the two worlds are not exchangeable): W1's change is a re-targeting with the conjunction shape preserved on both sides, while W2's change is structural (parity to disjunction) and the two rules differ at five of the eight corners, so an arm can do well on one world and badly on the other for reasons that have nothing to do with the mechanism under test; per-world counts must be reported separately and never pooled. Limitation 5 (abstention is not failure): under the scoring rule an incorrect commitment and an abstention are different outcomes, and an abstention is always recorded as an abstention; any summary that folds 'incorrect' into 'abstained' changes the measurement. Limitation 6 (the oracle's own independence is bounded): the oracle holds the truth as literal constants and never reads a world specification at run time, but it was written by an author who read the same frozen specifications, so it is independent of the WORLD'S CODE, not of the specifications themselves; the two specifications' truth tables are the common upstream source. The reservation rule was applied blind to the truth (first and last canonical key), so no reserved instance was chosen to be easy or hard."
+}

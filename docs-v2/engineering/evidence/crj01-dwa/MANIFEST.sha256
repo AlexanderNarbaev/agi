@@ -1,0 +1,48 @@
+# CRJ-01 / DYNAMIC-WORLD-ADAPTATION — the evidence manifest
+#
+# Every artefact of the wave, with the SHA-256 that pins it.
+#
+# Verify with:  sha256sum -c MANIFEST.sha256   (run from the repository root)
+#
+# THIS MANIFEST IS WRITTEN BY scripts/dwa-retain.py --write. It is never hand-edited:
+# a hand-edited manifest is a manifest nobody can check.
+#
+# The predecessor wave's own manifest, MANIFEST.sha256 under crj01-wmr, keeps pinning
+# the WMR wave's artefacts. The wave that followed WMR re-pinned the digests of the
+# SHARED production files there — because the files legitimately changed — and it did
+# NOT touch the WMR report's findings. The BASELINE manifest of that wave keeps the
+# pre-wave bytes, so the historical pin check is still a check.
+
+16adffc84ac747e0a283cd247da0e8388943aa36b669228e22898165d68c2337  matrix-core/src/test/resources/crj01-dwa/w1-world.json
+c839163b8f2f1186016b1fef8084f3fd21711109fe380a717238766362f1a055  matrix-core/src/test/resources/crj01-dwa/w2-world.json
+4f2f0581a76a6b4dc08a74260189415bd82750913e6d5bb2c54355e85c95ef17  matrix-core/src/test/resources/crj01-dwa/dwa-families-v1.json
+776d29277e8a415cee05580fb2e92a84af09169021774dd0683aba2caf4ada83  matrix-core/src/test/resources/crj01-dwa/dwa-evaluation-instrument-v1.json
+9c7e7362d65936861759d44de7f17355144a710871df2798538baf415fa6b646  matrix-core/src/main/java/io/matrix/cognitive/WorldAdaptationEvent.java
+27eadb31e6a13be6f9e84b06cd8c0a5881ccb3cb358e6c4c52cb06e8c8db61a5  matrix-core/src/main/java/io/matrix/cognitive/WorldAdaptationPolicy.java
+43615183fe784d64d0e0fb6e84328eac58e5189f14a72ac3ec6dd085790b39c1  matrix-core/src/main/java/io/matrix/cognitive/WorldAdaptationMechanism.java
+84a8654e5fbfaa28b3df7cd9051fd90611828dc19de71602c1196c470ecb8d57  matrix-core/src/main/java/io/matrix/cognitive/CognitiveStore.java
+c35f65a172f2c313f3b4e3d88b86a383c8e9f3bdfbda6b46dd95862afe9e4fd9  matrix-core/src/main/java/io/matrix/cognitive/CognitiveKernel.java
+04a13175e92b2d0179907a1b456945db23b87dd8acc094283e40480470dfebb6  matrix-core/src/main/java/io/matrix/cognitive/CognitiveService.java
+92e67bb6234d381fb1557ce5d923e2cc5ee08ea76a6d81d37e7231971bbd0e13  matrix-core/src/main/java/io/matrix/cognitive/WorldModelRevision.java
+c3b588d6498dc943e2646e9a2cceb6ba76d761da41eef738e0fefcdd6bcd1830  matrix-core/src/main/java/io/matrix/cognitive/microworld/MicroWorldEnvironment.java
+9b25ce030ff059002ba37ae13304f09f344332b2bac18f90e64b0034a9dcd12e  matrix-core/src/main/java/io/matrix/cognitive/MicroWorldCodec.java
+691e048b056f2005033f564439e677af00bcc9c79ee1f2ea2220b34552074f49  matrix-core/src/test/java/io/matrix/cognitive/DynamicWorldAdaptationServedTest.java
+35e99dccd326dc35046541721e9096365ddf8600c0dc7d1434d67aba628e95c9  matrix-core/src/test/java/io/matrix/cognitive/DwaMeasuredRowsTest.java
+8e7604551a7ffd86e266291439fb30f9d293fadac3d57c25080c0a8bfc2d5601  matrix-core/src/test/java/io/matrix/crj/dwa/DwaWorldSpec.java
+97b2c839a167a63c94e2047a8906b306e71b61e6a4b0c776aba27efc03cae0be  matrix-core/src/test/java/io/matrix/crj/dwa/SpecDrivenWorld.java
+9e1aab01e73b44f6be8f69c1beb7fec5099633a93dcd4dc93167e391d2ce2197  matrix-core/src/test/java/io/matrix/crj/dwa/DwaFamilyCatalogue.java
+1b5faf303c1b2b0091ccb494e70ee561ff2dade0cda56183fcedb214152aab2c  matrix-core/src/test/java/io/matrix/crj/dwa/DwaEvaluationInstrument.java
+cd97d38e990a5500d2dbf69efcb5dd9314e85864a08e07a57de346370599a24e  matrix-core/src/test/java/io/matrix/crj/dwa/DwaOracle.java
+3ea789e9c368ef064fe74600ddcb47a2b57f8cd9382f20c0ace9cf9e4c53c355  docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-PREREGISTRATION.md
+6b0a3b584352332d3ab7ede58f281dad07751cbb78a4b87aabc12b59c70e87af  docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION.md
+5f511a1bd1fbd483944d5199e2bc70c5a456fb5297bd8b9bf73ce12529a69f9a  docs-v2/engineering/CRJ-01-DYNAMIC-WORLD-ADAPTATION-DESIGN.md
+1224dd0c6fa1c36f2b9a93497e16a9c5d267b78488b010fba5d9225ff20f9fcf  docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-REPRODUCTION-green.xml
+09f3ba1212f19210989e10973727ecc5320fb0c23139577375a1743c25766835  docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-REPRODUCTION-red.xml
+5934fa7f345ebaf14292eb331014dff057212fdae24db76b9d31e21714c0b534  docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-ROWS.json
+a6215ae2675d82965a54bd53f4e28046d6f6403c4b60ade4e76ac1e4414365bc  docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-IDENTIFIABILITY.txt
+57ccba03d044fadae70a58d54b89219df052af579dc8e8ea01c580d160f227c9  docs-v2/engineering/evidence/crj01-dwa/README.md
+3787df0ab99861ae0e9cce7110255e500c0d1fc9c22cf21aa29b5ac09748fa31  docs-v2/engineering/evidence/crj01-dwa/REVIEW-1.md
+fd3b17f732b0bcbde946e6c8b84b850cb7ce7413842016c182997f35f432d36c  docs-v2/engineering/evidence/crj01-dwa/REVIEW-2.md
+b540a0f454c1ab67b003bc95e7dcba91b6f25b3b9b8159a01aa6380ff32eb3c9  scripts/dwa-retain.py
+4689db92139f9456f4f171c8718ff413a2af076f1d98e139c00ed78453a354f2  scripts/dwa-identifiability.py
+da1a00be72b972dac86775dfc79e61635ee19ff7441030c2e35e1b0ca7b303b2  scripts/wmr-retain.py
