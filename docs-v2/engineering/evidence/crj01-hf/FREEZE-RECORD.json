@@ -1,0 +1,123 @@
+{
+  "freeze_id": "crj01-hf-freeze",
+  "freeze_version": "v1",
+  "milestone": "CRJ-01 / HYPOTHESIS-FORMATION",
+  "baseline_sha": "d6dab720771b82977aaf7539ce2ab22c6c5c5ef9",
+  "frozen_at": "2026-12-01",
+  "author_kind": "ai-agent",
+  "note": "Every artefact below was frozen BEFORE any production code was written. The P0 gate was run against these bytes only, by an independent oracle-side checker that reads no implementation.",
+  "artefacts": [
+    {
+      "role": "world",
+      "path": "matrix-core/src/test/resources/crj01-hf/hf-world-w1.json",
+      "sha256": "62fc96ef9b0f168e718bc78a8b1e379c869518c9f7e97bce889493eae9d29742",
+      "author_id": "hf-author-world",
+      "role_scope": "given the domain, the canonical key order, the positional partition bands and the three-corner shape; NOT given any family, any grammar, any scoring or oracle procedure, any budget or any production code"
+    },
+    {
+      "role": "families",
+      "path": "matrix-core/src/test/resources/crj01-hf/hf-families-v1.json",
+      "sha256": "f26d1ed809de43644cb07fa23ac879d54006d636f90358c5f76a70b01dd3f644",
+      "author_id": "hf-author-families",
+      "role_scope": "given the domain, the canonical key order, the structural selection rules and the candidate-id convention; NOT given any world, any hidden rule, any scoring procedure, any oracle, any budget or any production code"
+    },
+    {
+      "role": "grammar",
+      "path": "matrix-core/src/test/resources/crj01-hf/hf-grammar-v1.json",
+      "sha256": "67a897354fce0f21d9c85dca2beb61beeb3ad64cec166865ec1486d2a1dd06a0",
+      "author_id": "hf-author-families",
+      "role_scope": "given the domain, the primitives, the operator and the bounds; NOT given any world, any hidden rule or any production code"
+    }
+  ],
+  "domain": {
+    "variables": ["alpha", "beta", "gamma"],
+    "outcome_variable": "beacon",
+    "canonical_keys": [
+      "alpha=0,beta=0,gamma=0",
+      "alpha=0,beta=0,gamma=1",
+      "alpha=0,beta=1,gamma=0",
+      "alpha=0,beta=1,gamma=1",
+      "alpha=1,beta=0,gamma=0",
+      "alpha=1,beta=0,gamma=1",
+      "alpha=1,beta=1,gamma=0",
+      "alpha=1,beta=1,gamma=1"
+    ]
+  },
+  "partitions": {
+    "rule": "positional over the canonical key order; blind to the truth",
+    "learning": [2, 3],
+    "revision": [4, 5],
+    "validation": [6, 7],
+    "evaluation": [1, 8],
+    "evaluation_note": "the FIRST and the LAST canonical key; never probed; answered prediction-only and scored after a restart"
+  },
+  "budgets": {
+    "learning_probes": 4,
+    "revision_probes": 4,
+    "validation_probes": 2,
+    "total_probes": 8,
+    "generation_candidates": 16,
+    "generation_derivations": 512
+  },
+  "families": {
+    "included": {
+      "id": "hf-fam-inc-v1",
+      "members": 21,
+      "rule": "the rules that are true at exactly three of the eight corners and that are true at the first canonical corner"
+    },
+    "excluded": {
+      "id": "hf-fam-exc-v1",
+      "members": 8,
+      "rule": "the rules that are true at exactly one of the eight corners"
+    }
+  },
+  "grammar": {
+    "id": "hf-grammar",
+    "version": "v1",
+    "primitives": ["LITERAL", "CONJUNCTION"],
+    "operators": ["DISJUNCTION"],
+    "bounds": {"maxTerms": 2, "maxLiterals": 3},
+    "distinct_rules_expressible": 158,
+    "candidate_id_convention": "g- followed by the eight truth bits in canonical key order"
+  },
+  "arms": {
+    "A": "included family, no insufficiency, no generation",
+    "B": "excluded family, expansion OFF",
+    "C": "excluded family, bounded grammar generator",
+    "D": "excluded family, matched exhaustive enumeration of the whole Boolean space"
+  },
+  "controls": [
+    "unchanged world, wrong prior",
+    "persistent world shift",
+    "transient error",
+    "persistent correlated sensor error",
+    "evidence insufficient to disambiguate",
+    "truth outside the grammar",
+    "unauthorized acquisition",
+    "restart mid-generation and mid-activation",
+    "evaluation leakage",
+    "exact replay"
+  ],
+  "p0_gate": {
+    "checker": "scripts/hf-p0-check.py",
+    "independence": "reads the three frozen JSON artefacts and nothing else; no import of the project, no path to production or test code",
+    "verdict": "PASS",
+    "checks": {
+      "P0-1": "the excluded family is jointly refutable within the authorized budget; minimal witness = 2 observations, one of them HELD",
+      "P0-2": "the untouched evaluation assignment remains; the partition is blind and the acquisition never proposed it",
+      "P0-3": "the included family is consistent; the world's rule is a member of it",
+      "P0-4": "an evaluation assignment separates the truth from a surviving competitor",
+      "P0-5": "the grammar expresses the truth, expresses 158 rules and names none; the out-of-grammar control is outside it"
+    },
+    "retained": [
+      "docs-v2/engineering/evidence/crj01-hf/CRJ-01-HF-P0-CHECK.txt",
+      "docs-v2/engineering/evidence/crj01-hf/CRJ-01-HF-P0-CHECK.json"
+    ]
+  },
+  "sealed_status": {
+    "kind": "DEV holdout, explicitly public",
+    "sealed": false,
+    "reason": "the evaluation partition is fixed by a blind structural rule over the domain and the truth is not consulted; the oracle is readable in the test tree, so no sealed claim is made",
+    "information_flow_separation": "the production packages do not reference the world, the family catalogue, the grammar or the oracle; this is verified by inspection of the production sources (grep for crj01-hf / hf-w1 / hf-fam- / HfFixture under src/main/java returns no hits), not by an executable test"
+  }
+}

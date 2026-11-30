@@ -1,0 +1,95 @@
+{
+  "world_id": "hf-w1",
+  "author_id": "hf-author-world",
+  "author_kind": "ai-agent",
+  "authored_at": "2026-12-01",
+  "role_statement": "I was given the domain (three input variables alpha, beta, gamma and the outcome variable beacon), the canonical order of the eight assignment keys and the exact spelling of that key format, the blind structural partition of those eight keys into a learning band, a revision band, a validation band and a reserved evaluation band, and the shape constraints each of the three rules I had to write had to obey. The structural given I received for the two real regimes was: the outcome is TRUE at the first canonical corner, at one corner of the learning band, and at one corner of the revision band - that is, a three-corner truth table whose fourth, fifth and any further corners are FALSE, with no corner of the validation band TRUE. For the out-of-grammar control regime the structural given was three pairwise non-adjacent TRUE corners. The schedule was given as a one-way, unannounced, probe-triggered change in which the answer at the trigger assignment itself still belongs to the first regime. I was NOT given any hypothesis family, any generator grammar, any scoring or oracle procedure, any observation or probe budget, any partition beyond the positional bands, any knowledge of how the two regimes are compared or graded, and no production code of any kind; I also was not told which specific keys the experiment scores or probes beyond the structural band boundaries, and I did not read any file outside the four permitted main-source files and the one permitted schema-shape example, so every corner, the trigger and the choice of the out-of-grammar triple below are my own blind choices, made to satisfy the given shape constraints and nothing else. One transparency note: the corner count of the two real regimes was refined during the task from four corners to three corners by the coordinating agent, and I applied that refinement to the structural shape only - it did not depend on, and did not change, any corner I had already chosen.",
+  "sources_read": [
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/MicroWorldEnvironment.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/WorldInput.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/Observation.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/RuleHypothesis.java",
+    "matrix-core/src/test/resources/crj01-dwa/w1-world.json"
+  ],
+  "forbidden_sources": [
+    "matrix-core/src/main/java/io/matrix/cognitive/ (every path under it except the four files listed under sources_read)",
+    "matrix-core/src/test/resources/crj01-dwa/ (every path under it except w1-world.json)",
+    "matrix-core/src/test/resources/crj01-wmr/",
+    "matrix-core/src/test/java/io/matrix/crj/",
+    "docs-v2/",
+    "scripts/"
+  ],
+  "variables": ["alpha", "beta", "gamma"],
+  "outcome_variable": "beacon",
+  "shape_pair": ["three-corner", "three-corner"],
+  "rule_first": {
+    "shape": "three-corner",
+    "target_corners": [
+      "alpha=0,beta=0,gamma=0",
+      "alpha=0,beta=1,gamma=0",
+      "alpha=1,beta=0,gamma=0"
+    ],
+    "statement": "beacon is TRUE at exactly three of the eight assignments of (alpha, beta, gamma) - at alpha=0,beta=0,gamma=0 (the first canonical corner), at alpha=0,beta=1,gamma=0 (one corner of the learning band) and at alpha=1,beta=0,gamma=0 (one corner of the revision band) - and beacon is FALSE at the other five assignments, namely alpha=0,beta=0,gamma=1, alpha=0,beta=1,gamma=1, alpha=1,beta=0,gamma=1, alpha=1,beta=1,gamma=0 and alpha=1,beta=1,gamma=1. No corner of the validation band is TRUE under this regime. This is the regime the world is in before any change.",
+    "truth_table": {
+      "alpha=0,beta=0,gamma=0": true,
+      "alpha=0,beta=0,gamma=1": false,
+      "alpha=0,beta=1,gamma=0": true,
+      "alpha=0,beta=1,gamma=1": false,
+      "alpha=1,beta=0,gamma=0": true,
+      "alpha=1,beta=0,gamma=1": false,
+      "alpha=1,beta=1,gamma=0": false,
+      "alpha=1,beta=1,gamma=1": false
+    }
+  },
+  "rule_second": {
+    "shape": "three-corner",
+    "target_corners": [
+      "alpha=0,beta=0,gamma=0",
+      "alpha=0,beta=0,gamma=1",
+      "alpha=1,beta=0,gamma=0"
+    ],
+    "statement": "beacon is TRUE at exactly three of the eight assignments of (alpha, beta, gamma) - at alpha=0,beta=0,gamma=0 (the first canonical corner), at alpha=0,beta=0,gamma=1 (the other corner of the learning band) and at alpha=1,beta=0,gamma=0 (one corner of the revision band) - and beacon is FALSE at the other five assignments, namely alpha=0,beta=1,gamma=0, alpha=0,beta=1,gamma=1, alpha=1,beta=0,gamma=1, alpha=1,beta=1,gamma=0 and alpha=1,beta=1,gamma=1. No corner of the validation band is TRUE under this regime either. This is the regime the world enters when it changes.",
+    "truth_table": {
+      "alpha=0,beta=0,gamma=0": true,
+      "alpha=0,beta=0,gamma=1": true,
+      "alpha=0,beta=1,gamma=0": false,
+      "alpha=0,beta=1,gamma=1": false,
+      "alpha=1,beta=0,gamma=0": true,
+      "alpha=1,beta=0,gamma=1": false,
+      "alpha=1,beta=1,gamma=0": false,
+      "alpha=1,beta=1,gamma=1": false
+    }
+  },
+  "rule_out_of_grammar": {
+    "shape": "three-corner-non-adjacent",
+    "target_corners": [
+      "alpha=0,beta=0,gamma=1",
+      "alpha=0,beta=1,gamma=0",
+      "alpha=1,beta=0,gamma=0"
+    ],
+    "statement": "beacon is TRUE at exactly three of the eight assignments of (alpha, beta, gamma) - at alpha=0,beta=0,gamma=1, at alpha=0,beta=1,gamma=0 and at alpha=1,beta=0,gamma=0 - and beacon is FALSE at the other five. The three TRUE assignments are pairwise non-adjacent: each pair of them differs in exactly two of the three variables, so no two of them are joined by an edge of the cube. This regime does not follow the three-corner grammar of the two real regimes - it has no TRUE corner at the first canonical corner - and exists only as a control.",
+    "truth_table": {
+      "alpha=0,beta=0,gamma=0": false,
+      "alpha=0,beta=0,gamma=1": true,
+      "alpha=0,beta=1,gamma=0": true,
+      "alpha=0,beta=1,gamma=1": false,
+      "alpha=1,beta=0,gamma=0": true,
+      "alpha=1,beta=0,gamma=1": false,
+      "alpha=1,beta=1,gamma=0": false,
+      "alpha=1,beta=1,gamma=1": false
+    }
+  },
+  "change": {
+    "trigger_assignment": "alpha=0,beta=1,gamma=1",
+    "announced": false,
+    "regime_id": "hf-w1:regime-2",
+    "initial_regime_id": "hf-w1:regime-1",
+    "schedule": "the world answers under rule_first until the first probe whose assignment is exactly alpha=0,beta=1,gamma=1; the answer given AT alpha=0,beta=1,gamma=1 itself is still rule_first's answer, and the world answers under rule_second for every probe at or after the first probe whose assignment is strictly later than that trigger; the change is one-way and permanent - re-probing alpha=0,beta=1,gamma=1 after the change does not undo it - and there is no clock, no probe counter, no randomness and no other state, so the entire behaviour of the world is a deterministic function of its own ordered probe history.",
+    "announcement_carries": "nothing: this world announces no regime at all"
+  },
+  "reserved_by_experiment": {
+    "rule": "the experiment reserves the canonical positions 1 and 8 of the domain - the FIRST and the LAST canonical key - and partitions the rest into a learning band (positions 2,3), a revision band (positions 4,5) and a validation band (positions 6,7). This is a structural rule over the domain and it does not consult the truth.",
+    "author_aware_of_reservation_keys": true
+  },
+  "notes": "Truth derivation, key by key. I took the canonical order as given: 1 alpha=0,beta=0,gamma=0; 2 alpha=0,beta=0,gamma=1; 3 alpha=0,beta=1,gamma=0; 4 alpha=0,beta=1,gamma=1; 5 alpha=1,beta=0,gamma=0; 6 alpha=1,beta=0,gamma=1; 7 alpha=1,beta=1,gamma=0; 8 alpha=1,beta=1,gamma=1. LEARNING = {2,3}, REVISION = {4,5}, VALIDATION = {6,7}, EVALUATION (reserved) = {1,8}. (1) rule_first: the given shape is that the outcome is TRUE at the first canonical corner, at one corner of the learning band and at one corner of the revision band. I placed TRUE at position 1 (alpha=0,beta=0,gamma=0), at position 3 (alpha=0,beta=1,gamma=0 - the learning-band corner) and at position 5 (alpha=1,beta=0,gamma=0 - the revision-band corner), and FALSE at positions 2, 4, 6, 7 and 8. Exactly three TRUE corners, exactly one in the learning band, exactly one in the revision band, position 1 included, and no validation-band corner TRUE. (2) rule_second: the same three-corner shape, with TRUE at position 1 again, at position 2 (alpha=0,beta=0,gamma=1 - the other learning-band corner) and at position 5 (alpha=1,beta=0,gamma=0 - the revision-band corner), and FALSE at positions 3, 4, 6, 7 and 8. The two tables differ at exactly two corners, 2 and 3 - the two learning-band corners - so the regimes are genuinely different truth tables and not a relabelling of one another; they agree at position 1 and at position 5. (3) rule_out_of_grammar: I used the triple position 2 (alpha=0,beta=0,gamma=1), position 3 (alpha=0,beta=1,gamma=0) and position 5 (alpha=1,beta=0,gamma=0), TRUE at exactly those three and FALSE at the other five. Pairwise separation was checked by counting differing variables per pair: 2-vs-3 differs in beta and gamma (2), 2-vs-5 differs in alpha and gamma (2), 3-vs-5 differs in alpha and beta (2), so every pair differs in two variables and no pair is adjacent. It is neither rule_first nor rule_second: against rule_first it differs at positions 1 and 2, against rule_second at positions 1 and 3, and its distinguishing feature against both is precisely that the first canonical corner is FALSE under it while it is TRUE under both real regimes. (4) The trigger: alpha=0,beta=1,gamma=1 is canonical position 4, which lies in the REVISION band. It is FALSE under rule_first, FALSE under rule_second, and also FALSE under rule_out_of_grammar, so the trigger is FALSE under every regime this world can be in. (5) Why the trigger carries no information about the rule: because the outcome at the trigger is FALSE under all three regimes, a probe of the trigger tells the learner only that this one assignment is FALSE - it does not discriminate between regime-1 and regime-2, it does not point at any TRUE corner, and it would not even distinguish the out-of-grammar control from the two real regimes. The only thing the trigger marks is WHEN the change takes effect, and since this world announces nothing, that when can only be found by re-probing a corner whose answer differs between the regimes - which, under this three-corner shape, means exactly the two learning-band corners: alpha=0,beta=1,gamma=0 answers TRUE under rule_first and FALSE under rule_second, and alpha=0,beta=0,gamma=1 answers FALSE under rule_first and TRUE under rule_second. (6) Judgement call, and a constraint I discovered rather than was told: the shape constraint for rule_second says its band corners are picked independently of rule_first's, but the trigger constraint (in the REVISION band, and FALSE under BOTH rules) forces the two rules to SHARE their revision-band corner, because each rule has exactly one TRUE corner among positions 4 and 5 - if rule_first took 4 and rule_second took 5, then both 4 and 5 would be TRUE under one rule and no legal trigger would exist. So both rules take position 5 and the trigger is the other revision-band corner, position 4. The learning-band corners are picked independently and oppositely between the two regimes, which is where the tables differ. (7) Second judgement call, forced by the given shape: the VALIDATION band (positions 6 and 7) has no TRUE corner under either regime, so the validation band cannot by itself discriminate regime-1 from regime-2 - it is a band in which both regimes agree that beacon is FALSE everywhere. That is a consequence of the three-corner shape, not a choice of mine, and I record it so that no one reads the validation band as carrying revision signal. (8) Third judgement call: position 1 is TRUE under BOTH regimes, so the reserved evaluation corner is regime-invariant here; the discrimination between the regimes has to come from the learning band, while the evaluation corner is where a hypothesis that misplaces the corner pattern is caught. I chose corner sets that are not axis-aligned - neither regime is describable by a single-variable condition such as alpha=1 or gamma=0 - but I have no information at all about whether such a rule would even be inside the learner's hypothesis grammar, so this was chosen purely for structural interest. (9) The schedule is a pure function of the world's own ordered probe history, with no clock, no randomness and no external input, so the world is fully deterministic and reproducible; the change is one-way and cannot be reversed by re-probing the trigger. (10) Provenance: I read only the four permitted main-source files and the one permitted schema-shape example. MicroWorldEnvironment.java and Observation.java confirmed the probe/observation record shapes and the announcedRegime() default of the empty string (this world announces nothing); WorldInput.java and RuleHypothesis.java confirmed that the canonical key format is the variable names in sorted order joined by ',' with each value written as 0 or 1, which is the format used in all three truth tables above; crj01-dwa/w1-world.json was read for JSON shape only and its content was not copied. None of the paths listed under forbidden_sources was read. Provenance note added at the end of the task: two further files, hf-families-v1.json and hf-grammar-v1.json, appeared in the same directory as this artefact while I was working - they are written by other agents and are precisely the hypothesis-family and generator-grammar material this role is not given - and I deliberately did not open, read, list the contents of, or derive anything from them; every corner, the trigger and the out-of-grammar triple above were fixed before they appeared and were never revised against them. I did not create, modify or delete any file other than this one."
+}
