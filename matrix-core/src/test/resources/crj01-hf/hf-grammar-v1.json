@@ -1,0 +1,71 @@
+{
+  "grammar_id": "hf-grammar",
+  "grammar_version": "v1",
+  "author_id": "hf-author-grammar",
+  "author_kind": "ai-agent",
+  "authored_at": "2026-12-01",
+  "role_statement": "I was given the CRJ-01 HYPOTHESIS-FORMATION domain and a two-level operator system over it: the three variables alpha, beta and gamma, the outcome variable beacon, the eight canonical assignment keys in canonical (sorted) key order, the primitives LITERAL (a variable paired with one of its two values) and CONJUNCTION (an unordered set of one to maxLiterals literals), the single operator DISJUNCTION (a rule made of one to maxTerms conjunctions), the bounds maxTerms = 2 and maxLiterals = 3, and the identifier convention g- followed by the eight truth bits in canonical key order. I was NOT given the world: no world file, no hidden rule, no truth table of any world, no statement of what beacon obeys, no family of hypotheses to copy from, no scoring procedure, no oracle, no observation budget and no production code. The grammar is a GENERATOR of rule forms and it names no rule - not a single concrete rule appears in it, and none can be inferred about what the world does: it states only how a rule may be built, and the set of rules it denotes follows from the domain and the bounds rather than from any knowledge of a mechanism.",
+  "sources_read": [
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/RuleHypothesis.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/HypothesisSpace.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/WorldInput.java",
+    "matrix-core/src/test/resources/crj01-dwa/dwa-families-v1.json"
+  ],
+  "forbidden_sources": [
+    "matrix-core/src/test/resources/crj01-dwa/ (every file except dwa-families-v1.json)",
+    "matrix-core/src/test/resources/crj01-wmr/",
+    "matrix-core/src/test/resources/crj01-hf/ (including hf-world-w1.json)",
+    "matrix-core/src/test/java/io/matrix/crj/",
+    "matrix-core/src/main/java/io/matrix/cognitive/ (every file except microworld/RuleHypothesis.java, microworld/HypothesisSpace.java and microworld/WorldInput.java)",
+    "docs-v2/",
+    "scripts/"
+  ],
+  "domain": {
+    "variables": [
+      "alpha",
+      "beta",
+      "gamma"
+    ],
+    "assignment_keys": [
+      "alpha=0,beta=0,gamma=0",
+      "alpha=0,beta=0,gamma=1",
+      "alpha=0,beta=1,gamma=0",
+      "alpha=0,beta=1,gamma=1",
+      "alpha=1,beta=0,gamma=0",
+      "alpha=1,beta=0,gamma=1",
+      "alpha=1,beta=1,gamma=0",
+      "alpha=1,beta=1,gamma=1"
+    ],
+    "outcome_variable": "beacon"
+  },
+  "primitives": [
+    {
+      "id": "LITERAL",
+      "name": "literal",
+      "definition": "a literal is the pairing of one variable of the domain with one of its two values, written `name=value`; for this domain there are exactly six literals: alpha=0, alpha=1, beta=0, beta=1, gamma=0, gamma=1",
+      "arity": 1
+    },
+    {
+      "id": "CONJUNCTION",
+      "name": "conjunction",
+      "definition": "a conjunction is an unordered set of one to maxLiterals literals; it is TRUE at exactly the corners that satisfy every one of its literals",
+      "arity": "1..maxLiterals"
+    }
+  ],
+  "operators": [
+    {
+      "id": "DISJUNCTION",
+      "name": "disjunction",
+      "definition": "a rule is a disjunction of one to maxTerms conjunctions; the rule is TRUE at a corner when at least one of its conjunctions is TRUE there; the empty disjunction is the constant FALSE rule",
+      "arity": "1..maxTerms"
+    }
+  ],
+  "bounds": {
+    "maxTerms": 2,
+    "maxLiterals": 3
+  },
+  "derived_quantity": "the number of DISTINCT rules the grammar can express, computed as the number of distinct truth tables over the eight canonical keys that some derivation produces",
+  "candidate_id_convention": "g- followed by the eight truth bits in canonical key order, 1 for TRUE and 0 for FALSE; two derivations that produce the same truth table produce the SAME candidate id, and that is the semantic deduplication rule",
+  "complexity_measure": "the number of literals in the rule, counted once per literal occurrence across all of its conjunctions",
+  "notes": "The grammar is a structural operator system over literals: LITERAL and CONJUNCTION are the primitives, DISJUNCTION is the only operator, and the bounds maxTerms = 2 with maxLiterals = 3 fix how large a term may grow. It names no rule - no concrete rule appears anywhere in this file - and it is a GENERATOR and not a catalogue: it says how a rule may be built, not which rules exist, and it leaves the enumeration of what it can express to whoever applies it. A derivation is a term-level construction, a tree of operators over literals; a candidate is the semantic content of such a derivation over the declared domain, namely its truth table over the eight canonical keys. Two derivations with the same content are the same candidate, which is why the identifier is computed from the content and not from the term; the grammar was checked against the structural given that the outcome is true at the first canonical corner only in the sense that it can express rules that are true there; the grammar itself names no rule and does not privilege any corner."
+}

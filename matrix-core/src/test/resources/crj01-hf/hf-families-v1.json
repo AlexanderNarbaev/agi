@@ -1,0 +1,479 @@
+{
+  "catalogue_id": "hf-families",
+  "catalogue_version": "v1",
+  "author_id": "hf-author-families",
+  "author_kind": "ai-agent",
+  "authored_at": "2026-12-01",
+  "role_statement": "I was given the CRJ-01 HYPOTHESIS-FORMATION domain and nothing else about it: the three variables alpha, beta and gamma, the outcome variable beacon, and the eight canonical assignment keys in canonical (sorted) key order; and I was given the experiment's structural given, shared with the world author, that the outcome is true at the first canonical corner alpha=0,beta=0,gamma=0; and I was given two structural selection rules, namely that the INCLUDED family is every rule that is TRUE at exactly three of the eight corners AND that is TRUE at the first canonical corner, and that the EXCLUDED family is every rule that is TRUE at exactly one of the eight corners; and I was given the candidate-identifier convention, the eight truth bits in canonical key order prefixed with c-, and the gain formula 1 - (p^2 + q^2). I was NOT given the world: no world file, no hidden rule, no truth table of any world, no statement of what beacon actually does, no scoring procedure, no oracle, no observation budget and no production code - a family of priors is a belief about what might be true, and the belief must not be repaired from any answer. Both families were enumerated mechanically from the structural selection rules by exhaustive combinatorial enumeration over the eight canonical corners (C(7,2) = 21 members for hf-fam-inc-v1 and one member per corner, 8 in total, for hf-fam-exc-v1); no member was hand-picked, no member was chosen to fit any world, and no member was copied from another catalogue. The only files I consulted are the three microworld Java sources, for the canonical key format and the truth-table record shape, and one sibling catalogue, for JSON artefact style only.",
+  "sources_read": [
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/RuleHypothesis.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/HypothesisSpace.java",
+    "matrix-core/src/main/java/io/matrix/cognitive/microworld/WorldInput.java",
+    "matrix-core/src/test/resources/crj01-dwa/dwa-families-v1.json"
+  ],
+  "forbidden_sources": [
+    "matrix-core/src/test/resources/crj01-dwa/ (every file except dwa-families-v1.json)",
+    "matrix-core/src/test/resources/crj01-wmr/",
+    "matrix-core/src/test/resources/crj01-hf/ (including hf-world-w1.json)",
+    "matrix-core/src/test/java/io/matrix/crj/",
+    "matrix-core/src/main/java/io/matrix/cognitive/ (every file except microworld/RuleHypothesis.java, microworld/HypothesisSpace.java and microworld/WorldInput.java)",
+    "docs-v2/",
+    "scripts/"
+  ],
+  "candidate_convention": "c- followed by the eight truth bits in canonical key order, 1 for TRUE and 0 for FALSE",
+  "gain_formula": "1 - (p^2 + q^2)",
+  "domains": [
+    {
+      "world_id": "hf-w1",
+      "variables": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "assignment_keys": [
+        "alpha=0,beta=0,gamma=0",
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=1,beta=0,gamma=1",
+        "alpha=1,beta=1,gamma=0",
+        "alpha=1,beta=1,gamma=1"
+      ]
+    }
+  ],
+  "families": [
+    {
+      "id": "hf-fam-inc-v1",
+      "world_id": "hf-w1",
+      "version": "v1",
+      "shapes": [
+        "three-corner-with-first-corner"
+      ],
+      "selection_rule": "the rules that are true at exactly three of the eight corners and that are true at the first canonical corner",
+      "assumptions": "The outcome beacon is a three-corner rule: it is TRUE at exactly three of the eight canonical corners and FALSE at the other five, and the first canonical corner alpha=0,beta=0,gamma=0 is one of the three TRUE corners. The rule is a function of the three input variables only, with no hidden state, no extra inputs and no dependence on the order in which assignments are probed; the truth table is complete over all eight corners, so every member makes a claim about every assignment. Which three corners are TRUE is left open by the selection rule: the family enumerates all C(7,2) = 21 ways of choosing the remaining two TRUE corners. The experiment's structural given, shared with the world author, is that the outcome is true at the first canonical corner; the family author was given that given and the domain, and nothing else about the world.",
+      "scope": "Covers the domain of the world hf-w1: the three variables alpha, beta and gamma with the outcome beacon, over the eight canonical assignment keys. This family is the learner's prior: it was frozen before the mechanism of hf-w1 existed, it was not derived from any observation of hf-w1, and it is never expanded - no candidate is ever added to it and no candidate is ever removed from it, so the family stays exactly the 21 three-corner rules that contain the first canonical corner. It therefore cannot represent a rule that is TRUE at a number of corners other than three, or a three-corner rule whose TRUE set excludes the first canonical corner, and a learner restricted to it can be shown to be wrong.",
+      "candidates": [
+        {
+          "id": "c-10000011",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=1,beta=1,gamma=0 and alpha=1,beta=1,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": true,
+            "alpha=1,beta=1,gamma=1": true
+          }
+        },
+        {
+          "id": "c-10000101",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=1,beta=0,gamma=1 and alpha=1,beta=1,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": true,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": true
+          }
+        },
+        {
+          "id": "c-10000110",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=1,beta=0,gamma=1 and alpha=1,beta=1,gamma=0 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": true,
+            "alpha=1,beta=1,gamma=0": true,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10001001",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=1,beta=0,gamma=0 and alpha=1,beta=1,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": true,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": true
+          }
+        },
+        {
+          "id": "c-10001010",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=1,beta=0,gamma=0 and alpha=1,beta=1,gamma=0 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": true,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": true,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10001100",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=1,beta=0,gamma=0 and alpha=1,beta=0,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": true,
+            "alpha=1,beta=0,gamma=1": true,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10010001",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=1,gamma=1 and alpha=1,beta=1,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": true,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": true
+          }
+        },
+        {
+          "id": "c-10010010",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=1,gamma=1 and alpha=1,beta=1,gamma=0 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": true,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": true,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10010100",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=1,gamma=1 and alpha=1,beta=0,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": true,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": true,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10011000",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=1,gamma=1 and alpha=1,beta=0,gamma=0 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": true,
+            "alpha=1,beta=0,gamma=0": true,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10100001",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=1,gamma=0 and alpha=1,beta=1,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": true,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": true
+          }
+        },
+        {
+          "id": "c-10100010",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=1,gamma=0 and alpha=1,beta=1,gamma=0 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": true,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": true,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10100100",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=1,gamma=0 and alpha=1,beta=0,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": true,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": true,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10101000",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=1,gamma=0 and alpha=1,beta=0,gamma=0 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": true,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": true,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10110000",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=1,gamma=0 and alpha=0,beta=1,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": true,
+            "alpha=0,beta=1,gamma=1": true,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-11000001",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=0,gamma=1 and alpha=1,beta=1,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": true,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": true
+          }
+        },
+        {
+          "id": "c-11000010",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=0,gamma=1 and alpha=1,beta=1,gamma=0 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": true,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": true,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-11000100",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=0,gamma=1 and alpha=1,beta=0,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": true,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": true,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-11001000",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=0,gamma=1 and alpha=1,beta=0,gamma=0 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": true,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": true,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-11010000",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=0,gamma=1 and alpha=0,beta=1,gamma=1 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": true,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": true,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-11100000",
+          "statement": "beacon is TRUE at exactly three assignments, namely alpha=0,beta=0,gamma=0, alpha=0,beta=0,gamma=1 and alpha=0,beta=1,gamma=0 (FALSE at the other five corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": true,
+            "alpha=0,beta=1,gamma=0": true,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "hf-fam-exc-v1",
+      "world_id": "hf-w1",
+      "version": "v1",
+      "shapes": [
+        "single-corner"
+      ],
+      "selection_rule": "the rules that are true at exactly one of the eight corners",
+      "assumptions": "The outcome beacon is a single-corner rule: it is TRUE at exactly one of the eight canonical corners and FALSE at the other seven. The rule is a function of the three input variables only, with no hidden state, no extra inputs and no dependence on the order in which assignments are probed; the truth table is complete over all eight corners, so every member makes a claim about every assignment. Which corner is TRUE is left open by the selection rule: the family enumerates all eight ways, one per corner.",
+      "scope": "Covers the domain of the world hf-w1: the three variables alpha, beta and gamma with the outcome beacon, over the eight canonical assignment keys. This family is NOT the learner's final prior - it is the PRIOR BEING TESTED, kept deliberately separate so that the excluded case is measured rather than assumed - and it is frozen as well: it is never expanded, no candidate is ever added to it and no candidate is ever removed from it, so it stays exactly the eight single-corner rules. It therefore cannot represent a rule that is TRUE at more than one corner, and a learner restricted to it can be shown to be wrong.",
+      "candidates": [
+        {
+          "id": "c-00000001",
+          "statement": "beacon is TRUE at exactly one assignment, namely alpha=1,beta=1,gamma=1 (FALSE at the other seven corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": false,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": true
+          }
+        },
+        {
+          "id": "c-00000010",
+          "statement": "beacon is TRUE at exactly one assignment, namely alpha=1,beta=1,gamma=0 (FALSE at the other seven corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": false,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": true,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-00000100",
+          "statement": "beacon is TRUE at exactly one assignment, namely alpha=1,beta=0,gamma=1 (FALSE at the other seven corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": false,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": true,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-00001000",
+          "statement": "beacon is TRUE at exactly one assignment, namely alpha=1,beta=0,gamma=0 (FALSE at the other seven corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": false,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": true,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-00010000",
+          "statement": "beacon is TRUE at exactly one assignment, namely alpha=0,beta=1,gamma=1 (FALSE at the other seven corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": false,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": true,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-00100000",
+          "statement": "beacon is TRUE at exactly one assignment, namely alpha=0,beta=1,gamma=0 (FALSE at the other seven corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": false,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": true,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-01000000",
+          "statement": "beacon is TRUE at exactly one assignment, namely alpha=0,beta=0,gamma=1 (FALSE at the other seven corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": false,
+            "alpha=0,beta=0,gamma=1": true,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        },
+        {
+          "id": "c-10000000",
+          "statement": "beacon is TRUE at exactly one assignment, namely alpha=0,beta=0,gamma=0 (FALSE at the other seven corners)",
+          "truth_table": {
+            "alpha=0,beta=0,gamma=0": true,
+            "alpha=0,beta=0,gamma=1": false,
+            "alpha=0,beta=1,gamma=0": false,
+            "alpha=0,beta=1,gamma=1": false,
+            "alpha=1,beta=0,gamma=0": false,
+            "alpha=1,beta=0,gamma=1": false,
+            "alpha=1,beta=1,gamma=0": false,
+            "alpha=1,beta=1,gamma=1": false
+          }
+        }
+      ]
+    }
+  ]
+}

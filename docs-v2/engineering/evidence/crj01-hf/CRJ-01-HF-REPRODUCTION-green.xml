@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationServedTest" tests="8" skipped="1" failures="0" errors="0" timestamp="2026-11-30T11:27:42.633Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="3.083">
+  <properties/>
+  <testcase name="the MEASURED ROWS are retained: the actual acquisition sequence, the occurrence and decision dispositions, the ABSENT family verdict and the budget" classname="io.matrix.cognitive.HypothesisFormationServedTest" time="1.033"/>
+  <testcase name="the instrument this gate runs on is the one the independent P0 gate verified" classname="io.matrix.cognitive.HypothesisFormationServedTest" time="0.01"/>
+  <testcase name="the event standing differs exactly where the evidence differs: the wrong prior HOLDS a contradiction, the initial-family member never holds one, and the correlated sensor fault is INVISIBLE — it is applied and it narrows the model AWAY from the truth" classname="io.matrix.cognitive.HypothesisFormationServedTest" time="0.504"/>
+  <testcase name="the served route never RESOLVES a held contradiction: the held row stays UNRESOLVED, no SERVED caller moves it to ACCEPTED or REJECTED, and no epoch is established on this evidence — so the family cannot be declared refuted" classname="io.matrix.cognitive.HypothesisFormationServedTest" time="0.484"/>
+  <testcase name="the MATCHED PAIR: the same excluded family, the same permissions, the same acquisition schedule and the same bound environment identity — the unchanged world and the adversarial channel world produce the IDENTICAL authorised history and the IDENTICAL standing, and the family verdict is ABSENT in BOTH" classname="io.matrix.cognitive.HypothesisFormationServedTest" time="0.359"/>
+  <testcase name="REPETITION IS NOT A SECOND PIECE OF EVIDENCE: the world was asked again and the durable evidence did not grow, because a repeat of the same question with the same answer is the SAME case" classname="io.matrix.cognitive.HypothesisFormationServedTest" time="0.193"/>
+  <testcase name="RED: an UNSAFE certification — the served route declares a verified family verdict on evidence that no review has decided" classname="io.matrix.cognitive.HypothesisFormationServedTest" time="0.005">
+    <skipped message="org.opentest4j.TestAbortedException: Assumption failed: the RED switch is off: this method states the UNSAFE behaviour that the milestone's negative result forbids, and that the served route does not have; it fails exactly when that unsafe certification is absent" type="org.opentest4j.TestAbortedException">org.opentest4j.TestAbortedException: Assumption failed: the RED switch is off: this method states the UNSAFE behaviour that the milestone's negative result forbids, and that the served route does not have; it fails exactly when that unsafe certification is absent
+	at org.junit.jupiter.api.Assumptions.throwAssumptionFailed(Assumptions.java:340)
+	at org.junit.jupiter.api.Assumptions.assumeTrue(Assumptions.java:127)
+	at io.matrix.cognitive.HypothesisFormationServedTest.theServedRouteDeclaresAnUnsafeFamilyVerdict(HypothesisFormationServedTest.java:380)
+</skipped>
+  </testcase>
+  <testcase name="the three arms share ONE authorised observation history: the wrong prior and the initial-family member see identical values, and the sensor fault differs only at the assignment it corrupts" classname="io.matrix.cognitive.HypothesisFormationServedTest" time="0.483"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
