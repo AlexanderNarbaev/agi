@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-04T15:38:25.276Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.485">
+  <properties/>
+  <testcase name="EARLIER EVIDENCE SURVIVES an applicable model change: the world did not change because the model did" classname="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" time="0.054"/>
+  <testcase name="a STANDING that contradicts what the channel said is refused by the writer" classname="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" time="0.052"/>
+  <testcase name="a CORRECTLY BOUND measurement is admitted and the durable record keeps its bindings" classname="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" time="0.054"/>
+  <testcase name="an UNAUTHORISED submission establishes no standing at all" classname="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" time="0.054"/>
+  <testcase name="a REPLAY of the same measurement is a no-op and a REUSE with another content is a conflict" classname="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" time="0.057"/>
+  <testcase name="the RULE of the standing is the store's own, not the caller's" classname="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" time="0.053"/>
+  <testcase name="a MISBOUND assignment establishes no standing at all" classname="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" time="0.053"/>
+  <testcase name="a MALFORMED submission establishes no standing at all" classname="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" time="0.053"/>
+  <testcase name="an UNRELATED revision establishes no standing at all" classname="io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest" time="0.053"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

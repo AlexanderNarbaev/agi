@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.MicroWorldCodecOccurrenceHoldTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-04T15:38:24.336Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.17">
+  <properties/>
+  <testcase name="a case about whose acts NOTHING is known is restored exactly as the legacy path restored it" classname="io.matrix.cognitive.MicroWorldCodecOccurrenceHoldTest" time="0.057"/>
+  <testcase name="a case with NO occurrences at all is restored exactly as the legacy path restored it" classname="io.matrix.cognitive.MicroWorldCodecOccurrenceHoldTest" time="0.056"/>
+  <testcase name="a canonical case aggregating MIXED dispositions keeps the occurrence-specific hold, even when no occurrence carries a standing" classname="io.matrix.cognitive.MicroWorldCodecOccurrenceHoldTest" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

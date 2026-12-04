@@ -1672,7 +1672,7 @@ public final class CognitiveKernel {
                 // abstains, the candidate set is empty — and the only thing that does NOT
                 // happen is the claim that the family was refuted.
                 java.util.List<io.matrix.cognitive.microworld.Observation> admitted =
-                        admittedObservations();
+                        admittedObservations(revisionKey(modelVersion));
                 if (familyIsIncompatibleWithAdmittedEvidence(admitted)) {
                     if (!familyVerdictAlreadyRecorded(adaptation)) {
                         adaptation.recordFamilyMisspecification(probed.key(),
@@ -2629,7 +2629,7 @@ public final class CognitiveKernel {
                 // that INDEPENDENTLY STANDS; otherwise the mechanism keeps the ambiguity and
                 // records that the evidence is insufficient.
                 java.util.List<io.matrix.cognitive.microworld.Observation> admitted =
-                        admittedObservations();
+                        admittedObservations(revisionKey(parent));
                 if (familyIsIncompatibleWithAdmittedEvidence(admitted)) {
                     adaptation.recordFamilyMisspecification(probed.key(),
                             store.nextSequence(PROBE_SEQUENCE), version, now,
@@ -3086,21 +3086,29 @@ public final class CognitiveKernel {
      * refuted are all absent from this list: they are evidence of the system's own
      * readings, and the system's own readings are what the verdict is about.</p>
      *
+     * <p><b>CRJ-01-EA.1, the applicability review.</b> A standing is a statement about ONE act
+     * of observing, and it is not a statement about the regime a claim is made in. An
+     * occurrence that an independent channel confirmed in ANOTHER environment, or in an epoch
+     * the world has already moved past, is confirmed — and it is not evidence about the world
+     * the family is being judged in. This list therefore keeps only the admitted occurrences
+     * whose DURABLE circumstances still apply to the claim made now, and it keeps none of the
+     * occurrences that carry no circumstances at all.</p>
+     *
+     * @param currentRevisionKey the model revision in force when the claim is made
      * @return the admitted observations, each with the assignment and the value it reports
      */
-    private java.util.List<io.matrix.cognitive.microworld.Observation> admittedObservations() {
+    private java.util.List<io.matrix.cognitive.microworld.Observation> admittedObservations(
+            String currentRevisionKey) {
         io.matrix.knowledge.KnowledgeStore knowledge = workbench.storeForValidation();
         java.util.Map<String, io.matrix.knowledge.Case> cases = new java.util.LinkedHashMap<>();
         for (io.matrix.knowledge.Case c : knowledge.cases(WORKSPACE_ID)) {
             cases.put(c.id(), c);
         }
         java.util.List<io.matrix.cognitive.microworld.Observation> out = new java.util.ArrayList<>();
-        for (io.matrix.knowledge.ObservationOccurrence occurrence
-                : knowledge.occurrences(WORKSPACE_ID)) {
-            if (knowledge.standingOf(WORKSPACE_ID, occurrence.id())
-                    != io.matrix.knowledge.standing.OccurrenceStanding.ADMITTED) {
-                continue;
-            }
+        for (io.matrix.knowledge.ObservationOccurrence occurrence : applicableAdmittedOccurrences(
+                knowledge, WORKSPACE_ID,
+                io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID,
+                currentEpoch(), currentRevisionKey, modelRevisionBindings())) {
             io.matrix.knowledge.Case c = cases.get(occurrence.caseId());
             if (c == null) {
                 continue;
@@ -3298,6 +3306,16 @@ public final class CognitiveKernel {
         if (revisionKey == null || revisionKey.isBlank()) {
             return java.util.List.of();
         }
+        return java.util.List.copyOf(io.matrix.knowledge.standing.ModelRevisionLineage
+                .applicableTo(revisionKey, modelRevisionBindings()));
+    }
+
+    /**
+     * CRJ-01-EA.1 — every durable revision of the model, as the standing layer sees it.
+     *
+     * @return the revisions of the workspace's model, in the order the store returns them
+     */
+    private java.util.List<io.matrix.knowledge.standing.ModelRevisionBinding> modelRevisionBindings() {
         java.util.List<io.matrix.knowledge.standing.ModelRevisionBinding> bindings =
                 new java.util.ArrayList<>();
         for (WorldModelRevision revision : store.worldModelRevisions(WORKSPACE_ID)) {
@@ -3305,8 +3323,49 @@ public final class CognitiveKernel {
                     revision.version(), revision.parentVersion(), revision.epoch(),
                     revision.environmentId()));
         }
-        return java.util.List.copyOf(
-                io.matrix.knowledge.standing.ModelRevisionLineage.applicableTo(revisionKey, bindings));
+        return bindings;
+    }
+
+    /**
+     * CRJ-01-EA.1 — the ADMITTED occurrences that may certify a claim made in a given context.
+     *
+     * <p>This is the whole selection rule of the certification paths, in one place and without
+     * any parsing: an occurrence must stand ADMITTED, and its durable circumstances must still
+     * apply to the claim. A legacy occurrence carries no circumstances and therefore certifies
+     * nothing; an occurrence of another environment or of a superseded epoch certifies nothing
+     * about this one; and an occurrence observed under a revision the current model revision
+     * does not descend from is not evidence about the model in force.</p>
+     *
+     * @param knowledge          the store the occurrences and their circumstances are read from
+     * @param workspaceId        the workspace
+     * @param environmentId      the environment the claim is made of
+     * @param epoch              the epoch the claim is made in
+     * @param currentRevisionKey the model revision in force when the claim is made
+     * @param revisions          every durable revision of the model
+     * @return the occurrences that may be used as current certification, oldest first
+     */
+    static java.util.List<io.matrix.knowledge.ObservationOccurrence> applicableAdmittedOccurrences(
+            io.matrix.knowledge.KnowledgeStore knowledge, String workspaceId, String environmentId,
+            String epoch, String currentRevisionKey,
+            java.util.List<io.matrix.knowledge.standing.ModelRevisionBinding> revisions) {
+        java.util.List<io.matrix.knowledge.ObservationOccurrence> out = new java.util.ArrayList<>();
+        for (io.matrix.knowledge.ObservationOccurrence occurrence : knowledge.occurrences(workspaceId)) {
+            if (knowledge.standingOf(workspaceId, occurrence.id())
+                    != io.matrix.knowledge.standing.OccurrenceStanding.ADMITTED) {
+                continue;
+            }
+            io.matrix.knowledge.OccurrenceBinding binding =
+                    knowledge.occurrenceBinding(workspaceId, occurrence.id());
+            java.util.Set<String> applicable = binding == null ? java.util.Set.of()
+                    : io.matrix.knowledge.standing.ModelRevisionLineage.applicableTo(
+                            binding.modelRevisionId(), revisions);
+            if (!io.matrix.knowledge.standing.OccurrenceApplicability.judge(binding, environmentId,
+                    epoch, currentRevisionKey, applicable).certifies()) {
+                continue;
+            }
+            out.add(occurrence);
+        }
+        return out;
     }
 
     /**

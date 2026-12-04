@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.microworld.LampEnvironmentTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-04T15:38:24.519Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.004">
+  <properties/>
+  <testcase name="the world refuses an assignment it does not have a variable for" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.0"/>
+  <testcase name="the world answers the rule for every assignment" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.001"/>
+  <testcase name="the world's vocabulary is the lamp world's" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.0"/>
+  <testcase name="the assignment is immutable and rejects a nameless one" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.001"/>
+  <testcase name="the assignment key is the format the kernel computes" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.0"/>
+  <testcase name="the known variables are the documented ones" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.0"/>
+  <testcase name="the rule is applied by a private method, so even this package cannot read it" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.0"/>
+  <testcase name="THE RULE DOES NOT LEAK: nothing public returns it" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.001"/>
+  <testcase name="the world reports the instant the caller supplies" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.0"/>
+  <testcase name="the identifiers of the observations are monotonic and reproducible" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.0"/>
+  <testcase name="the observation refuses an empty identity and a missing assignment" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.0"/>
+  <testcase name="the adversarial probe contradicts the world and says so" classname="io.matrix.cognitive.microworld.LampEnvironmentTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

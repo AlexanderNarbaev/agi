@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-04T15:38:24.532Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.005">
+  <properties/>
+  <testcase name="the hypothesis refuses a blank identity, an empty table and a negative count" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.0"/>
+  <testcase name="the experiment refuses a gain outside [0,1] and an empty rationale" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.001"/>
+  <testcase name="the assignment answers whether it names a variable, and prints its key" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.0"/>
+  <testcase name="the hypothesis prints its evidence and answers an observation" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.001"/>
+  <testcase name="the observation prints its identity and its assignment" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.0"/>
+  <testcase name="a proposal on a SETTLED model is harmless: an assignment with a gain of zero, never an exception" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.0"/>
+  <testcase name="the rejection prints itself and names the hypothesis it rejects" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.0"/>
+  <testcase name="the prediction prints itself and says whether it was a decision" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.0"/>
+  <testcase name="the space prints itself and two spaces with the same candidates are equal" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.001"/>
+  <testcase name="the error prints itself and names its assignment" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.001"/>
+  <testcase name="the experiment prints itself and names its assignment" classname="io.matrix.cognitive.microworld.MicroworldValueObjectsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.microworld.DomainExhaustionTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T15:38:24.506Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.002">
+  <properties/>
+  <testcase name="the model settles exactly when the domain is exhausted, so no observation can be both independent of the model and available" classname="io.matrix.cognitive.microworld.DomainExhaustionTest" time="0.002"/>
+  <testcase name="the space holds every function of the inputs, and each distinct assignment halves it" classname="io.matrix.cognitive.microworld.DomainExhaustionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

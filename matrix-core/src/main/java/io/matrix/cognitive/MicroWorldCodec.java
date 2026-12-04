@@ -293,6 +293,16 @@ public final class MicroWorldCodec {
      *       learning of the system is not disturbed by the absence of a verdict.</li>
      * </ul>
      *
+     * <p><b>CRJ-01-EA.1, the applicability review.</b> "Nothing is known about the acts of
+     * observing this case" is a claim about the STANDING only, and the acts of observing carry
+     * a second kind of information: the decision the session took about THAT act. A canonical
+     * case aggregates the acts of observing it, so a case whose occurrences disagree — one act
+     * applied, another held as an unresolved conflict — is a case about which something IS
+     * known at the level of the occurrence, and the legacy single observation silently dropped
+     * every occurrence-specific hold. The legacy case-wide decision is therefore preserved
+     * exactly when there is NO occurrence-specific information at all: no standing on any
+     * occurrence, and no occurrence whose own disposition differs from the others.</p>
+     *
      * @param store         the store to read from
      * @param workspaceId   the workspace
      * @param observations  the observations the legacy read produced
@@ -307,14 +317,7 @@ public final class MicroWorldCodec {
         for (Observation observation : observations) {
             String caseId = caseIdFor(observation.input(), observation.lamp());
             List<ObservationOccurrence> occurrences = store.occurrencesOfCase(workspaceId, caseId);
-            boolean anyStanding = false;
-            for (ObservationOccurrence occurrence : occurrences) {
-                if (store.standingOf(workspaceId, occurrence.id()) != null) {
-                    anyStanding = true;
-                    break;
-                }
-            }
-            if (!anyStanding) {
+            if (!carriesOccurrenceSpecificInformation(store, workspaceId, occurrences)) {
                 // Nothing is known about the ACTS of observing this case: the case-wide
                 // disposition the legacy path reads is kept EXACTLY as it was. The ordinary
                 // learning of the system is not disturbed by the absence of a verdict.
@@ -334,6 +337,40 @@ public final class MicroWorldCodec {
             }
         }
         return out;
+    }
+
+    /**
+     * CRJ-01-EA.1 — whether the acts of observing a canonical case say anything of their own.
+     *
+     * <p>Two things count as occurrence-specific information: a STANDING on any act, and an
+     * act whose own disposition differs from the disposition of the other acts of the same
+     * case. A canonical case aggregates the acts of observing it, so an act the session HELD
+     * next to an act the session applied is a decision about one act and not about the fact —
+     * and a restart that kept only the case-wide projection would apply the act the live
+     * session deliberately kept out of its model.</p>
+     *
+     * @param store        the store to read from
+     * @param workspaceId  the workspace
+     * @param occurrences  the acts of observing one canonical case
+     * @return true when the acts carry information the case-wide projection does not carry
+     */
+    private static boolean carriesOccurrenceSpecificInformation(KnowledgeStore store,
+            String workspaceId, List<ObservationOccurrence> occurrences) {
+        if (occurrences == null || occurrences.isEmpty()) {
+            return false;
+        }
+        ObservationDisposition first = null;
+        for (ObservationOccurrence occurrence : occurrences) {
+            if (store.standingOf(workspaceId, occurrence.id()) != null) {
+                return true;
+            }
+            if (first == null) {
+                first = occurrence.disposition();
+            } else if (occurrence.disposition() != first) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.microworld.HypothesisSpaceTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-04T15:38:24.509Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.009">
+  <properties/>
+  <testcase name="the information gain is zero where the candidates agree and positive only where they differ" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.001"/>
+  <testcase name="the key of an assignment is the format the kernel computes" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.001"/>
+  <testcase name="the space enumerates the four assignments in canonical key order" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.0"/>
+  <testcase name="the space refuses to be built without variables or without candidates" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.001"/>
+  <testcase name="the conjunction the lamp world obeys is in the space, and it is the only function that is true exactly at power=1,switch=1" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.0"/>
+  <testcase name="the information gain is zero when the candidates agree and maximal when they split evenly" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.0"/>
+  <testcase name="forAssignment returns a candidate that has an opinion, and the space does not resolve an ambiguity by itself" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.001"/>
+  <testcase name="the information gain of a balanced split is the same for every assignment" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.0"/>
+  <testcase name="the unanimous value is empty exactly when the candidates disagree" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.0"/>
+  <testcase name="the candidates of a space are in identifier order, whatever order they arrive in" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.0"/>
+  <testcase name="a hypothesis that has no entry for an assignment refuses to answer rather than answering false" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.001"/>
+  <testcase name="consistentWith is exact: every candidate is checked against EVERY observation" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.0"/>
+  <testcase name="the space holds all sixteen Boolean functions of the two variables, each with a distinct identifier and a readable statement" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.002"/>
+  <testcase name="the counts are the evidence a hypothesis has been measured against" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.0"/>
+  <testcase name="evaluate agrees with the truth table for every function and every assignment" classname="io.matrix.cognitive.microworld.HypothesisSpaceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
