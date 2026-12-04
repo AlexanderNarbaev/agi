@@ -123,6 +123,8 @@ make_private_dir() {
 # The EXIT trap invokes this function: ShellCheck cannot see the trap, so it reads the
 # body's commands as unreachable (SC2317). The trap is the ONLY caller, on purpose.
 # shellcheck disable=SC2317
+# cleanup is invoked by the EXIT trap.
+# shellcheck disable=SC2329
 cleanup() {
   if [ -n "$APP_PID" ] && kill -0 "$APP_PID" 2>/dev/null; then
     kill -9 "$APP_PID" 2>/dev/null
