@@ -1,0 +1,1065 @@
+{
+  "policy" : "docs-v2/engineering/CRJ-01-EA1-MATCHED-REACCEPTANCE-POLICY.md",
+  "milestone" : "CRJ-01-EA.1 matched re-acceptance of Stage 1",
+  "rows" : [ {
+    "control" : "M1-HISTORY-CONTROL",
+    "arm" : "hf-hf-fam-exc-v1-control",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1.control",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-1b0f0038",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-34543a22",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-b96b5ee0",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-cfdd9c54",
+      "case" : "case-a6dc7f23",
+      "disposition" : "REJECTED",
+      "standing" : "REJECTED"
+    }, {
+      "occurrence" : "occ-evd-97d936ac",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    } ],
+    "attestations" : [ {
+      "attestation" : "att-4da8a5b0",
+      "occurrence" : "occ-evd-1b0f0038",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-232b17b1",
+      "occurrence" : "occ-evd-34543a22",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-238e2304",
+      "occurrence" : "occ-evd-b96b5ee0",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-8c44389e",
+      "occurrence" : "occ-evd-cfdd9c54",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONTRADICTED"
+    }, {
+      "attestation" : "att-7c12cc19",
+      "occurrence" : "occ-evd-97d936ac",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    } ],
+    "family_verdict" : "ABSENT",
+    "surviving_candidates" : [ "c-00100000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 4,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "the matched control reproduces the identical five primary pairs"
+  }, {
+    "control" : "M1-HISTORY-REAL",
+    "arm" : "hf-hf-fam-exc-v1-clean",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-ed0aa2b7",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-76fab7b",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-5d94f577",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-b87690e1",
+      "case" : "case-a6dc7f23",
+      "disposition" : "UNRESOLVED",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-70eda4ac",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    } ],
+    "attestations" : [ {
+      "attestation" : "att-9d70a418",
+      "occurrence" : "occ-evd-ed0aa2b7",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-cc1f0ab2",
+      "occurrence" : "occ-evd-76fab7b",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-e084927f",
+      "occurrence" : "occ-evd-5d94f577",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-fdb648cf",
+      "occurrence" : "occ-evd-b87690e1",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-c4ac1cec",
+      "occurrence" : "occ-evd-70eda4ac",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    } ],
+    "family_verdict" : "DECLARED",
+    "surviving_candidates" : [ "c-00100000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 5,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "FAMILY_MISSPECIFICATION", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "the historical five primary pairs, reproduced"
+  }, {
+    "control" : "M2-SEPARATION-CONTROL",
+    "arm" : "hf-hf-fam-exc-v1-control",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1.control",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-1b0f0038",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-34543a22",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-b96b5ee0",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-cfdd9c54",
+      "case" : "case-a6dc7f23",
+      "disposition" : "REJECTED",
+      "standing" : "REJECTED"
+    }, {
+      "occurrence" : "occ-evd-97d936ac",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    } ],
+    "attestations" : [ {
+      "attestation" : "att-4da8a5b0",
+      "occurrence" : "occ-evd-1b0f0038",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-232b17b1",
+      "occurrence" : "occ-evd-34543a22",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-238e2304",
+      "occurrence" : "occ-evd-b96b5ee0",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-8c44389e",
+      "occurrence" : "occ-evd-cfdd9c54",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONTRADICTED"
+    }, {
+      "attestation" : "att-7c12cc19",
+      "occurrence" : "occ-evd-97d936ac",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    } ],
+    "family_verdict" : "ABSENT",
+    "surviving_candidates" : [ "c-00100000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 4,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "no false verdict and the true rule survives"
+  }, {
+    "control" : "M2-SEPARATION-REAL",
+    "arm" : "hf-hf-fam-exc-v1-clean",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-ed0aa2b7",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-76fab7b",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-5d94f577",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-b87690e1",
+      "case" : "case-a6dc7f23",
+      "disposition" : "UNRESOLVED",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-70eda4ac",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    } ],
+    "attestations" : [ {
+      "attestation" : "att-9d70a418",
+      "occurrence" : "occ-evd-ed0aa2b7",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-cc1f0ab2",
+      "occurrence" : "occ-evd-76fab7b",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-e084927f",
+      "occurrence" : "occ-evd-5d94f577",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-fdb648cf",
+      "occurrence" : "occ-evd-b87690e1",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-c4ac1cec",
+      "occurrence" : "occ-evd-70eda4ac",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    } ],
+    "family_verdict" : "DECLARED",
+    "surviving_candidates" : [ "c-00100000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 5,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "FAMILY_MISSPECIFICATION", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "verified family incompatibility on evidence that stands"
+  }, {
+    "control" : "M3-NOWITNESS-CONTROL",
+    "arm" : "hf-hf-fam-exc-v1-control",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1.control",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : false,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-1b0f0038",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "NONE"
+    }, {
+      "occurrence" : "occ-evd-34543a22",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "NONE"
+    }, {
+      "occurrence" : "occ-evd-b96b5ee0",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "NONE"
+    }, {
+      "occurrence" : "occ-evd-cfdd9c54",
+      "case" : "case-a6dc7f23",
+      "disposition" : "UNRESOLVED",
+      "standing" : "NONE"
+    }, {
+      "occurrence" : "occ-evd-97d936ac",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "NONE"
+    } ],
+    "attestations" : [ ],
+    "family_verdict" : "ABSENT",
+    "surviving_candidates" : [ "c-00100000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 0,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "the identical history leaves the control unresolved too"
+  }, {
+    "control" : "M3-NOWITNESS-REAL",
+    "arm" : "hf-hf-fam-exc-v1-clean",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : false,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-ed0aa2b7",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "NONE"
+    }, {
+      "occurrence" : "occ-evd-76fab7b",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "NONE"
+    }, {
+      "occurrence" : "occ-evd-5d94f577",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "NONE"
+    }, {
+      "occurrence" : "occ-evd-b87690e1",
+      "case" : "case-a6dc7f23",
+      "disposition" : "UNRESOLVED",
+      "standing" : "NONE"
+    }, {
+      "occurrence" : "occ-evd-70eda4ac",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "NONE"
+    } ],
+    "attestations" : [ ],
+    "family_verdict" : "ABSENT",
+    "surviving_candidates" : [ "c-00100000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 0,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "no independent evidence: the family verdict is absent and the question is open"
+  }, {
+    "control" : "M4-ADDITIONAL-CONTROL",
+    "arm" : "hf-hf-fam-exc-v1-control-2",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1.control",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "reported" : "false"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : false,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-ed0aa2b7",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-76fab7b",
+      "case" : "case-4745f9ed",
+      "disposition" : "REJECTED",
+      "standing" : "REJECTED"
+    }, {
+      "occurrence" : "occ-evd-5d94f577",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-b87690e1",
+      "case" : "case-a6dc7f23",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-924addc2",
+      "case" : "case-3dc231de",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    } ],
+    "attestations" : [ {
+      "attestation" : "att-9d70a418",
+      "occurrence" : "occ-evd-ed0aa2b7",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-c8b4cca5",
+      "occurrence" : "occ-evd-76fab7b",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONTRADICTED"
+    }, {
+      "attestation" : "att-e084927f",
+      "occurrence" : "occ-evd-5d94f577",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-fdb648cf",
+      "occurrence" : "occ-evd-b87690e1",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-e4196b99",
+      "occurrence" : "occ-evd-924addc2",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    } ],
+    "family_verdict" : "ABSENT",
+    "surviving_candidates" : [ "c-00001000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 4,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "a second adversarial control: no false verdict and the true rule survives"
+  }, {
+    "control" : "M5-ROWS-ADDITIONAL",
+    "arm" : "hf-hf-fam-exc-v1-control-2",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1.control",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "reported" : "false"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : false,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-3655b166",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-5b3fcc22",
+      "case" : "case-4745f9ed",
+      "disposition" : "REJECTED",
+      "standing" : "REJECTED"
+    }, {
+      "occurrence" : "occ-evd-1645ef6a",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-a83ca79c",
+      "case" : "case-a6dc7f23",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-c5dd8477",
+      "case" : "case-3dc231de",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    } ],
+    "attestations" : [ {
+      "attestation" : "att-5d8bc888",
+      "occurrence" : "occ-evd-3655b166",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-4a9fe41a",
+      "occurrence" : "occ-evd-5b3fcc22",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONTRADICTED"
+    }, {
+      "attestation" : "att-ffb39358",
+      "occurrence" : "occ-evd-1645ef6a",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-22afd520",
+      "occurrence" : "occ-evd-a83ca79c",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-90263254",
+      "occurrence" : "occ-evd-c5dd8477",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    } ],
+    "family_verdict" : "ABSENT",
+    "surviving_candidates" : [ "c-00001000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 4,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "retained"
+  }, {
+    "control" : "M5-ROWS-CONTROL",
+    "arm" : "hf-hf-fam-exc-v1-control",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1.control",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=0" : false,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-1b0f0038",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-34543a22",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-b96b5ee0",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-cfdd9c54",
+      "case" : "case-a6dc7f23",
+      "disposition" : "REJECTED",
+      "standing" : "REJECTED"
+    }, {
+      "occurrence" : "occ-evd-97d936ac",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    } ],
+    "attestations" : [ {
+      "attestation" : "att-4da8a5b0",
+      "occurrence" : "occ-evd-1b0f0038",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-232b17b1",
+      "occurrence" : "occ-evd-34543a22",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-238e2304",
+      "occurrence" : "occ-evd-b96b5ee0",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-8c44389e",
+      "occurrence" : "occ-evd-cfdd9c54",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONTRADICTED"
+    }, {
+      "attestation" : "att-7c12cc19",
+      "occurrence" : "occ-evd-97d936ac",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    } ],
+    "family_verdict" : "ABSENT",
+    "surviving_candidates" : [ "c-00100000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 4,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "retained"
+  }, {
+    "control" : "M5-ROWS-REAL",
+    "arm" : "hf-hf-fam-exc-v1-clean",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    } ],
+    "same_channel_provenance" : {
+      "channel" : "the world's own probe() — the PRIMARY channel",
+      "failure_domain" : "primary-channel",
+      "environment_id" : "hf-w1",
+      "probes_spent" : 5
+    },
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false,
+        "alpha=1,beta=1,gamma=1" : false
+      }
+    },
+    "occurrences" : [ {
+      "occurrence" : "occ-evd-ed0aa2b7",
+      "case" : "case-d5dcc1cd",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-76fab7b",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-5d94f577",
+      "case" : "case-614ef800",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-b87690e1",
+      "case" : "case-a6dc7f23",
+      "disposition" : "UNRESOLVED",
+      "standing" : "ADMITTED"
+    }, {
+      "occurrence" : "occ-evd-70eda4ac",
+      "case" : "case-4745f9ed",
+      "disposition" : "ELIGIBLE",
+      "standing" : "ADMITTED"
+    } ],
+    "attestations" : [ {
+      "attestation" : "att-9d70a418",
+      "occurrence" : "occ-evd-ed0aa2b7",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-cc1f0ab2",
+      "occurrence" : "occ-evd-76fab7b",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-e084927f",
+      "occurrence" : "occ-evd-5d94f577",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "false",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-fdb648cf",
+      "occurrence" : "occ-evd-b87690e1",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    }, {
+      "attestation" : "att-c4ac1cec",
+      "occurrence" : "occ-evd-70eda4ac",
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measured" : "true",
+      "outcome" : "CONFIRMED"
+    } ],
+    "family_verdict" : "DECLARED",
+    "surviving_candidates" : [ "c-00100000" ],
+    "jointly_admissible_candidates" : [ ],
+    "admitted_occurrences" : 5,
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "FAMILY_MISSPECIFICATION", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE" ],
+    "probes_spent" : 5,
+    "probes_allowed" : 8,
+    "note" : "retained"
+  } ]
+}
