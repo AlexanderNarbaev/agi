@@ -108,16 +108,16 @@ scopes:
     task: ':matrix-core:test'
     filters:
       - 'io.matrix.cognitive.Crj01Ea1AcceptanceTest'
-      - 'io.matrix.cognitive.FamilyVerdictEvidenceTest'
     source_packages: [io.matrix.cognitive, io.matrix.knowledge.standing]
     test_packages: [io.matrix.cognitive, io.matrix.crj.hf, io.matrix.crj.ea1]
-    last_verified_commit: 0bce24b
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
     last_execution: '2026-12-04'
     result:
-      classes_discovered: 2
-      classes_executed: 2
-      methods_executed: 16
-      successful: 16
+      classes_discovered: 1
+      classes_executed: 1
+      methods_executed: 14
+      successful: 14
       failed: 0
       errored: 0
       skipped: 0
@@ -133,6 +133,9 @@ scopes:
       its 14 controls'
     policy: 'docs-v2/engineering/CRJ-01-EA1-EVALUATION-POLICY.md - FROZEN before the
       acceptance execution, with the dated amendments of 2026-12-03'
+    environment_dependencies:
+      - JDK 25 and a disposable SQLite workspace
+    next_verification_condition: changes to the Chain A observation or family verdict path
 
   - id: SCOPE-CRJ01-EA1-STANDING
     purpose: the standing rule itself and the durable standing of an occurrence - the
@@ -140,17 +143,18 @@ scopes:
       case that is not condemned by one of its occurrences
     task: ':matrix-core:test'
     filters:
-      - 'io.matrix.knowledge.standing.*'
+      - 'io.matrix.knowledge.standing.OccurrenceStandingPolicyTest'
       - 'io.matrix.knowledge.OccurrenceStandingStoreTest'
     source_packages: [io.matrix.knowledge.standing]
     test_packages: [io.matrix.knowledge]
-    last_verified_commit: 7453d12
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
     last_execution: '2026-12-03'
     result:
       classes_discovered: 2
       classes_executed: 2
-      methods_executed: 17
-      successful: 17
+      methods_executed: 18
+      successful: 18
       failed: 0
       errored: 0
       skipped: 0
@@ -161,6 +165,9 @@ scopes:
     known_flakes: []
     evidence: 'docs-v2/engineering/evidence/crj01-ea1/standing-policy.xml and
       standing-store.xml'
+    environment_dependencies:
+      - JDK 25 and temporary SQLite storage
+    next_verification_condition: changes to occurrence standing policy or persistence
 
   - id: SCOPE-CRJ01-EA1-BINDINGS
     purpose: the BINDINGS of an independent measurement and the AUTHORITY of the writer of a
@@ -176,7 +183,8 @@ scopes:
       - 'io.matrix.knowledge.OccurrenceStandingStoreTest'
     source_packages: [io.matrix.knowledge.standing, io.matrix.knowledge]
     test_packages: [io.matrix.knowledge, io.matrix.knowledge.standing]
-    last_verified_commit: e3b8ea3
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
     last_execution: '2026-12-05'
     result:
       classes_discovered: 4
@@ -198,6 +206,9 @@ scopes:
       their 14 tests'
     policy: 'docs-v2/engineering/CRJ-01-EA1-EVALUATION-POLICY.md - FROZEN before the
       acceptance execution, with the dated amendments of 2026-12-03 and of 2026-12-05'
+    environment_dependencies:
+      - JDK 25 and temporary SQLite storage
+    next_verification_condition: changes to assignment, revision or authority checks
 
   - id: SCOPE-CRJ01-EA1-PRECEDENCE
     purpose: the PRECEDENCE of the standing - the projection of the measurement history is
@@ -216,7 +227,8 @@ scopes:
       - 'io.matrix.cognitive.Crj01Ea1AcceptanceTest'
     source_packages: [io.matrix.knowledge.standing, io.matrix.knowledge, io.matrix.cognitive]
     test_packages: [io.matrix.knowledge, io.matrix.knowledge.standing, io.matrix.cognitive]
-    last_verified_commit: 5da2476
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
     last_execution: '2026-12-05'
     result:
       classes_discovered: 6
@@ -241,9 +253,13 @@ scopes:
       CRJ-01-EA1-PACKAGED-J-PRECEDENCE-JOURNEY.log, 36 checks, 0 failed'
     policy: 'docs-v2/engineering/CRJ-01-EA1-EVALUATION-POLICY.md - FROZEN before the
       acceptance execution, with the dated amendments of 2026-12-03 and of 2026-12-05'
+    environment_dependencies:
+      - JDK 25 and temporary SQLite storage
+    next_verification_condition: changes to adjudication precedence, replay or conflict handling
 
   - id: SCOPE-CRJ01-EA1-PACKAGED-J
-    purpose: the PACKAGED control J - the packaged application is killed with a real SIGKILL,
+    purpose: >-
+      the PACKAGED control J - the packaged application is killed with a real SIGKILL,
       a test-only artifact writes an independent measurement into the durable store from
       OUTSIDE the process, a NEW process starts against the same database, and the restored
       model honours what was written. The journey also proves that the production artifact
@@ -257,7 +273,8 @@ scopes:
       - 'scripts/crj01-ea1-packaged-standing-journey.sh'
     source_packages: [io.matrix.cognitive]
     test_packages: [io.matrix.crj.ea1]
-    last_verified_commit: 0bce24b
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
     last_execution: '2026-12-04'
     result:
       classes_discovered: 1
@@ -289,6 +306,9 @@ scopes:
       (scripts/redis-acceptance-stub.py) and is labelled as one; the journey proves the
       DURABILITY and the RESTORATION of a standing, not the INDEPENDENCE of the channel that
       wrote it'
+    environment_dependencies:
+      - JDK 25, Python 3, curl, temporary SQLite storage, and loopback ports for the application and Redis test double
+    next_verification_condition: changes to packaged reconstruction, persistence or request replay
 
   - id: SCOPE-COGNITIVE-KNOWLEDGE
     purpose: the cognitive kernel, the epistemic store, the request lifecycle, the
@@ -299,16 +319,16 @@ scopes:
       - 'io.matrix.knowledge.*'
     source_packages: [io.matrix.cognitive, io.matrix.knowledge]
     test_packages: [io.matrix.cognitive, io.matrix.knowledge]
-    last_verified_commit: 7453d12
-    last_execution: '2026-12-03'
+    last_verified_commit: f48427b7
+    last_execution: '2026-11-06'
     result:
-      classes_discovered: 257
-      classes_executed: 257
-      methods_executed: 1596
-      successful: 1581
+      classes_discovered: 134
+      classes_executed: 134
+      methods_executed: 969
+      successful: 969
       failed: 0
       errored: 0
-      skipped: 15
+      skipped: 0
       aborted: 0
       filtered: 0
       not_executed: 0

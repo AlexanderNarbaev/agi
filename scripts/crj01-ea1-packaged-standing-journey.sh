@@ -84,12 +84,16 @@ readonly MAX_REQUESTS=8
 readonly ASSIGNMENT_ADMITTED="power=1,switch=1"
 readonly ASSIGNMENT_REFUTED="power=0,switch=0"
 
+readonly LOOPBACK_HOST=127.0.0.1
+readonly REDIS_STARTUP_WAIT_SECONDS=30
 readonly STARTUP_WAIT_SECONDS=120
 readonly HTTP_TIMEOUT_SECONDS=60
 readonly EXIT_BY_SIGNAL=128
 readonly SIGKILL_EXIT=137
 readonly KILL_WAIT_TENTHS=50
 readonly HTTP_OK=200
+readonly DIGEST_DISPLAY_LENGTH=16
+readonly RESPONSE_PREVIEW_LENGTH=400
 
 FAILURES=0
 CHECKS=0
@@ -116,6 +120,9 @@ make_private_dir() {
   mktemp -d "$PRIV/$1-XXXXXX"
 }
 
+# The EXIT trap invokes this function: ShellCheck cannot see the trap, so it reads the
+# body's commands as unreachable (SC2317). The trap is the ONLY caller, on purpose.
+# shellcheck disable=SC2317
 cleanup() {
   if [ -n "$APP_PID" ] && kill -0 "$APP_PID" 2>/dev/null; then
     kill -9 "$APP_PID" 2>/dev/null
@@ -137,8 +144,8 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-trap "exit $EXIT_BY_SIGNAL" INT
-trap "exit $EXIT_BY_SIGNAL" TERM
+trap 'exit $EXIT_BY_SIGNAL' INT
+trap 'exit $EXIT_BY_SIGNAL' TERM
 
 # ── the durable state ────────────────────────────────────────────────────────
 
@@ -265,7 +272,7 @@ LAMP_ON = "lamp was on"
 HELD = ("UNRESOLVED", "REJECTED")
 
 SPACE = {}
-for pattern in range(16):
+for pattern in range(1 << len(KEYS)):
     bits = "".join("1" if (pattern >> (len(KEYS) - 1 - index)) & 1 else "0"
                    for index in range(len(KEYS)))
     SPACE["h-" + bits] = {KEYS[index]: bits[index] == "1" for index in range(len(KEYS))}
@@ -412,7 +419,7 @@ start_redis_double() {
   python3 "$REDIS_STUB" --port "$REDIS_PORT" >"$PRIV/redis-double.log" 2>&1 &
   REDIS_PID=$!
   local waited=0
-  while [ "$waited" -lt 30 ]; do
+  while [ "$waited" -lt "$REDIS_STARTUP_WAIT_SECONDS" ]; do
     sleep 1
     waited=$((waited + 1))
     if ! kill -0 "$REDIS_PID" 2>/dev/null; then
@@ -448,7 +455,7 @@ start_app() {
   note "the application starts: cwd=$work port=$port database=$db"
   (
     cd "$work" || exit 1
-    exec env QUARKUS_HTTP_PORT="$port" REDIS_URI="redis://127.0.0.1:$REDIS_PORT" java \
+    exec env QUARKUS_HTTP_PORT="$port" REDIS_URI="redis://$LOOPBACK_HOST:$REDIS_PORT" java \
       "-Djava.io.tmpdir=$work/tmp" \
       "-Dmatrix.auto-train.enabled=false" \
       "-Dmatrix.knowledge.path=$db" \
@@ -732,6 +739,7 @@ PY
 
 main() {
   head1 "CRJ-01-EA.1 — the packaged control J"
+  note "the micro-world: the lamp is ON at $ASSIGNMENT_ADMITTED and OFF at $ASSIGNMENT_REFUTED"
 
   # The private directory comes FIRST: everything the harness touches lives inside it.
   PRIV="$(mktemp -d "${TMPDIR:-/tmp}/crj01-ea1-packaged-XXXXXX")" || return 1
@@ -859,7 +867,7 @@ main() {
   fi
   restore_state "$work/after.body" >"$work/restore-after.json"
   local survivors_after
-  survivors_after="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["survivors"])' "$work/restore-after.json")"
+  survivors_after="$(json_field "survivors" "$work/restore-after.json")"
   note "the durable model before the kill held $survivors_before candidate(s); the model the "
   note "restarted process rebuilt from the same cases holds $survivors_after"
   if [ -n "$survivors_before" ] && [ -n "$survivors_after" ] && [ "$survivors_after" -gt "$survivors_before" ]; then
@@ -1014,6 +1022,7 @@ def text(name):
         return handle.read().strip()
 
 frozen = read("frozen-expectations.json")
+DIGEST_DISPLAY_LENGTH = int(sys.argv[2])
 third = read("durable-third.json")
 after_replay = read("durable-third-after-replay.json")
 final = read("durable-third-final.json")
@@ -1029,10 +1038,10 @@ def bad(text):
 # 1. NOTHING WROTE between the two processes: the durable state is the frozen one.
 if third["digest"] == frozen["durable_digest"]:
     ok("no writer between the two processes: the durable state after the second kill is "
-       "exactly the state that was frozen (digest %s)" % third["digest"][:16])
+       "exactly the state that was frozen (digest %s)" % third["digest"][:DIGEST_DISPLAY_LENGTH])
 else:
     bad("the durable state changed across the kill: %s -> %s"
-        % (frozen["durable_digest"][:16], third["digest"][:16]))
+        % (frozen["durable_digest"][:DIGEST_DISPLAY_LENGTH], third["digest"][:DIGEST_DISPLAY_LENGTH]))
 
 # 2. THE STANDINGS, EXACTLY: the same acts of observing, the same verdicts, the same
 #    attestation bound to each of them.
@@ -1095,10 +1104,10 @@ else:
 # 7. THE DURABLE STATE the replay left behind: unchanged.
 if after_replay["digest"] == third["digest"]:
     ok("the replay committed NOTHING: the durable state is unchanged (digest %s)"
-       % after_replay["digest"][:16])
+       % after_replay["digest"][:DIGEST_DISPLAY_LENGTH])
 else:
     bad("the replay changed the durable state: %s -> %s"
-        % (third["digest"][:16], after_replay["digest"][:16]))
+        % (third["digest"][:DIGEST_DISPLAY_LENGTH], after_replay["digest"][:DIGEST_DISPLAY_LENGTH]))
 
 # 8. THE VERIFIED CANDIDATE STATE: the third process rebuilds EXACTLY the candidate set
 #    that was frozen, and the refuted act of observing still does not constrain it.
@@ -1197,7 +1206,7 @@ else:
 print("\n".join(out))
 PY
   local third_results
-  third_results="$(python3 "$work/check-third.py" "$work")"
+  third_results="$(python3 "$work/check-third.py" "$work" "$DIGEST_DISPLAY_LENGTH")"
   printf '%s\n' "$third_results" >"$work/third-assertions.txt"
   local line
   while IFS= read -r line; do
@@ -1217,11 +1226,12 @@ PY
   fi
 
   head1 "the record"
-  python3 - "$work" "$db" "$PRIV" "$targets" <<'PY' >"$PRIV/CRJ-01-EA1-PACKAGED-J.json"
+  python3 - "$work" "$db" "$PRIV" "$targets" "$RESPONSE_PREVIEW_LENGTH" <<'PY' >"$PRIV/CRJ-01-EA1-PACKAGED-J.json"
 import json
 import os
 import sys
 
+RESPONSE_PREVIEW_LENGTH = int(sys.argv[5])
 work, database, private, targets = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 
 def read(name):
@@ -1273,13 +1283,13 @@ document = {
         "refuted": read("injector-refuted.json"),
     },
     "http": {
-        "first": {"status": text("probe-1.status"), "body": text("probe-1.body")[:400]},
-        "replay": {"status": text("replay.status"), "body": text("replay.body")[:400]},
-        "after_restart": {"status": text("after.status"), "body": text("after.body")[:400]},
+        "first": {"status": text("probe-1.status"), "body": text("probe-1.body")[:RESPONSE_PREVIEW_LENGTH]},
+        "replay": {"status": text("replay.status"), "body": text("replay.body")[:RESPONSE_PREVIEW_LENGTH]},
+        "after_restart": {"status": text("after.status"), "body": text("after.body")[:RESPONSE_PREVIEW_LENGTH]},
         "replay_in_the_third_process": {"status": text("replay3.status"),
-                                        "body": text("replay3.body")[:400]},
+                                        "body": text("replay3.body")[:RESPONSE_PREVIEW_LENGTH]},
         "fresh_request_in_the_third_process": {"status": text("third.status"),
-                                               "body": text("third.body")[:400]},
+                                               "body": text("third.body")[:RESPONSE_PREVIEW_LENGTH]},
     },
 }
 print(json.dumps(document, indent=1))

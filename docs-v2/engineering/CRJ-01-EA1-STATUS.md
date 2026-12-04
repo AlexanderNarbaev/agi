@@ -463,7 +463,7 @@ consumer cannot act on a sign contrary to the state the store holds.
 | the affected packages (`io.matrix.cognitive.*`, `io.matrix.knowledge.*`) | **1624 tests, 0 failures, 15 skipped** | the JUnit XML under `matrix-core/build/test-results/test/` |
 | the PACKAGED control J | **36 checks, 0 failed** — re-run because the persistence changed | `CRJ-01-EA1-PACKAGED-J-PRECEDENCE-JOURNEY.log`, `CRJ-01-EA1-PACKAGED-J-PRECEDENCE.json` |
 | the chain isolation | **32 checks, 0 failed** | `chain-isolation.log` |
-| the evidence manifest | **51 of 51 OK** | `MANIFEST.sha256` |
+| the evidence manifest | **54 of 54 OK** | `MANIFEST.sha256` |
 
 **What was NOT done, and what remains.** The formal gate was NOT executed: it checks the
 pinned formal tool with `awk`, and this machine has no `awk` — the gate refuses to run rather
@@ -472,6 +472,37 @@ approval, OD-041). The legacy case-level adjudication (`KnowledgeStore.adjudicat
 is still not standing-gated, for the reason §D.5 gives. And a CONFLICT is left open on purpose:
 this milestone gives it a state and a durable record, but no way of settling it, because
 settling it is a review and not a rule.
+
+
+### D.7 The ShellCheck diagnostics of the packaged journey
+
+The CI of the draft pull request runs ShellCheck over every shell file of the repository
+(`.github/workflows/fast-pr.yml`: `find . -name "*.sh" -exec shellcheck {} +`). The packaged
+journey is a NEW file of this pull request, so every diagnostic it carries is a NEW
+diagnostic; the host's scan of this file (24 findings) was the input of the fix.
+
+| the diagnostic | what it was | the fix | the semantics |
+|---|---|---|---|
+| **SC2034** (line 85) | `ASSIGNMENT_REFUTED` was declared and never read | it is READ now: the journey prints the two assignments of the micro-world (the lamp is ON at `power=1,switch=1`, OFF at `power=0,switch=0`) | unchanged — the corner the harness asks at is still the one the durable store names |
+| **SC2317** (lines 120-135) | the body of `cleanup` reads as unreachable: the EXIT trap is its only caller and ShellCheck cannot see the trap | an explicit `# shellcheck disable=SC2317` on the function, with the reason written next to it | unchanged — the body is byte for byte the same |
+| **SC2064** (lines 140-141) | the INT and TERM traps expanded `EXIT_BY_SIGNAL` when the trap was SET | the traps are written with single quotes, so the number is expanded when the signal ARRIVES | unchanged — `EXIT_BY_SIGNAL` is `readonly` and set to 128 before the traps are installed, so the journey still exits 128 |
+| **SC2317** (line 508) | the helper `json_field` was never called by this version of the journey | the one inline `python3 -c` that read a field of the restored-state document now calls the helper | unchanged — the same value is read from the same document |
+
+**What was measured here.**
+
+| scope | result | evidence |
+|---|---|---|
+| the syntax of the changed harness | `bash -n` — **OK**, exit 0 | — |
+| the PACKAGED control J, re-run against the EXISTING artifact (the harness is not the artifact; no rebuild was needed and no build lock was taken) | **36 checks, 0 failed** — the same gate, the same frozen expectations, the same two real SIGKILLs and the same third process | `CRJ-01-EA1-PACKAGED-J-SHELLCHECK-JOURNEY.log`, `CRJ-01-EA1-PACKAGED-J-SHELLCHECK.json` |
+| the diagnostics themselves and the fix | the host's scan, the three kinds, the mapping and the limits | `CRJ-01-EA1-SHELLCHECK-FIX.log` |
+| the evidence manifest | **54 of 54 OK** | `MANIFEST.sha256` |
+
+**What was NOT done here, and why.** ShellCheck itself was NOT run: this worker is
+network-isolated and the tool is not installed in the sandbox, so the host's diagnostic file
+was the input and the fix was checked by `bash -n` and by the executed journey. The host
+reruns ShellCheck over the repository; the expectation of this fix is that this file reports
+no finding. The frozen CI (`.github/workflows/**`), the other scripts and the production
+code were NOT touched, and no other script was modified.
 
 
 ## E. Limits
