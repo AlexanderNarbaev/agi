@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.ObservationDispositionDurabilityTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-03T08:14:14.105Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.957">
+  <properties/>
+  <testcase name="an occurrence keeps the episode and the signal it belongs to" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.048"/>
+  <testcase name="the case, the source, the evidence and the prediction survive the review" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.05"/>
+  <testcase name="the same decision delivered twice changes nothing" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.054"/>
+  <testcase name="a re-observation does not reset a rejection either" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.05"/>
+  <testcase name="a re-observation does not reset the adjudication a review took" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.052"/>
+  <testcase name="a restart preserves the current state and the history" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.056"/>
+  <testcase name="the projection is rebuilt from the history and agrees with it" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.05"/>
+  <testcase name="a review that changes its mind keeps the earlier decision in the history" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.051"/>
+  <testcase name="a projection that disagrees with the history is reported and repaired" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.052"/>
+  <testcase name="two acts of observing the same case are two occurrences and one case" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.053"/>
+  <testcase name="two decisions that race over one case leave one of them standing" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.063"/>
+  <testcase name="a replayed request does not reset the decision and does not double the occurrence" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.053"/>
+  <testcase name="the same decision id with a different content is a conflict" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.052"/>
+  <testcase name="a rejected case may not become eligible again" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.052"/>
+  <testcase name="the cases that await a review are the unresolved ones and not the rejected ones" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.052"/>
+  <testcase name="a recording and an adjudication of the same case do not undo each other" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.059"/>
+  <testcase name="the decision is not lost when the observation is recorded again" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.051"/>
+  <testcase name="a re-observation of an unresolved case leaves it unresolved" classname="io.matrix.knowledge.ObservationDispositionDurabilityTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

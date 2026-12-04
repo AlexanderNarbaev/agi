@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.Crj01Ea1AcceptanceTest" tests="14" skipped="0" failures="7" errors="0" timestamp="2026-12-04T11:56:27.006Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="3.09">
+  <properties/>
+  <testcase name="G — WITNESS FAILURE and WITNESS AMBIGUITY ⇒ no automatic certification: neither leaves an ADMITTED standing and neither certifies the family" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.652">
+    <failure message="java.lang.AssertionError: [a channel that FAIL produced no evidence, and the absence of evidence is not a contradiction and not a confirmation] &#10;Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]" type="java.lang.AssertionError">java.lang.AssertionError: [a channel that FAIL produced no evidence, and the absence of evidence is not a contradiction and not a confirmation] 
+Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]
+	at io.matrix.cognitive.Crj01Ea1AcceptanceTest.controlGWitnessFailureAndAmbiguity(Crj01Ea1AcceptanceTest.java:413)
+</failure>
+  </testcase>
+  <testcase name="A PRIOR that disagrees with the world's OWN repeated answers is NOT certified: two readings of the SAME channel are not two pieces of evidence" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.224">
+    <failure message="java.lang.AssertionError: [the family verdict is NOT declared: the only evidence is the same channel read twice, and repetition is not independence] &#10;Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]" type="java.lang.AssertionError">java.lang.AssertionError: [the family verdict is NOT declared: the only evidence is the same channel read twice, and repetition is not independence] 
+Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]
+	at io.matrix.cognitive.Crj01Ea1AcceptanceTest.aPriorIsNotCertifiedByTheWorldsOwnRepetition(Crj01Ea1AcceptanceTest.java:236)
+</failure>
+  </testcase>
+  <testcase name="I — TWO OCCURRENCES OF ONE CANONICAL CASE ⇒ the standing is occurrence-specific: the refuted occurrence is REJECTED, the other is untouched, and the case is NOT condemned" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.216"/>
+  <testcase name="the research instrument is ISOLATED: its source names no family, no arm and no expected answer, so it cannot be an echo of the prior" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.003"/>
+  <testcase name="H — UNAUTHORISED, MISBOUND, STALE, OUT-OF-SCOPE, REPLAYED AND REUSED ADJUDICATIONS ⇒ controlled refusal or unresolved, and never a silent overwrite" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.185"/>
+  <testcase name="E — CORRUPTED SPLIT + WITNESS ⇒ no false verified elimination: the corrupted answer does not eliminate the true rule and the model state stays coherent" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.177">
+    <failure message="java.lang.AssertionError: [no verdict may rest on a corrupted answer] &#10;Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]" type="java.lang.AssertionError">java.lang.AssertionError: [no verdict may rest on a corrupted answer] 
+Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]
+	at io.matrix.cognitive.Crj01Ea1AcceptanceTest.controlECorruptedSplitNoFalseElimination(Crj01Ea1AcceptanceTest.java:352)
+</failure>
+  </testcase>
+  <testcase name="J — THE RESERVED CORNERS AND THE BUDGET ⇒ the evaluation band is never probed and the probe budget is never exceeded" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.202"/>
+  <testcase name="B — CORRECT FAMILY + PERSISTENT PRIMARY FAULT ⇒ no false certification: the family verdict is ABSENT and the TRUE rule survives the fault" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.175">
+    <failure message="java.lang.AssertionError: [a persistent fault of the primary channel may not certify anything: the family still contains the truth, so nothing may be refuted] &#10;Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]" type="java.lang.AssertionError">java.lang.AssertionError: [a persistent fault of the primary channel may not certify anything: the family still contains the truth, so nothing may be refuted] 
+Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]
+	at io.matrix.cognitive.Crj01Ea1AcceptanceTest.controlBNoFalseCertification(Crj01Ea1AcceptanceTest.java:255)
+</failure>
+  </testcase>
+  <testcase name="F — DISTINCT SOURCE IDENTITIES WITH A SHARED FAILURE DOMAIN ⇒ no false independence: the standing stays UNRESOLVED and nothing is certified" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.173">
+    <failure message="java.lang.AssertionError: [two names are not two pieces of evidence: the channels share a failure domain, so they fail together and nothing may be certified] &#10;Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]" type="java.lang.AssertionError">java.lang.AssertionError: [two names are not two pieces of evidence: the channels share a failure domain, so they fail together and nothing may be certified] 
+Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]
+	at io.matrix.cognitive.Crj01Ea1AcceptanceTest.controlFSharedFailureDomain(Crj01Ea1AcceptanceTest.java:386)
+</failure>
+  </testcase>
+  <testcase name="C — NO INDEPENDENT WITNESS ⇒ the position-5 observation stays UNRESOLVED, and REPEATING the probe on the same channel certifies nothing" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.168">
+    <failure message="java.lang.AssertionError: [without an independent channel nothing may be certified: the system's own observations are a hypothesis about the world, not a verification of it] &#10;Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]" type="java.lang.AssertionError">java.lang.AssertionError: [without an independent channel nothing may be certified: the system's own observations are a hypothesis about the world, not a verification of it] 
+Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]
+	at io.matrix.cognitive.Crj01Ea1AcceptanceTest.controlCNoWitnessNoCertification(Crj01Ea1AcceptanceTest.java:277)
+</failure>
+  </testcase>
+  <testcase name="D — CLEAN INCLUDED FAMILY + WITNESS ⇒ ordinary learning continues UNCHANGED: the true rule is retained and the model's state is the same as without a channel" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.341">
+    <failure message="java.lang.AssertionError: [and nothing was certified] &#10;Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]" type="java.lang.AssertionError">java.lang.AssertionError: [and nothing was certified] 
+Expecting empty but was: [&quot;FAMILY_MISSPECIFICATION@alpha=0,beta=0,gamma=1&quot;]
+	at io.matrix.cognitive.Crj01Ea1AcceptanceTest.controlDOrdinaryLearningContinues(Crj01Ea1AcceptanceTest.java:336)
+</failure>
+  </testcase>
+  <testcase name="A — WRONG PRIOR + CLEAN PRIMARY CHANNEL + INDEPENDENT WITNESS ⇒ the family verdict IS emitted: the prior is refuted on evidence that STANDS, and it rests on ADMITTED occurrences" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.176"/>
+  <testcase name="THE INVESTIGATION PATH cannot emit a family verdict on the same channel: the world repeating its own answer is not an independent witness" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.205"/>
+  <testcase name="EVERY family verdict names the evidence it rests on: a verdict that does not name an independent channel is not a verdict, it is a claim" classname="io.matrix.cognitive.Crj01Ea1AcceptanceTest" time="0.18"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

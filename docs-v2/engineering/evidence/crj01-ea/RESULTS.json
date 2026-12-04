@@ -1,0 +1,61 @@
+{
+  "commit": "e315e149ecc5d7b7b4a90468dd54944eb4714185",
+  "stage1": "UNRESOLVED",
+  "stage2": "UNRESOLVED",
+  "stage2_executed": false,
+  "semantic_rows_sha256": "402b1f935bf42d673f411b2be9ae90f8ba4d9e015ebb962cf1f0a3aa0fef7c20",
+  "comparison": "Committed, green and RED rows agree after removing only generated occurrence IDs",
+  "arms": {
+    "A": {
+      "status": "BLOCKED",
+      "baseline": "Matched wrong prior with unresolved held occurrence",
+      "evidence": "BASELINE-ROWS.json"
+    },
+    "B": {
+      "status": "BASELINE_ONLY",
+      "baseline": "Matched persistent channel fault with no family verdict",
+      "evidence": "BASELINE-ROWS.json"
+    },
+    "C": {
+      "status": "MEASURED_BASELINE",
+      "baseline": "Same-channel repetition leaves held case unresolved",
+      "evidence": "green.xml"
+    },
+    "D": {
+      "status": "MEASURED_BASELINE",
+      "baseline": "Included family, clean channel retains true rule",
+      "evidence": "green.xml",
+      "testcases": [
+        "the event standing differs exactly where the evidence differs: the wrong prior HOLDS a contradiction, the initial-family member never holds one, and the correlated sensor fault is INVISIBLE \u2014 it is applied and it narrows the model AWAY from the truth"
+      ]
+    },
+    "E": {
+      "status": "RED",
+      "baseline": "Corrupted SPLIT answer excludes the true rule without a discrepancy",
+      "evidence": [
+        "green.xml",
+        "BASELINE-ROWS.json"
+      ]
+    },
+    "F": {
+      "status": "NOT_EXECUTED",
+      "reason": "Distinct sources sharing a failure domain require a provenance-aware policy"
+    },
+    "G": {
+      "status": "BASELINE_ONLY",
+      "reason": "Generic HTTP authorization and case-decision tests only",
+      "evidence": [
+        "regression/TEST-io.matrix.api.AuthorizationFilterTest.xml",
+        "durability.xml"
+      ]
+    },
+    "H": {
+      "status": "BASELINE_ONLY",
+      "reason": "General HTTP recovery and case decisions separately exercised, no served occurrence decision to replay",
+      "evidence": [
+        "recovery.log",
+        "durability.xml"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.AdmittedEvidenceApplicabilityTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-04T15:38:20.858Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.596">
+  <properties/>
+  <testcase name="an ADMITTED occurrence of ANOTHER ENVIRONMENT or of a SUPERSEDED EPOCH does not certify the claim made now, and the matched positive does" classname="io.matrix.cognitive.AdmittedEvidenceApplicabilityTest" time="0.354"/>
+  <testcase name="a LEGACY occurrence with no durable circumstances certifies NOTHING" classname="io.matrix.cognitive.AdmittedEvidenceApplicabilityTest" time="0.063"/>
+  <testcase name="an occurrence observed under an UNRELATED revision does not certify" classname="io.matrix.cognitive.AdmittedEvidenceApplicabilityTest" time="0.057"/>
+  <testcase name="an occurrence that does not stand ADMITTED is absent whatever its circumstances" classname="io.matrix.cognitive.AdmittedEvidenceApplicabilityTest" time="0.055"/>
+  <testcase name="an occurrence observed under a revision the model has since REPLACED without the world moving stays applicable" classname="io.matrix.cognitive.AdmittedEvidenceApplicabilityTest" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

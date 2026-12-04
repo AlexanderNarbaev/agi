@@ -38,7 +38,10 @@ class SourceRevisionSelectionTest {
             statement.execute("UPDATE schema_meta SET value = '21' WHERE key = 'version'");
         }
         try (KnowledgeStore store = new KnowledgeStore(database)) {
-            assertThat(store.schemaVersion()).isEqualTo(22);
+            // CRJ-01-EA.1 — the schema moved to 23 with the occurrence-standing tables and to
+            // 24 with the binding tables; the migration chain from 21 still runs, so the
+            // version after the upgrade is the current one.
+            assertThat(store.schemaVersion()).isEqualTo(KnowledgeStore.SCHEMA_VERSION);
             assertThat(store.exportWorkspace("workspace-a").sources()).hasSize(2);
             assertThat(store.sourceRevisionSelections("workspace-a")).isEmpty();
             assertThat(store.selectSourceRevision(first)).isEqualTo(first);

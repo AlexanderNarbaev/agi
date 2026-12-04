@@ -48,6 +48,15 @@ refreshed:
       Gradle console summary. The scope belongs to the commit 71b5b5c6 of the branch
       develop, together with the W50 documentation that is not committed yet. The full
       matrix-core suite was NOT run and is not in this catalogue.
+  - date: '2026-12-03'
+    note: >-
+      The CRJ-01-EA.1 wave added two scopes below - SCOPE-CRJ01-EA1-ACCEPTANCE and
+      SCOPE-CRJ01-EA1-STANDING - and refreshed SCOPE-COGNITIVE-KNOWLEDGE, whose scope the
+      wave touched. Every count was read from the JUnit XML that the run of 2026-12-03 left
+      on disk under matrix-core/build/test-results/test/, not from the Gradle console
+      summary. The refreshed scope was executed on the tree of commit 7453d12, whose
+      production code is faf4773 and whose research harness is a7c0aa4. The full matrix-core
+      suite was NOT run and is not in this catalogue: it needs the owner's approval (OD-041).
   - date: '2026-12-01'
     note: >-
       The CRJ-01 / DYNAMIC-WORLD-ADAPTATION wave added two scopes below -
@@ -90,6 +99,216 @@ evidence_model:
     - carrying a count forward to a commit it was not measured on
 
 scopes:
+
+  - id: SCOPE-CRJ01-EA1-ACCEPTANCE
+    purpose: the CRJ-01-EA.1 acceptance controls A-J on the SERVED route - the family
+      verdict that rests on evidence that stands, the refuted act of observing that does
+      not narrow the model, the refusals that write nothing, and the occurrence-specific
+      standing
+    task: ':matrix-core:test'
+    filters:
+      - 'io.matrix.cognitive.Crj01Ea1AcceptanceTest'
+    source_packages: [io.matrix.cognitive, io.matrix.knowledge.standing]
+    test_packages: [io.matrix.cognitive, io.matrix.crj.hf, io.matrix.crj.ea1]
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
+    last_execution: '2026-12-04'
+    result:
+      classes_discovered: 1
+      classes_executed: 1
+      methods_executed: 14
+      successful: 14
+      failed: 0
+      errored: 0
+      skipped: 0
+      aborted: 0
+      filtered: 0
+      not_executed: 0
+    known_skips: []
+    known_flakes: []
+    evidence: 'docs-v2/engineering/evidence/crj01-ea1/CRJ-01-EA1-ACCEPTANCE.xml and
+      CRJ-01-EA1-FAMILY-VERDICT-EVIDENCE.xml; the machine-readable rows of every control are
+      in the same directory as CRJ-01-EA1-ROWS.json; the RED run - the same scope with the
+      admitted-evidence gate disabled - is CRJ-01-EA1-RED-ACCEPTANCE.xml, and it fails 7 of
+      its 14 controls'
+    policy: 'docs-v2/engineering/CRJ-01-EA1-EVALUATION-POLICY.md - FROZEN before the
+      acceptance execution, with the dated amendments of 2026-12-03'
+    environment_dependencies:
+      - JDK 25 and a disposable SQLite workspace
+    next_verification_condition: changes to the Chain A observation or family verdict path
+
+  - id: SCOPE-CRJ01-EA1-STANDING
+    purpose: the standing rule itself and the durable standing of an occurrence - the
+      admissibility refusals, the shared failure domain, the repetition, the replay and the
+      case that is not condemned by one of its occurrences
+    task: ':matrix-core:test'
+    filters:
+      - 'io.matrix.knowledge.standing.OccurrenceStandingPolicyTest'
+      - 'io.matrix.knowledge.OccurrenceStandingStoreTest'
+    source_packages: [io.matrix.knowledge.standing]
+    test_packages: [io.matrix.knowledge]
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
+    last_execution: '2026-12-03'
+    result:
+      classes_discovered: 2
+      classes_executed: 2
+      methods_executed: 18
+      successful: 18
+      failed: 0
+      errored: 0
+      skipped: 0
+      aborted: 0
+      filtered: 0
+      not_executed: 0
+    known_skips: []
+    known_flakes: []
+    evidence: 'docs-v2/engineering/evidence/crj01-ea1/standing-policy.xml and
+      standing-store.xml'
+    environment_dependencies:
+      - JDK 25 and temporary SQLite storage
+    next_verification_condition: changes to occurrence standing policy or persistence
+
+  - id: SCOPE-CRJ01-EA1-BINDINGS
+    purpose: the BINDINGS of an independent measurement and the AUTHORITY of the writer of a
+      standing - a measurement made at another assignment and a measurement made under a
+      revision the occurrence never had are REFUSED, a measurement that names no assignment
+      leaves the question open, a later model-only revision stays valid, and a malformed,
+      unauthorised or misbound submission establishes nothing on the normal path
+    task: ':matrix-core:test'
+    filters:
+      - 'io.matrix.knowledge.standing.OccurrenceStandingBindingTest'
+      - 'io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest'
+      - 'io.matrix.knowledge.OccurrenceStandingPolicyTest'
+      - 'io.matrix.knowledge.OccurrenceStandingStoreTest'
+    source_packages: [io.matrix.knowledge.standing, io.matrix.knowledge]
+    test_packages: [io.matrix.knowledge, io.matrix.knowledge.standing]
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
+    last_execution: '2026-12-05'
+    result:
+      classes_discovered: 4
+      classes_executed: 4
+      methods_executed: 33
+      successful: 33
+      failed: 0
+      errored: 0
+      skipped: 0
+      aborted: 0
+      filtered: 0
+      not_executed: 0
+    known_skips: []
+    known_flakes: []
+    evidence: 'docs-v2/engineering/evidence/crj01-ea1/CRJ-01-EA1-GREEN-BINDINGS.xml and
+      CRJ-01-EA1-GREEN-WRITER-AUTHORITY.xml; the RED runs - the same scopes with the
+      assignment and the revision gates disabled - are CRJ-01-EA1-RED-BINDINGS.log,
+      CRJ-01-EA1-RED-BINDINGS.xml and CRJ-01-EA1-RED-WRITER-AUTHORITY.xml, and they fail 6 of
+      their 14 tests'
+    policy: 'docs-v2/engineering/CRJ-01-EA1-EVALUATION-POLICY.md - FROZEN before the
+      acceptance execution, with the dated amendments of 2026-12-03 and of 2026-12-05'
+    environment_dependencies:
+      - JDK 25 and temporary SQLite storage
+    next_verification_condition: changes to assignment, revision or authority checks
+
+  - id: SCOPE-CRJ01-EA1-PRECEDENCE
+    purpose: the PRECEDENCE of the standing - the projection of the measurement history is
+      not overwritten in place, so a measurement that settles NOTHING never moves a standing
+      that is already settled, two decisive measurements that disagree leave the occurrence
+      UNRESOLVED with an explicit durable CONFLICT (never the last writer), the conflict is
+      not settled by a third measurement, a replay changes nothing, an independent second
+      confirmation keeps the occurrence ADMITTED, and the legacy writer obeys the same rule
+    task: ':matrix-core:test'
+    filters:
+      - 'io.matrix.knowledge.OccurrenceStandingPrecedenceTest'
+      - 'io.matrix.knowledge.OccurrenceStandingStoreTest'
+      - 'io.matrix.knowledge.OccurrenceStandingWriterAuthorityTest'
+      - 'io.matrix.knowledge.standing.OccurrenceStandingPolicyTest'
+      - 'io.matrix.knowledge.standing.OccurrenceStandingBindingTest'
+      - 'io.matrix.cognitive.Crj01Ea1AcceptanceTest'
+    source_packages: [io.matrix.knowledge.standing, io.matrix.knowledge, io.matrix.cognitive]
+    test_packages: [io.matrix.knowledge, io.matrix.knowledge.standing, io.matrix.cognitive]
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
+    last_execution: '2026-12-05'
+    result:
+      classes_discovered: 6
+      classes_executed: 6
+      methods_executed: 54
+      successful: 54
+      failed: 0
+      errored: 0
+      skipped: 0
+      aborted: 0
+      filtered: 0
+      not_executed: 0
+    known_skips: []
+    known_flakes: []
+    evidence: 'docs-v2/engineering/evidence/crj01-ea1/CRJ-01-EA1-GREEN-PRECEDENCE.log,
+      CRJ-01-EA1-GREEN-PRECEDENCE-TEST-io.matrix.knowledge.OccurrenceStandingPrecedenceTest.xml
+      and CRJ-01-EA1-GREEN-PRECEDENCE-TEST-io.matrix.cognitive.Crj01Ea1AcceptanceTest.xml; the
+      RED runs - the same gate before the correction, and with the projection overwritten in
+      place again - are CRJ-01-EA1-RED-PRECEDENCE.xml (6 of 7 fail),
+      CRJ-01-EA1-RED-PRECEDENCE.log and CRJ-01-EA1-RED-PRECEDENCE-REPRODUCTION.xml (5 of 7
+      fail); the packaged control J was re-run because the persistence changed -
+      CRJ-01-EA1-PACKAGED-J-PRECEDENCE-JOURNEY.log, 36 checks, 0 failed'
+    policy: 'docs-v2/engineering/CRJ-01-EA1-EVALUATION-POLICY.md - FROZEN before the
+      acceptance execution, with the dated amendments of 2026-12-03 and of 2026-12-05'
+    environment_dependencies:
+      - JDK 25 and temporary SQLite storage
+    next_verification_condition: changes to adjudication precedence, replay or conflict handling
+
+  - id: SCOPE-CRJ01-EA1-PACKAGED-J
+    purpose: >-
+      the PACKAGED control J - the packaged application is killed with a real SIGKILL,
+      a test-only artifact writes an independent measurement into the durable store from
+      OUTSIDE the process, a NEW process starts against the same database, and the restored
+      model honours what was written. The journey also proves that the production artifact
+      carries no research witness. Since the host review of 2026-12-04 it also proves the
+      DURABILITY of an ALREADY-ADJUDICATED standing: the recovered process is read out, the
+      expectations are FROZEN with the digest of the file, the process is killed again with a
+      real SIGKILL, and a THIRD process is started against the same database with no injector
+      and no writer between the two
+    task: ':matrix-core:quarkusBuild'
+    filters:
+      - 'scripts/crj01-ea1-packaged-standing-journey.sh'
+    source_packages: [io.matrix.cognitive]
+    test_packages: [io.matrix.crj.ea1]
+    last_verified_commit: 546b2f3c7e8a1cfd4fa07f7f0ea4502526e2109c
+    # Published snapshot of the verified worker tree. The only excluded file is the local WAL.
+    last_execution: '2026-12-04'
+    result:
+      classes_discovered: 1
+      classes_executed: 1
+      methods_executed: 36
+      successful: 36
+      failed: 0
+      errored: 0
+      skipped: 0
+      aborted: 0
+      filtered: 0
+      not_executed: 0
+    known_skips: []
+    known_flakes: []
+    evidence: 'docs-v2/engineering/evidence/crj01-ea1/CRJ-01-EA1-PACKAGED-J-JOURNEY.log and
+      CRJ-01-EA1-PACKAGED-J.json, with the before and after durable states, the two
+      measurements and the restored candidate state in the same directory, plus the DURABILITY
+      stage of 2026-12-04: CRJ-01-EA1-PACKAGED-J-DURABILITY-JOURNEY.log,
+      CRJ-01-EA1-PACKAGED-J-DURABILITY-FROZEN.json (+ .sha256),
+      CRJ-01-EA1-PACKAGED-J-DURABILITY-STATE-AT-THE-KILL.json,
+      CRJ-01-EA1-PACKAGED-J-DURABILITY-STATE-THIRD.json,
+      CRJ-01-EA1-PACKAGED-J-DURABILITY-STATE-AFTER-REPLAY.json,
+      CRJ-01-EA1-PACKAGED-J-DURABILITY-STATE-FINAL.json,
+      CRJ-01-EA1-PACKAGED-J-DURABILITY-CANDIDATES.json,
+      CRJ-01-EA1-PACKAGED-J-DURABILITY-RESTORED-STATE.json,
+      CRJ-01-EA1-PACKAGED-J-DURABILITY-ASSERTIONS.txt and
+      CRJ-01-EA1-PACKAGED-J-DURABILITY-RECORD.json in the same directory'
+    notes: 'the Redis dependency of the journey is a TEST DOUBLE
+      (scripts/redis-acceptance-stub.py) and is labelled as one; the journey proves the
+      DURABILITY and the RESTORATION of a standing, not the INDEPENDENCE of the channel that
+      wrote it'
+    environment_dependencies:
+      - JDK 25, Python 3, curl, temporary SQLite storage, and loopback ports for the application and Redis test double
+    next_verification_condition: changes to packaged reconstruction, persistence or request replay
 
   - id: SCOPE-COGNITIVE-KNOWLEDGE
     purpose: the cognitive kernel, the epistemic store, the request lifecycle, the

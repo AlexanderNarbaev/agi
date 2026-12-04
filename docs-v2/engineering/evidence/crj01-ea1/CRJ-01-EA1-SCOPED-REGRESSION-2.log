@@ -1,0 +1,19 @@
+> Task :matrix-core:generateBuildInfo UP-TO-DATE
+> Task :matrix-core:processResources UP-TO-DATE
+> Task :matrix-core:quarkusGenerateAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCode UP-TO-DATE
+> Task :matrix-core:compileJava UP-TO-DATE
+> Task :matrix-core:classes UP-TO-DATE
+> Task :matrix-core:compileQuarkusTestGeneratedSourcesJava NO-SOURCE
+> Task :matrix-core:quarkusGenerateTestAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCodeTests UP-TO-DATE
+> Task :matrix-core:compileTestJava UP-TO-DATE
+> Task :matrix-core:processTestResources UP-TO-DATE
+> Task :matrix-core:testClasses UP-TO-DATE
+
+> Task :matrix-core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+
+BUILD SUCCESSFUL in 5s
+10 actionable tasks: 1 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

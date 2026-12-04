@@ -212,6 +212,49 @@ public final class CognitiveKernel {
      * gate as every other probe.</p>
      */
     private final WorldAdaptationPolicy adaptationPolicy;
+
+    /**
+     * CRJ-01-EA.1 — the independent measurement channel, or {@code null} when none is
+     * configured.
+     *
+     * <p><b>Why the default is no channel.</b> A system with no independent channel behaves
+     * exactly as it did before this wave: the provisional learning, the case identity and the
+     * legacy decisions are all preserved, and the only thing it cannot do is CERTIFY
+     * anything. That is the honest default — a system that knows it cannot certify is worth
+     * more than one that certifies without saying why.</p>
+     */
+    private io.matrix.knowledge.standing.OccurrenceWitness occurrenceWitness;
+
+    /**
+     * CRJ-01-EA.1 — the failure domain of the PRIMARY channel: the channel the system's own
+     * observations come from.
+     *
+     * <p>It is a property of the channel, not of an individual observation row, and it is what
+     * the standing policy compares an attesting channel against. Independence is a claim about
+     * failure domains, and the primary channel's domain has to be declared for the claim to
+     * be answerable at all.</p>
+     */
+    private String primaryFailureDomainId = "primary-channel";
+
+    /**
+     * CRJ-01-EA.1 — the principals that may request an independent measurement.
+     *
+     * <p>Empty means that no principal check is made. It is not a permission to skip the
+     * check: it is the statement that the deployment declares no registry of principals, and
+     * a deployment that HAS one must say so here.</p>
+     */
+    private java.util.Set<String> witnessPrincipals = java.util.Set.of();
+
+    /**
+     * CRJ-01-EA.1 — the principal the kernel makes its measurements under.
+     */
+    private String witnessPrincipal = io.matrix.api.AuthorizationFilter.LOCAL_PRINCIPAL;
+
+    /**
+     * CRJ-01-EA.1 — the episode of the cycle in flight, which is the request an independent
+     * measurement is bound to.
+     */
+    private String currentEpisodeId;
     /**
      * CRJ-01 / ACTIVE-DISCOVERY — how many probes this cycle actually executed.
      *
@@ -625,6 +668,9 @@ public final class CognitiveKernel {
     public synchronized CognitiveOutcome process(CognitiveSignal signal,
                                                  RequestProgressListener listener) {
         String episodeId = "ep-" + signal.id();
+        // CRJ-01-EA.1 — the episode is the request the cycle belongs to, and an independent
+        // measurement is bound to a request. The field carries it for the attestation.
+        currentEpisodeId = episodeId;
         String now = timestamps.get();
         LearningTrace.Builder trace = LearningTrace.builder(episodeId, episodeId);
         List<String> notes = new ArrayList<>();
@@ -687,6 +733,14 @@ public final class CognitiveKernel {
                     io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID);
             epochRemembered = adaptation.epochObservations(remembered);
         }
+        // CRJ-01-EA.1 — the OCCURRENCE STANDINGS decide what the rebuilt session is built
+        // from. An act of observing that an independent channel refuted does not constrain
+        // the model after a restart either, and the verdict must not condemn the other acts
+        // of observing the same fact. The passage comes AFTER the epoch projection on
+        // purpose: the epoch says which regime an observation belongs to, and the standing
+        // says whether that observation may be believed.
+        epochRemembered = MicroWorldCodec.applyOccurrenceStandings(
+                workbench.storeForValidation(), WORKSPACE_ID, epochRemembered);
         MicroWorldSession session = sessionFactory.create(episodeId, epochRemembered);
         trace.step("RESTORE", "MicroWorldSession",
                 "the session was rebuilt from " + remembered.size()
@@ -1394,20 +1448,85 @@ public final class CognitiveKernel {
             }
             String caseId = MicroWorldCodec.caseIdFor(observed.input(), observed.lamp());
 
+            // ── CRJ-01-EA.1 — THE INDEPENDENT MEASUREMENT ────────────────────────────
+            //
+            // The measurement is taken BEFORE the observation is applied, because a verdict
+            // that arrives afterwards cannot undo what the fact already did to the model: a
+            // corrupted answer that excluded the true rule would already have excluded it,
+            // and the exclusion would then be indistinguishable from ordinary learning.
+            //
+            // The identifiers are DERIVED from the episode, the assignment and the case, so
+            // the same act of observing always has the same identity, a replayed request
+            // writes the same occurrence rather than a second one, and the measurement can
+            // be bound to the occurrence it is about before that occurrence exists.
+            String evidenceId = "evd-" + io.matrix.knowledge.Ids.digest(
+                    episodeId + "|" + probed.key() + "|" + caseId);
+            String occurrenceId = io.matrix.knowledge.ObservationOccurrence.idForEvidence(evidenceId);
+            io.matrix.knowledge.standing.EvidenceAttestation attestation = null;
+            io.matrix.knowledge.standing.StandingDecision standingDecision = null;
+            // The revision of the MODEL that was in force when this act of observing
+            // happened. A revision is the model AND the version: naming the model alone
+            // would be satisfied by every version of it, which is the same vacuous binding
+            // this wave removes.
+            String revisionKey = revisionKey(modelVersion);
+            if (occurrenceWitness != null) {
+                java.util.Optional<io.matrix.knowledge.standing.WitnessReading> reading =
+                        occurrenceWitness.measure(new io.matrix.knowledge.standing.WitnessRequest(
+                                probed.key(), world.environmentId(), currentEpoch(), caseId));
+                if (reading.isPresent()) {
+                    attestation = attestationFor(reading.get(), occurrenceId, caseId, world,
+                            revisionKey, observed.lamp() ? "true" : "false", now);
+                    // The EFFECTIVE standing, not merely the evaluation of the measurement: the
+                    // kernel acts on this verdict BEFORE the measurement is written, and the act
+                    // of observing it holds out of the model must be the act of observing the
+                    // durable record will hold out. A measurement that settles nothing does not
+                    // move a standing that is already settled, and a measurement that
+                    // contradicts one leaves the occurrence UNRESOLVED rather than refuted.
+                    standingDecision = workbench.storeForValidation().effectiveStanding(
+                            attestation,
+                            occurrenceContext(observed, occurrenceId, caseId, world, revisionKey,
+                                    probed.key()),
+                            witnessPrincipals);
+                    trace.step("WITNESS", "OccurrenceStanding",
+                            "the independent channel '" + reading.get().sourceId() + "' measured the "
+                                    + "assignment " + probed.key() + " in the failure domain '"
+                                    + reading.get().failureDomainId() + "'; the standing of the "
+                                    + "occurrence is " + standingDecision.standing() + " ("
+                                    + standingDecision.code() + "): " + standingDecision.reason());
+                }
+            }
+            // A REFUTED occurrence does not constrain the model: it is held out of it, and
+            // the true candidate it would have eliminated is still there. The ordinary case —
+            // no channel, a channel that failed, a channel that shares the failure domain —
+            // changes NOTHING: the observation is applied exactly as it was, and the system
+            // simply cannot certify anything.
+            boolean refuted = standingDecision != null && standingDecision.admissible()
+                    && standingDecision.standing()
+                            == io.matrix.knowledge.standing.OccurrenceStanding.REJECTED;
+            io.matrix.cognitive.microworld.Observation effective = refuted
+                    ? new io.matrix.cognitive.microworld.Observation(observed.id(), observed.input(),
+                            observed.lamp(), observed.adversarial(), observed.observedAt(),
+                            ObservationDisposition.REJECTED)
+                    : observed;
+
             // W45.0. The session decides FIRST whether the observation may constrain the
             // model, and the decision is what gets persisted. Before this change the case was
             // written before the session had seen the observation, and the case carried no
             // record of what it was allowed to do to the model — so a contradiction that the
             // session deliberately kept out of its hypothesis set was applied by the next
             // session, which rebuilt itself from these cases.
-            session.applyOutcome(observed);
-            boolean applied = session.isApplied(observed);
-            ObservationDisposition disposition = session.dispositionOf(observed);
-            String dispositionReason = applied
+            session.applyOutcome(effective);
+            boolean applied = session.isApplied(effective);
+            ObservationDisposition disposition = session.dispositionOf(effective);
+            String dispositionReason = refuted
+                    ? "an independent channel in another failure domain measured a different value, "
+                            + "so this act of observing is refuted and does not constrain the model; "
+                            + "the canonical case itself is not condemned"
+                    : (applied
                     ? "the session applied the observation to its hypothesis set"
                     : "the observation contradicts a prediction the session made; its cause is "
                             + "unresolved, so it is held out of the active model until a review "
-                            + "adjudicates it";
+                            + "adjudicates it");
             // The evidence relation and the disposition are two different questions: the
             // relation says what the evidence is ABOUT, the disposition says what may be
             // BELIEVED because of it. The relation is the conservative signal here — an
@@ -1430,7 +1549,28 @@ public final class CognitiveKernel {
                     disposition,
                     dispositionReason,
                     episodeId,
-                    signal.id());
+                    signal.id(),
+                    evidenceId,
+                    "obs-" + io.matrix.knowledge.Ids.digest(episodeId + "|" + caseId),
+                    // The CASE is not condemned by one refuted act of observing it: the case
+                    // is the identity of the fact, and the verdict is about one act. The
+                    // occurrence carries the verdict, and the readers that must honour it
+                    // read the occurrence standing.
+                    refuted ? ObservationDisposition.ELIGIBLE : null,
+                    // The CIRCUMSTANCES of this act of observing. They are written with the
+                    // occurrence, so that a measurement submitted later is judged against
+                    // what actually happened here rather than against what the submission
+                    // claims happened.
+                    new io.matrix.knowledge.OccurrenceBinding(WORKSPACE_ID, occurrenceId, caseId,
+                            probed.key(), world.environmentId(), currentEpoch(), revisionKey));
+            if (attestation != null && standingDecision != null && standingDecision.admissible()) {
+                // The store decides: it re-evaluates the submission against the trusted
+                // context and writes only what its own evaluation admits.
+                workbench.storeForValidation().submitAttestation(attestation,
+                        occurrenceContext(observed, occurrenceId, caseId, world, revisionKey,
+                                probed.key()),
+                        witnessPrincipals);
+            }
             observationCommitted = true;
             // ── THE DURABLE APPLIED REVISION ───────────────────────────────────────────
             // The observation is committed. Now — and only now — the facts that depend on
@@ -1518,16 +1658,43 @@ public final class CognitiveKernel {
                                     + "did not move, and an authorised discrimination may now "
                                     + "tell a changed world from an unreliable instrument");
                 }
-                if (session.survivingHypotheses().isEmpty() && priorSurvivingCount > 0) {
-                    adaptation.recordFamilyMisspecification(probed.key(),
-                            store.nextSequence(PROBE_SEQUENCE), version, now);
+                // ── CRJ-01-EA.1 — THE FAMILY VERDICT AND THE EVIDENCE IT RESTS ON ───────
+                //
+                // The legacy rule declared the family misspecified when the candidate set
+                // emptied. The emptiness of a candidate set is a statement about the
+                // system's OWN observations, and those observations may all come from one
+                // channel that fails: a corrupted answer narrows the set exactly as a
+                // correct one does, and the set empties either way. The verdict therefore
+                // requires what the emptiness never carried: every candidate of the family
+                // contradicted by an occurrence that INDEPENDENTLY STANDS.
+                //
+                // Without that, the behaviour is exactly the legacy behaviour — the model
+                // abstains, the candidate set is empty — and the only thing that does NOT
+                // happen is the claim that the family was refuted.
+                java.util.List<io.matrix.cognitive.microworld.Observation> admitted =
+                        admittedObservations(revisionKey(modelVersion));
+                if (familyIsIncompatibleWithAdmittedEvidence(admitted)) {
+                    if (!familyVerdictAlreadyRecorded(adaptation)) {
+                        adaptation.recordFamilyMisspecification(probed.key(),
+                                store.nextSequence(PROBE_SEQUENCE), version, now,
+                                "every candidate of the family " + adaptationPolicy.familyId() + " "
+                                        + adaptationPolicy.familyVersion() + " is contradicted by an "
+                                        + "occurrence that an independent channel confirmed: the "
+                                        + "PRIOR is refuted, not the world, and the family is NOT "
+                                        + "enlarged to hide the fact. The model abstains.");
+                        trace.step("WORLD-MODEL", "WorldAdaptation",
+                                "the verified evidence of the epoch " + adaptation.currentEpoch()
+                                        + " excludes EVERY candidate of the family "
+                                        + adaptationPolicy.familyId() + " "
+                                        + adaptationPolicy.familyVersion()
+                                        + ": the PRIOR is refuted, the family is NOT enlarged, and "
+                                        + "the model abstains");
+                    }
+                } else if (session.survivingHypotheses().isEmpty() && priorSurvivingCount > 0) {
                     trace.step("WORLD-MODEL", "WorldAdaptation",
-                            "the verified evidence of the epoch " + adaptation.currentEpoch()
-                                    + " excludes EVERY candidate of the family "
-                                    + adaptationPolicy.familyId() + " "
-                                    + adaptationPolicy.familyVersion()
-                                    + ": the PRIOR is refuted, the family is NOT enlarged, and "
-                                    + "the model abstains");
+                            "the candidate set is empty, but no independent evidence stands behind "
+                                    + "the elimination: the family verdict is NOT declared, the model "
+                                    + "abstains, and the question stays open");
                 }
             }
             trace.step("OBSERVE", "CognitiveStore",
@@ -2452,14 +2619,47 @@ public final class CognitiveKernel {
             if (modelValue != null && modelValue != value) {
                 // The world says the SAME thing it said before, and it disagrees with the
                 // model both times: the model's PRIOR is refuted here, not the world.
-                adaptation.recordFamilyMisspecification(probed.key(),
-                        store.nextSequence(PROBE_SEQUENCE), version, now);
-                trace.step("WORLD-MODEL", "WorldAdaptation",
+                //
+                // CRJ-01-EA.1: that comparison is between TWO READINGS OF THE SAME CHANNEL.
+                // A channel that lies twice is not two pieces of evidence - it is one channel
+                // asked twice - and the persistent fault is exactly the case this branch used
+                // to certify: the world repeated its wrong answer, so the mechanism concluded
+                // that the world had not changed and that the PRIOR was refuted. The verdict
+                // is therefore emitted ONLY when the family is incompatible with evidence
+                // that INDEPENDENTLY STANDS; otherwise the mechanism keeps the ambiguity and
+                // records that the evidence is insufficient.
+                java.util.List<io.matrix.cognitive.microworld.Observation> admitted =
+                        admittedObservations(revisionKey(parent));
+                if (familyIsIncompatibleWithAdmittedEvidence(admitted)) {
+                    adaptation.recordFamilyMisspecification(probed.key(),
+                            store.nextSequence(PROBE_SEQUENCE), version, now,
+                            "every candidate of the family " + adaptationPolicy.familyId() + " "
+                                    + adaptationPolicy.familyVersion() + " is contradicted by an "
+                                    + "occurrence that an independent channel confirmed: the "
+                                    + "PRIOR is refuted, not the world, and the family is NOT "
+                                    + "enlarged to hide the fact. The model abstains.");
+                    trace.step("WORLD-MODEL", "WorldAdaptation",
+                            "the world answered " + value + " at " + probed.key() + " and it had "
+                                    + "answered " + prior + " there before: the world has NOT changed "
+                                    + "at that assignment, and the model has been wrong about it "
+                                    + "all along. The PRIOR is refuted on evidence that stands, the "
+                                    + "family is NOT enlarged, and the model abstains");
+                    return null;
+                }
+                adaptation.recordInsufficientEvidence(probed.key(),
+                        store.nextSequence(PROBE_SEQUENCE), version,
                         "the world answered " + value + " at " + probed.key() + " and it had "
-                                + "answered " + prior + " there before: the world has NOT changed "
-                                + "at that assignment, and the model has been wrong about it "
-                                + "all along. The PRIOR is refuted, the family is NOT enlarged, "
-                                + "and the model abstains");
+                                + "answered " + prior + " there before: the world has not changed "
+                                + "there, but the comparison is between two readings of the SAME "
+                                + "channel, and a channel that is asked twice is not a second "
+                                + "piece of evidence. The evidence is INSUFFICIENT, the "
+                                + "mechanism keeps the ambiguity, and the family is NOT refuted",
+                        now);
+                trace.step("WORLD-MODEL", "WorldAdaptation",
+                        "the world answered at " + probed.key() + " exactly as it answered there "
+                                + "before, but that comparison is between two readings of the SAME "
+                                + "channel: the evidence is INSUFFICIENT, the ambiguity is kept, "
+                                + "and the family is NOT refuted");
                 return null;
             }
             adaptation.recordInsufficientEvidence(probed.key(),
@@ -2879,7 +3079,307 @@ public final class CognitiveKernel {
     }
 
     /**
-     * CRJ-01 / ACTIVE-DISCOVERY — closes the authority of a probe, if one was issued.
+     * CRJ-01-EA.1 — the observations that an independent channel CONFIRMED.
+     *
+     * <p>These are the only observations a verdict may rest on. An occurrence with no
+     * standing, an occurrence whose standing is unresolved and an occurrence that was
+     * refuted are all absent from this list: they are evidence of the system's own
+     * readings, and the system's own readings are what the verdict is about.</p>
+     *
+     * <p><b>CRJ-01-EA.1, the applicability review.</b> A standing is a statement about ONE act
+     * of observing, and it is not a statement about the regime a claim is made in. An
+     * occurrence that an independent channel confirmed in ANOTHER environment, or in an epoch
+     * the world has already moved past, is confirmed — and it is not evidence about the world
+     * the family is being judged in. This list therefore keeps only the admitted occurrences
+     * whose DURABLE circumstances still apply to the claim made now, and it keeps none of the
+     * occurrences that carry no circumstances at all.</p>
+     *
+     * @param currentRevisionKey the model revision in force when the claim is made
+     * @return the admitted observations, each with the assignment and the value it reports
+     */
+    private java.util.List<io.matrix.cognitive.microworld.Observation> admittedObservations(
+            String currentRevisionKey) {
+        io.matrix.knowledge.KnowledgeStore knowledge = workbench.storeForValidation();
+        java.util.Map<String, io.matrix.knowledge.Case> cases = new java.util.LinkedHashMap<>();
+        for (io.matrix.knowledge.Case c : knowledge.cases(WORKSPACE_ID)) {
+            cases.put(c.id(), c);
+        }
+        java.util.List<io.matrix.cognitive.microworld.Observation> out = new java.util.ArrayList<>();
+        for (io.matrix.knowledge.ObservationOccurrence occurrence : applicableAdmittedOccurrences(
+                knowledge, WORKSPACE_ID,
+                io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID,
+                currentEpoch(), currentRevisionKey, modelRevisionBindings())) {
+            io.matrix.knowledge.Case c = cases.get(occurrence.caseId());
+            if (c == null) {
+                continue;
+            }
+            io.matrix.cognitive.microworld.WorldInput input;
+            try {
+                input = MicroWorldCodec.parseAssignment(c.conditions(), worldVocabulary());
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            boolean lamp = c.outcome() != null && c.outcome().contains(MicroWorldCodec.LAMP_ON);
+            out.add(new io.matrix.cognitive.microworld.Observation("obs-" + occurrence.id(), input,
+                    lamp, false, occurrence.observedAt(), ObservationDisposition.ACCEPTED));
+        }
+        return out;
+    }
+
+    /**
+     * CRJ-01-EA.1 — whether EVERY candidate of the family is contradicted by an admitted
+     * occurrence.
+     *
+     * <p>The question is asked of the whole family, not of the surviving set: a verdict about
+     * a family is a statement that NO member of it survives the evidence. A candidate that
+     * has no opinion about an assignment is not contradicted by it, and a candidate that no
+     * admitted observation contradicts keeps the family alive.</p>
+     *
+     * @param admitted the observations an independent channel confirmed
+     * @return true when the family is incompatible with the admitted evidence
+     */
+    private boolean familyIsIncompatibleWithAdmittedEvidence(
+            java.util.List<io.matrix.cognitive.microworld.Observation> admitted) {
+        io.matrix.cognitive.microworld.HypothesisSpace space = familySpace();
+        if (space == null || admitted.isEmpty()) {
+            return false;
+        }
+        java.util.List<RuleHypothesis> candidates = space.candidates();
+        if (candidates.isEmpty()) {
+            return false;
+        }
+        for (RuleHypothesis candidate : candidates) {
+            boolean contradicted = false;
+            for (io.matrix.cognitive.microworld.Observation observation : admitted) {
+                java.util.Optional<Boolean> value = candidate.valueAt(observation.input());
+                if (value.isPresent() && value.get() != observation.lamp()) {
+                    contradicted = true;
+                    break;
+                }
+            }
+            if (!contradicted) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * CRJ-01-EA.1 — the candidate space the family verdict is about.
+     */
+    private io.matrix.cognitive.microworld.HypothesisSpace familySpace() {
+        if (worldModelPolicy != null) {
+            return worldModelPolicy.effectiveSpace();
+        }
+        return adaptationPolicy == null ? null : adaptationPolicy.effectiveSpace();
+    }
+
+    /**
+     * CRJ-01-EA.1 — whether the family verdict has already been recorded in this epoch.
+     *
+     * <p>The ledger is append-only, and a verdict that is recorded once per cycle would say
+     * the same thing many times. The verdict is a fact about the evidence, and a fact is
+     * recorded once.</p>
+     */
+    private boolean familyVerdictAlreadyRecorded(WorldAdaptationMechanism adaptation) {
+        for (WorldAdaptationEvent event : adaptation.events()) {
+            if (WorldAdaptationEvent.KIND_FAMILY_MISSPECIFICATION.equals(event.kind())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * CRJ-01-EA.1 — configures the independent measurement channel.
+     *
+     * <p><b>Why this is a configuration and not a construction argument.</b> The channel is a
+     * property of the DEPLOYMENT, not of a cycle: the same chain serves the whole
+     * installation, and whether it has an independent instrument is a fact about the
+     * laboratory, not about the request. A construction argument would put it in every
+     * signature of every call site, and a signature nobody remembers is a rule nobody
+     * enforces.</p>
+     *
+     * @param witness               the channel, or null for none
+     * @param primaryFailureDomainId the failure domain of the primary channel
+     * @param principals            the principals that may request a measurement, or empty
+     */
+    public void occurrenceWitness(io.matrix.knowledge.standing.OccurrenceWitness witness,
+            String primaryFailureDomainId,
+            java.util.Set<String> principals) {
+        this.occurrenceWitness = witness;
+        this.primaryFailureDomainId = primaryFailureDomainId == null || primaryFailureDomainId.isBlank()
+                ? "primary-channel" : primaryFailureDomainId;
+        this.witnessPrincipals = principals == null ? java.util.Set.of() : java.util.Set.copyOf(principals);
+    }
+
+    /**
+     * CRJ-01-EA.1 — the attestation the kernel builds from what its channel measured.
+     *
+     * <p>The identifier is DERIVED from the occurrence, the channel and the measurement, so
+     * that the same measurement of the same occurrence is the same attestation: it is written
+     * once, and a replayed request does not produce a second verdict.</p>
+     */
+    private io.matrix.knowledge.standing.EvidenceAttestation attestationFor(
+            io.matrix.knowledge.standing.WitnessReading reading, String occurrenceId, String caseId,
+            io.matrix.cognitive.worldstate.WorldStateMemory world, String modelRevisionId,
+            String reportedValue, String now) {
+        String attestationId = "att-" + io.matrix.knowledge.Ids.digest(occurrenceId + "|"
+                + reading.sourceId() + "|" + reading.outcome().name() + "|"
+                + String.valueOf(reading.measuredValue()));
+        return new io.matrix.knowledge.standing.EvidenceAttestation(attestationId, WORKSPACE_ID,
+                occurrenceId, caseId, reading.sourceId(), reading.failureDomainId(),
+                reading.measuredValue(), world.environmentId(), currentEpoch(),
+                modelRevisionId, witnessPrincipal, currentSignalId(),
+                verdictOf(reading, reportedValue), now,
+                // The ASSIGNMENT the channel measured. The channel says which assignment it
+                // answered for, and the layer that holds both sides compares it with the
+                // assignment the occurrence observed.
+                reading.assignmentKey());
+    }
+
+    /**
+     * CRJ-01-EA.1 — the key of a model REVISION.
+     *
+     * <p>The model and its version, as one name. A binding that named only the model would
+     * be satisfied by every revision of it, and a revision that cannot be told apart from
+     * another is not a binding at all.</p>
+     *
+     * @param revision the revision, when there is one
+     * @return the key of the revision, or null when there is none
+     */
+    private static String revisionKey(WorldModelRevision revision) {
+        return revision == null ? null : revision.id() + "@" + revision.version();
+    }
+
+    /**
+     * CRJ-01-EA.1 — the verdict of the comparison between the measurement and the observation.
+     *
+     * <p>The CHANNEL reports what it measured and nothing more: a channel that knew what the
+     * primary channel said would be checking itself against the thing it is supposed to
+     * check. The comparison is therefore made HERE, where both sides are in hand, and it is
+     * made once: the measurement is either the value the observation reports or it is not.</p>
+     *
+     * @param reading        what the channel measured
+     * @param reportedValue  the value the observation reports
+     * @return the outcome the attestation carries
+     */
+    private static io.matrix.knowledge.standing.AttestationOutcome verdictOf(
+            io.matrix.knowledge.standing.WitnessReading reading, String reportedValue) {
+        if (reading.outcome() == io.matrix.knowledge.standing.AttestationOutcome.FAILED
+                || reading.outcome() == io.matrix.knowledge.standing.AttestationOutcome.AMBIGUOUS) {
+            return reading.outcome();
+        }
+        String measured = reading.measuredValue() == null ? "" : reading.measuredValue().trim();
+        String reported = reportedValue == null ? "" : reportedValue.trim();
+        return measured.equalsIgnoreCase(reported)
+                ? io.matrix.knowledge.standing.AttestationOutcome.CONFIRMED
+                : io.matrix.knowledge.standing.AttestationOutcome.CONTRADICTED;
+    }
+
+    /**
+     * CRJ-01-EA.1 — the context the observation was made in, against which the measurement is
+     * judged applicable.
+     */
+    private io.matrix.knowledge.standing.OccurrenceContext occurrenceContext(
+            io.matrix.cognitive.microworld.Observation observed, String occurrenceId, String caseId,
+            io.matrix.cognitive.worldstate.WorldStateMemory world, String modelRevisionId,
+            String assignmentKey) {
+        return new io.matrix.knowledge.standing.OccurrenceContext(occurrenceId, caseId, WORKSPACE_ID,
+                observed.lamp() ? "true" : "false", world.environmentId(), currentEpoch(),
+                modelRevisionId, primaryFailureDomainId, assignmentKey,
+                applicableRevisions(modelRevisionId));
+    }
+
+    /**
+     * CRJ-01-EA.1 — the revisions under which a measurement about this occurrence may be made.
+     *
+     * <p>The occurrence's own revision, and the revisions that REPLACED it while the world
+     * stood still. A model-only revision does not change the world, so a measurement made
+     * under one is still about the world the occurrence observed; a revision of another epoch
+     * or another environment is not, and the lineage says so.</p>
+     *
+     * @param revisionKey the key of the revision the occurrence was observed under
+     * @return the applicable revision keys
+     */
+    private java.util.List<String> applicableRevisions(String revisionKey) {
+        if (revisionKey == null || revisionKey.isBlank()) {
+            return java.util.List.of();
+        }
+        return java.util.List.copyOf(io.matrix.knowledge.standing.ModelRevisionLineage
+                .applicableTo(revisionKey, modelRevisionBindings()));
+    }
+
+    /**
+     * CRJ-01-EA.1 — every durable revision of the model, as the standing layer sees it.
+     *
+     * @return the revisions of the workspace's model, in the order the store returns them
+     */
+    private java.util.List<io.matrix.knowledge.standing.ModelRevisionBinding> modelRevisionBindings() {
+        java.util.List<io.matrix.knowledge.standing.ModelRevisionBinding> bindings =
+                new java.util.ArrayList<>();
+        for (WorldModelRevision revision : store.worldModelRevisions(WORKSPACE_ID)) {
+            bindings.add(new io.matrix.knowledge.standing.ModelRevisionBinding(revision.id(),
+                    revision.version(), revision.parentVersion(), revision.epoch(),
+                    revision.environmentId()));
+        }
+        return bindings;
+    }
+
+    /**
+     * CRJ-01-EA.1 — the ADMITTED occurrences that may certify a claim made in a given context.
+     *
+     * <p>This is the whole selection rule of the certification paths, in one place and without
+     * any parsing: an occurrence must stand ADMITTED, and its durable circumstances must still
+     * apply to the claim. A legacy occurrence carries no circumstances and therefore certifies
+     * nothing; an occurrence of another environment or of a superseded epoch certifies nothing
+     * about this one; and an occurrence observed under a revision the current model revision
+     * does not descend from is not evidence about the model in force.</p>
+     *
+     * @param knowledge          the store the occurrences and their circumstances are read from
+     * @param workspaceId        the workspace
+     * @param environmentId      the environment the claim is made of
+     * @param epoch              the epoch the claim is made in
+     * @param currentRevisionKey the model revision in force when the claim is made
+     * @param revisions          every durable revision of the model
+     * @return the occurrences that may be used as current certification, oldest first
+     */
+    static java.util.List<io.matrix.knowledge.ObservationOccurrence> applicableAdmittedOccurrences(
+            io.matrix.knowledge.KnowledgeStore knowledge, String workspaceId, String environmentId,
+            String epoch, String currentRevisionKey,
+            java.util.List<io.matrix.knowledge.standing.ModelRevisionBinding> revisions) {
+        java.util.List<io.matrix.knowledge.ObservationOccurrence> out = new java.util.ArrayList<>();
+        for (io.matrix.knowledge.ObservationOccurrence occurrence : knowledge.occurrences(workspaceId)) {
+            if (knowledge.standingOf(workspaceId, occurrence.id())
+                    != io.matrix.knowledge.standing.OccurrenceStanding.ADMITTED) {
+                continue;
+            }
+            io.matrix.knowledge.OccurrenceBinding binding =
+                    knowledge.occurrenceBinding(workspaceId, occurrence.id());
+            java.util.Set<String> applicable = binding == null ? java.util.Set.of()
+                    : io.matrix.knowledge.standing.ModelRevisionLineage.applicableTo(
+                            binding.modelRevisionId(), revisions);
+            if (!io.matrix.knowledge.standing.OccurrenceApplicability.judge(binding, environmentId,
+                    epoch, currentRevisionKey, applicable).certifies()) {
+                continue;
+            }
+            out.add(occurrence);
+        }
+        return out;
+    }
+
+    /**
+     * CRJ-01-EA.1 — the request the current cycle belongs to.
+     *
+     * <p>The attestation is bound to a request, and the request is what the episode belongs
+     * to. The kernel knows the episode; the episode is what the request opened.</p>
+     */
+    private String currentSignalId() {
+        return currentEpisodeId == null ? "" : currentEpisodeId;
+    }
+
+    /**
+     * CRJ-01-EA.1 — closes the authority of a probe, if one was issued.
      *
      * <p>An authority is a permission with a lifetime, and the lifetime is the episode. A
      * permission that stays open after the episode that issued it has ended is a permission

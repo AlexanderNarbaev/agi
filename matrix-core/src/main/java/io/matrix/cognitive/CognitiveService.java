@@ -71,6 +71,18 @@ public class CognitiveService {
     private java.util.function.LongSupplier monotonicNanos;
     private MicroWorldEnvironment environment;
     private ActiveDiscovery.Issuer probeIssuer;
+
+    /**
+     * CRJ-01-EA.1 — the independent measurement channel, the failure domain of the primary
+     * channel and the principals that may request a measurement.
+     */
+    private io.matrix.knowledge.standing.OccurrenceWitness occurrenceWitness;
+
+    /** The failure domain of the primary channel. */
+    private String primaryFailureDomainId = "primary-channel";
+
+    /** The principals that may request an independent measurement. */
+    private java.util.Set<String> witnessPrincipals = java.util.Set.of();
     private boolean withoutProbeAuthorization;
     private WorldModelRevisionPolicy worldModelPolicy;
     private WorldAdaptationPolicy adaptationPolicy;
@@ -120,6 +132,33 @@ public class CognitiveService {
      */
     void probeIssuer(ActiveDiscovery.Issuer issuer) {
         this.probeIssuer = issuer;
+        this.kernel = null;
+    }
+
+    /**
+     * CRJ-01-EA.1 — the independent measurement channel of this deployment.
+     *
+     * <p><b>Why the seam is at the service and not at the request.</b> Whether the chain has
+     * an independent instrument is a fact about the LABORATORY, not about a request: a
+     * request that could switch the instrument on and off would make the standing of an
+     * observation depend on who asked, and every certificate would be worth exactly as much
+     * as the request that produced it. The channel is therefore part of the wiring, and it is
+     * set once.</p>
+     *
+     * <p>With no channel the service behaves exactly as it did before this wave: the
+     * provisional learning, the case identity and the legacy decisions are preserved, and
+     * nothing may be certified.</p>
+     *
+     * @param witness               the channel, or null for none
+     * @param primaryFailureDomainId the failure domain of the primary channel
+     * @param principals            the principals that may request a measurement, or empty
+     */
+    void occurrenceWitness(io.matrix.knowledge.standing.OccurrenceWitness witness,
+            String primaryFailureDomainId, java.util.Set<String> principals) {
+        this.occurrenceWitness = witness;
+        this.primaryFailureDomainId = primaryFailureDomainId;
+        this.witnessPrincipals = principals == null ? java.util.Set.of()
+                : java.util.Set.copyOf(principals);
         this.kernel = null;
     }
 
@@ -479,6 +518,9 @@ public class CognitiveService {
         // lists the drives among the cognitive state the store persists, and until W45 they
         // were the one item on that list that was not persisted: the adapter held them in
         // memory, so every restart reset every drive to neutral.
+        // CRJ-01-EA.1 — the independent measurement channel is part of the wiring, and it is
+        // handed to the kernel that is being built.
+        built.occurrenceWitness(occurrenceWitness, primaryFailureDomainId, witnessPrincipals);
         built.restoreRegulatoryState();
         // W45.1. The requests that a terminated process left behind are recovered ONCE, when
         // the application starts. A request whose owner is alive is left alone: its work is

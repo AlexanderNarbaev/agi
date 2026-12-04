@@ -1,0 +1,81 @@
+
+===== CRJ-01-EA.1 — the packaged control J =====
+  ..    the build: ./gradlew --offline --max-workers=2 :matrix-core:quarkusBuild -x test
+  ..    the command: flock /commission/gradle.lock ./gradlew --offline --max-workers=2 :matrix-core:quarkusBuild -x test
+
+> Task :matrix-core:generateBuildInfo
+matrix-build-info: 9577 @Test methods across 1433 test files
+
+> Task :matrix-core:processResources UP-TO-DATE
+> Task :matrix-core:quarkusGenerateAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCode UP-TO-DATE
+> Task :matrix-core:compileJava UP-TO-DATE
+> Task :matrix-core:classes UP-TO-DATE
+> Task :matrix-core:jar UP-TO-DATE
+> Task :matrix-core:quarkusBuildAppModel UP-TO-DATE
+> Task :matrix-core:quarkusAppPartsBuild UP-TO-DATE
+> Task :matrix-core:quarkusDependenciesBuild UP-TO-DATE
+> Task :matrix-core:quarkusBuild UP-TO-DATE
+
+BUILD SUCCESSFUL in 963ms
+10 actionable tasks: 1 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+  OK    the packaged application is built
+  ..    the test-only artifact is compiled against the application's jars
+  ..    the command: javac -cp '/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' -d '/tmp/crj01-ea1-packaged-nI6NLS/injector' '/commission/repo/matrix-core/src/test/java/io/matrix/crj/ea1/PackagedWitnessInjector.java'
+  OK    the test-only artifact compiled against the application's own jars
+  ..    the Redis TEST DOUBLE starts on port 59659 (it stores nothing)
+  ..    the command: python3 scripts/redis-acceptance-stub.py --port 59659 &
+  ..    the Redis test double is listening on port 59659 (pid 2780)
+  OK    the Redis TEST DOUBLE is up: it is a harness dependency and stores nothing
+
+===== the first process — the observations are made =====
+  ..    the application starts: cwd=/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ port=52159 database=/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/knowledge.sqlite
+  ..    the application answers on port 52159 (pid 2789)
+  OK    the packaged application observed both kinds of corner over HTTP: the lamp was ON at power=1,switch=1 and OFF at power=0,switch=0
+  ..    before the kill: 4 occurrence(s); the durable model holds 1 candidate(s)
+
+===== the process dies — a real SIGKILL =====
+  ..    the kill: gone=yes status=137
+  OK    the application was killed by a real SIGKILL (status 137)
+
+===== the independent measurement — written from OUTSIDE the process =====
+  ..    the independent measurement is written while the application is DOWN: power=1,switch=1 (admit)
+  ..    the command: java -cp '/tmp/crj01-ea1-packaged-nI6NLS/injector:/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' io.matrix.crj.ea1.PackagedWitnessInjector --database '/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/knowledge.sqlite' --workspace microworld --assignment 'power=1,switch=1' --mode 'admit' --report '/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/injector-admitted.json'
+  OK    the measurement that CONFIRMS the act of observing at power=1,switch=1 is written
+  ..    the independent measurement is written while the application is DOWN: power=0,switch=0 (reject)
+  ..    the command: java -cp '/tmp/crj01-ea1-packaged-nI6NLS/injector:/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' io.matrix.crj.ea1.PackagedWitnessInjector --database '/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/knowledge.sqlite' --workspace microworld --assignment 'power=0,switch=0' --mode 'reject' --report '/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/injector-refuted.json'
+  OK    the measurement that CONTRADICTS the act of observing at power=0,switch=0 is written
+
+===== the second process — the same database, a new process =====
+  ..    the application starts: cwd=/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ port=52159 database=/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/knowledge.sqlite
+  ..    the application answers on port 52159 (pid 3023)
+  OK    the occurrence standing survived the process boundary: [["occ-evd-24cbf661", "ADMITTED", "att-79a79331-2cd5-3f97-9476-87b00c7a7a1e"], ["occ-evd-2f7bb0fe", "REJECTED", "att-3f86d572-9280-32bc-a5a9-63f69f21a085"]]
+  OK    the confirmed act of observing is still ADMITTED after the restart
+  OK    the refuted act of observing is still REJECTED after the restart
+  OK    the replay of the completed request answered 200
+  OK    the replay committed no second occurrence (4, as before)
+  ..    the durable model before the kill held 1 candidate(s); the model the 
+  ..    restarted process rebuilt from the same cases holds 2
+  OK    the refuted act of observing does NOT constrain the model after the restart: the 
+  OK    rebuilt model holds 2 candidate(s) against 1 before the kill
+  OK    no family verdict was emitted: nothing was certified without evidence that stands
+
+===== the production artifact carries no research witness =====
+  OK    no class of the research tree and no witness implementation is in the packaged artifact
+
+===== the record =====
+  ..    the machine-readable record: /tmp/crj01-ea1-packaged-nI6NLS/CRJ-01-EA1-PACKAGED-J.json
+
+===== the summary =====
+  checks: 16, failures: 0
+  the commands:
+    flock /commission/gradle.lock ./gradlew --offline --max-workers=2 :matrix-core:quarkusBuild -x test
+    javac -cp '/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' -d '/tmp/crj01-ea1-packaged-nI6NLS/injector' '/commission/repo/matrix-core/src/test/java/io/matrix/crj/ea1/PackagedWitnessInjector.java'
+    python3 scripts/redis-acceptance-stub.py --port 59659 &
+    java -cp '/tmp/crj01-ea1-packaged-nI6NLS/injector:/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' io.matrix.crj.ea1.PackagedWitnessInjector --database '/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/knowledge.sqlite' --workspace microworld --assignment 'power=1,switch=1' --mode 'admit' --report '/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/injector-admitted.json'
+    java -cp '/tmp/crj01-ea1-packaged-nI6NLS/injector:/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' io.matrix.crj.ea1.PackagedWitnessInjector --database '/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/knowledge.sqlite' --workspace microworld --assignment 'power=0,switch=0' --mode 'reject' --report '/tmp/crj01-ea1-packaged-nI6NLS/journey-MZFqaJ/injector-refuted.json'
+
+the packaged control J: every assertion held
+
+the private directory is KEPT: /tmp/crj01-ea1-packaged-nI6NLS

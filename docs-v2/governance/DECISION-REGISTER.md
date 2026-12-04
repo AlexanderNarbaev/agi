@@ -38,6 +38,13 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 
 | id | the decision (one line) | the kind | the date | the status | the successor | the document that holds it | the effect on the runtime | the evidence or the scope of the approval |
 |---|---|---|---|---|---|---|---|---|
+| CD-EA1-01 | An ACT of observing carries its own epistemic standing: ADMITTED, REJECTED or UNRESOLVED, and the canonical case keeps its own identity | coordinator | 2026-12-03 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-EA1-STATUS.md` §C.1 | the adjudication that existed was keyed on the CASE, so one review decided the fate of every act of observing the same fact; the occurrence now carries its own verdict, and rejecting one act does not condemn the others | the gate `io.matrix.knowledge.OccurrenceStandingStoreTest` and `io.matrix.knowledge.standing.OccurrenceStandingPolicyTest` — 17 tests, 0 failures |
+| CD-EA1-02 | A VERIFIED elimination requires an ADMITTED occurrence: the family verdict is emitted only when EVERY candidate of the family is contradicted by an occurrence an independent channel confirmed | coordinator | 2026-12-03 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-EA1-STATUS.md` §C.3 | the emptiness of a candidate set is a statement about the system's OWN observations, and a corrupted answer empties it exactly as a correct one does; without the requirement the family verdict was emitted from evidence with no standing | the control A of `io.matrix.cognitive.Crj01Ea1AcceptanceTest` — the verdict is DECLARED on 4 ADMITTED occurrences; the controls B, C, E, F and G — no verdict at all |
+| CD-EA1-03 | A channel reports a MEASUREMENT and never a verdict: the comparison with the observation is made by the layer that holds both sides | coordinator | 2026-12-03 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-EA1-EVALUATION-POLICY.md` §11 (amendment 2) | a channel that knew what the primary channel said would be checking itself against the thing it is supposed to check; the instrument in the research tree reads the world's own truth table and nothing else | the isolation assertion of the acceptance harness — the instrument's source names no family, no arm and no expected answer |
+| CD-EA1-04 | The independent channel is a RESEARCH instrument and the production chain has none | coordinator | 2026-12-03 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-EA1-STATUS.md` §E | with no channel the system behaves exactly as it did before the wave and cannot certify anything; the independence of two channels remains a declared laboratory assumption, and the declaration is recorded so that a certificate can be audited against it | the controls C, F and G — no channel, a shared failure domain, a failed channel and an ambiguous channel all leave the standing UNRESOLVED and certify nothing |
+| CD-EA1-05 | A family verdict MUST name the evidence it rests on: the ledger's words are the reader's only proof, and a verdict whose reason is missing says nothing about its evidence | coordinator | 2026-12-04 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-EA1-STATUS.md` §D.4a | the legacy overload took the verdict's words from the mechanism itself — "the verified evidence of the epoch excludes EVERY candidate of the family" — and that claim is only true when the evidence behind it STANDS; a verdict produced by the system's own observations alone is a hypothesis about the world, and a hypothesis must not be recorded under the words of a verification | `io.matrix.cognitive.FamilyVerdictEvidenceTest` — a verdict without a reason is REFUSED, a verdict that names its evidence is recorded with exactly that reason — 2 tests, 0 failures |
+| CD-EA1-06 | The restoration path rebuilds each ACT of observing on its OWN terms — the standing, the session's own decision and the epoch projection — and the case-wide disposition is not enough | coordinator | 2026-12-04 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-EA1-STATUS.md` §D.4a | the case-wide projection cannot express an act that contradicts a settled prediction, because the case has already been written as ordinary model data by an EARLIER act of observing the same fact; a restart applied it anyway and the model was constrained by an observation the session had deliberately held | the PACKAGED control J — the model the restarted process rebuilds holds 2 candidates against the 1 the durable model held before the kill, because the refuted act of observing no longer constrains it; `scripts/crj01-ea1-packaged-standing-journey.sh` — 16 checks, 0 failed |
+| CD-EA1-07 | The standing of an occurrence is the PROJECTION of its measurement history and is NOT overwritten in place: a measurement that settles nothing never moves a standing that is already settled, and two decisive measurements that disagree leave the occurrence UNRESOLVED with an explicit, durable CONFLICT — never the last writer | coordinator | 2026-12-05 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-EA1-STATUS.md` §D.6 | the projection was written with `ON CONFLICT … DO UPDATE`, so an inconclusive submission (a failed channel, an ambiguous channel, a stale epoch, a shared failure domain, a repeated one) erased an ADMITTED or a REJECTED standing, and two decisive measurements that disagreed produced a standing that depended on the order in which they arrived — a race, not a finding | the gate `io.matrix.knowledge.OccurrenceStandingPrecedenceTest` — the inconclusive measurement keeps the standing, the conflict is UNRESOLVED in either order, the conflict is durable across a restart and is not settled by a third measurement, the replay changes nothing, and the legacy writer obeys the same precedence: 7 tests, 0 failures; the RED evidence of the same gate is retained |
 | AD-II-01 | The corpus journey DISPOSES of its acquisition request on the served path: `EvidenceAcquisition.offer` is evaluated there, and the offer's answer decides what the acquisition becomes in the workspace's own model | coordinator | 2026-11-30 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-INFORMATION-GUIDED-ACQUISITION.md` §2 | the four refusals are no longer dead code on the path the product serves; a conflicting acquisition is HELD as `UNRESOLVED` and never constrains the model | the gate `io.matrix.knowledge.InformationGuidedAcquisitionServedTest` — 7 tests, 0 failures; the retained JUnit XML is the evidence |
 | AD-II-02 | The information-guided choice of evidence is NOT adopted as a product default: the measured comparison established no advantage, and the passive arm won the only discordant instance | coordinator | 2026-11-30 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-INFORMATION-GUIDED-ACQUISITION.md` §4 | no default changed; the incumbent selection stays | the exact McNemar on the case as the unit: **A vs D has ZERO discordant pairs, which is UNDEFINED and NOT p = 1.0**, and **A vs B has ONE discordant pair (B wins 1)**, fewer than the 6 needed to reach p <= 0.05; the verdict is INCONCLUSIVE and NOT a negative result and NOT equivalence. **The earlier statement of this decision — that A vs D had two discordant pairs — was STALE and is corrected here** |
 | AD-II-05 | The acquisition FAILS CLOSED on a denied authorization: no evidence is looked up, no offer is evaluated, no observation and no revision are written, and the execution says `NOT_EXECUTED` | coordinator | 2026-11-30 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-INFORMATION-GUIDED-ACQUISITION.md` §5.4 | the episode's gate decision is binding: a refusal that continued to resolve claims, offer evidence and commit an observation was an acquisition that happened without an authorization | the named gate `io.matrix.knowledge.InformationGuidedAcquisitionServedTest` — the test `aDeniedAuthorizationFailsClosed` drives a REAL denial through the served path and asserts the absence of every effect |
@@ -330,7 +337,46 @@ that starts a second JVM and the case that `SIGKILL`s a writer.
 
 ---
 
-## 3.1 The owner's answers of 2026-11-05 — the W46 questionnaire
+## 3.0 The CRJ-01-EA.1 coordinator decisions (2026-12-03)
+
+**CD-EA1-01 — an act of observing carries its own epistemic standing.** The canonical case
+is the IDENTITY of a fact and the occurrence is the ACT of observing it; a verdict that
+belongs to the case cannot distinguish a well-corroborated act from the one that was the
+reason the model went wrong. The standing of an occurrence is ADMITTED, REJECTED or
+UNRESOLVED, and the absence of a standing is UNRESOLVED — the absence of evidence, never a
+certificate. The full text, the rule and the evidence are in
+`docs-v2/engineering/CRJ-01-EA1-STATUS.md` §C.1 and in
+`docs-v2/engineering/CRJ-01-EA1-EVALUATION-POLICY.md` §6.
+
+**CD-EA1-02 — a verified elimination requires an admitted occurrence.** The family verdict
+was emitted from the emptiness of the candidate set, and the emptiness of a candidate set is
+a statement about the system's own observations: a corrupted answer narrows the set exactly
+as a correct one does. The verdict now requires that EVERY candidate of the family is
+contradicted by an occurrence whose standing is ADMITTED. Without a channel the model
+abstains and the question stays open, which is the behaviour the CRJ-01-EA baseline already
+had and the only thing that changed is the CLAIM.
+
+**CD-EA1-03 — a channel reports a measurement and never a verdict.** See the dated amendment
+in `docs-v2/engineering/CRJ-01-EA1-EVALUATION-POLICY.md` §11 and the reasoning in the wave
+report. The instrument reads the world's own truth table and never the family, the arm, the
+model's belief or the expected answer.
+
+**CD-EA1-05 — a verdict names its evidence.** The ledger's words are the reader's only proof
+of what a verdict rests on, and the mechanism no longer supplies them on the mechanism's own
+authority. A family verdict without a reason is refused, loudly, because the alternative is a
+silent claim.
+
+**CD-EA1-06 — a restart rebuilds acts, not cases.** An act of observing that contradicts a
+settled prediction is held by the session that saw it, and a restart must not apply it. The
+restoration path asks about occurrences, and the conservative reading wins.
+
+**CD-EA1-04 — the channel is research-only.** The production chain has no independent
+channel, and the mandate forbids a permanent production truth authority. What the wave
+establishes is that the epistemic machinery EXISTS and is exercised against a declared
+laboratory assumption; whether a production measurement authority is ever named is the
+owner's decision and is not taken here.
+
+### 3.1 The owner's answers of 2026-11-05 — the W46 questionnaire
 
 **These are the owner's decisions, taken in the questionnaire of 2026-11-05.** They are
 **recorded, not implemented**: the owner's instruction for this wave was to fix the

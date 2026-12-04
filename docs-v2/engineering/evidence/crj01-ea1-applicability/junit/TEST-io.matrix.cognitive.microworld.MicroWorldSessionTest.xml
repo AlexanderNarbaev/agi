@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.microworld.MicroWorldSessionTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-04T15:38:24.523Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.009">
+  <properties/>
+  <testcase name="the status line reports the observations, the survivors and the open errors" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.001"/>
+  <testcase name="a session can be rebuilt from the observations it already holds" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.0"/>
+  <testcase name="a hypothesis space with no candidates is refused" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.001"/>
+  <testcase name="TEST-LEARN-001 — two observations leave several hypotheses, the prediction is not settled and the proposal separates the survivors" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.001"/>
+  <testcase name="recording the same observation twice changes nothing; a different observation under the same identifier is refused" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.0"/>
+  <testcase name="TEST-LEARN-002 — the incompatible candidates are eliminated, the observations and the earlier prediction are preserved, and the conjunction survives" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.001"/>
+  <testcase name="the proposal is deterministic: the same state always proposes the same assignment" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.001"/>
+  <testcase name="TEST-LEARN-005 — an observation that differs from an UNSETTLED prediction is learning, not a conflict" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.0"/>
+  <testcase name="TEST-LEARN-003 — a prediction is marked as PREDICTED and not observed" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.001"/>
+  <testcase name="an environment whose variables are not the micro-world's is refused" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.0"/>
+  <testcase name="TEST-LEARN-004 — an adversarial observation creates a prediction error and the model is NOT silently rewritten" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.001"/>
+  <testcase name="an observation is never deleted, and a rejected hypothesis is never forgotten" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.0"/>
+  <testcase name="TEST-LEARN-005 — a training set that supports two hypotheses shows the ambiguity, and the proposal separates them" classname="io.matrix.cognitive.microworld.MicroWorldSessionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

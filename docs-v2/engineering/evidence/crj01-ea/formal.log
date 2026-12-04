@@ -1,0 +1,19 @@
+  OK    BotEthicsPipeline
+  OK    BrcStep
+  OK    ConjugateBudgeterDP
+  OK    Consensus
+  OK    FederationConsensus
+  OK    FrozenEthicalFNL
+  OK    HashChain
+  OK    KnowledgeAxes
+  OK    KnowledgeLifecycle
+  OK    KnowledgeStore
+  OK    LearningStateMachine
+  OK    MPDTNeuron
+  OK    MctsLatsVisit
+  OK    MemoryM4Causal
+  OK    PromotionStage
+=== the formal gate: 15 passed, 0 failed
+real 19.53
+user 37.94
+sys 3.31

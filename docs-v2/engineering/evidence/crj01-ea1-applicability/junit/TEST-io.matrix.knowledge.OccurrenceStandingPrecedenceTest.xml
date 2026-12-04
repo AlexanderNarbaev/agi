@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-04T15:38:24.538Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.453">
+  <properties/>
+  <testcase name="a measurement that settles NOTHING does not erase a REJECTED standing either" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.057"/>
+  <testcase name="a CONFLICT is durable, and a third measurement does not settle it" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.059"/>
+  <testcase name="a measurement that settles NOTHING does not erase an ADMITTED standing" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.055"/>
+  <testcase name="an INDEPENDENT second confirmation keeps the occurrence ADMITTED" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.055"/>
+  <testcase name="a REPLAY of the same measurement changes nothing" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.06"/>
+  <testcase name="CONFLICTING decisive measurements leave the occurrence UNRESOLVED, in EITHER order" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.111"/>
+  <testcase name="the LEGACY writer obeys the same precedence" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -5,6 +5,13 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.matrix.cognitive.microworld.ObservationDisposition;
+import io.matrix.knowledge.standing.AttestationOutcome;
+import io.matrix.knowledge.standing.EvidenceAttestation;
+import io.matrix.knowledge.standing.OccurrenceContext;
+import io.matrix.knowledge.standing.OccurrenceStanding;
+import io.matrix.knowledge.standing.OccurrenceStandingPolicy;
+import io.matrix.knowledge.standing.SourceFailureDomain;
+import io.matrix.knowledge.standing.StandingDecision;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -89,7 +96,7 @@ public final class KnowledgeStore implements AutoCloseable {
      * decision is that the reload fails closed and that the contradiction history is never
      * silently erased.</p>
      */
-    public static final int SCHEMA_VERSION = 22;
+    public static final int SCHEMA_VERSION = 25;
 
     /**
      * The disposition a prediction error carries when no hypothesis of the model explained the
@@ -210,6 +217,9 @@ public final class KnowledgeStore implements AutoCloseable {
      * a replacement is a decision about ONE workspace.</p>
      */
     private static final List<ErasedTable> ERASED_TABLES = List.of(
+            new ErasedTable("occurrence_standing", "workspace_id = ?", false),
+            new ErasedTable("evidence_attestation", "workspace_id = ?", false),
+            new ErasedTable("source_failure_domain", "workspace_id = ?", false),
             new ErasedTable("observation_occurrence", "workspace_id = ?", false),
             new ErasedTable("observation_adjudication", "workspace_id = ?", false),
             new ErasedTable("observation_disposition", "workspace_id = ?", false),
@@ -505,6 +515,33 @@ public final class KnowledgeStore implements AutoCloseable {
             ps.setString(1, Integer.toString(version));
             ps.executeUpdate();
         }
+    }
+
+    /**
+     * Whether a table has a column.
+     *
+     * <p>A migration that adds a column must ask first, or a database that is migrated forward
+     * a second time — after an interruption, or after a deliberate rewind — fails on a column
+     * it already has. The chain is expected to be idempotent, and this is how it stays so.</p>
+     *
+     * @param connection the connection
+     * @param table      the table
+     * @param column     the column
+     * @return true when the table has the column
+     * @throws SQLException when the table cannot be read
+     */
+    private static boolean hasColumn(Connection connection, String table, String column)
+            throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement("PRAGMA table_info(" + table + ")")) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    if (column.equals(rs.getString("name"))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private void createSchemaV1() throws SQLException {
@@ -940,6 +977,113 @@ public final class KnowledgeStore implements AutoCloseable {
     }
 
     private int migrateFrom(int version) throws SQLException {
+        if (version == 24) {
+            // v25 adds the CONFLICT of the occurrence standing: the state an occurrence is in
+            // when two DECISIVE measurements disagree.
+            //
+            // The reason is that the projection of the attestations was overwritten in place:
+            // whatever the policy decided about the LAST measurement became the standing. Two
+            // measurements that contradict each other therefore produced a standing that
+            // depended on the order in which they arrived — a race, not a finding — and an
+            // inconclusive measurement could erase a standing that an independent channel had
+            // already established.
+            //
+            // The migration is ADDITIVE and nothing is backfilled: the column is NULL for every
+            // existing row, and a row that carries no conflict is not in conflict. The LEGACY
+            // rows keep the standing they were given — this migration does not rewrite the
+            // past — and no existing table changes shape: the column is added to one table and
+            // every other table is untouched.
+            //
+            // The column is added only when it is not there yet, so that the chain stays
+            // idempotent: a database that was rewound to an earlier version and migrated
+            // forward again must not fail on a column it already has.
+            if (!hasColumn(connection, "occurrence_standing", "conflict_state")) {
+                try (Statement st = connection.createStatement()) {
+                    st.execute("ALTER TABLE occurrence_standing ADD COLUMN conflict_state TEXT");
+                }
+            }
+            writeSchemaVersion(25);
+            return 25;
+        }
+        if (version == 23) {
+            // v24 adds the BINDINGS of CRJ-01-EA.1 that the host review found missing: the
+            // assignment a measurement was made at, and the circumstances the OCCURRENCE was
+            // observed in.
+            //
+            // The reason is that a binding which is not written down is not a binding. The
+            // attestation table carried the value the channel measured but not the assignment
+            // it measured, so a measurement of another corner of the world could be compared
+            // with this occurrence as if it were a measurement of this corner; and the
+            // occurrence table carried no assignment, no epoch and no revision, so the trusted
+            // context a measurement is judged against could not be reconstructed from the
+            // durable state at all.
+            //
+            // The migration is ADDITIVE and there is nothing to backfill: the two new tables
+            // are new, so they hold no legacy rows, and NO existing table changes shape. A
+            // measurement judged against an occurrence whose bindings are unknown leaves the
+            // question open, which is the conservative default, and the LEGACY rows keep the
+            // standing they were given: this migration does not rewrite the past.
+            try (Statement st = connection.createStatement()) {
+                st.execute("CREATE TABLE IF NOT EXISTS occurrence_binding ("
+                        + "workspace_id TEXT NOT NULL, occurrence_id TEXT NOT NULL, "
+                        + "case_id TEXT, assignment_key TEXT, environment_id TEXT, epoch TEXT, "
+                        + "model_revision_id TEXT, recorded_at TEXT NOT NULL, "
+                        + "PRIMARY KEY (workspace_id, occurrence_id))");
+                st.execute("CREATE INDEX IF NOT EXISTS idx_occurrence_binding_case "
+                        + "ON occurrence_binding(workspace_id, case_id)");
+                st.execute("CREATE TABLE IF NOT EXISTS attestation_assignment ("
+                        + "attestation_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, "
+                        + "occurrence_id TEXT NOT NULL, measured_assignment TEXT, "
+                        + "recorded_at TEXT NOT NULL)");
+                st.execute("CREATE INDEX IF NOT EXISTS idx_attestation_assignment_occurrence "
+                        + "ON attestation_assignment(workspace_id, occurrence_id)");
+            }
+            writeSchemaVersion(24);
+            return 24;
+        }
+        if (version == 22) {
+            // v23 adds the OCCURRENCE STANDING of CRJ-01-EA.1: the three tables that let a
+            // single act of observing carry its own epistemic verdict.
+            //
+            // The reason is the finding of CRJ-01-EA. The adjudication that existed was
+            // keyed on the CANONICAL CASE, so one review decided the fate of every act of
+            // observing the same fact, and the verdict could not say what it was based on:
+            // there was no place to record an independent source, a failure domain, an
+            // environment, an epoch or a revision. The consequence was that a corrupted
+            // observation could exclude a candidate with no evidence standing at all, and a
+            // verdict that was not evidence could not be told apart from one that was.
+            //
+            // The three tables are ADDITIVE and there is nothing to backfill: they are new,
+            // so they hold no legacy rows. A record that predates them has no standing, and
+            // the absence of a standing is UNRESOLVED - the conservative default, exactly as
+            // in the disposition family. No existing table changes shape, so no existing
+            // query can break.
+            try (Statement st = connection.createStatement()) {
+                st.execute("CREATE TABLE IF NOT EXISTS source_failure_domain ("
+                        + "workspace_id TEXT NOT NULL, source_id TEXT NOT NULL, "
+                        + "failure_domain_id TEXT NOT NULL, reliability TEXT NOT NULL, "
+                        + "recorded_at TEXT NOT NULL, PRIMARY KEY (workspace_id, source_id))");
+                st.execute("CREATE TABLE IF NOT EXISTS evidence_attestation ("
+                        + "attestation_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, "
+                        + "occurrence_id TEXT NOT NULL, case_id TEXT NOT NULL, "
+                        + "source_id TEXT NOT NULL, failure_domain_id TEXT NOT NULL, "
+                        + "measured_value TEXT, environment_id TEXT, epoch TEXT, "
+                        + "model_revision_id TEXT, principal TEXT, request_id TEXT, "
+                        + "outcome TEXT NOT NULL, recorded_at TEXT NOT NULL)");
+                st.execute("CREATE INDEX IF NOT EXISTS idx_attestation_workspace "
+                        + "ON evidence_attestation(workspace_id, occurrence_id)");
+                st.execute("CREATE TABLE IF NOT EXISTS occurrence_standing ("
+                        + "workspace_id TEXT NOT NULL, occurrence_id TEXT NOT NULL, "
+                        + "case_id TEXT NOT NULL, standing TEXT NOT NULL, "
+                        + "attestation_id TEXT, source_id TEXT, failure_domain_id TEXT, "
+                        + "reason TEXT, recorded_at TEXT NOT NULL, "
+                        + "PRIMARY KEY (workspace_id, occurrence_id))");
+                st.execute("CREATE INDEX IF NOT EXISTS idx_standing_case "
+                        + "ON occurrence_standing(workspace_id, case_id)");
+            }
+            writeSchemaVersion(23);
+            return 23;
+        }
         if (version == 21) {
             // SQLite takes an IMMEDIATE write lock before rechecking the version.
             connection.setAutoCommit(false);
@@ -4088,6 +4232,74 @@ public final class KnowledgeStore implements AutoCloseable {
     public synchronized ObservationOccurrence recordObservationOccurrence(String workspaceId,
             Source source, Evidence evidence, Case observation, ObservationDisposition disposition,
             String reason, String episodeId, String signalId, String recordedAt) {
+        return recordObservationOccurrence(workspaceId, source, evidence, observation, disposition,
+                reason, episodeId, signalId, recordedAt, null);
+    }
+
+    /**
+     * CRJ-01-EA.1 — records an observation and says what the CASE stands as a result.
+     *
+     * <p><b>Why the case projection is a separate argument.</b> The case projection is the
+     * projection of the CASE-LEVEL adjudication history, and that history has no vocabulary for
+     * an occurrence-level verdict: one act of observing a fact being refuted by an
+     * independent channel is not a decision about the fact. Writing such a verdict into the
+     * case projection would condemn every other act of observing the same fact — the
+     * collateral invalidation that CRJ-01-EA.1 exists to remove — and it would do so
+     * permanently, because a rejected case may never become eligible again. The caller
+     * therefore says what the case stands as, and the occurrence's own verdict is carried by
+     * the occurrence standing instead.</p>
+     *
+     * <p>A null projection means the legacy behaviour: the case stands where the session put
+     * it.</p>
+     *
+     * @param workspaceId    the workspace
+     * @param source         the source of the observation
+     * @param evidence       the evidence the observation provides
+     * @param observation    the case
+     * @param disposition    what the session decided the observation may be believed for
+     * @param reason         why the session decided that
+     * @param episodeId      the episode the observation belongs to, when it is known
+     * @param signalId       the signal that produced the observation, when it is known
+     * @param recordedAt     when the observation was recorded
+     * @param caseProjection what the case stands as, or null for the legacy behaviour
+     * @return the occurrence that was recorded
+     */
+    public synchronized ObservationOccurrence recordObservationOccurrence(String workspaceId,
+            Source source, Evidence evidence, Case observation, ObservationDisposition disposition,
+            String reason, String episodeId, String signalId, String recordedAt,
+            ObservationDisposition caseProjection) {
+        return recordObservationOccurrence(workspaceId, source, evidence, observation, disposition,
+                reason, episodeId, signalId, recordedAt, caseProjection, null);
+    }
+
+    /**
+     * CRJ-01-EA.1 — records an observation together with the CIRCUMSTANCES it was made in.
+     *
+     * <p><b>Why the circumstances are written with the occurrence.</b> A measurement is judged
+     * against the context of the occurrence it is about, and the context must come from the
+     * durable record of the ACT rather than from the submission that wants to be judged
+     * against it. The assignment, the epoch, the environment and the revision that were in
+     * force are facts about the observation, known when it happened, and they are written in
+     * the same transaction as the occurrence itself.</p>
+     *
+     * @param workspaceId    the workspace
+     * @param source         the source of the observation
+     * @param evidence       the evidence the observation provides
+     * @param observation    the case
+     * @param disposition    what the session decided the observation may be believed for
+     * @param reason         why the session decided that
+     * @param episodeId      the episode the observation belongs to, when it is known
+     * @param signalId       the signal that produced the observation, when it is known
+     * @param recordedAt     when the observation was recorded
+     * @param caseProjection what the case stands as, or null for the legacy behaviour
+     * @param binding        the circumstances the observation was made in, or null for the
+     *                       legacy behaviour (no circumstances recorded)
+     * @return the occurrence that was recorded
+     */
+    public synchronized ObservationOccurrence recordObservationOccurrence(String workspaceId,
+            Source source, Evidence evidence, Case observation, ObservationDisposition disposition,
+            String reason, String episodeId, String signalId, String recordedAt,
+            ObservationDisposition caseProjection, OccurrenceBinding binding) {
         ObservationOccurrence occurrence = new ObservationOccurrence(
                 ObservationOccurrence.idForEvidence(evidence.id()), workspaceId, observation.id(),
                 episodeId, signalId, source.id(), evidence.id(), recordedAt, disposition, reason);
@@ -4104,22 +4316,31 @@ public final class KnowledgeStore implements AutoCloseable {
                     // The case stands nowhere yet, so this write is its first decision. A
                     // case cannot be born ACCEPTED or REJECTED: those two states say that a
                     // REVIEW happened, and the writing of an observation is not a review.
-                    if (!ObservationDisposition.canBeInitialDisposition(disposition)) {
+                    //
+                    // The check is on the CASE, not on the occurrence. CRJ-01-EA.1 gave an
+                    // occurrence a verdict of its own — an act of observing may be REJECTED by
+                    // an independent channel even when the case it observed is not — and the
+                    // old check refused the whole write for that reason, which failed the
+                    // cycle that recorded the refutation. The case's first state is still
+                    // constrained; the occurrence's is not.
+                    ObservationDisposition projection = caseProjection == null ? disposition : caseProjection;
+                    if (!ObservationDisposition.canBeInitialDisposition(projection)) {
                         throw new ObservationConflictException(
                                 ObservationConflictException.Kind.TRANSITION,
                                 "the case '" + observation.id() + "' has no disposition yet, so it "
                                         + "may only be recorded as ELIGIBLE or UNRESOLVED, and not as "
-                                        + disposition);
+                                        + projection);
                     }
-                    writeProjection(workspaceId, observation.id(), disposition, reason, null, null,
+                    writeProjection(workspaceId, observation.id(), projection, reason, null, null,
                             null, null, recordedAt);
                     appendAdjudication(ObservationAdjudication.decide(
                             "adj-initial-" + observation.id(), workspaceId, observation.id(),
-                            disposition, reason, null, null, null, null, recordedAt, null));
+                            projection, reason, null, null, null, null, recordedAt, null));
                 }
                 // The case already has a disposition: the state is left exactly where the
                 // last decision put it, and only the occurrence is added.
-                writeOccurrence(occurrence);
+                writeOccurrence(occurrence, binding);
+                writeOccurrenceBinding(binding, occurrence.observedAt());
                 connection.commit();
             } catch (SQLException | RuntimeException e) {
                 connection.rollback();
@@ -4435,6 +4656,586 @@ public final class KnowledgeStore implements AutoCloseable {
     }
 
     /**
+     * CRJ-01-EA.1 — declares the failure domain a measuring channel belongs to.
+     *
+     * <p><b>Why the declaration is durable.</b> Independence is a laboratory assumption, and a
+     * certificate that rests on it must be able to say WHICH assumption it rests on. A reader
+     * who cannot find the declaration cannot audit the certificate, and an assumption that
+     * lives only in the code that produced the certificate is indistinguishable from a
+     * fact about the world.</p>
+     *
+     * <p>The declaration is keyed by the source within the workspace, and a second declaration
+     * for the same source with a different domain is a CONFLICT: a channel cannot belong to
+     * two failure domains, and a store that let it would make the independence question
+     * unanswerable.</p>
+     *
+     * @param domain the declaration
+     */
+    public synchronized void registerSourceFailureDomain(SourceFailureDomain domain) {
+        try {
+            connection.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps = connection.prepareStatement(
+                        "INSERT INTO source_failure_domain(workspace_id, source_id, "
+                                + "failure_domain_id, reliability, recorded_at) VALUES (?,?,?,?,?)")) {
+                    ps.setString(1, domain.workspaceId());
+                    ps.setString(2, domain.sourceId());
+                    ps.setString(3, domain.failureDomainId());
+                    ps.setString(4, domain.reliability().name());
+                    ps.setString(5, domain.recordedAt());
+                    ps.executeUpdate();
+                } catch (SQLException e) {
+                    if (!isUniqueConstraintViolation(e)) {
+                        throw e;
+                    }
+                    SourceFailureDomain existing = failureDomainOf(domain.workspaceId(),
+                            domain.sourceId());
+                    if (existing != null && existing.failureDomainId().equals(domain.failureDomainId())
+                            && existing.reliability() == domain.reliability()) {
+                        connection.rollback();
+                        return;
+                    }
+                    throw new ObservationConflictException(ObservationConflictException.Kind.DECISION,
+                            "the source '" + domain.sourceId() + "' is already declared in the "
+                                    + "failure domain '" + (existing == null ? "?" : existing.failureDomainId())
+                                    + "'");
+                }
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to record the failure domain", e);
+        }
+    }
+
+    /**
+     * CRJ-01-EA.1 — the failure domain a channel declares, or null when it declares none.
+     *
+     * @param workspaceId the workspace
+     * @param sourceId    the channel
+     * @return the declaration, or null
+     */
+    public SourceFailureDomain failureDomainOf(String workspaceId, String sourceId) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT workspace_id, source_id, failure_domain_id, reliability, recorded_at "
+                        + "FROM source_failure_domain WHERE workspace_id = ? AND source_id = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, sourceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new SourceFailureDomain(rs.getString("source_id"),
+                            rs.getString("workspace_id"), rs.getString("failure_domain_id"),
+                            SourceFailureDomain.Reliability.valueOf(rs.getString("reliability")),
+                            rs.getString("recorded_at"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the failure domain of " + sourceId, e);
+        }
+        return null;
+    }
+
+    /**
+     * CRJ-01-EA.1 — records an independent measurement and the standing it gives the
+     * occurrence it is about.
+     *
+     * <p><b>What is written.</b> The attestation is APPEND-ONLY: it is the measurement, and a
+     * measurement that was taken is a fact about the laboratory, not a row that may be
+     * rewritten. The standing is the PROJECTION of it: where this occurrence stands now.
+     * The two are written in one transaction, so a reader never sees a standing without the
+     * measurement that produced it.</p>
+     *
+     * <p><b>What happens when the attestation arrives twice.</b> The same attestation id with
+     * the same content is an idempotent no-op: a replayed request must not double the record.
+     * The same attestation id with DIFFERENT content is a conflict, never a silent overwrite:
+     * an attestation id names one measurement.</p>
+     *
+     * <p><b>Why an inadmissible decision is not written.</b> The caller decides admissibility
+     * with the standing policy, and an inadmissible decision carries no standing: writing it
+     * would let a misbound or unauthorised submission condemn an occurrence, and a later
+     * reader would read the mistake as a finding. Such a submission writes nothing at all.</p>
+     *
+     * <p><b>What the standing becomes is not what the submission said.</b> The measurement
+     * goes into the history whatever it settles, and the standing is the projection of the
+     * history: a measurement that settles nothing never moves a standing that is already
+     * settled, and two decisive measurements that disagree leave the occurrence UNRESOLVED
+     * rather than letting the last one win. The projection rule is
+     * {@link OccurrenceStandingPolicy#project}, and this writer asks it rather than deciding
+     * on its own.</p>
+     *
+     * @param attestation the measurement
+     * @param decision    what the policy decided about it
+     */
+    public synchronized void recordAttestation(EvidenceAttestation attestation,
+            StandingDecision decision) {
+        recordAndProject(attestation, decision);
+    }
+
+    /**
+     * CRJ-01-EA.1 — records a measurement and returns the standing the occurrence HAS after it.
+     *
+     * <p>The returned decision is the EFFECTIVE standing of the occurrence, not merely the
+     * evaluation of the submission: a caller that acts on it acts on the same thing the
+     * durable record says, so a consumer can never act on a sign contrary to the state the
+     * store holds. When the submission did not move the standing — because it settled nothing,
+     * or because it contradicted the standing that was already there — the returned decision
+     * says so in its code and its reason.</p>
+     *
+     * @param attestation the measurement
+     * @param decision    what the policy decided about it
+     * @return the standing the occurrence has after the submission
+     */
+    private StandingDecision recordAndProject(EvidenceAttestation attestation,
+            StandingDecision decision) {
+        if (decision == null || !decision.admissible()) {
+            return decision;
+        }
+        if (!authorised(attestation, decision)) {
+            return decision;
+        }
+        try {
+            connection.setAutoCommit(false);
+            try {
+                try {
+                    appendAttestation(attestation);
+                } catch (SQLException e) {
+                    if (!isUniqueConstraintViolation(e)) {
+                        throw e;
+                    }
+                    EvidenceAttestation existing = attestationById(attestation.attestationId());
+                    if (existing != null && existing.sameContentAs(attestation)) {
+                        // The same measurement, delivered twice. Nothing changes, and what the
+                        // caller is told is the standing that stands — not what this replay
+                        // would have established.
+                        StandingDecision standing = standingDecisionOf(currentStanding(
+                                attestation.workspaceId(), attestation.occurrenceId()));
+                        connection.rollback();
+                        return standing;
+                    }
+                    throw new ObservationConflictException(ObservationConflictException.Kind.DECISION,
+                            "the attestation '" + attestation.attestationId() + "' was already "
+                                    + "recorded with a different content");
+                }
+                StandingDecision effective = writeOccurrenceStanding(attestation, decision);
+                connection.commit();
+                return effective;
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to record the attestation", e);
+        }
+    }
+
+    /**
+     * CRJ-01-EA.1 — the AUTHORITY of a submission that asks for a standing.
+     *
+     * <p><b>What this checks.</b> The writer of a standing is the place where a standing
+     * becomes durable, and a writer that trusts its caller is a writer that any caller can
+     * use to certify anything. Three things are therefore checked here, before anything is
+     * written:</p>
+     * <ul>
+     *   <li>the record is COMPLETE: a measurement that carries a value must carry the
+     *       assignment it was made at, and every measurement must name a principal and a
+     *       request — a record without them is not a measurement anybody was entitled to
+     *       make;</li>
+     *   <li>the standing AGREES with what the channel said: an admitted standing rests on a
+     *       confirmation, a rejected standing rests on a contradiction, and a standing that
+     *       says something else is a claim the record does not support.</li>
+     * </ul>
+     *
+     * <p><b>What it does NOT check.</b> It does not decide whether the measurement is
+     * APPLICABLE to the occurrence: that is the policy's work, and
+     * {@link #submitAttestation} does it with the trusted context and the principals that may
+     * ask. This check is the floor under every writer, including the ones that carry a
+     * decision they did not make themselves.</p>
+     *
+     * <p><b>What a refused submission does.</b> It writes NOTHING: no attestation row and no
+     * standing. A submission that cannot establish standing leaves no trace that could later
+     * be read as a finding.</p>
+     *
+     * @param attestation the measurement
+     * @param decision    what the policy decided about it
+     * @return true when the submission is allowed to establish a standing
+     */
+    private static boolean authorised(EvidenceAttestation attestation, StandingDecision decision) {
+        if (isBlank(attestation.principal()) || isBlank(attestation.requestId())) {
+            return false;
+        }
+        if (attestation.outcome().carriesMeasurement()
+                && isBlank(attestation.measuredAssignment())) {
+            return false;
+        }
+        if (decision.standing() == OccurrenceStanding.ADMITTED
+                && attestation.outcome() != AttestationOutcome.CONFIRMED) {
+            return false;
+        }
+        if (decision.standing() == OccurrenceStanding.REJECTED
+                && attestation.outcome() != AttestationOutcome.CONTRADICTED) {
+            return false;
+        }
+        return true;
+    }
+
+    /** Whether a value is absent or blank. */
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    /**
+     * CRJ-01-EA.1 — the WRITER of a standing: it decides the standing itself.
+     *
+     * <p><b>Why the store decides and not the caller.</b> The store is the place where a
+     * standing becomes durable, and a writer that takes the verdict from its caller is a
+     * writer that anybody may use to certify anything: the verdict is then the caller's
+     * claim, not the system's finding. This method therefore EVALUATES the policy itself,
+     * against the trusted context of the occurrence and the principals that may ask for a
+     * measurement, and writes only what its own evaluation admits.</p>
+     *
+     * <p><b>What the failure domains are.</b> The domains already counted for the occurrence
+     * are the ones this store holds, so repetition is visible on the normal path and not only
+     * in a test.</p>
+     *
+     * <p><b>What the returned decision is.</b> It is the EFFECTIVE standing of the occurrence
+     * AFTER this submission — the same standing the durable record holds — and not merely the
+     * evaluation of the submission. A refused submission returns the refusal, which carries no
+     * standing at all. A submission that settled nothing, arriving at an occurrence that
+     * already stands on decisive evidence, returns that standing with the code that says it
+     * was KEPT; and a submission that contradicts a decisive standing returns UNRESOLVED with
+     * the code that names the CONFLICT. A consumer that acts on the returned decision therefore
+     * acts on the state the store holds, never on a sign contrary to it.</p>
+     *
+     * @param attestation         the measurement
+     * @param context             the TRUSTED context of the occurrence it is about
+     * @param authorizedPrincipals the principals that may request a measurement; empty means
+     *                            that no principal check is made
+     * @return the standing the occurrence has after the submission
+     */
+    public synchronized StandingDecision submitAttestation(EvidenceAttestation attestation,
+            OccurrenceContext context, Set<String> authorizedPrincipals) {
+        StandingDecision decision = evaluateAttestation(attestation, context, authorizedPrincipals);
+        if (!decision.admissible()) {
+            // A refused submission writes NOTHING: no measurement row and no standing.
+            return decision;
+        }
+        return recordAndProject(attestation, decision);
+    }
+
+    /**
+     * CRJ-01-EA.1 — the standing an occurrence WOULD have if this submission were accepted.
+     *
+     * <p>It writes nothing. The caller that needs the verdict BEFORE the observation is
+     * applied — the kernel, which quarantines a refuted occurrence — asks this store, and
+     * asks it rather than deciding for itself, so that the verdict and the durable record
+     * are made by the same rule.</p>
+     *
+     * <p><b>Why it is the EFFECTIVE standing and not the evaluation.</b> The kernel acts on
+     * this verdict BEFORE the submission is written, and the occurrence it acts on must not be
+     * held out of the model on one ground while the durable record holds it on another. The
+     * answer therefore takes the standing the occurrence has NOW into account: a measurement
+     * that settles nothing does not move it, and a measurement that contradicts it leaves the
+     * occurrence UNRESOLVED rather than refuted.</p>
+     *
+     * @param attestation          the measurement
+     * @param context              the TRUSTED context of the occurrence it is about
+     * @param authorizedPrincipals the principals that may request a measurement; empty means
+     *                             that no principal check is made
+     * @return the standing the occurrence would have
+     */
+    public synchronized StandingDecision effectiveStanding(EvidenceAttestation attestation,
+            OccurrenceContext context, Set<String> authorizedPrincipals) {
+        StandingDecision decision = evaluateAttestation(attestation, context, authorizedPrincipals);
+        if (!decision.admissible()) {
+            return decision;
+        }
+        try {
+            return OccurrenceStandingPolicy.project(
+                    currentStanding(attestation.workspaceId(), attestation.occurrenceId()),
+                    attestation, decision).asDecision();
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the standing of "
+                    + attestation.occurrenceId(), e);
+        }
+    }
+
+    /**
+     * CRJ-01-EA.1 — the standing a measurement would give its occurrence, judged by the store.
+     *
+     * <p>It writes nothing. The caller that needs the verdict BEFORE the observation is
+     * applied — the kernel, which quarantines a refuted occurrence — asks this store, and
+     * asks it rather than deciding for itself, so that the verdict and the durable record
+     * are made by the same rule.</p>
+     *
+     * @param attestation          the measurement
+     * @param context              the TRUSTED context of the occurrence it is about
+     * @param authorizedPrincipals the principals that may request a measurement; empty means
+     *                             that no principal check is made
+     * @return the decision
+     */
+    public synchronized StandingDecision evaluateAttestation(EvidenceAttestation attestation,
+            OccurrenceContext context, Set<String> authorizedPrincipals) {
+        if (attestation == null || context == null) {
+            throw new IllegalArgumentException("a submission needs a measurement and a context");
+        }
+        return OccurrenceStandingPolicy.evaluate(attestation, context, authorizedPrincipals,
+                countedFailureDomains(attestation.workspaceId(), attestation.occurrenceId()));
+    }
+
+    /**
+     * CRJ-01-EA.1 — the circumstances ONE occurrence was observed in.
+     *
+     * @param workspaceId  the workspace
+     * @param occurrenceId the occurrence
+     * @return the binding, or null when the occurrence carries none
+     */
+    public OccurrenceBinding occurrenceBinding(String workspaceId, String occurrenceId) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT workspace_id, occurrence_id, case_id, assignment_key, environment_id, "
+                        + "epoch, model_revision_id FROM occurrence_binding "
+                        + "WHERE workspace_id = ? AND occurrence_id = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, occurrenceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new OccurrenceBinding(rs.getString("workspace_id"),
+                            rs.getString("occurrence_id"),
+                            rs.getString("case_id"), rs.getString("assignment_key"),
+                            rs.getString("environment_id"), rs.getString("epoch"),
+                            rs.getString("model_revision_id"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the binding of " + occurrenceId, e);
+        }
+        return null;
+    }
+
+    /**
+     * CRJ-01-EA.1 — the measurement with this id, or null when there is none.
+     *
+     * @param attestationId the identifier of the measurement
+     * @return the attestation, or null
+     */
+    public EvidenceAttestation attestationById(String attestationId) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT attestation.attestation_id, attestation.workspace_id, "
+                        + "attestation.occurrence_id, attestation.case_id, attestation.source_id, "
+                        + "attestation.failure_domain_id, attestation.measured_value, "
+                        + "attestation.environment_id, attestation.epoch, "
+                        + "attestation.model_revision_id, attestation.principal, "
+                        + "attestation.request_id, attestation.outcome, attestation.recorded_at, "
+                        + "assignment.measured_assignment "
+                        + "FROM evidence_attestation attestation "
+                        + "LEFT JOIN attestation_assignment assignment "
+                        + "ON assignment.attestation_id = attestation.attestation_id "
+                        + "WHERE attestation.attestation_id = ?")) {
+            ps.setString(1, attestationId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return readAttestation(rs);
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the attestation " + attestationId, e);
+        }
+        return null;
+    }
+
+    /**
+     * CRJ-01-EA.1 — every measurement a workspace holds.
+     *
+     * @param workspaceId the workspace
+     * @return the attestations, oldest first
+     */
+    public List<EvidenceAttestation> attestations(String workspaceId) {
+        List<EvidenceAttestation> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT attestation.attestation_id, attestation.workspace_id, "
+                        + "attestation.occurrence_id, attestation.case_id, attestation.source_id, "
+                        + "attestation.failure_domain_id, attestation.measured_value, "
+                        + "attestation.environment_id, attestation.epoch, "
+                        + "attestation.model_revision_id, attestation.principal, "
+                        + "attestation.request_id, attestation.outcome, attestation.recorded_at, "
+                        + "assignment.measured_assignment "
+                        + "FROM evidence_attestation attestation "
+                        + "LEFT JOIN attestation_assignment assignment "
+                        + "ON assignment.attestation_id = attestation.attestation_id "
+                        + "WHERE attestation.workspace_id = ? ORDER BY attestation.rowid")) {
+            ps.setString(1, workspaceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(readAttestation(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the attestations", e);
+        }
+        return out;
+    }
+
+    /**
+     * CRJ-01-EA.1 — the measurements made about ONE occurrence.
+     *
+     * @param workspaceId  the workspace
+     * @param occurrenceId the occurrence
+     * @return the attestations, oldest first
+     */
+    public List<EvidenceAttestation> attestationsOfOccurrence(String workspaceId, String occurrenceId) {
+        List<EvidenceAttestation> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT attestation.attestation_id, attestation.workspace_id, "
+                        + "attestation.occurrence_id, attestation.case_id, attestation.source_id, "
+                        + "attestation.failure_domain_id, attestation.measured_value, "
+                        + "attestation.environment_id, attestation.epoch, "
+                        + "attestation.model_revision_id, attestation.principal, "
+                        + "attestation.request_id, attestation.outcome, attestation.recorded_at, "
+                        + "assignment.measured_assignment "
+                        + "FROM evidence_attestation attestation "
+                        + "LEFT JOIN attestation_assignment assignment "
+                        + "ON assignment.attestation_id = attestation.attestation_id "
+                        + "WHERE attestation.workspace_id = ? AND attestation.occurrence_id = ? "
+                        + "ORDER BY attestation.rowid")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, occurrenceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(readAttestation(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the attestations of " + occurrenceId, e);
+        }
+        return out;
+    }
+
+    /**
+     * CRJ-01-EA.1 — where ONE occurrence stands, or null when it stands nowhere yet.
+     *
+     * <p>An occurrence with no standing is an occurrence about which nothing is known. The
+     * conservative reading of that is {@link OccurrenceStanding#conservativeDefault()}, and
+     * the caller must make it: the store refuses to guess, exactly as it refuses to guess a
+     * disposition.</p>
+     *
+     * @param workspaceId  the workspace
+     * @param occurrenceId the occurrence
+     * @return the standing, or null
+     */
+    public OccurrenceStanding standingOf(String workspaceId, String occurrenceId) {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT standing FROM occurrence_standing WHERE workspace_id = ? AND occurrence_id = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, occurrenceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return OccurrenceStanding.valueOf(rs.getString("standing"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the standing of " + occurrenceId, e);
+        }
+        return null;
+    }
+
+    /**
+     * CRJ-01-EA.1 — where every occurrence of ONE canonical case stands.
+     *
+     * @param workspaceId the workspace
+     * @param caseId      the canonical case
+     * @return the standing of each occurrence that has one
+     */
+    public Map<String, OccurrenceStanding> standingsOfCase(String workspaceId, String caseId) {
+        Map<String, OccurrenceStanding> out = new LinkedHashMap<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT occurrence_id, standing FROM occurrence_standing "
+                        + "WHERE workspace_id = ? AND case_id = ? ORDER BY occurrence_id")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, caseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.put(rs.getString("occurrence_id"),
+                            OccurrenceStanding.valueOf(rs.getString("standing")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the standings of " + caseId, e);
+        }
+        return out;
+    }
+
+    /**
+     * CRJ-01-EA.1 — where a canonical case stands, computed from the standings of its
+     * occurrences.
+     *
+     * <p><b>Why this is not the disposition of the case.</b> The disposition is the model's own
+     * bookkeeping and it is case-wide; the standing is the verdict on the ACTS of observing.
+     * A case is supported when at least one of its occurrences is ADMITTED, and it is
+     * refuted only when EVERY occurrence of it is REJECTED: rejecting one act of observing a
+     * fact must not reject the other acts of observing the same fact, and accepting one must
+     * not launder the others either.</p>
+     *
+     * <p>A case whose occurrences carry no standing at all is UNRESOLVED: nothing is known
+     * about it, and the provisional behaviour of the system is unchanged.</p>
+     *
+     * <p><b>Why the summary is never REJECTED.</b> A rejection is a verdict about an ACT of
+     * observing, and the only verdict this layer holds is about acts. The case is the IDENTITY
+     * of the fact, and a fact whose every act of observing was refuted has not been refuted:
+     * it has not been SUPPORTED either, which is what UNRESOLVED says. A case-level rejection
+     * would also be irreversible in the disposition family — a rejected case may never become
+     * eligible again — and one refuted act would then condemn the fact for ever. The decision
+     * that the case does not constrain the model is therefore made where it belongs: by the
+     * occurrence standings themselves, in the restoration path.</p>
+     *
+     * @param workspaceId the workspace
+     * @param caseId      the canonical case
+     * @return the standing of the case
+     */
+    public OccurrenceStanding caseStanding(String workspaceId, String caseId) {
+        List<ObservationOccurrence> occurrences = occurrencesOfCase(workspaceId, caseId);
+        if (occurrences.isEmpty()) {
+            return OccurrenceStanding.conservativeDefault();
+        }
+        Map<String, OccurrenceStanding> standings = standingsOfCase(workspaceId, caseId);
+        boolean admitted = false;
+        for (ObservationOccurrence occurrence : occurrences) {
+            OccurrenceStanding standing = standings.get(occurrence.id());
+            if (standing == OccurrenceStanding.ADMITTED) {
+                admitted = true;
+            }
+        }
+        if (admitted) {
+            return OccurrenceStanding.ADMITTED;
+        }
+        return OccurrenceStanding.conservativeDefault();
+    }
+
+    /**
+     * CRJ-01-EA.1 — the failure domains already counted for ONE occurrence.
+     *
+     * <p>This is what makes repetition visible: a second channel whose domain is already
+     * counted is not a second piece of evidence, and the policy refuses it.</p>
+     *
+     * @param workspaceId  the workspace
+     * @param occurrenceId the occurrence
+     * @return the counted failure domains
+     */
+    public Set<String> countedFailureDomains(String workspaceId, String occurrenceId) {
+        Set<String> out = new LinkedHashSet<>();
+        for (EvidenceAttestation attestation : attestationsOfOccurrence(workspaceId, occurrenceId)) {
+            if (attestation.outcome().carriesMeasurement()) {
+                out.add(attestation.failureDomainId());
+            }
+        }
+        return out;
+    }
+
+    /**
      * W45.1 — the cases that are waiting for a review.
      *
      * <p><b>Why this is not "the held cases".</b> A held case is one that does not constrain
@@ -4632,7 +5433,8 @@ public final class KnowledgeStore implements AutoCloseable {
      * and the same occurrence id with different content is a conflict, because an occurrence
      * is a moment and a moment does not happen twice with a different content.</p>
      */
-    private void writeOccurrence(ObservationOccurrence occurrence) throws SQLException {
+    private void writeOccurrence(ObservationOccurrence occurrence, OccurrenceBinding binding)
+            throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(
                 "INSERT INTO observation_occurrence(id, workspace_id, case_id, episode_id, "
                         + "signal_id, source_id, evidence_id, observed_at, disposition, reason) "
@@ -4660,6 +5462,219 @@ public final class KnowledgeStore implements AutoCloseable {
                     "the occurrence '" + occurrence.id() + "' was already recorded with a "
                             + "different content");
         }
+    }
+
+    /** CRJ-01-EA.1 — appends a measurement to the append-only history. */
+    private void appendAttestation(EvidenceAttestation attestation) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO evidence_attestation(attestation_id, workspace_id, occurrence_id, "
+                        + "case_id, source_id, failure_domain_id, measured_value, environment_id, "
+                        + "epoch, model_revision_id, principal, request_id, outcome, recorded_at) "
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            ps.setString(1, attestation.attestationId());
+            ps.setString(2, attestation.workspaceId());
+            ps.setString(3, attestation.occurrenceId());
+            ps.setString(4, attestation.caseId());
+            ps.setString(5, attestation.sourceId());
+            ps.setString(6, attestation.failureDomainId());
+            ps.setString(7, attestation.measuredValue());
+            ps.setString(8, attestation.environmentId());
+            ps.setString(9, attestation.epoch());
+            ps.setString(10, attestation.modelRevisionId());
+            ps.setString(11, attestation.principal());
+            ps.setString(12, attestation.requestId());
+            ps.setString(13, attestation.outcome().name());
+            ps.setString(14, attestation.recordedAt());
+            ps.executeUpdate();
+        }
+        // The ASSIGNMENT the measurement was made at, in its own table: the measurement
+        // history keeps the shape it had, and the binding is written beside it.
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO attestation_assignment(attestation_id, workspace_id, occurrence_id, "
+                        + "measured_assignment, recorded_at) VALUES (?,?,?,?,?) "
+                        + "ON CONFLICT(attestation_id) DO UPDATE SET "
+                        + "measured_assignment = excluded.measured_assignment")) {
+            ps.setString(1, attestation.attestationId());
+            ps.setString(2, attestation.workspaceId());
+            ps.setString(3, attestation.occurrenceId());
+            ps.setString(4, attestation.measuredAssignment());
+            ps.setString(5, attestation.recordedAt());
+            ps.executeUpdate();
+        }
+    }
+
+    /**
+     * CRJ-01-EA.1 — writes the CIRCUMSTANCES one act of observing was made in.
+     *
+     * <p>They are written in the same transaction as the occurrence itself, and a legacy
+     * occurrence has none: nothing is invented for it.</p>
+     *
+     * @param binding the circumstances, or null when there are none to declare
+     * @throws SQLException when the write fails
+     */
+    private void writeOccurrenceBinding(OccurrenceBinding binding, String recordedAt)
+            throws SQLException {
+        if (binding == null) {
+            return;
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO occurrence_binding(workspace_id, occurrence_id, case_id, "
+                        + "assignment_key, environment_id, epoch, model_revision_id, recorded_at) "
+                        + "VALUES (?,?,?,?,?,?,?,?) "
+                        + "ON CONFLICT(workspace_id, occurrence_id) DO UPDATE SET "
+                        + "case_id = excluded.case_id, "
+                        + "assignment_key = excluded.assignment_key, "
+                        + "environment_id = excluded.environment_id, epoch = excluded.epoch, "
+                        + "model_revision_id = excluded.model_revision_id")) {
+            ps.setString(1, binding.workspaceId());
+            ps.setString(2, binding.occurrenceId());
+            ps.setString(3, binding.caseId());
+            ps.setString(4, binding.assignmentKey());
+            ps.setString(5, binding.environmentId());
+            ps.setString(6, binding.epoch());
+            ps.setString(7, binding.modelRevisionId());
+            ps.setString(8, recordedAt == null ? "" : recordedAt);
+            ps.executeUpdate();
+        }
+    }
+
+    /**
+     * CRJ-01-EA.1 — writes the standing an attestation gives its occurrence.
+     *
+     * <p><b>What the standing is.</b> The standing is the PROJECTION of the attestations: an
+     * occurrence that was unresolved becomes admitted when an independent channel confirms it,
+     * and it becomes rejected when one contradicts it — and it stays where it is when a later
+     * measurement settles nothing, or when a later measurement contradicts the standing that is
+     * already there. The projection is therefore NOT overwritten in place: it is the rule of
+     * {@link OccurrenceStandingPolicy#project}, and the measurements that produced it are all
+     * kept beside it, so that the history remains the authority.</p>
+     *
+     * <p><b>What is written.</b> The row names the measurement the standing rests on, the
+     * channel it came from and the failure domain it belongs to, and it carries the CONFLICT
+     * when the standing is the result of two decisive measurements that disagree.</p>
+     *
+     * @param attestation the measurement
+     * @param decision    what the policy decided about it
+     * @return the standing the occurrence has after the submission
+     */
+    private StandingDecision writeOccurrenceStanding(EvidenceAttestation attestation,
+            StandingDecision decision) throws SQLException {
+        OccurrenceStandingPolicy.Projection projection = OccurrenceStandingPolicy.project(
+                currentStanding(attestation.workspaceId(), attestation.occurrenceId()),
+                attestation, decision);
+        if (projection.rewrite()) {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO occurrence_standing(workspace_id, occurrence_id, case_id, standing, "
+                            + "attestation_id, source_id, failure_domain_id, reason, recorded_at, "
+                            + "conflict_state) VALUES (?,?,?,?,?,?,?,?,?,?) "
+                            + "ON CONFLICT(workspace_id, occurrence_id) "
+                            + "DO UPDATE SET standing = excluded.standing, "
+                            + "attestation_id = excluded.attestation_id, source_id = excluded.source_id, "
+                            + "failure_domain_id = excluded.failure_domain_id, reason = excluded.reason, "
+                            + "recorded_at = excluded.recorded_at, "
+                            + "conflict_state = excluded.conflict_state")) {
+                ps.setString(1, attestation.workspaceId());
+                ps.setString(2, attestation.occurrenceId());
+                ps.setString(3, attestation.caseId());
+                ps.setString(4, projection.standing().name());
+                ps.setString(5, attestation.attestationId());
+                ps.setString(6, attestation.sourceId());
+                ps.setString(7, attestation.failureDomainId());
+                ps.setString(8, projection.reason());
+                ps.setString(9, attestation.recordedAt());
+                ps.setString(10, projection.conflict() ? "CONFLICTING_DECISIVE_EVIDENCE" : null);
+                ps.executeUpdate();
+            }
+        }
+        return projection.asDecision();
+    }
+
+    /**
+     * CRJ-01-EA.1 — the standing an occurrence has NOW, as the projection holds it.
+     *
+     * @param workspaceId  the workspace
+     * @param occurrenceId the occurrence
+     * @return the state, or null when the occurrence stands nowhere yet
+     */
+    private OccurrenceStandingPolicy.State currentStanding(String workspaceId, String occurrenceId)
+            throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT standing, attestation_id, source_id, failure_domain_id, reason, "
+                        + "conflict_state FROM occurrence_standing "
+                        + "WHERE workspace_id = ? AND occurrence_id = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, occurrenceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    String conflict = rs.getString("conflict_state");
+                    return new OccurrenceStandingPolicy.State(
+                            OccurrenceStanding.valueOf(rs.getString("standing")),
+                            conflict != null && !conflict.isBlank(),
+                            rs.getString("attestation_id"), rs.getString("source_id"),
+                            rs.getString("failure_domain_id"), rs.getString("reason"));
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * CRJ-01-EA.1 — the standing an occurrence has NOW, with the conflict it carries.
+     *
+     * <p>It is the reader a reader of the durable record needs: the standing alone does not
+     * say whether the occurrence stands because one decisive measurement established it or
+     * because two decisive measurements disagreed.</p>
+     *
+     * @param workspaceId  the workspace
+     * @param occurrenceId the occurrence
+     * @return the state, or null when the occurrence stands nowhere yet
+     */
+    public OccurrenceStandingPolicy.State standingState(String workspaceId, String occurrenceId) {
+        try {
+            return currentStanding(workspaceId, occurrenceId);
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read the standing of " + occurrenceId, e);
+        }
+    }
+
+    /**
+     * CRJ-01-EA.1 — the decision that says where an occurrence stands, for a caller that asks
+     * about a standing it did not itself establish.
+     *
+     * @param state the state the projection holds, or null when there is none
+     * @return the decision
+     */
+    private static StandingDecision standingDecisionOf(OccurrenceStandingPolicy.State state) {
+        if (state == null) {
+            return StandingDecision.refusing("NO_STANDING",
+                    "the occurrence stands nowhere yet, so there is no standing to report");
+        }
+        String reason = state.reason() == null || state.reason().isBlank()
+                ? "the occurrence stands as the durable record says"
+                : state.reason();
+        return StandingDecision.of(state.standing(),
+                state.conflicted() ? "CONFLICTING_DECISIVE_EVIDENCE" : "STANDING_AS_RECORDED",
+                reason);
+    }
+
+    /** CRJ-01-EA.1 — reads one row of the measurement history. */
+    private static EvidenceAttestation readAttestation(ResultSet rs) throws SQLException {
+        return new EvidenceAttestation(
+                rs.getString("attestation_id"),
+                rs.getString("workspace_id"),
+                rs.getString("occurrence_id"),
+                rs.getString("case_id"),
+                rs.getString("source_id"),
+                rs.getString("failure_domain_id"),
+                rs.getString("measured_value"),
+                rs.getString("environment_id"),
+                rs.getString("epoch"),
+                rs.getString("model_revision_id"),
+                rs.getString("principal"),
+                rs.getString("request_id"),
+                AttestationOutcome.valueOf(rs.getString("outcome")),
+                rs.getString("recorded_at"),
+                rs.getString("measured_assignment"));
     }
 
     /** W45.1 — appends a decision to the append-only history. */

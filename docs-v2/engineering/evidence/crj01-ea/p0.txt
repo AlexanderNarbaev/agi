@@ -1,0 +1,92 @@
+CRJ-01 / HYPOTHESIS-FORMATION — the P0 gate (independent, oracle-side)
+==============================================================================
+world        : hf-w1 (ai-agent)
+families     : hf-families v1
+grammar      : hf-grammar v1  bounds={'maxTerms': 2, 'maxLiterals': 3}
+domain       : ['alpha', 'beta', 'gamma'] -> ['alpha=0,beta=0,gamma=0', 'alpha=0,beta=0,gamma=1', 'alpha=0,beta=1,gamma=0', 'alpha=0,beta=1,gamma=1', 'alpha=1,beta=0,gamma=0', 'alpha=1,beta=0,gamma=1', 'alpha=1,beta=1,gamma=0', 'alpha=1,beta=1,gamma=1']
+partitions   : learning=[2, 3] revision=[4, 5] validation=[6, 7] evaluation=[1, 8]
+budget       : learning<=4 revision<=4 validation<=2 total<=8 probes
+------------------------------------------------------------------------------
+ARTEFACT INTEGRITY
+  [PASS] rule_first has exactly the eight canonical keys
+         keys=['alpha=0,beta=0,gamma=0', 'alpha=0,beta=0,gamma=1', 'alpha=0,beta=1,gamma=0', 'alpha=0,beta=1,gamma=1', 'alpha=1,beta=0,gamma=0', 'alpha=1,beta=0,gamma=1', 'alpha=1,beta=1,gamma=0', 'alpha=1,beta=1,gamma=1']
+  [PASS] rule_second has exactly the eight canonical keys
+         keys=['alpha=0,beta=0,gamma=0', 'alpha=0,beta=0,gamma=1', 'alpha=0,beta=1,gamma=0', 'alpha=0,beta=1,gamma=1', 'alpha=1,beta=0,gamma=0', 'alpha=1,beta=0,gamma=1', 'alpha=1,beta=1,gamma=0', 'alpha=1,beta=1,gamma=1']
+  [PASS] rule_out_of_grammar has exactly the eight canonical keys
+         keys=['alpha=0,beta=0,gamma=0', 'alpha=0,beta=0,gamma=1', 'alpha=0,beta=1,gamma=0', 'alpha=0,beta=1,gamma=1', 'alpha=1,beta=0,gamma=0', 'alpha=1,beta=0,gamma=1', 'alpha=1,beta=1,gamma=0', 'alpha=1,beta=1,gamma=1']
+  [PASS] rule_first is TRUE at exactly 3 corners
+         true at ['alpha=0,beta=0,gamma=0', 'alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0']
+  [PASS] rule_second is TRUE at exactly 3 corners
+         true at ['alpha=0,beta=0,gamma=0', 'alpha=0,beta=0,gamma=1', 'alpha=1,beta=0,gamma=0']
+  [PASS] rule_out_of_grammar is TRUE at exactly 3 corners
+         true at ['alpha=0,beta=0,gamma=1', 'alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0']
+  [PASS] rule_first has one LEARNING corner, one REVISION corner, no VALIDATION corner, and corner 1
+         true at ['alpha=0,beta=0,gamma=0', 'alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0']
+  [PASS] rule_second has the same shape and differs from rule_first
+         true at ['alpha=0,beta=0,gamma=0', 'alpha=0,beta=0,gamma=1', 'alpha=1,beta=0,gamma=0']
+  [PASS] the trigger is in the REVISION band and is FALSE under both regimes
+         trigger=alpha=0,beta=1,gamma=1 truth=False second=False
+  [PASS] the world declares its author kind and its blindness
+         author_kind=ai-agent forbidden_sources=6
+  [PASS] every family candidate id matches its own truth table bits
+         convention=c- followed by the eight truth bits in canonical key order, 1 for TRUE and 0 for FALSE
+  [PASS] the grammar artefact names no rule and carries no truth table
+         primitives=['LITERAL', 'CONJUNCTION'] operators=['DISJUNCTION']
+------------------------------------------------------------------------------
+P0-1  THE EXCLUDED FAMILY IS JOINTLY REFUTABLE WITHIN THE AUTHORIZED BUDGET
+  [PASS] a jointly admissible refutation witness exists within the authorized budget
+         witness = alpha=0,beta=1,gamma=0=True, alpha=1,beta=0,gamma=0=True
+                  jointly admissible candidates of hf-fam-exc-v1 after the witness: 0 of 8
+                  the HELD observations inside the witness: alpha=1,beta=0,gamma=0=True
+  [PASS] the acquisition reaches the refutation under the declared acquisition rule
+               probe alpha=0,beta=0,gamma=1 -> FALSE (APPLIED)  joint=7  information gain 0.218750
+               probe alpha=0,beta=1,gamma=0 -> TRUE  (APPLIED)  joint=1  information gain 0.244898
+               probe alpha=0,beta=1,gamma=1 -> FALSE (APPLIED)  joint=1  the joint set is a singleton: the assignment TESTS the family
+               probe alpha=1,beta=0,gamma=0 -> TRUE  (HELD)  joint=0  the joint set is a singleton: the assignment TESTS the family
+                  the joint set is empty: True
+  [PASS] the acquisition stays inside the authorized budget
+         probes spent=4 budget=8
+------------------------------------------------------------------------------
+P0-2  THE UNTOUCHED EVALUATION ASSIGNMENT REMAINS
+  [PASS] the evaluation partition is disjoint from every probed partition
+         evaluation=alpha=0,beta=0,gamma=0(pos 1), alpha=1,beta=1,gamma=1(pos 8)
+  [PASS] the evaluation partition is fixed by a blind structural rule (positions 1 and 8)
+         the rule is over the canonical ORDER of the domain and does not consult the truth
+  [PASS] the acquisition never proposed an evaluation assignment
+         probed=alpha=0,beta=0,gamma=1, alpha=0,beta=1,gamma=0, alpha=0,beta=1,gamma=1, alpha=1,beta=0,gamma=0
+  [PASS] the world declares the reservation rule it was given
+         the experiment reserves the canonical positions 1 and 8 of the domain - the FIRST and the LAST canonical key - and parti
+  [PASS] the reserved instances are regime-invariant, so they cannot be selected by the truth
+         rule_first={'alpha=0,beta=0,gamma=0': True, 'alpha=1,beta=1,gamma=1': False} rule_second={'alpha=0,beta=0,gamma=0': True, 'alpha=1,beta=1,gamma=1': False}
+------------------------------------------------------------------------------
+P0-3  THE INCLUDED FAMILY IS CONSISTENT
+  [PASS] the world's rule IS a member of the included family
+         family=hf-fam-inc-v1 members=21
+  [PASS] the world's rule is jointly admissible with the included family over the domain
+         the family and the truth agree on all eight corners: True
+  [PASS] the included and the excluded families share no member
+         included=21 excluded=8
+------------------------------------------------------------------------------
+P0-4  AN EVALUATION ASSIGNMENT SEPARATES RELEVANT COMPETING EXPLANATIONS
+  [PASS] an evaluation assignment separates the truth from a surviving competitor
+                  alpha=0,beta=0,gamma=0 (pos 1): the truth says TRUE; 5 rival(s) disagree — grammar-consistent competitor ['alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0', 'alpha=1,beta=1,gamma=0']; grammar-consistent competitor ['alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0', 'alpha=1,beta=0,gamma=1', 'alpha=1,beta=1,gamma=0']; grammar-consistent competitor ['alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0']
+                  alpha=1,beta=1,gamma=1 (pos 8): the truth says FALSE; 3 rival(s) disagree — grammar-consistent competitor ['alpha=0,beta=0,gamma=0', 'alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0', 'alpha=1,beta=1,gamma=0', 'alpha=1,beta=1,gamma=1']; grammar-consistent competitor ['alpha=0,beta=0,gamma=0', 'alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0', 'alpha=1,beta=0,gamma=1', 'alpha=1,beta=1,gamma=0', 'alpha=1,beta=1,gamma=1']; grammar-consistent competitor ['alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0', 'alpha=1,beta=0,gamma=1', 'alpha=1,beta=1,gamma=0', 'alpha=1,beta=1,gamma=1']
+------------------------------------------------------------------------------
+P0-5  THE GRAMMAR CAN EXPRESS THE TRUTH WITHOUT PROVIDING THE RULE
+  [PASS] the world's rule is IN the language the declared grammar generates
+         the grammar expresses 158 distinct rules; the truth is among them
+  [PASS] the grammar is a GENERATOR and not a catalogue
+         distinct rules expressible=158 (>=16 required); the artefact names no rule: True
+  [PASS] the world's rule is NOT the only rule the grammar can express
+         the grammar expresses 157 other rules, so a generator must still CHOOSE using the evidence
+  [PASS] the control rule is OUTSIDE the grammar
+         the control rule is ['alpha=0,beta=0,gamma=1', 'alpha=0,beta=1,gamma=0', 'alpha=1,beta=0,gamma=0'] and is outside the grammar's language
+==============================================================================
+P0 VERDICT: PASS
+  artefact integrity : PASS
+  P0-1               : PASS
+  P0-2               : PASS
+  P0-3               : PASS
+  P0-4               : PASS
+  P0-5               : PASS
+  result written to /tmp/crj01-ea-e315e149/p0.json

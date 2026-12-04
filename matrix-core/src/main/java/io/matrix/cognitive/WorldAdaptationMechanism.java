@@ -1000,17 +1000,53 @@ public final class WorldAdaptationMechanism {
      * @param now           the instant of the write
      * @return the event that was written
      */
+    // CRJ-01-EA.1: there is deliberately NO door that records a family verdict without the
+    // reason it rests on. The legacy overload took the verdict's words from the mechanism
+    // itself - "the verified evidence of the epoch excludes EVERY candidate of the family" -
+    // and that claim is only true when the evidence behind it STANDS. A verdict produced by
+    // the system's own observations alone is a hypothesis about the world, and a hypothesis
+    // must not be recorded under the words of a verification. The door that remains takes the
+    // reason from the caller, and the caller is the layer that knows what the evidence was.
+
+    /**
+     * CRJ-01-EA.1 — a family verdict without a reason is refused.
+     *
+     * <p>The ledger's words are the reader's only proof of what the verdict rests on, and a
+     * verdict whose reason is missing says nothing about its evidence. The refusal is loud
+     * because the alternative is a silent claim.</p>
+     */
+    private static String throwMissingReason(String assignmentKey) {
+        throw new IllegalArgumentException("a family verdict at '" + assignmentKey
+                + "' must carry the reason it rests on: the ledger's words are the reader's "
+                + "only proof of what the evidence was");
+    }
+
+    /**
+     * CRJ-01-EA.1 — records the family verdict with the reason the certificate rests on.
+     *
+     * <p>The legacy text says that "the verified evidence of the epoch excludes EVERY
+     * candidate". That claim is only true when the evidence behind it STANDS: a verdict
+     * produced by the system's own observations alone is a hypothesis about the world, not a
+     * verification of it, and the reason a reader sees must say which of the two it is.</p>
+     *
+     * @param assignmentKey the assignment the verdict was reached at
+     * @param sequence      the durable sequence of the verdict
+     * @param modelVersion  the model version the verdict belongs to
+     * @param now           when the verdict was recorded
+     * @param reason        the reason, or null for the legacy text
+     * @return the event
+     */
     public WorldAdaptationEvent recordFamilyMisspecification(String assignmentKey, long sequence,
-                                                             String modelVersion, String now) {
+                                                             String modelVersion, String now,
+                                                             String reason) {
         WorldAdaptationEvent event = new WorldAdaptationEvent(
                 "wa-" + policy.modelId() + "-m-" + sequence, workspaceId, policy.modelId(),
                 sequence, environmentId(), currentEpoch(), null, null, currentRegime(),
                 WorldAdaptationEvent.KIND_FAMILY_MISSPECIFICATION, assignmentKey, "", "", "", "",
                 modelVersion, "",
-                "the verified evidence of the epoch " + currentEpoch() + " excludes EVERY "
-                        + "candidate of the family " + policy.familyId() + " " + policy.familyVersion()
-                        + ": the PRIOR is refuted, not the world, and the family is NOT enlarged "
-                        + "to hide the fact. The model abstains.",
+                reason == null || reason.isBlank()
+                        ? throwMissingReason(assignmentKey)
+                        : reason,
                 policy.reasonPrefix(), policy.scopeText(), now);
         store.recordWorldAdaptationEvent(event);
         return event;

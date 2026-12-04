@@ -51,7 +51,13 @@ public enum SnapshotCoverage {
             "epistemic_case",
             "observation_occurrence",
             "observation_disposition",
-            "observation_adjudication");
+            "observation_adjudication",
+            // CRJ-01-EA.1 — the occurrence standing and the measurements behind it. They go
+            // with the observation family for the same reason the rest of it does: a payload
+            // that does not carry them would destroy the verdict on the acts of observing.
+            "occurrence_standing",
+            "evidence_attestation",
+            "source_failure_domain");
 
     /**
      * The tables of the learning family.

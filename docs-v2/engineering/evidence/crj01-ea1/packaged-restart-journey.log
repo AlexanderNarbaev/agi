@@ -1,0 +1,182 @@
+
+===== the application is built =====
+  ..    the build: ./gradlew :matrix-core:quarkusBuild -x test
+> Task :matrix-core:generateBuildInfo UP-TO-DATE
+> Task :matrix-core:processResources UP-TO-DATE
+> Task :matrix-core:quarkusGenerateAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCode UP-TO-DATE
+> Task :matrix-core:compileJava UP-TO-DATE
+> Task :matrix-core:classes UP-TO-DATE
+> Task :matrix-core:jar UP-TO-DATE
+> Task :matrix-core:quarkusBuildAppModel UP-TO-DATE
+> Task :matrix-core:quarkusAppPartsBuild UP-TO-DATE
+> Task :matrix-core:quarkusDependenciesBuild UP-TO-DATE
+> Task :matrix-core:quarkusBuild UP-TO-DATE
+
+BUILD SUCCESSFUL in 535ms
+10 actionable tasks: 10 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+  ..    the application is /commission/repo/matrix-core/build/quarkus-app/quarkus-run.jar
+  ..    the private directory: /tmp/w45-cognitive-recovery-2DxHEV
+
+===== scenario A — killed after the observation was committed =====
+  ..    the failpoint under test: OBSERVATION_COMMITTED
+  ..    the policy the contract demands: indeterminate
+  ..    the private directory: /tmp/w45-cognitive-recovery-2DxHEV/scenario-A-4CD1vP
+  ..    the idempotency key: w45-A-1796292966-10729
+  ..    the application starts: cwd=/tmp/w45-cognitive-recovery-2DxHEV/scenario-A-4CD1vP port=43171 database=/tmp/w45-cognitive-recovery-2DxHEV/scenario-A-4CD1vP/knowledge.sqlite failpoint=OBSERVATION_COMMITTED
+  ..    the application answers on port 43171 (pid 10863)
+  OK    the failpoint OBSERVATION_COMMITTED was reached: the marker exists
+  ..    the marker says: OBSERVATION_COMMITTED 10863 
+  OK    the marker names the pid of this process (10863)
+  ---- BEFORE the kill ----
+  episodes=1 cases=1 occurrences=1 evidence=1 predictions_of_request=2 idempotency.state=IN_PROGRESS checkpoint=OBSERVATION_COMMITTED
+  ..    the kill: SIGKILL to pid 10863 — gone=yes status=137
+  OK    the process died of SIGKILL (exit status 137) and is gone
+  ---- AFTER the kill, BEFORE the restart ----
+  idempotency.state=IN_PROGRESS checkpoint=OBSERVATION_COMMITTED
+  ..    the durable checkpoint at the kill was OBSERVATION_COMMITTED: the contract says it WROTE something, so the request may NOT be executed again
+  ..    the application starts: cwd=/tmp/w45-cognitive-recovery-2DxHEV/scenario-A-4CD1vP port=43171 database=/tmp/w45-cognitive-recovery-2DxHEV/scenario-A-4CD1vP/knowledge.sqlite failpoint=none
+  ..    the application answers on port 43171 (pid 11011)
+  ..    the retry answered: HTTP 409 state=INDETERMINATE episodeId=
+  ..    the body: {"state":"INDETERMINATE","error":"the request with the idempotency key w45-A-1796292966-10729 was interrupted after it had already committed durable work (it had reached OBSERVATION_COMMITTED); its outcome cannot be established and the request will not be executed again"}
+  ---- AFTER the retry ----
+  episodes=1 cases=1 occurrences=1 evidence=1 predictions_of_request=2
+  idempotency.state=INTERRUPTED_PARTIAL checkpoint=OBSERVATION_COMMITTED episodes_of_request=1 occurrences_of_request=1
+  OK    the request opened exactly ONE episode (1)
+  OK    the store holds exactly ONE episode in total (1): no second episode
+  OK    the idempotency row is not IN_PROGRESS: it is INTERRUPTED_PARTIAL
+  OK    the recovery decision is recorded: the owner of the request is gone and the execution had reached OBSERVATION_COMMITTED; the outcome cannot be established and the request may not be repeated
+  ---- the lifecycle history of the request ----
+       2026-12-03T10:16:08.992319828Z IN_PROGRESS @CLAIMED — the request was claimed
+       2026-12-03T10:16:11.403550144Z INTERRUPTED_PARTIAL @OBSERVATION_COMMITTED — the owner of the request is gone and the execution had reached OBSERVATION_COMMITTED; the outcome cannot be established and the request may not be repeated
+       the execution reached CLAIMED CLAIMED @CLAIMED — 2026-12-03T10:16:08.995128203Z
+       the execution reached EPISODE_OPENED EPISODE_OPENED @EPISODE_OPENED — 2026-12-03T10:16:09.002334035Z
+       the execution reached EXPERIMENT_EXECUTED EXPERIMENT_EXECUTED @EXPERIMENT_EXECUTED — 2026-12-03T10:16:09.031055761Z
+       the execution reached OBSERVATION_COMMITTED OBSERVATION_COMMITTED @OBSERVATION_COMMITTED — 2026-12-03T10:16:09.037303700Z
+       the execution reached PREDICTION_WRITTEN PREDICTION_WRITTEN @PREDICTION_WRITTEN — 2026-12-03T10:16:09.018294293Z
+  OK    the lifecycle history of the request explains what happened
+  OK    the retry answered 409: the request was not executed again
+  OK    the retry says the outcome is INDETERMINATE
+  OK    the retry committed no new observation (1 occurrences, as before the kill)
+  OK    the retry committed no new case (1 cases, as before the kill)
+  OK    the retry wrote no new prediction (2, as before the kill)
+
+===== scenario B — the reachability of the checkpoint CLAIMED =====
+  ..    the application starts: cwd=/tmp/w45-cognitive-recovery-2DxHEV/probe-CLAIMED-uZ3tfl port=55971 database=/tmp/w45-cognitive-recovery-2DxHEV/probe-CLAIMED-uZ3tfl/knowledge.sqlite failpoint=CLAIMED
+  ..    the application answers on port 55971 (pid 11166)
+  ..    the failpoint CLAIMED IS reachable: the marker appeared
+  ..    scenario B will use the failpoint CLAIMED
+
+===== scenario B — killed before anything durable was written =====
+  ..    the failpoint under test: CLAIMED
+  ..    the policy the contract demands: re-executable
+  ..    the private directory: /tmp/w45-cognitive-recovery-2DxHEV/scenario-B-Vw0Xj0
+  ..    the idempotency key: w45-B-1796292973-10729
+  ..    the application starts: cwd=/tmp/w45-cognitive-recovery-2DxHEV/scenario-B-Vw0Xj0 port=54021 database=/tmp/w45-cognitive-recovery-2DxHEV/scenario-B-Vw0Xj0/knowledge.sqlite failpoint=CLAIMED
+  ..    the application answers on port 54021 (pid 11298)
+  OK    the failpoint CLAIMED was reached: the marker exists
+  ..    the marker says: CLAIMED 11298 
+  OK    the marker names the pid of this process (11298)
+  ---- BEFORE the kill ----
+  episodes=0 cases=absent occurrences=absent evidence=absent predictions_of_request=0 idempotency.state=IN_PROGRESS checkpoint=CLAIMED
+  ..    the kill: SIGKILL to pid 11298 — gone=yes status=137
+  OK    the process died of SIGKILL (exit status 137) and is gone
+  ---- AFTER the kill, BEFORE the restart ----
+  idempotency.state=IN_PROGRESS checkpoint=CLAIMED
+  ..    the durable checkpoint at the kill was CLAIMED: the contract says it wrote NOTHING, so the request MAY be executed again
+  ..    the application starts: cwd=/tmp/w45-cognitive-recovery-2DxHEV/scenario-B-Vw0Xj0 port=54021 database=/tmp/w45-cognitive-recovery-2DxHEV/scenario-B-Vw0Xj0/knowledge.sqlite failpoint=none
+  ..    the application answers on port 54021 (pid 11446)
+  ..    the retry answered: HTTP 200 state= episodeId=ep-sig-b3b7ee7f-a8d9-42d1-ae3b-640a77ae3dcc
+  ..    the body: {"episodeId":"ep-sig-b3b7ee7f-a8d9-42d1-ae3b-640a77ae3dcc","status":"COMPLETED","answer":"The experiment was run and the outcome observed: lamp=false.","channel":"STRUCTURED","malformed":false,"prediction":{"basis":"surviving-hypotheses","basisVersion":"v1","caseIds":[],"confidence":0.0,"episodeId":"ep-sig-b3b7ee7f-a8d9-42d1-ae3b-640a77ae3dcc","id":"prd-ep-sig-b3b7ee7f-a8d9-42d1-ae3b-640a77ae3dcc"
+  ---- AFTER the retry ----
+  episodes=1 cases=1 occurrences=1 evidence=1 predictions_of_request=2
+  idempotency.state=COMPLETED checkpoint=IDEMPOTENCY_COMPLETED episodes_of_request=1 occurrences_of_request=1
+  OK    the request opened exactly ONE episode (1)
+  OK    the store holds exactly ONE episode in total (1): no second episode
+  OK    the idempotency row is not IN_PROGRESS: it is COMPLETED
+  OK    the request is COMPLETED: it was not interrupted and needs no recovery decision
+  ---- the lifecycle history of the request ----
+       2026-12-03T10:16:16.051988937Z IN_PROGRESS @CLAIMED — the request was claimed
+       2026-12-03T10:16:18.447177091Z INTERRUPTED_NO_EFFECT @CLAIMED — the owner of the request is gone and the execution had written nothing beyond CLAIMED; the request may be executed again
+       2026-12-03T10:16:18.448291438Z IN_PROGRESS @CLAIMED — the interrupted request was taken over by a new execution of the same logical request
+       2026-12-03T10:16:18.530423565Z COMPLETED @IDEMPOTENCY_COMPLETED — the request completed
+       the execution reached CLAIMED CLAIMED @CLAIMED — 2026-12-03T10:16:16.055005064Z
+       the execution reached EPISODE_CLOSED EPISODE_CLOSED @EPISODE_CLOSED — 2026-12-03T10:16:18.491678816Z
+       the execution reached EPISODE_OPENED EPISODE_OPENED @EPISODE_OPENED — 2026-12-03T10:16:18.455418692Z
+       the execution reached EXPERIMENT_EXECUTED EXPERIMENT_EXECUTED @EXPERIMENT_EXECUTED — 2026-12-03T10:16:18.482685550Z
+       the execution reached IDEMPOTENCY_COMPLETED IDEMPOTENCY_COMPLETED @IDEMPOTENCY_COMPLETED — 2026-12-03T10:16:18.531367792Z
+       the execution reached OBSERVATION_COMMITTED OBSERVATION_COMMITTED @OBSERVATION_COMMITTED — 2026-12-03T10:16:18.488971320Z
+       the execution reached OUTCOME_PERSISTED OUTCOME_PERSISTED @OUTCOME_PERSISTED — 2026-12-03T10:16:18.492607323Z
+       the execution reached PREDICTION_WRITTEN PREDICTION_WRITTEN @PREDICTION_WRITTEN — 2026-12-03T10:16:18.470495968Z
+       the execution reached REGULATION_PERSISTED REGULATION_PERSISTED @REGULATION_PERSISTED — 2026-12-03T10:16:18.490320579Z
+  OK    the lifecycle history of the request explains what happened
+  OK    the retry answered 200: the request was executed again
+  OK    the retry ran in the SAME episode (ep-sig-b3b7ee7f-a8d9-42d1-ae3b-640a77ae3dcc)
+  OK    the request still owns exactly ONE episode after the retry
+
+===== scenario C — killed after the request completed =====
+  ..    the failpoint under test: IDEMPOTENCY_COMPLETED
+  ..    the policy the contract demands: replay
+  ..    the private directory: /tmp/w45-cognitive-recovery-2DxHEV/scenario-C-mcktrg
+  ..    the idempotency key: w45-C-1796292978-10729
+  ..    the application starts: cwd=/tmp/w45-cognitive-recovery-2DxHEV/scenario-C-mcktrg port=32817 database=/tmp/w45-cognitive-recovery-2DxHEV/scenario-C-mcktrg/knowledge.sqlite failpoint=IDEMPOTENCY_COMPLETED
+  ..    the application answers on port 32817 (pid 11605)
+  OK    the failpoint IDEMPOTENCY_COMPLETED was reached: the marker exists
+  ..    the marker says: IDEMPOTENCY_COMPLETED 11605 
+  OK    the marker names the pid of this process (11605)
+  ---- BEFORE the kill ----
+  episodes=1 cases=1 occurrences=1 evidence=1 predictions_of_request=2 idempotency.state=COMPLETED checkpoint=IDEMPOTENCY_COMPLETED
+  ..    the kill: SIGKILL to pid 11605 — gone=yes status=137
+  OK    the process died of SIGKILL (exit status 137) and is gone
+  ---- AFTER the kill, BEFORE the restart ----
+  idempotency.state=COMPLETED checkpoint=IDEMPOTENCY_COMPLETED
+  ..    the durable checkpoint at the kill was IDEMPOTENCY_COMPLETED: the contract says it WROTE something, so the request may NOT be executed again
+  ..    the application starts: cwd=/tmp/w45-cognitive-recovery-2DxHEV/scenario-C-mcktrg port=32817 database=/tmp/w45-cognitive-recovery-2DxHEV/scenario-C-mcktrg/knowledge.sqlite failpoint=none
+  ..    the application answers on port 32817 (pid 11753)
+  ..    the retry answered: HTTP 200 state= episodeId=ep-sig-99973a50-9616-4b88-a496-46380d2c222b
+  ..    the body: {"episodeId":"ep-sig-99973a50-9616-4b88-a496-46380d2c222b","status":"COMPLETED","answer":"The experiment was run and the outcome observed: lamp=false.","channel":"STRUCTURED","malformed":false,"prediction":{"basis":"surviving-hypotheses","basisVersion":"v1","caseIds":[],"confidence":0.0,"episodeId":"ep-sig-99973a50-9616-4b88-a496-46380d2c222b","id":"prd-ep-sig-99973a50-9616-4b88-a496-46380d2c222b"
+  ---- AFTER the retry ----
+  episodes=1 cases=1 occurrences=1 evidence=1 predictions_of_request=2
+  idempotency.state=COMPLETED checkpoint=IDEMPOTENCY_COMPLETED episodes_of_request=1 occurrences_of_request=1
+  OK    the request opened exactly ONE episode (1)
+  OK    the store holds exactly ONE episode in total (1): no second episode
+  OK    the idempotency row is not IN_PROGRESS: it is COMPLETED
+  OK    the request is COMPLETED: it was not interrupted and needs no recovery decision
+  ---- the lifecycle history of the request ----
+       2026-12-03T10:16:20.901275527Z IN_PROGRESS @CLAIMED — the request was claimed
+       2026-12-03T10:16:20.981367855Z COMPLETED @IDEMPOTENCY_COMPLETED — the request completed
+       the execution reached CLAIMED CLAIMED @CLAIMED — 2026-12-03T10:16:20.904328884Z
+       the execution reached EPISODE_CLOSED EPISODE_CLOSED @EPISODE_CLOSED — 2026-12-03T10:16:20.948670467Z
+       the execution reached EPISODE_OPENED EPISODE_OPENED @EPISODE_OPENED — 2026-12-03T10:16:20.911576113Z
+       the execution reached EXPERIMENT_EXECUTED EXPERIMENT_EXECUTED @EXPERIMENT_EXECUTED — 2026-12-03T10:16:20.939776909Z
+       the execution reached IDEMPOTENCY_COMPLETED IDEMPOTENCY_COMPLETED @IDEMPOTENCY_COMPLETED — 2026-12-03T10:16:20.982286384Z
+       the execution reached OBSERVATION_COMMITTED OBSERVATION_COMMITTED @OBSERVATION_COMMITTED — 2026-12-03T10:16:20.945915702Z
+       the execution reached OUTCOME_PERSISTED OUTCOME_PERSISTED @OUTCOME_PERSISTED — 2026-12-03T10:16:20.949555703Z
+       the execution reached PREDICTION_WRITTEN PREDICTION_WRITTEN @PREDICTION_WRITTEN — 2026-12-03T10:16:20.928232021Z
+       the execution reached REGULATION_PERSISTED REGULATION_PERSISTED @REGULATION_PERSISTED — 2026-12-03T10:16:20.947234905Z
+  OK    the lifecycle history of the request explains what happened
+  OK    the retry answered 200: the stored outcome was replayed
+  OK    the replay names the SAME episode (ep-sig-99973a50-9616-4b88-a496-46380d2c222b)
+  OK    the replay committed no new observation (1 occurrences, as before the kill)
+  OK    the replay committed no new case (1 cases, as before the kill)
+  OK    the replay wrote no new prediction (2, as before the kill)
+
+===== the summary =====
+scenario A: failpoint=OBSERVATION_COMMITTED policy=indeterminate
+  before: episodes=1 cases=1 occurrences=1 evidence=1 predictions=2 state=IN_PROGRESS checkpoint=OBSERVATION_COMMITTED
+  after : episodes=1 cases=1 occurrences=1 evidence=1 predictions=2 state=INTERRUPTED_PARTIAL checkpoint=OBSERVATION_COMMITTED
+  retry : HTTP 409 state=INDETERMINATE episodeId=
+scenario B: failpoint=CLAIMED policy=re-executable
+  before: episodes=0 cases=absent occurrences=absent evidence=absent predictions=0 state=IN_PROGRESS checkpoint=CLAIMED
+  after : episodes=1 cases=1 occurrences=1 evidence=1 predictions=2 state=COMPLETED checkpoint=IDEMPOTENCY_COMPLETED
+  retry : HTTP 200 state= episodeId=ep-sig-b3b7ee7f-a8d9-42d1-ae3b-640a77ae3dcc
+scenario C: failpoint=IDEMPOTENCY_COMPLETED policy=replay
+  before: episodes=1 cases=1 occurrences=1 evidence=1 predictions=2 state=COMPLETED checkpoint=IDEMPOTENCY_COMPLETED
+  after : episodes=1 cases=1 occurrences=1 evidence=1 predictions=2 state=COMPLETED checkpoint=IDEMPOTENCY_COMPLETED
+  retry : HTTP 200 state= episodeId=ep-sig-99973a50-9616-4b88-a496-46380d2c222b
+
+37 checks, 0 failed
+the process-kill recovery journey: 0 — every assertion held
+
+the private directory is KEPT: /tmp/w45-cognitive-recovery-2DxHEV

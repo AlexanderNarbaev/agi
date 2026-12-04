@@ -1,0 +1,83 @@
+CRJ-01-EA.1 — the ShellCheck diagnostics of the packaged journey, and the fix
+==========================================================================
+
+The CI of the draft pull request runs ShellCheck over EVERY shell file of the repository
+(.github/workflows/fast-pr.yml: "find . -name \"*.sh\" -exec shellcheck {} +"). The packaged
+journey is a NEW file of this pull request, so every diagnostic it carries is a NEW
+diagnostic. The host's scan of this file (24 findings, reproduced verbatim below) was the
+input of this fix.
+
+THE HOST'S SCAN — /commission/control/EA1-SHELLCHECK.txt
+---------------------------------------------------------
+scripts/crj01-ea1-packaged-standing-journey.sh:85:10: warning: ASSIGNMENT_REFUTED appears unused. Verify use (or export if used externally). [SC2034]
+scripts/crj01-ea1-packaged-standing-journey.sh:120:3: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:120:6: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:120:27: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:121:5: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:122:5: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:124:3: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:125:3: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:125:6: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:125:29: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:126:5: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:127:5: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:129:3: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:130:3: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:130:6: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:130:24: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:131:5: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:131:8: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:132:7: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:134:7: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:135:7: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+scripts/crj01-ea1-packaged-standing-journey.sh:140:12: warning: Use single quotes, otherwise this expands now rather than when signalled. [SC2064]
+scripts/crj01-ea1-packaged-standing-journey.sh:141:12: warning: Use single quotes, otherwise this expands now rather than when signalled. [SC2064]
+scripts/crj01-ea1-packaged-standing-journey.sh:508:3: note: Command appears to be unreachable. Check usage (or ignore if invoked indirectly). [SC2317]
+
+THE THREE KINDS, AND WHAT WAS DONE
+------------------------------------
+1. THE UNUSED ASSIGNMENT (SC2034, line 85). `readonly ASSIGNMENT_REFUTED="power=0,switch=0"`
+   was declared and never read: the journey asks the world at the corner the EXPLORATION
+   chose and reads the refuted corner back out of the durable store, so the constant was
+   documentation, not code. It is now READ: the journey prints the two assignments of the
+   micro-world (the lamp is ON at `power=1,switch=1` and OFF at `power=0,switch=0`), which
+   is what the constant always said. No other change: the corner the harness actually uses
+   is still the one the durable store names.
+
+2. THE CLEANUP TRAP (SC2317, lines 120-135). `cleanup` is called ONLY by `trap cleanup EXIT`;
+   ShellCheck cannot see the trap, so it reads the body's commands as unreachable. The trap
+   IS the only caller, on purpose. The function now carries an explicit
+   `# shellcheck disable=SC2317` with that reason written next to it. The body is unchanged
+   byte for byte: the application and the Redis double are still killed, the private
+   directory is still removed unless EA1_KEEP=1.
+
+3. THE SIGNAL TRAPS (SC2064, lines 140-141). `trap "exit $EXIT_BY_SIGNAL" INT` expanded the
+   number at the moment the trap was SET; the traps are now written `trap 'exit $EXIT_BY_SIGNAL'
+   INT` (and TERM), so the number is expanded when the signal ARRIVES. `EXIT_BY_SIGNAL` is
+   `readonly` and set to 128 before the trap is installed, so the exit status of the journey
+   on INT or TERM is the same 128 as before.
+
+4. THE UNREACHABLE HELPER (SC2317, line 508). `json_field` was declared and never called by
+   this version of the journey: the one place that read a field out of the restored-state
+   document used an inline `python3 -c` instead. The inline read is now the call
+   (`json_field "survivors" "$work/restore-after.json"`), which returns the same value for
+   the same document, and the helper is reachable again. The helper itself is unchanged.
+
+WHAT WAS RUN HERE
+-----------------
+- `bash -n scripts/crj01-ea1-packaged-standing-journey.sh` → OK (no output, exit 0).
+- The PACKAGED control J, re-run against the EXISTING artifact (the change touches the
+  harness only; the packaged application is unchanged, so no rebuild was needed and no
+  build lock was taken): **36 checks, 0 failures** — the same gate as before, with the
+  frozen expectations, the two real SIGKILLs and the third process unchanged.
+  Evidence: `CRJ-01-EA1-PACKAGED-J-SHELLCHECK-JOURNEY.log`, `CRJ-01-EA1-PACKAGED-J-SHELLCHECK.json`.
+
+WHAT WAS NOT RUN HERE, AND WHY
+------------------------------
+ShellCheck itself was NOT run: this worker is network-isolated and the tool is not
+installed in the sandbox. The host's diagnostic file was used as the input, and the fix was
+checked by `bash -n` and by the executed journey. The host reruns ShellCheck over the
+repository; the expectation of this fix is that this file reports NO finding.
+
+The frozen CI (`.github/workflows/**`), the other scripts and the production code were NOT
+touched.

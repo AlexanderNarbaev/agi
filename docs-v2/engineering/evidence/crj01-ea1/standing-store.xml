@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.OccurrenceStandingStoreTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T10:16:30.943Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.597">
+  <properties/>
+  <testcase name="a REPLAYED measurement is a no-op and a REUSED id with another content is a conflict" classname="io.matrix.knowledge.OccurrenceStandingStoreTest" time="0.356"/>
+  <testcase name="an INADMISSIBLE decision writes no standing at all" classname="io.matrix.knowledge.OccurrenceStandingStoreTest" time="0.058"/>
+  <testcase name="the standing of an occurrence survives a restart" classname="io.matrix.knowledge.OccurrenceStandingStoreTest" time="0.055"/>
+  <testcase name="REJECTING ONE OCCURRENCE does not reject the other occurrences of the same case" classname="io.matrix.knowledge.OccurrenceStandingStoreTest" time="0.062"/>
+  <testcase name="a channel cannot be declared in two failure domains" classname="io.matrix.knowledge.OccurrenceStandingStoreTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1680,25 +1680,106 @@ public class KnowledgeWorkbench implements AutoCloseable {
                                       String condition, boolean contradicts, String caseId,
                                       ObservationDisposition disposition, String reason,
                                       String episodeId, String signalId) {
+        return recordObservation(workspaceId, claimId, observation, condition, contradicts, caseId,
+                disposition, reason, episodeId, signalId, null, null, null);
+    }
+
+    /**
+     * CRJ-01-EA.1 — records an observation with identifiers the caller has already minted, and
+     * says what the case stands as.
+     *
+     * <p><b>Why the caller may mint the identifiers.</b> The occurrence of an observation is
+     * identified by its evidence link, and an independent measurement has to be BOUND to the
+     * occurrence it is about BEFORE the occurrence is written: a verdict that arrives after
+     * the fact cannot undo what the fact already did to the model. The caller therefore mints
+     * the evidence id first, derives the occurrence id from it, asks its independent channel
+     * what it measures, and only then writes the occurrence and the verdict together. The
+     * identifiers are derived, not invented: they are digests of the episode, the assignment
+     * and the case, so the same act of observing always has the same identity and a replayed
+     * request writes the same occurrence rather than a second one.</p>
+     *
+     * <p><b>Why the case projection is separate.</b> An occurrence-level verdict must not
+     * condemn the case: the case is the identity of the fact and the verdict is about one act
+     * of observing it.</p>
+     *
+     * @param workspaceId    the workspace
+     * @param claimId        the claim the observation bears on
+     * @param observation    what was observed
+     * @param condition      the conditions under which it was observed
+     * @param contradicts    whether the observation contradicts the claim
+     * @param caseId         the id of the case to record
+     * @param disposition    what the observation may be believed for
+     * @param reason         why
+     * @param episodeId      the episode the observation belongs to, when it is known
+     * @param signalId       the signal that produced the observation, when it is known
+     * @param evidenceId     the identifier of the evidence link, or null to mint one
+     * @param sourceId       the identifier of the source, or null to mint one
+     * @param caseProjection what the case stands as, or null for the legacy behaviour
+     * @return the evidence link that was recorded
+     */
+    public Evidence recordObservation(String workspaceId, String claimId, String observation,
+                                      String condition, boolean contradicts, String caseId,
+                                      ObservationDisposition disposition, String reason,
+                                      String episodeId, String signalId, String evidenceId,
+                                      String sourceId, ObservationDisposition caseProjection) {
+        return recordObservation(workspaceId, claimId, observation, condition, contradicts, caseId,
+                disposition, reason, episodeId, signalId, evidenceId, sourceId, caseProjection, null);
+    }
+
+    /**
+     * CRJ-01-EA.1 — records an observation together with the CIRCUMSTANCES it was made in.
+     *
+     * <p><b>Why the circumstances are written with the occurrence.</b> A measurement is judged
+     * against the context of the occurrence it is about, and the context must come from the
+     * durable record of the ACT, not from the submission that asks to be judged against it.
+     * The assignment that was observed, the epoch, the environment and the revision of the
+     * model that was in force are facts about the observation, known when it happened.</p>
+     *
+     * @param workspaceId    the workspace
+     * @param claimId        the claim the observation bears on
+     * @param observation    what was observed
+     * @param condition      the conditions under which it was observed
+     * @param contradicts    whether the observation contradicts the claim
+     * @param caseId         the id of the case to record
+     * @param disposition    what the observation may be believed for
+     * @param reason         why
+     * @param episodeId      the episode the observation belongs to, when it is known
+     * @param signalId       the signal that produced the observation, when it is known
+     * @param evidenceId     the identifier of the evidence link, or null to mint one
+     * @param sourceId       the identifier of the source, or null to mint one
+     * @param caseProjection what the case stands as, or null for the legacy behaviour
+     * @param binding        the circumstances the observation was made in, or null when the
+     *                       caller has none to declare
+     * @return the evidence link that was recorded
+     */
+    public Evidence recordObservation(String workspaceId, String claimId, String observation,
+                                      String condition, boolean contradicts, String caseId,
+                                      ObservationDisposition disposition, String reason,
+                                      String episodeId, String signalId, String evidenceId,
+                                      String sourceId, ObservationDisposition caseProjection,
+                                      OccurrenceBinding binding) {
         Claim claim = claimById(workspaceId, claimId);
         String excerpt = observation == null || observation.isBlank()
                 ? "an observation was recorded without its text"
                 : observation.strip();
         String conditions = condition == null ? "" : condition.strip();
-        String sourceId = "obs-" + java.util.UUID.randomUUID();
-        Source source = new Source(sourceId, workspaceId, SourceKind.OBSERVATION,
+        String resolvedSourceId = sourceId == null || sourceId.isBlank()
+                ? "obs-" + java.util.UUID.randomUUID() : sourceId;
+        Source source = new Source(resolvedSourceId, workspaceId, SourceKind.OBSERVATION,
                 contradicts ? "a counterexample" : "an example",
                 conditions,
                 OBSERVATION_AUTHORITY, OBSERVATION_FRESHNESS,
                 excerpt, recordedAt(), contentHash(excerpt), null, null, "observation");
-        Evidence evidence = new Evidence("evd-" + java.util.UUID.randomUUID(), workspaceId,
-                claimId, sourceId,
+        String resolvedEvidenceId = evidenceId == null || evidenceId.isBlank()
+                ? "evd-" + java.util.UUID.randomUUID() : evidenceId;
+        Evidence evidence = new Evidence(resolvedEvidenceId, workspaceId,
+                claimId, resolvedSourceId,
                 contradicts ? EvidenceRelation.CONTRADICTS : EvidenceRelation.EXEMPLIFIES,
                 excerpt, OBSERVATION_EVIDENCE_QUALITY, recordedAt());
         store().recordObservationOccurrence(workspaceId, source, evidence,
                 new Case(caseId, workspaceId, claim.conceptId(), excerpt,
-                        conditions, excerpt, sourceId, Case.Origin.OBSERVED, recordedAt()),
-                disposition, reason, episodeId, signalId, recordedAt());
+                        conditions, excerpt, resolvedSourceId, Case.Origin.OBSERVED, recordedAt()),
+                disposition, reason, episodeId, signalId, recordedAt(), caseProjection, binding);
         return evidence;
     }
 

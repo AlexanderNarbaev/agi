@@ -1,0 +1,53 @@
+{
+  "artefacts": {
+    "matrix-core/src/test/resources/crj01-hf/hf-families-v1.json": "f26d1ed809de43644cb07fa23ac879d54006d636f90358c5f76a70b01dd3f644",
+    "matrix-core/src/test/resources/crj01-hf/hf-grammar-v1.json": "67a897354fce0f21d9c85dca2beb61beeb3ad64cec166865ec1486d2a1dd06a0",
+    "matrix-core/src/test/resources/crj01-hf/hf-world-w1.json": "62fc96ef9b0f168e718bc78a8b1e379c869518c9f7e97bce889493eae9d29742"
+  },
+  "checks": {
+    "P0-1": {
+      "jointly_admissible_after": 0,
+      "minimal_witness": [
+        "alpha=0,beta=1,gamma=0",
+        "alpha=1,beta=0,gamma=0"
+      ],
+      "ok": true,
+      "probes": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0"
+      ]
+    },
+    "P0-2": {
+      "evaluation": [
+        "alpha=0,beta=0,gamma=0",
+        "alpha=1,beta=1,gamma=1"
+      ],
+      "ok": true,
+      "overlaps": {
+        "learning": [],
+        "revision": [],
+        "validation": []
+      }
+    },
+    "P0-3": {
+      "contains_truth": true,
+      "members": 21,
+      "ok": true
+    },
+    "P0-4": {
+      "ok": true,
+      "separating": [
+        "alpha=0,beta=0,gamma=0",
+        "alpha=1,beta=1,gamma=1"
+      ]
+    },
+    "P0-5": {
+      "expresses_truth": true,
+      "language_size": 158,
+      "ok": true
+    }
+  },
+  "verdict": "PASS"
+}
