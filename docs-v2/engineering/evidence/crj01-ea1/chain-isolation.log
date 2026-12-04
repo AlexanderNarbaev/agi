@@ -1,0 +1,334 @@
+
+===== the tools =====
+  OK    the tools are present
+
+===== the build of the two chains =====
+  ..    the build: ./gradlew :matrix-core:classes :matrix-brain-runtime:classes :matrix-api-gateway:classes :matrix-audit:classes
+> Task :matrix-core:generateBuildInfo UP-TO-DATE
+> Task :matrix-core:processResources UP-TO-DATE
+> Task :matrix-core:quarkusGenerateAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCode UP-TO-DATE
+> Task :matrix-core:compileJava UP-TO-DATE
+> Task :matrix-core:classes UP-TO-DATE
+> Task :matrix-audit:compileJava UP-TO-DATE
+> Task :matrix-audit:processResources NO-SOURCE
+> Task :matrix-audit:classes UP-TO-DATE
+> Task :matrix-audit:jar UP-TO-DATE
+> Task :matrix-core:jar UP-TO-DATE
+> Task :matrix-brain-runtime:compileJava UP-TO-DATE
+> Task :matrix-brain-runtime:processResources NO-SOURCE
+> Task :matrix-brain-runtime:classes UP-TO-DATE
+> Task :matrix-brain-runtime:jar UP-TO-DATE
+> Task :matrix-api-gateway:compileJava UP-TO-DATE
+> Task :matrix-api-gateway:processResources UP-TO-DATE
+> Task :matrix-api-gateway:classes UP-TO-DATE
+
+BUILD SUCCESSFUL in 830ms
+12 actionable tasks: 12 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+  ..    the build: ./gradlew :matrix-api-gateway:installDist
+> Task :matrix-audit:compileJava UP-TO-DATE
+> Task :matrix-audit:processResources NO-SOURCE
+> Task :matrix-audit:classes UP-TO-DATE
+> Task :matrix-audit:jar UP-TO-DATE
+> Task :matrix-core:generateBuildInfo UP-TO-DATE
+> Task :matrix-core:processResources UP-TO-DATE
+> Task :matrix-core:quarkusGenerateAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCode UP-TO-DATE
+> Task :matrix-core:compileJava UP-TO-DATE
+> Task :matrix-core:classes UP-TO-DATE
+> Task :matrix-core:jar UP-TO-DATE
+> Task :matrix-brain-runtime:compileJava UP-TO-DATE
+> Task :matrix-brain-runtime:processResources NO-SOURCE
+> Task :matrix-brain-runtime:classes UP-TO-DATE
+> Task :matrix-brain-runtime:jar UP-TO-DATE
+> Task :matrix-api-gateway:compileJava UP-TO-DATE
+> Task :matrix-api-gateway:processResources UP-TO-DATE
+> Task :matrix-api-gateway:classes UP-TO-DATE
+> Task :matrix-api-gateway:jar UP-TO-DATE
+> Task :matrix-api-gateway:startScripts UP-TO-DATE
+> Task :matrix-api-gateway:installDist UP-TO-DATE
+
+BUILD SUCCESSFUL in 822ms
+15 actionable tasks: 15 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+  OK    the compiled classes of the two chains are ready
+  ..    the private directory: /tmp/w45-chain-isolation-otblaR
+
+===== the reachability, over a private copy of the compiled classes =====
+  ..    the classes are copied into the private directory, so the proof is made over one build
+===== the census of the reachability =====
+the modules of the two chains and their compiled classes:
+  matrix-core              chain-a          3032 classes
+  matrix-brain-runtime     chain-b           235 classes
+  matrix-api-gateway       chain-b            86 classes
+  matrix-audit             chain-b-dep        12 classes
+  the universe of the proof: 3365 classes, 94928 resolved edges
+
+the chain B entry points and what each of them reaches:
+  io.matrix.api.MinimalHttpServer                              414 classes (module matrix-api-gateway)
+  io.matrix.api.llm_quarantine.BrainProduction                 104 classes (module matrix-api-gateway)
+  io.matrix.api.brain.ProductionBrainClient                    224 classes (module matrix-api-gateway)
+  io.matrix.brain.runtime.TrueMindCycle                        185 classes (module matrix-brain-runtime)
+  the union of the chain B closure: 441 classes {'matrix-api-gateway': 50, 'matrix-audit': 3, 'matrix-brain-runtime': 122, 'matrix-core': 266}
+
+  classes of the cognitive store (io.matrix.cognitive.**) reached: 0
+  classes of the knowledge package (io.matrix.knowledge.**) reached: 3
+    io.matrix.knowledge.SimpleKnowledgeBase
+    io.matrix.knowledge.SimpleKnowledgeBase$Document
+    io.matrix.knowledge.SimpleKnowledgeBase$RetrievalResult
+  classes of the EPISTEMIC STORE subsystem reached: 38
+    io.matrix.bir.BddForm
+    io.matrix.bir.BddForm$Builder
+    io.matrix.bir.BddForm$Op
+    io.matrix.bir.BddForm$Op$1
+    io.matrix.bir.BddForm$Op$2
+    io.matrix.bir.BddForm$Op$3
+    io.matrix.bir.BddForm$Op$4
+    io.matrix.bir.BddForm$Op$5
+    io.matrix.bir.BddForm$Op$6
+    io.matrix.bir.BddForm$Op$7
+    io.matrix.bir.Bir
+    io.matrix.bir.BirCompiler
+    io.matrix.bir.BirForm
+    io.matrix.bir.BirLimits
+    io.matrix.bir.BirMetrics
+    io.matrix.bir.ClauseSetForm
+    io.matrix.bir.ClauseSetForm$Clause
+    io.matrix.bir.TruthTableAdapter
+    io.matrix.bir.TtForm
+    io.matrix.compression.TruthTableMinimizer
+    io.matrix.compression.TruthTableMinimizer$Algorithm
+    io.matrix.compression.TruthTableMinimizer$Implicant
+    io.matrix.compression.TruthTableMinimizer$MinimizedDNF
+    io.matrix.contract.Provenance$Span
+    io.matrix.contract.Provenance$Span$Unit
+    io.matrix.imports.HammingNative
+    io.matrix.neuron.HdcEncoding
+    io.matrix.neuron.HebbianUpdater
+    io.matrix.neuron.HebbianUpdater$State
+    io.matrix.neuron.SchemaDescriptor
+    io.matrix.neuron.SchemaDescriptor$Builder
+    io.matrix.neuron.SchemaDescriptor$SchemaType
+    io.matrix.neuron.SchemaDescriptor$SchemaViolationException
+    io.matrix.neuron.TruthTable
+    io.matrix.neuron.WeightVector
+    io.matrix.tsetlin.TsetlinAutomaton
+    io.matrix.tsetlin.TsetlinTrainer
+    io.matrix.tsetlin.TsetlinTrainer$InitStrategy
+  classes of the store's OWN packages reached: 0
+  classes that NAME the epistemic database in their constant pool: 0
+  chain A surface classes reached from chain B: 0
+  classes of chain B that reach the PERSISTENCE stack (java.sql, org.sqlite): 4
+    io.matrix.api.bridge.RemoteTaskStore
+    io.matrix.api.bridge.TaskBridge
+    io.matrix.api.bridge.TaskBridge$TaskSink
+    io.matrix.memory.SqliteMemoryBackend
+  classes of io.matrix.knowledge.** that reach the persistence stack: 0
+  the receiver of the SECOND direction (W52) is reachable from chain B: True
+  classes of the store its own closure reaches: 0
+  classes of chain A's bridge server its own closure reaches: 0
+  the client of the SECOND direction (W52) is reachable from chain A: False
+  classes of the store its own closure reaches: 0
+
+the route census, read out of the compiled annotations:
+  chain A: 221 annotated routes in 4 classes
+    POST   /v1/cognitive/observe                    io.matrix.cognitive.CognitiveResource
+    POST   /v1/cognitive/solve                      io.matrix.cognitive.CognitiveResource
+    GET    /v1/cognitive/summary                    io.matrix.cognitive.CognitiveResource
+    GET    /v1/cognitive/predictions                io.matrix.cognitive.CognitiveResource
+    GET    /v1/cognitive/errors                     io.matrix.cognitive.CognitiveResource
+    GET    /v1/cognitive/procedures                 io.matrix.cognitive.CognitiveResource
+    GET    /v1/cognitive/tasks                      io.matrix.cognitive.CognitiveResource
+    GET    /v1/cognitive/claims                     io.matrix.cognitive.CognitiveResource
+    GET    /v1/cognitive/evidence                   io.matrix.cognitive.CognitiveResource
+    GET    /v1/cognitive/cases                      io.matrix.cognitive.CognitiveResource
+    GET    /v1/cognitive/trace/{episodeId}          io.matrix.cognitive.CognitiveResource
+    POST   /v1/cognitive/task                       io.matrix.cognitive.distributed.DistributedTaskResource
+    POST   /v1/cognitive/task/replay                io.matrix.cognitive.distributed.DistributedTaskResource
+    GET    /v1/cognitive/task/{taskId}              io.matrix.cognitive.distributed.DistributedTaskResource
+    POST   /v1/workbench/workspaces/{id}/reports    io.matrix.knowledge.ArtifactReportResource
+    GET    /v1/workbench/status                     io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces                 io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/load       io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/restore/{snapshotId} io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/documents  io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/concepts   io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/claims     io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/sources    io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/evidence   io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/representations io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/revisions  io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/ask        io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/reason     io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/claims     io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/claims/{claimId}/examples io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/assessment io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/claims/{claimId}/refine/accept io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/claims/{claimId}/refine/reject io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/derivations io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/contradictions io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/goals      io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/goals/resumable io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/dialogue   io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/dialogue/classify io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/retention-experiment io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/consolidate io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/experiments io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/sessions   io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/typo-benchmark io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/graph      io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/corpus     io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/validate   io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/integrate-errors io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/exercises/next io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/exercises  io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/plan       io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/goals      io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/goals/{goalId}/subtasks/{subtaskId}/complete io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/goals/{goalId}/checkpoint io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/teach-back-experiment io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/gaps       io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/assess     io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/learning-state io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/learning-transitions io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/outcomes   io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/export     io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/transfer   io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/capability io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/capability/{conceptId} io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/learned-rule io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/metrics    io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/questions  io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/questions/consolidate io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/acceptance-model io.matrix.knowledge.LearningWorkbenchResource
+    GET    /v1/workbench/workspaces/{id}/teaching-plan/{conceptId} io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/teach-back io.matrix.knowledge.LearningWorkbenchResource
+    POST   /v1/workbench/workspaces/{id}/refine     io.matrix.knowledge.LearningWorkbenchResource
+  chain B: 9 annotated routes
+    POST   /v1/brain/chat                           io.matrix.api.llm_quarantine.BrainQuarkusResource
+    GET    /v1/brain/health                         io.matrix.api.llm_quarantine.BrainQuarkusResource
+    GET    /v1/brain/stats                          io.matrix.api.llm_quarantine.BrainQuarkusResource
+    POST   /v1/brain/learn                          io.matrix.api.llm_quarantine.BrainQuarkusResource
+    POST   /v1/analyze                              io.matrix.api.resource.AnalyzeResource
+    GET    /v1/audit/logs                           io.matrix.api.resource.AuditResource
+    GET    /v1/explain/{id}                         io.matrix.api.resource.ExplainResource
+    POST   /v1/federate                             io.matrix.api.resource.FederateResource
+    GET    /v1/federate                             io.matrix.api.resource.FederateResource
+  chain B, the routes the compiled server SERVES: 30
+    /
+    /health/live
+    /health/ready
+    /metrics
+    /openapi.yaml
+    /q/openapi
+    /v1/analyze
+    /v1/audit
+    /v1/audit/logs
+    /v1/audit/promotions
+    /v1/audit/verify
+    /v1/auth/login
+    /v1/bir
+    /v1/bridge/knowledge
+    /v1/bridge/task
+    /v1/conflicts
+    /v1/distill
+    /v1/explain
+    /v1/explain/
+    /v1/federate
+    /v1/generalize
+    /v1/goals
+    /v1/gpu
+    /v1/inbox/scan
+    /v1/learn
+    /v1/sleep
+    /v1/status
+    /v1/teach
+    /v1/transcode/audio
+    /v1/transcode/image
+
+===== G0 — the contract of a future bridge is on record =====
+  OK    the contract document exists: docs-v2/engineering/W45.2-CHAIN-BOUNDARY.md
+  OK    the contract names every requirement the gate knows: BRIDGE-1 BRIDGE-2 BRIDGE-3 BRIDGE-4 BRIDGE-5 BRIDGE-6 BRIDGE-7 BRIDGE-8 BRIDGE-9 BRIDGE-10
+
+===== G1 — chain B reaches no class of the cognitive store =====
+  ..    the classes of io.matrix.cognitive.** reached from chain B: 0
+  OK    no class of io.matrix.cognitive.** is reachable from any chain B entry point
+
+===== G2 — chain B reaches no class of the epistemic store =====
+  ..    the store's own classes reached from chain B: 0
+  ..    the classes that name the epistemic database and are reachable from chain B: 0
+  OK    no class of the epistemic store's own packages is reachable from chain B
+  OK    no class that names the epistemic database is reachable from chain B
+
+===== G3 — the classes of io.matrix.knowledge.** that chain B DOES reach =====
+  ..    the classes of io.matrix.knowledge.** reached from chain B: 3
+["io.matrix.knowledge.SimpleKnowledgeBase", "io.matrix.knowledge.SimpleKnowledgeBase$Document", "io.matrix.knowledge.SimpleKnowledgeBase$RetrievalResult"]
+  OK    none of them can open a database: no persistence stack is reachable from them
+
+===== G4 — chain B reaches no class that serves the chain A surface =====
+  ..    the chain A surface classes reached from chain B: 0
+  OK    no class that serves /v1/cognitive/** or /v1/workbench/** is reachable from chain B
+
+===== G5 — the route census, read out of the compiled annotations =====
+  ..    chain A declares 221 annotated routes
+  ..    chain B declares 9 annotated routes and serves 30 compiled routes
+  OK    no route of chain B is a route of chain A
+
+===== the runtime part — the chain B server, against its own directory =====
+  ..    the epistemic database of the owner before: ABSENT
+  ..    the chain B server starts: cwd=/tmp/w45-chain-isolation-otblaR/server port=33997
+  OK    the chain B server is up on port 33997 (pid 8815)
+  OK    the chain B server refuses GET /v1/cognitive/summary with 404
+  OK    the chain B server refuses GET /v1/workbench/workspaces with 404
+  OK    the chain B server refuses POST /v1/cognitive/observe with 404
+  OK    the chain B server serves its own route GET /v1/status with 200
+  OK    the epistemic database of the owner is byte-identical after the run (ABSENT)
+  OK    the chain B server wrote only inside its own private directory
+
+===== G7 — the shared contract layer is pure =====
+  ..    the classes of io.matrix.contract.** reached from chain B: 45
+  ..    of those, the ones that can open a database, serve a route or reach a store: 0
+  OK    no class of the shared contract layer reached from chain B can open a database,
+  OK    serve a route or reach a store: the contract layer is pure
+
+===== G8 — the bridge is the only crossing =====
+  ..    the classes reachable from chain B that also reach chain A's store: 0
+  ..    the chain A bridge server classes reached from chain B: 0
+  OK    no class is reachable from chain B and from chain A's store: the crossing
+  OK    happens over the network and not inside one class graph
+  OK    chain B reaches no class of the chain A bridge server
+
+===== G9 — the chain B bridge client reaches no store =====
+  ..    the chain B bridge client: true
+  ..    the classes of the store its own closure reaches: 0
+  OK    the chain B bridge client reaches no class of the epistemic store
+
+===== G10 — the second direction of the bridge is governed too =====
+  ..    the classes of the store the chain A client's closure reaches: 0
+  ..    the classes of the store the chain B receiver's closure reaches: 0
+  ..    the classes of chain A's bridge server the chain B receiver reaches: 0
+  OK    neither side of the second direction reaches a class of the epistemic store:
+  OK    the crossing happens over the network, in both directions
+  OK    the receiver of the second direction reaches no class of chain A's bridge server
+
+===== G11 — the third direction of the bridge: a remote cognitive task is governed too =====
+  ..    the classes of the store the chain A task client's closure reaches: 0
+  ..    the classes of the store the chain B task receiver's closure reaches: 0
+  ..    the classes of chain A's bridge server the chain B task receiver reaches: 0
+  OK    neither side of the task direction reaches a class of the epistemic store:
+  OK    the task crosses over the network, and the receiver keeps its own inbox
+  OK    the receiver of a remote cognitive task reaches no class of chain A's bridge server
+  OK    chain B serves the bounded cognitive task route
+
+===== G12 — chain A does not reach chain B's own stores =====
+  ..    the classes of chain B's store the chain A task client's closure reaches: 0
+  ..    the classes of chain A that name one of chain B's databases: 0
+  OK    the chain A task client reaches no class of chain B's store
+  OK    no class of chain A names one of chain B's databases
+
+===== the summary =====
+32 checks, 0 failed
+the chain isolation: 0 — every assertion held
+
+the private directory is removed: /tmp/w45-chain-isolation-otblaR

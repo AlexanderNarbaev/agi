@@ -1,0 +1,1188 @@
+{
+ "control": "J",
+ "milestone": "CRJ-01-EA.1",
+ "harness": "scripts/crj01-ea1-packaged-standing-journey.sh",
+ "artifact": "io.matrix.crj.ea1.PackagedWitnessInjector (TEST-ONLY, compiled from the test source set against the application's jars; never called by the application)",
+ "redis": "the packaged application opens a Redis connection at start-up and this machine has no Redis server: the journey runs against scripts/redis-acceptance-stub.py, a RESP TEST DOUBLE that stores nothing. It is a harness dependency; no claim of this journey is a claim about Redis, and the durable state under test lives in SQLite",
+ "targets": {
+  "admit": {
+   "occurrence": "occ-evd-89a29868",
+   "case": "case-cb90e8c5",
+   "assignment": "power=1,switch=1",
+   "lamp": true,
+   "outcome": "the lamp was on"
+  },
+  "reject": {
+   "occurrence": "occ-evd-280420d4",
+   "case": "case-15f46a18",
+   "assignment": "power=1,switch=0",
+   "lamp": false,
+   "outcome": "the lamp was off"
+  },
+  "cases": 4,
+  "occurrences": 4
+ },
+ "before": {
+  "occurrences": [
+   [
+    "occ-evd-280420d4",
+    "case-15f46a18",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-89a29868",
+    "case-cb90e8c5",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-90fdbedc",
+    "case-aed5f06b",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-a0c82096",
+    "case-b4842762",
+    "ELIGIBLE"
+   ]
+  ],
+  "standings": [],
+  "attestations": [],
+  "model_revisions": [],
+  "survivors": [],
+  "episodes": [
+   [
+    "ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+   ],
+   [
+    "ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+   ],
+   [
+    "ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+   ],
+   [
+    "ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+   ]
+  ],
+  "predictions": [
+   [
+    "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+   ],
+   [
+    "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a-probe"
+   ],
+   [
+    "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+   ],
+   [
+    "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a-probe"
+   ],
+   [
+    "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+   ],
+   [
+    "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240-probe"
+   ],
+   [
+    "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+   ],
+   [
+    "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe-probe"
+   ]
+  ],
+  "family_verdicts": []
+ },
+ "after": {
+  "occurrences": [
+   [
+    "occ-evd-24944393",
+    "case-15f46a18",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-280420d4",
+    "case-15f46a18",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-89a29868",
+    "case-cb90e8c5",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-90fdbedc",
+    "case-aed5f06b",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-a0c82096",
+    "case-b4842762",
+    "ELIGIBLE"
+   ]
+  ],
+  "standings": [
+   [
+    "occ-evd-280420d4",
+    "REJECTED",
+    "att-c70c226d-599f-3f8b-b90e-4c749364eaa2"
+   ],
+   [
+    "occ-evd-89a29868",
+    "ADMITTED",
+    "att-9481f0cc-b148-3c20-8346-181b34aec02f"
+   ]
+  ],
+  "attestations": [
+   [
+    "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+    "occ-evd-89a29868",
+    "ea1-packaged-witness",
+    "ea1-independent-photodiode",
+    "CONFIRMED"
+   ],
+   [
+    "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+    "occ-evd-280420d4",
+    "ea1-packaged-witness",
+    "ea1-independent-photodiode",
+    "CONTRADICTED"
+   ]
+  ],
+  "model_revisions": [],
+  "survivors": [],
+  "episodes": [
+   [
+    "ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+   ],
+   [
+    "ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+   ],
+   [
+    "ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+   ],
+   [
+    "ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+   ],
+   [
+    "ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+   ]
+  ],
+  "predictions": [
+   [
+    "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+   ],
+   [
+    "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a-probe"
+   ],
+   [
+    "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+   ],
+   [
+    "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b-probe"
+   ],
+   [
+    "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+   ],
+   [
+    "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a-probe"
+   ],
+   [
+    "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+   ],
+   [
+    "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240-probe"
+   ],
+   [
+    "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+   ],
+   [
+    "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe-probe"
+   ]
+  ],
+  "family_verdicts": []
+ },
+ "restored_candidate_state": {
+  "detail": "the session was rebuilt from 4 recorded case(s); 3 of them constrain the model and 1 are held as unresolved conflicts; the model holds 2 surviving hypothesis(es)",
+  "recorded": 4,
+  "constraining": 3,
+  "held": 1,
+  "survivors": 2,
+  "revision_detail": "the observation was COMMITTED as the case case-15f46a18 and the model went from 2 to 1 surviving hypothesis(es); it settled on lamp is true exactly when power=1,switch=1; the durable applied revision was recorded at the durable position 20",
+  "revision_survivors": 1,
+  "prediction_detail": "predicted lamp=true unanimous=true disagreeing=0 supporting-cases=1",
+  "predicted_lamp": "true",
+  "predicted_unanimous": "true",
+  "predicted_disagreeing": "0"
+ },
+ "durability": {
+  "what_it_proves": "the standing that was ALREADY ADJUDICATED survives the death of the process that read it: the recovered process is killed with a real SIGKILL and a THIRD process is started against the SAME database with NO injector and NO writer between the two",
+  "frozen_expectations": {
+   "frozen": true,
+   "note": "the expectations the THIRD process must satisfy; they were captured from the RECOVERED process and frozen before that process was killed",
+   "durable_digest": "e534f7a175b94dc997164283a5e348741c63e9522750405eff7ed8011cf4d291",
+   "standings": [
+    [
+     "occ-evd-280420d4",
+     "case-15f46a18",
+     "REJECTED",
+     "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+     "ea1-packaged-witness",
+     "ea1-independent-photodiode"
+    ],
+    [
+     "occ-evd-89a29868",
+     "case-cb90e8c5",
+     "ADMITTED",
+     "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+     "ea1-packaged-witness",
+     "ea1-independent-photodiode"
+    ]
+   ],
+   "attestations": [
+    [
+     "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+     "occ-evd-89a29868",
+     "ea1-packaged-witness",
+     "ea1-independent-photodiode",
+     "CONFIRMED"
+    ],
+    [
+     "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+     "occ-evd-280420d4",
+     "ea1-packaged-witness",
+     "ea1-independent-photodiode",
+     "CONTRADICTED"
+    ]
+   ],
+   "ledger": [],
+   "occurrences": [
+    [
+     "occ-evd-24944393",
+     "case-15f46a18",
+     "ELIGIBLE"
+    ],
+    [
+     "occ-evd-280420d4",
+     "case-15f46a18",
+     "ELIGIBLE"
+    ],
+    [
+     "occ-evd-89a29868",
+     "case-cb90e8c5",
+     "ELIGIBLE"
+    ],
+    [
+     "occ-evd-90fdbedc",
+     "case-aed5f06b",
+     "ELIGIBLE"
+    ],
+    [
+     "occ-evd-a0c82096",
+     "case-b4842762",
+     "ELIGIBLE"
+    ]
+   ],
+   "candidates": [
+    "h-0001"
+   ],
+   "statements": {
+    "h-0001": "lamp is true exactly when power=1,switch=1"
+   },
+   "candidates_ignoring_the_refutation": [
+    "h-0001"
+   ],
+   "constraining": 4,
+   "constraining_ignoring_the_refutation": 5,
+   "held": 1,
+   "restored": 5,
+   "refuted": [
+    "obs-occ-evd-280420d4"
+   ],
+   "recorded_cases": 4,
+   "prediction_at_requested": true,
+   "replay_payload_sha256": "54b67a04022ac85849fd21b0998e984d886753bd889c49b6ed7f82f447e173ac",
+   "replay_payload_base64": "eyJlcGlzb2RlSWQiOiJlcC1zaWctZDIxMWFhZTAtZDkzOC00ZGQwLWJmMjctZWU0ZDU1NGRkMjQwIiwic3RhdHVzIjoiQ09NUExFVEVEIiwiYW5zd2VyIjoiVGhlIGV4cGVyaW1lbnQgd2FzIHJ1biBhbmQgdGhlIG91dGNvbWUgb2JzZXJ2ZWQ6IGxhbXA9ZmFsc2UuIiwiY2hhbm5lbCI6IlNUUlVDVFVSRUQiLCJtYWxmb3JtZWQiOmZhbHNlLCJwcmVkaWN0aW9uIjp7ImJhc2lzIjoic3Vydml2aW5nLWh5cG90aGVzZXMiLCJiYXNpc1ZlcnNpb24iOiJ2MSIsImNhc2VJZHMiOltdLCJjb25maWRlbmNlIjowLjAsImVwaXNvZGVJZCI6ImVwLXNpZy1kMjExYWFlMC1kOTM4LTRkZDAtYmYyNy1lZTRkNTU0ZGQyNDAiLCJpZCI6InByZC1lcC1zaWctZDIxMWFhZTAtZDkzOC00ZGQwLWJmMjctZWU0ZDU1NGRkMjQwIiwibWFkZUF0IjoiMjAyNi0xMi0wNFQxMzozODoyMC4xMTI0MTUxNjZaIiwib2JzZXJ2ZWRPbmx5IjpmYWxzZSwicHJlZGljdGVkVmFsdWUiOiJmYWxzZSIsInN1YmplY3QiOiJsYW1wQHBvd2VyPTEsc3dpdGNoPTEiLCJ3b3Jrc3BhY2VJZCI6Im1pY3Jvd29ybGQifSwiZXJyb3IiOm51bGwsImRlY2lzaW9uIjp7InByb2JsZW1GYW1pbHkiOiJtaWNyby13b3JsZC1vdXRjb21lIiwic2VsZWN0ZWRBbGdvcml0aG1JZCI6Im1pY3JvLXdvcmxkLWh5cG90aGVzaXMtZW51bWVyYXRpb24iLCJzZWxlY3RlZEFsZ29yaXRobVZlcnNpb24iOiJ2MSIsInJlYXNvbiI6InNlbGVjdGVkIG1pY3JvLXdvcmxkLWh5cG90aGVzaXMtZW51bWVyYXRpb25AdjEgd2l0aCBzY29yZSAxLjAgb3ZlciAxIGFkbWl0dGVkIGNhbmRpZGF0ZShzKTsgdGhlIGFjY3VyYWN5IGV2aWRlbmNlIHdhcyAxLjAgb24gdGhlIERFQ0xBUkVEIGJhc2lzIG92ZXIgMTYgY2FzZShzKTsgdGhlIGNvc3QgY2FtZSBmcm9tIERFQ0xBUkVEX0NPTVBMRVhJVFkgYW5kIHdhcyB3ZWlnaGVkIHdpdGggYSBjb3N0IHdlaWdodCBvZiAxLjA7IHRoZSByZWxpYWJpbGl0eSB3YXMga2VwdCBvdXQgb2YgdGhlIHNjb3JlIChOT19FVklERU5DRSkg4oCUIG5vIG1lYXN1cmVkIHJlbGlhYmlsaXR5IGZvciB0aGlzIG1ldGhvZCBpbiB0aGlzIHN0cmF0dW07IHRoZSByZWxpYWJpbGl0eSBldmlkZW5jZSB3YXMgbm8gbWVhc3VyZWQgcmVsaWFiaWxpdHkgZm9yIHRoaXMgbWV0aG9kIGluIHRoaXMgc3RyYXR1bSIsImNhbmRpZGF0ZXMiOlt7ImFsZ29yaXRobUlkIjoibWljcm8td29ybGQtc2V0dGxlZC1tb2RlbCIsInZlcnNpb24iOiJ2MSIsInNjb3JlIjoiLUluZmluaXR5Iiwic2VsZWN0ZWQiOmZhbHNlLCJ2ZXJkaWN0IjoiYmxvY2tlZDogdGhlIHByZWNvbmRpdGlvbihzKSBNT0RFTF9TRVRUTEVEIGFyZSBub3QgZXN0YWJsaXNoZWQgZm9yIHRoaXMgcmVxdWVzdCJ9LHsiYWxnb3JpdGhtSWQiOiJtaWNyby13b3JsZC1oeXBvdGhlc2lzLWVudW1lcmF0aW9uIiwidmVyc2lvbiI6InYxIiwic2NvcmUiOjEuMCwic2VsZWN0ZWQiOnRydWUsInZlcmRpY3QiOiJzZWxlY3RlZDogc2NvcmUgMS4wLCBjb3N0IGdyb3d0aC10YWJsZSBPKDJediAqIG0pIHdoZXJlIHYgaXMgdGhlIG51bWJlciBvZiB2YXJpYWJsZXMgYW5kIG0gdGhlIG51bWJlciBvZiBjYXNlcyA9IDEwMDAwbnMgKGJhc2lzIERFQ0xBUkVEX0NPTVBMRVhJVFkpIn1dLCJidWRnZXQiOnsibWF4V2FsbENsb2NrTWlsbGlzIjoyNTAsIm1heENwdU1pbGxpcyI6MjUwLCJtYXhNZW1vcnlCeXRlcyI6OTIyMzM3MjAzNjg1NDc3NTgwNywibWF4U2VhcmNoTm9kZXMiOjIxNDc0ODM2NDd9LCJzdGF0dXMiOiJDT01QTEVURUQiLCJmYWxsYmFja0FsZ29yaXRobUlkIjpudWxsLCJvdXRjb21lIjoidGhlIGRlY2lzaW9uIHdhcyBtYWRlIHdpdGhvdXQgZXhlY3V0aW5nIHRoZSBtZXRob2QifSwidHJhY2UiOlt7ImFjdG9yIjoiQ2hhbm5lbENsYXNzaWZpZXIiLCJkZXRhaWwiOiJjaGFubmVsPVNUUlVDVFVSRUQgbWFsZm9ybWVkPWZhbHNlIGNvbmZpZGVuY2U9MC43NSBub3Rlcz0iLCJwaGFzZSI6IlBFUkNFSVZFIn0seyJhY3RvciI6Ik1pY3JvV29ybGRTZXNzaW9uIiwiZGV0YWlsIjoidGhlIHNlc3Npb24gd2FzIHJlYnVpbHQgZnJvbSAwIHJlY29yZGVkIGNhc2Uocyk7IDAgb2YgdGhlbSBjb25zdHJhaW4gdGhlIG1vZGVsIGFuZCAwIGFyZSBoZWxkIGFzIHVucmVzb2x2ZWQgY29uZmxpY3RzOyB0aGUgbW9kZWwgaG9sZHMgMTYgc3Vydml2aW5nIGh5cG90aGVzaXMoZXMpIiwicGhhc2UiOiJSRVNUT1JFIn0seyJhY3RvciI6IldvcmxkU3RhdGVNZW1vcnkiLCJkZXRhaWwiOiJ0aGUgd29ybGQgc3RhdGUgd2FzIHJlYnVpbHQ6IHJldmlzaW9uIDAsIDAgc2l0dWF0aW9uKHMpIGtub3duLCAwIHRyYW5zaXRpb24ocykiLCJwaGFzZSI6IlJFU1RPUkUifSx7ImFjdG9yIjoiTWljcm9Xb3JsZFNlc3Npb24iLCJkZXRhaWwiOiJwcmVkaWN0ZWQgbGFtcD1mYWxzZSB1bmFuaW1vdXM9ZmFsc2UgZGlzYWdyZWVpbmc9OCBzdXBwb3J0aW5nLWNhc2VzPTAiLCJwaGFzZSI6IlBSRURJQ1QifSx7ImFjdG9yIjoiQWxnb3JpdGhtU2VsZWN0b3IiLCJkZXRhaWwiOiJzZWxlY3RlZD1taWNyby13b3JsZC1oeXBvdGhlc2lzLWVudW1lcmF0aW9uIHN0YXR1cz1DT01QTEVURUQgcmVhc29uPXNlbGVjdGVkIG1pY3JvLXdvcmxkLWh5cG90aGVzaXMtZW51bWVyYXRpb25AdjEgd2l0aCBzY29yZSAxLjAgb3ZlciAxIGFkbWl0dGVkIGNhbmRpZGF0ZShzKTsgdGhlIGFjY3VyYWN5IGV2aWRlbmNlIHdhcyAxLjAgb24gdGhlIERFQ0xBUkVEIGJhc2lzIG92ZXIgMTYgY2FzZShzKTsgdGhlIGNvc3QgY2FtZSBmcm9tIERFQ0xBUkVEX0NPTVBMRVhJVFkgYW5kIHdhcyB3ZWlnaGVkIHdpdGggYSBjb3N0IHdlaWdodCBvZiAxLjA7IHRoZSByZWxpYWJpbGl0eSB3YXMga2VwdCBvdXQgb2YgdGhlIHNjb3JlIChOT19FVklERU5DRSkg4oCUIG5vIG1lYXN1cmVkIHJlbGlhYmlsaXR5IGZvciB0aGlzIG1ldGhvZCBpbiB0aGlzIHN0cmF0dW07IHRoZSByZWxpYWJpbGl0eSBldmlkZW5jZSB3YXMgbm8gbWVhc3VyZWQgcmVsaWFiaWxpdHkgZm9yIHRoaXMgbWV0aG9kIGluIHRoaXMgc3RyYXR1bSByZWplY3RlZD0xOyB0aGUgcHJvY2VkdXJhbCBtZW1vcnkgaG9sZHMgbm8gcHJvY2VkdXJlIGZvciB0aGlzIGZhbWlseSB5ZXQiLCJwaGFzZSI6IlNFTEVDVCJ9LHsiYWN0b3IiOiJtaWNyby13b3JsZC1oeXBvdGhlc2lzLWVudW1lcmF0aW9uIiwiZGV0YWlsIjoidGhlIG1ldGhvZCByZWZ1c2VkOiB0aGUgc3Vydml2aW5nIGh5cG90aGVzZXMgZGlzYWdyZWU7IHRoZSByZWZlcmVuY2UgbWV0aG9kIHJlZnVzZXMgdG8gYW5zd2VyIiwicGhhc2UiOiJDT01QVVRFIn0seyJhY3RvciI6Ik1pY3JvV29ybGRTZXNzaW9uIiwiZGV0YWlsIjoiZXhwZXJpbWVudD1wb3dlcj0wLHN3aXRjaD0wIGV4cGVjdGVkLWluZm9ybWF0aW9uLWdhaW49MC41IHVuc2V0dGxlZD10cnVlIHRoZS1yZWd1bGF0aW9uLWFza3MtZm9yLWV2aWRlbmNlPWZhbHNlIHJhdGlvbmFsZT1wb3dlcj0wLHN3aXRjaD0wIHNlcGFyYXRlcyA4IG9mIDE2IHN1cnZpdmluZyBoeXBvdGhlc2VzIHRoYXQgcHJlZGljdCBsYW1wPWZhbHNlIChoLTAwMDAsIGgtMDAwMSwgaC0wMDEwLCBoLTAwMTEsIGgtMDEwMCwgaC0wMTAxLCBoLTAxMTAsIGgtMDExMSkgZnJvbSA4IHRoYXQgcHJlZGljdCBsYW1wPXRydWUgKGgtMTAwMCwgaC0xMDAxLCBoLTEwMTAsIGgtMTAxMSwgaC0xMTAwLCBoLTExMDEsIGgtMTExMCwgaC0xMTExKTsgdGhlIGV4cGVjdGVkIHN1cnZpdmluZyBmcmFjdGlvbiBhZnRlciB0aGUgb3V0Y29tZSBpcyAwLjUwMCwgc28gdGhlIGV4cGVjdGVkIGluZm9ybWF0aW9uIGdhaW4gaXMgMC41MDAuIiwicGhhc2UiOiJQUk9QT1NFIn0seyJhY3RvciI6IkFjdGl2ZURpc2NvdmVyeSIsImRldGFpbCI6InRoZSBwcm9wb3NhbCBleHAtZXAtc2lnLWQyMTFhYWUwLWQ5MzgtNGRkMC1iZjI3LWVlNGQ1NTRkZDI0MC0xIG5hbWVkIHBvd2VyPTAsc3dpdGNoPTAgd2l0aCBhbiBleHBlY3RlZCBpbmZvcm1hdGlvbiBnYWluIG9mIDAuNTsgdGhlIHJhdGlvbmFsZSB3YXMgcG93ZXI9MCxzd2l0Y2g9MCBzZXBhcmF0ZXMgOCBvZiAxNiBzdXJ2aXZpbmcgaHlwb3RoZXNlcyB0aGF0IHByZWRpY3QgbGFtcD1mYWxzZSAoaC0wMDAwLCBoLTAwMDEsIGgtMDAxMCwgaC0wMDExLCBoLTAxMDAsIGgtMDEwMSwgaC0wMTEwLCBoLTAxMTEpIGZyb20gOCB0aGF0IHByZWRpY3QgbGFtcD10cnVlIChoLTEwMDAsIGgtMTAwMSwgaC0xMDEwLCBoLTEwMTEsIGgtMTEwMCwgaC0xMTAxLCBoLTExMTAsIGgtMTExMSk7IHRoZSBleHBlY3RlZCBzdXJ2aXZpbmcgZnJhY3Rpb24gYWZ0ZXIgdGhlIG91dGNvbWUgaXMgMC41MDAsIHNvIHRoZSBleHBlY3RlZCBpbmZvcm1hdGlvbiBnYWluIGlzIDAuNTAwLjsgdGhlIG1vZGVsIGhlbGQgMTYgc3Vydml2aW5nIGh5cG90aGVzaXMoZXMpOyB0aGUgc3Vydml2b3JzIHNwbGl0IDggdHJ1ZSBhZ2FpbnN0IDggZmFsc2Ugb24gdGhlIHByb2JlZCBhc3NpZ25tZW50OyB0aGUgUFJJT1IgcHJlZGljdGlvbiBmb3IgdGhlIHByb2JlZCBhc3NpZ25tZW50IHBvd2VyPTAsc3dpdGNoPTAgd2FzIGxhbXA9ZmFsc2UgKHVuYW5pbW91cz1mYWxzZSwgOCBkaXNhZ3JlZWluZyk7IHRoZSBQUklPUiBwcmVkaWN0aW9uIGZvciB0aGUgcmVxdWVzdGVkIGFzc2lnbm1lbnQgcG93ZXI9MSxzd2l0Y2g9MSB3YXMgbGFtcD1mYWxzZSAodW5hbmltb3VzPWZhbHNlLCA4IGRpc2FncmVlaW5nKTsgdGhlIHByb3Bvc2FsIHdhcyByZWNvcmRlZCBhdCB0aGUgZHVyYWJsZSBwb3NpdGlvbiAxIiwicGhhc2UiOiJQUk9QT1NBTCJ9LHsiYWN0b3IiOiJBY3RpdmVEaXNjb3ZlcnkiLCJkZXRhaWwiOiJ0aGUgcHJvYmUgb2YgcG93ZXI9MCxzd2l0Y2g9MCB3YXMgYXV0aG9yaXNlZCBieSB0c2stcHJvYmUtZXAtc2lnLWQyMTFhYWUwLWQ5MzgtNGRkMC1iZjI3LWVlNGQ1NTRkZDI0MCB1bmRlciB0aGUgY2FwYWJpbGl0eSBQUk9CRTsgdGhlIGF1dGhvcml0eSBiaW5kcyB0aGUgZW52aXJvbm1lbnQgbWljcm8td29ybGQubGFtcCwgdGhlIGV4cGVyaW1lbnQgZXhwLWVwLXNpZy1kMjExYWFlMC1kOTM4LTRkZDAtYmYyNy1lZTRkNTU0ZGQyNDAtMSwgdGhlIGFzc2lnbm1lbnQgcG93ZXI9MCxzd2l0Y2g9MCBhbmQgdGhlIHN0YXRlIHJldmlzaW9uIDAiLCJwaGFzZSI6IkFVVEhPUklaRSJ9LHsiYWN0b3IiOiJBY3RpdmVEaXNjb3ZlcnkiLCJkZXRhaWwiOiJ0aGUgcHJvYmUgb2YgcG93ZXI9MCxzd2l0Y2g9MCB3YXMgZXhlY3V0ZWQ6IHRoZSBwcmlvciBwcmVkaWN0aW9uIHdhcyBsYW1wPWZhbHNlICh1bmFuaW1vdXM9ZmFsc2UpIGFuZCB0aGUgb2JzZXJ2YXRpb24gd2FzIGxhbXA9ZmFsc2UgKG9ic2VydmF0aW9uIG9icy0xKTsgdGhleSBhZ3JlZTsgdGhlIG1vZGVsIGhlbGQgMTYgc3Vydml2aW5nIGh5cG90aGVzaXMoZXMpIGJlZm9yZSB0aGUgcHJvYmU7IHRoZSBSQVcgb2JzZXJ2YXRpb24gd2FzIHJlY29yZGVkIGF0IHRoZSBkdXJhYmxlIHBvc2l0aW9uIDMg4oCUIHdoYXQgaXQgQkVDQU1FIGlzIHJlY29yZGVkIHNlcGFyYXRlbHksIGFmdGVyIHRoZSBjb21taXQiLCJwaGFzZSI6IkVYRUNVVElPTiJ9LHsiYWN0b3IiOiJNaWNyb1dvcmxkRW52aXJvbm1lbnQiLCJkZXRhaWwiOiJ0aGUgc2FuZGJveCBhbnN3ZXJlZCBsYW1wPWZhbHNlIGZvciBwb3dlcj0wLHN3aXRjaD0wICh0aGUgbW9kZWwgZG9lcyBub3Qgc2V0dGxlIHRoZSBjYXNlKSIsInBoYXNlIjoiUFJPQkUifSx7ImFjdG9yIjoiV29ybGRTdGF0ZU1lbW9yeSIsImRldGFpbCI6InRoZSB0cmFuc2l0aW9uIHd0ci1vYnMtMSBtb3ZlZCB0aGUgc3RhdGUgZnJvbSB3c3QtbWljcm8td29ybGQubGFtcC0wIHRvIHdzdC1taWNyby13b3JsZC5sYW1wLTE7IGNoYW5nZWQ9e2Fzc2lnbjpwb3dlcj0wLHN3aXRjaD0wI2xhbXA9ZmFsc2V9OyB0aGUgc3RhdGUgaXMgbm93IGF0IHJldmlzaW9uIDEiLCJwaGFzZSI6IldPUkxEIn0seyJhY3RvciI6IkFjdGl2ZURpc2NvdmVyeSIsImRldGFpbCI6InRoZSBvYnNlcnZhdGlvbiB3YXMgQ09NTUlUVEVEIGFzIHRoZSBjYXNlIGNhc2UtYWVkNWYwNmIgYW5kIHRoZSBtb2RlbCB3ZW50IGZyb20gMTYgdG8gOCBzdXJ2aXZpbmcgaHlwb3RoZXNpcyhlcyk7IHRoZSBkdXJhYmxlIGFwcGxpZWQgcmV2aXNpb24gd2FzIHJlY29yZGVkIGF0IHRoZSBkdXJhYmxlIHBvc2l0aW9uIDQiLCJwaGFzZSI6IlJFVklTSU9OIn0seyJhY3RvciI6IkNvZ25pdGl2ZVN0b3JlIiwiZGV0YWlsIjoidGhlIG91dGNvbWUgd2FzIHdyaXR0ZW4gYXMgY2FzZSBjYXNlLWFlZDVmMDZiIGFuZCBhcyBldmlkZW5jZSBvbiBjbGFpbSBjbG0tZjVhOTAzMDMtZjU2Ny00ZmU5LTk5ODEtNDEyZmE2YmM0YTA3OyB0aGUgbW9kZWwgZXhwbGlmaWVzIGl0OyB0aGUgb2JzZXJ2YXRpb24ncyBkaXNwb3NpdGlvbiBpcyBFTElHSUJMRSIsInBoYXNlIjoiT0JTRVJWRSJ9LHsiYWN0b3IiOiJDb2duaXRpdmVLZXJuZWwiLCJkZXRhaWwiOiJubyBwcm9jZWR1cmUgd2FzIHdyaXR0ZW46IHRoZSBtb2RlbCBoYXMgbm90IHNldHRsZWQgb24gYSBzaW5nbGUgaHlwb3RoZXNpcyB5ZXQiLCJwaGFzZSI6IkxFQVJOIn0seyJhY3RvciI6IlJlZ3VsYXRpb25Db250cm9sbGVyIiwiZGV0YWlsIjoidGhlIGRyaXZlcyBub3cgcmVhZCA1IGRpbWVuc2lvbihzKTsgdGhlIGJpYXMgb24gdGhlIGNvc3QgcHJlZmVyZW5jZSBpcyAxLjAiLCJwaGFzZSI6IlJFR1VMQVRFIn0seyJhY3RvciI6IkNvZ25pdGl2ZVN0b3JlIiwiZGV0YWlsIjoidGhlIHJlZ3VsYXRvcnkgc3RhdGUgd2FzIHBlcnNpc3RlZCBhdCB2ZXJzaW9uIDEgd2l0aCAxIGV2ZW50KHMpIG9mIHByb3ZlbmFuY2UiLCJwaGFzZSI6IlJFR1VMQVRFIn0seyJhY3RvciI6IkN5Y2xlUmVmbGVjdGlvbiIsImRldGFpbCI6InRoZSBjeWNsZSBldmFsdWF0ZWQgaXRzZWxmOiB0aGUgbWV0aG9kIG1pY3JvLXdvcmxkLWh5cG90aGVzaXMtZW51bWVyYXRpb24gaXMgcmV1c2FibGU7IDIgdGhpbmcocykgbGVhcm5lZDsgMSB1bmNlcnRhaW50eShpZXMpIHJlbWFpbmluZzsgMSBkZWNpc2lvbihzKSBwcm9kdWNlZCIsInBoYXNlIjoiUkVGTEVDVCJ9LHsiYWN0b3IiOiJDb2duaXRpdmVLZXJuZWwiLCJkZXRhaWwiOiJUaGUgZXhwZXJpbWVudCB3YXMgcnVuIGFuZCB0aGUgb3V0Y29tZSBvYnNlcnZlZDogbGFtcD1mYWxzZS4iLCJwaGFzZSI6IkFOU1dFUiJ9XSwibm90ZXMiOlsidGhlIHN1cnZpdmluZyBoeXBvdGhlc2VzIGRpc2FncmVlOyB0aGUgcHJlZGljdGlvbiBpcyBub3Qgc2V0dGxlZCIsInRoZSBzZWxlY3RlZCBtZXRob2QgcmVmdXNlZDogdGhlIHN1cnZpdmluZyBoeXBvdGhlc2VzIGRpc2FncmVlOyB0aGUgcmVmZXJlbmNlIG1ldGhvZCByZWZ1c2VzIHRvIGFuc3dlciIsInRoZSBmYXN0IHBhdGggaXMgYW4gaW4tc2FtcGxlIGRlcml2ZWQgc2hvcnRjdXQgb2YgdGhlIHJlZmVyZW5jZTsgaXQgaXMgbm90IGEgdmFsaWRhdGVkIHByb2NlZHVyZSJdfQ=="
+  },
+  "frozen_digest": "02b9ea068b49e9c89e3bb9dfb18eeef4e82b14423d92f04003c73238ef8d8696  frozen-expectations.json",
+  "durable_state_at_the_kill": {
+   "state": {
+    "occurrences": [
+     [
+      "occ-evd-24944393",
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-280420d4",
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-89a29868",
+      "case-cb90e8c5",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-90fdbedc",
+      "case-aed5f06b",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-a0c82096",
+      "case-b4842762",
+      "ELIGIBLE"
+     ]
+    ],
+    "standings": [
+     [
+      "occ-evd-280420d4",
+      "case-15f46a18",
+      "REJECTED",
+      "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode"
+     ],
+     [
+      "occ-evd-89a29868",
+      "case-cb90e8c5",
+      "ADMITTED",
+      "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode"
+     ]
+    ],
+    "attestations": [
+     [
+      "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+      "occ-evd-89a29868",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode",
+      "CONFIRMED"
+     ],
+     [
+      "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+      "occ-evd-280420d4",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode",
+      "CONTRADICTED"
+     ]
+    ],
+    "ledger": [],
+    "cases": [
+     [
+      "case-15f46a18",
+      "power=1,switch=0",
+      "the lamp was off"
+     ],
+     [
+      "case-aed5f06b",
+      "power=0,switch=0",
+      "the lamp was off"
+     ],
+     [
+      "case-b4842762",
+      "power=0,switch=1",
+      "the lamp was off"
+     ],
+     [
+      "case-cb90e8c5",
+      "power=1,switch=1",
+      "the lamp was on"
+     ]
+    ],
+    "case_dispositions": [
+     [
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "case-aed5f06b",
+      "ELIGIBLE"
+     ],
+     [
+      "case-b4842762",
+      "ELIGIBLE"
+     ],
+     [
+      "case-cb90e8c5",
+      "ELIGIBLE"
+     ]
+    ],
+    "episodes": [
+     [
+      "ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+     ],
+     [
+      "ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+     ],
+     [
+      "ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+     ],
+     [
+      "ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+     ],
+     [
+      "ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+     ]
+    ],
+    "predictions": [
+     [
+      "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+     ],
+     [
+      "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a-probe"
+     ],
+     [
+      "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+     ],
+     [
+      "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b-probe"
+     ],
+     [
+      "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+     ],
+     [
+      "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a-probe"
+     ],
+     [
+      "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+     ],
+     [
+      "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240-probe"
+     ],
+     [
+      "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+     ],
+     [
+      "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe-probe"
+     ]
+    ]
+   },
+   "digest": "e534f7a175b94dc997164283a5e348741c63e9522750405eff7ed8011cf4d291"
+  },
+  "durable_state_in_the_third_process": {
+   "state": {
+    "occurrences": [
+     [
+      "occ-evd-24944393",
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-280420d4",
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-89a29868",
+      "case-cb90e8c5",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-90fdbedc",
+      "case-aed5f06b",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-a0c82096",
+      "case-b4842762",
+      "ELIGIBLE"
+     ]
+    ],
+    "standings": [
+     [
+      "occ-evd-280420d4",
+      "case-15f46a18",
+      "REJECTED",
+      "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode"
+     ],
+     [
+      "occ-evd-89a29868",
+      "case-cb90e8c5",
+      "ADMITTED",
+      "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode"
+     ]
+    ],
+    "attestations": [
+     [
+      "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+      "occ-evd-89a29868",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode",
+      "CONFIRMED"
+     ],
+     [
+      "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+      "occ-evd-280420d4",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode",
+      "CONTRADICTED"
+     ]
+    ],
+    "ledger": [],
+    "cases": [
+     [
+      "case-15f46a18",
+      "power=1,switch=0",
+      "the lamp was off"
+     ],
+     [
+      "case-aed5f06b",
+      "power=0,switch=0",
+      "the lamp was off"
+     ],
+     [
+      "case-b4842762",
+      "power=0,switch=1",
+      "the lamp was off"
+     ],
+     [
+      "case-cb90e8c5",
+      "power=1,switch=1",
+      "the lamp was on"
+     ]
+    ],
+    "case_dispositions": [
+     [
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "case-aed5f06b",
+      "ELIGIBLE"
+     ],
+     [
+      "case-b4842762",
+      "ELIGIBLE"
+     ],
+     [
+      "case-cb90e8c5",
+      "ELIGIBLE"
+     ]
+    ],
+    "episodes": [
+     [
+      "ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+     ],
+     [
+      "ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+     ],
+     [
+      "ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+     ],
+     [
+      "ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+     ],
+     [
+      "ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+     ]
+    ],
+    "predictions": [
+     [
+      "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+     ],
+     [
+      "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a-probe"
+     ],
+     [
+      "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+     ],
+     [
+      "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b-probe"
+     ],
+     [
+      "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+     ],
+     [
+      "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a-probe"
+     ],
+     [
+      "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+     ],
+     [
+      "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240-probe"
+     ],
+     [
+      "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+     ],
+     [
+      "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe-probe"
+     ]
+    ]
+   },
+   "digest": "e534f7a175b94dc997164283a5e348741c63e9522750405eff7ed8011cf4d291"
+  },
+  "durable_state_after_the_replay": {
+   "state": {
+    "occurrences": [
+     [
+      "occ-evd-24944393",
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-280420d4",
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-89a29868",
+      "case-cb90e8c5",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-90fdbedc",
+      "case-aed5f06b",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-a0c82096",
+      "case-b4842762",
+      "ELIGIBLE"
+     ]
+    ],
+    "standings": [
+     [
+      "occ-evd-280420d4",
+      "case-15f46a18",
+      "REJECTED",
+      "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode"
+     ],
+     [
+      "occ-evd-89a29868",
+      "case-cb90e8c5",
+      "ADMITTED",
+      "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode"
+     ]
+    ],
+    "attestations": [
+     [
+      "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+      "occ-evd-89a29868",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode",
+      "CONFIRMED"
+     ],
+     [
+      "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+      "occ-evd-280420d4",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode",
+      "CONTRADICTED"
+     ]
+    ],
+    "ledger": [],
+    "cases": [
+     [
+      "case-15f46a18",
+      "power=1,switch=0",
+      "the lamp was off"
+     ],
+     [
+      "case-aed5f06b",
+      "power=0,switch=0",
+      "the lamp was off"
+     ],
+     [
+      "case-b4842762",
+      "power=0,switch=1",
+      "the lamp was off"
+     ],
+     [
+      "case-cb90e8c5",
+      "power=1,switch=1",
+      "the lamp was on"
+     ]
+    ],
+    "case_dispositions": [
+     [
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "case-aed5f06b",
+      "ELIGIBLE"
+     ],
+     [
+      "case-b4842762",
+      "ELIGIBLE"
+     ],
+     [
+      "case-cb90e8c5",
+      "ELIGIBLE"
+     ]
+    ],
+    "episodes": [
+     [
+      "ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+     ],
+     [
+      "ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+     ],
+     [
+      "ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+     ],
+     [
+      "ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+     ],
+     [
+      "ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+     ]
+    ],
+    "predictions": [
+     [
+      "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+     ],
+     [
+      "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a-probe"
+     ],
+     [
+      "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+     ],
+     [
+      "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b-probe"
+     ],
+     [
+      "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+     ],
+     [
+      "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a-probe"
+     ],
+     [
+      "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+     ],
+     [
+      "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240-probe"
+     ],
+     [
+      "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+     ],
+     [
+      "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe-probe"
+     ]
+    ]
+   },
+   "digest": "e534f7a175b94dc997164283a5e348741c63e9522750405eff7ed8011cf4d291"
+  },
+  "durable_state_after_the_fresh_request": {
+   "state": {
+    "occurrences": [
+     [
+      "occ-evd-1e01bc2c",
+      "case-aed5f06b",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-24944393",
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-280420d4",
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-89a29868",
+      "case-cb90e8c5",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-90fdbedc",
+      "case-aed5f06b",
+      "ELIGIBLE"
+     ],
+     [
+      "occ-evd-a0c82096",
+      "case-b4842762",
+      "ELIGIBLE"
+     ]
+    ],
+    "standings": [
+     [
+      "occ-evd-280420d4",
+      "case-15f46a18",
+      "REJECTED",
+      "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode"
+     ],
+     [
+      "occ-evd-89a29868",
+      "case-cb90e8c5",
+      "ADMITTED",
+      "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode"
+     ]
+    ],
+    "attestations": [
+     [
+      "att-9481f0cc-b148-3c20-8346-181b34aec02f",
+      "occ-evd-89a29868",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode",
+      "CONFIRMED"
+     ],
+     [
+      "att-c70c226d-599f-3f8b-b90e-4c749364eaa2",
+      "occ-evd-280420d4",
+      "ea1-packaged-witness",
+      "ea1-independent-photodiode",
+      "CONTRADICTED"
+     ]
+    ],
+    "ledger": [],
+    "cases": [
+     [
+      "case-15f46a18",
+      "power=1,switch=0",
+      "the lamp was off"
+     ],
+     [
+      "case-aed5f06b",
+      "power=0,switch=0",
+      "the lamp was off"
+     ],
+     [
+      "case-b4842762",
+      "power=0,switch=1",
+      "the lamp was off"
+     ],
+     [
+      "case-cb90e8c5",
+      "power=1,switch=1",
+      "the lamp was on"
+     ]
+    ],
+    "case_dispositions": [
+     [
+      "case-15f46a18",
+      "ELIGIBLE"
+     ],
+     [
+      "case-aed5f06b",
+      "ELIGIBLE"
+     ],
+     [
+      "case-b4842762",
+      "ELIGIBLE"
+     ],
+     [
+      "case-cb90e8c5",
+      "ELIGIBLE"
+     ]
+    ],
+    "episodes": [
+     [
+      "ep-sig-08f4ca36-f4f3-46a5-a148-1b722478700b"
+     ],
+     [
+      "ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+     ],
+     [
+      "ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+     ],
+     [
+      "ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+     ],
+     [
+      "ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+     ],
+     [
+      "ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+     ]
+    ],
+    "predictions": [
+     [
+      "prd-ep-sig-08f4ca36-f4f3-46a5-a148-1b722478700b"
+     ],
+     [
+      "prd-ep-sig-08f4ca36-f4f3-46a5-a148-1b722478700b-probe"
+     ],
+     [
+      "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a"
+     ],
+     [
+      "prd-ep-sig-40649684-1733-4d54-a8f7-1ced1fd3369a-probe"
+     ],
+     [
+      "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b"
+     ],
+     [
+      "prd-ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b-probe"
+     ],
+     [
+      "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a"
+     ],
+     [
+      "prd-ep-sig-b39260c4-dc86-4264-ba26-4eb19f3fd02a-probe"
+     ],
+     [
+      "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240"
+     ],
+     [
+      "prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240-probe"
+     ],
+     [
+      "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe"
+     ],
+     [
+      "prd-ep-sig-f83100db-396f-41bd-b68b-4ecb2c13bdfe-probe"
+     ]
+    ]
+   },
+   "digest": "ee124bec802fb3a3db95407ac5b5db9a68663537ab6a088fe704d2c9c2223379"
+  },
+  "candidates_at_the_kill": {
+   "cases": 4,
+   "restored": 5,
+   "constraining": 4,
+   "held": 1,
+   "refuted": [
+    "obs-occ-evd-280420d4"
+   ],
+   "candidates": [
+    "h-0001"
+   ],
+   "statements": {
+    "h-0001": "lamp is true exactly when power=1,switch=1"
+   },
+   "candidates_ignoring_the_refutation": [
+    "h-0001"
+   ],
+   "constraining_ignoring_the_refutation": 5,
+   "prediction_at_requested": true,
+   "predictions_at_every_corner": {
+    "power=0,switch=0": [
+     "False"
+    ],
+    "power=0,switch=1": [
+     "False"
+    ],
+    "power=1,switch=0": [
+     "False"
+    ],
+    "power=1,switch=1": [
+     "True"
+    ]
+   },
+   "restored_observations": [
+    {
+     "id": "obs-occ-evd-24944393",
+     "assignment": "power=1,switch=0",
+     "lamp": false,
+     "disposition": "ELIGIBLE",
+     "origin": "occurrence"
+    },
+    {
+     "id": "obs-occ-evd-280420d4",
+     "assignment": "power=1,switch=0",
+     "lamp": false,
+     "disposition": "REJECTED",
+     "origin": "occurrence"
+    },
+    {
+     "id": "obs-case-aed5f06b",
+     "assignment": "power=0,switch=0",
+     "lamp": false,
+     "disposition": "ELIGIBLE",
+     "origin": "case"
+    },
+    {
+     "id": "obs-case-b4842762",
+     "assignment": "power=0,switch=1",
+     "lamp": false,
+     "disposition": "ELIGIBLE",
+     "origin": "case"
+    },
+    {
+     "id": "obs-occ-evd-89a29868",
+     "assignment": "power=1,switch=1",
+     "lamp": true,
+     "disposition": "ELIGIBLE",
+     "origin": "occurrence"
+    }
+   ]
+  },
+  "candidates_in_the_third_process": {
+   "cases": 4,
+   "restored": 5,
+   "constraining": 4,
+   "held": 1,
+   "refuted": [
+    "obs-occ-evd-280420d4"
+   ],
+   "candidates": [
+    "h-0001"
+   ],
+   "statements": {
+    "h-0001": "lamp is true exactly when power=1,switch=1"
+   },
+   "candidates_ignoring_the_refutation": [
+    "h-0001"
+   ],
+   "constraining_ignoring_the_refutation": 5,
+   "prediction_at_requested": true,
+   "predictions_at_every_corner": {
+    "power=0,switch=0": [
+     "False"
+    ],
+    "power=0,switch=1": [
+     "False"
+    ],
+    "power=1,switch=0": [
+     "False"
+    ],
+    "power=1,switch=1": [
+     "True"
+    ]
+   },
+   "restored_observations": [
+    {
+     "id": "obs-occ-evd-24944393",
+     "assignment": "power=1,switch=0",
+     "lamp": false,
+     "disposition": "ELIGIBLE",
+     "origin": "occurrence"
+    },
+    {
+     "id": "obs-occ-evd-280420d4",
+     "assignment": "power=1,switch=0",
+     "lamp": false,
+     "disposition": "REJECTED",
+     "origin": "occurrence"
+    },
+    {
+     "id": "obs-case-aed5f06b",
+     "assignment": "power=0,switch=0",
+     "lamp": false,
+     "disposition": "ELIGIBLE",
+     "origin": "case"
+    },
+    {
+     "id": "obs-case-b4842762",
+     "assignment": "power=0,switch=1",
+     "lamp": false,
+     "disposition": "ELIGIBLE",
+     "origin": "case"
+    },
+    {
+     "id": "obs-occ-evd-89a29868",
+     "assignment": "power=1,switch=1",
+     "lamp": true,
+     "disposition": "ELIGIBLE",
+     "origin": "occurrence"
+    }
+   ]
+  },
+  "restored_candidate_state_in_the_third_process": {
+   "detail": "the session was rebuilt from 4 recorded case(s); 4 of them constrain the model and 1 are held as unresolved conflicts; the model holds 1 surviving hypothesis(es)",
+   "recorded": 4,
+   "constraining": 4,
+   "held": 1,
+   "survivors": 1,
+   "revision_detail": "the observation was COMMITTED as the case case-aed5f06b and the model went from 1 to 1 surviving hypothesis(es); it settled on lamp is true exactly when power=1,switch=1; the durable applied revision was recorded at the durable position 24",
+   "revision_survivors": 1,
+   "prediction_detail": "predicted lamp=true unanimous=true disagreeing=0 supporting-cases=1",
+   "predicted_lamp": "true",
+   "predicted_unanimous": "true",
+   "predicted_disagreeing": "0"
+  },
+  "assertions": "OK no writer between the two processes: the durable state after the second kill is exactly the state that was frozen (digest e534f7a175b94dc9)\nOK the adjudicated standings are preserved EXACTLY: [[\"occ-evd-280420d4\", \"case-15f46a18\", \"REJECTED\", \"att-c70c226d-599f-3f8b-b90e-4c749364eaa2\", \"ea1-packaged-witness\", \"ea1-independent-photodiode\"], [\"occ-evd-89a29868\", \"case-cb90e8c5\", \"ADMITTED\", \"att-9481f0cc-b148-3c20-8346-181b34aec02f\", \"ea1-packaged-witness\", \"ea1-independent-photodiode\"]]\nOK every standing is still bound to the attestation of the SAME act of observing: [[\"occ-evd-280420d4\", \"REJECTED\", \"att-c70c226d-599f-3f8b-b90e-4c749364eaa2\"], [\"occ-evd-89a29868\", \"ADMITTED\", \"att-9481f0cc-b148-3c20-8346-181b34aec02f\"]]\nOK the attestations are preserved EXACTLY: [[\"att-9481f0cc-b148-3c20-8346-181b34aec02f\", \"occ-evd-89a29868\", \"ea1-packaged-witness\", \"ea1-independent-photodiode\", \"CONFIRMED\"], [\"att-c70c226d-599f-3f8b-b90e-4c749364eaa2\", \"occ-evd-280420d4\", \"ea1-packaged-witness\", \"ea1-independent-photodiode\", \"CONTRADICTED\"]]\nOK the adaptation ledger is preserved EXACTLY: []\nOK no family verdict stands in the ledger: nothing is certified without evidence that stands\nOK the idempotent replay answers with the EXACT stored payload (sha256 54b67a04022ac85849fd21b0998e984d886753bd889c49b6ed7f82f447e173ac)\nOK the replayed payload is byte-for-byte the payload the recovered process served\nOK the replay committed NOTHING: the durable state is unchanged (digest e534f7a175b94dc9)\nOK the third process rebuilds EXACTLY the frozen candidate set: [\"h-0001\"]\nOK the refuted act of observing is redundant for the candidate set here: the other acts of observing already pin the model to [\"h-0001\"], so honouring the refutation and ignoring it yield the same candidates ([\"h-0001\"])\nOK honouring the refutation never REMOVES a candidate: the frozen candidate set contains every candidate of the counterfactual one\nOK the refuted act of observing is NOT among the acts that constrain the rebuilt model: 4 of the 5 restored acts constrain it, and ['obs-occ-evd-280420d4'] of them would if the refutation were ignored\nOK the served restoration agrees with the frozen expectation: rebuilt from 4 recorded case(s); 4 constrain the model, 1 are held; 1 candidate(s) survive\nOK the prediction of the rebuilt model is the prediction of the frozen candidate set (lamp=true at the requested corner)\nOK the fresh act of observing did not touch the adjudicated standings: [[\"occ-evd-280420d4\", \"case-15f46a18\", \"REJECTED\", \"att-c70c226d-599f-3f8b-b90e-4c749364eaa2\", \"ea1-packaged-witness\", \"ea1-independent-photodiode\"], [\"occ-evd-89a29868\", \"case-cb90e8c5\", \"ADMITTED\", \"att-9481f0cc-b148-3c20-8346-181b34aec02f\", \"ea1-packaged-witness\", \"ea1-independent-photodiode\"]]\nOK the act(s) of observing made after the kill carry NO standing: nothing adjudicated them between the two processes (1 new act(s): [\"occ-evd-1e01bc2c\"])\nOK the fresh request certified nothing: the ledger still holds no family verdict\nOK the expectations were not rewritten after they were frozen (sha256 02b9ea068b49e9c89e3bb9dfb18eeef4e82b14423d92f04003c73238ef8d8696)"
+ },
+ "measurements": {
+  "admitted": {
+   "artifact": "io.matrix.crj.ea1.PackagedWitnessInjector",
+   "artifact_kind": "TEST-ONLY: it is not a route, not a provider and not a permission; the packaged application never calls it",
+   "assignment": "power=1,switch=1",
+   "mode": "admit",
+   "source_id": "ea1-packaged-witness",
+   "failure_domain": "ea1-independent-photodiode",
+   "primary_failure_domain": "primary-channel",
+   "occurrences_before": 4,
+   "attestations_before": 0,
+   "standings_before": {},
+   "occurrence": "occ-evd-89a29868",
+   "case": "case-cb90e8c5",
+   "reported_value": "true",
+   "occurrence_binding": {
+    "epoch": "",
+    "model_revision_id": "",
+    "assignment_key": "power=1,switch=1",
+    "environment_id": "micro-world.lamp"
+   },
+   "measurement_revision": null,
+   "decision_code": "CONFIRMED_BY_INDEPENDENT_SOURCE",
+   "decision_reason": "the independent channel 'ea1-packaged-witness' measured the same value the occurrence reports, in the failure domain 'ea1-independent-photodiode'",
+   "decision_admissible": true,
+   "standing_written": "ADMITTED",
+   "attestations_after": 1,
+   "standings_after": {
+    "occ-evd-89a29868": "ADMITTED"
+   }
+  },
+  "refuted": {
+   "artifact": "io.matrix.crj.ea1.PackagedWitnessInjector",
+   "artifact_kind": "TEST-ONLY: it is not a route, not a provider and not a permission; the packaged application never calls it",
+   "assignment": "power=1,switch=0",
+   "mode": "reject",
+   "source_id": "ea1-packaged-witness",
+   "failure_domain": "ea1-independent-photodiode",
+   "primary_failure_domain": "primary-channel",
+   "occurrences_before": 4,
+   "attestations_before": 1,
+   "standings_before": {
+    "occ-evd-89a29868": "ADMITTED"
+   },
+   "occurrence": "occ-evd-280420d4",
+   "case": "case-15f46a18",
+   "reported_value": "false",
+   "occurrence_binding": {
+    "model_revision_id": "",
+    "epoch": "",
+    "environment_id": "micro-world.lamp",
+    "assignment_key": "power=1,switch=0"
+   },
+   "measurement_revision": null,
+   "decision_code": "CONTRADICTED_BY_INDEPENDENT_SOURCE",
+   "decision_reason": "the independent channel 'ea1-packaged-witness' measured a different value than the occurrence reports, in the failure domain 'ea1-independent-photodiode'",
+   "decision_admissible": true,
+   "standing_written": "REJECTED",
+   "attestations_after": 2,
+   "standings_after": {
+    "occ-evd-280420d4": "REJECTED",
+    "occ-evd-89a29868": "ADMITTED"
+   }
+  }
+ },
+ "http": {
+  "first": {
+   "status": "200",
+   "body": "{\"episodeId\":\"ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240\",\"status\":\"COMPLETED\",\"answer\":\"The experiment was run and the outcome observed: lamp=false.\",\"channel\":\"STRUCTURED\",\"malformed\":false,\"prediction\":{\"basis\":\"surviving-hypotheses\",\"basisVersion\":\"v1\",\"caseIds\":[],\"confidence\":0.0,\"episodeId\":\"ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240\",\"id\":\"prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240\""
+  },
+  "replay": {
+   "status": "200",
+   "body": "{\"episodeId\":\"ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240\",\"status\":\"COMPLETED\",\"answer\":\"The experiment was run and the outcome observed: lamp=false.\",\"channel\":\"STRUCTURED\",\"malformed\":false,\"prediction\":{\"basis\":\"surviving-hypotheses\",\"basisVersion\":\"v1\",\"caseIds\":[],\"confidence\":0.0,\"episodeId\":\"ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240\",\"id\":\"prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240\""
+  },
+  "after_restart": {
+   "status": "200",
+   "body": "{\"episodeId\":\"ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b\",\"status\":\"COMPLETED\",\"answer\":\"The experiment was run and the outcome observed: lamp=false.\",\"channel\":\"STRUCTURED\",\"malformed\":false,\"prediction\":{\"basis\":\"surviving-hypotheses\",\"basisVersion\":\"v1\",\"caseIds\":[\"obs-occ-evd-89a29868\"],\"confidence\":1.0,\"episodeId\":\"ep-sig-84cd0007-6704-4d65-b0ca-3b825a48053b\",\"id\":\"prd-ep-sig-84cd0007-6704-4"
+  },
+  "replay_in_the_third_process": {
+   "status": "200",
+   "body": "{\"episodeId\":\"ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240\",\"status\":\"COMPLETED\",\"answer\":\"The experiment was run and the outcome observed: lamp=false.\",\"channel\":\"STRUCTURED\",\"malformed\":false,\"prediction\":{\"basis\":\"surviving-hypotheses\",\"basisVersion\":\"v1\",\"caseIds\":[],\"confidence\":0.0,\"episodeId\":\"ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240\",\"id\":\"prd-ep-sig-d211aae0-d938-4dd0-bf27-ee4d554dd240\""
+  },
+  "fresh_request_in_the_third_process": {
+   "status": "200",
+   "body": "{\"episodeId\":\"ep-sig-08f4ca36-f4f3-46a5-a148-1b722478700b\",\"status\":\"COMPLETED\",\"answer\":\"The experiment was run and the outcome observed: lamp=false.\",\"channel\":\"STRUCTURED\",\"malformed\":false,\"prediction\":{\"basis\":\"surviving-hypotheses\",\"basisVersion\":\"v1\",\"caseIds\":[\"obs-occ-evd-89a29868\"],\"confidence\":1.0,\"episodeId\":\"ep-sig-08f4ca36-f4f3-46a5-a148-1b722478700b\",\"id\":\"prd-ep-sig-08f4ca36-f4f3-4"
+  }
+ }
+}

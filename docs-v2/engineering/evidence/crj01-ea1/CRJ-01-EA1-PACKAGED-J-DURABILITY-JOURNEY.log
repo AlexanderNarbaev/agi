@@ -1,0 +1,110 @@
+
+===== CRJ-01-EA.1 — the packaged control J =====
+  ..    the build: ./gradlew --offline --max-workers=2 :matrix-core:quarkusBuild -x test
+  ..    the command: flock /commission/gradle.lock ./gradlew --offline --max-workers=2 :matrix-core:quarkusBuild -x test
+> Task :matrix-core:generateBuildInfo UP-TO-DATE
+> Task :matrix-core:processResources UP-TO-DATE
+> Task :matrix-core:quarkusGenerateAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCode UP-TO-DATE
+> Task :matrix-core:compileJava UP-TO-DATE
+> Task :matrix-core:classes UP-TO-DATE
+> Task :matrix-core:jar UP-TO-DATE
+> Task :matrix-core:quarkusBuildAppModel UP-TO-DATE
+> Task :matrix-core:quarkusAppPartsBuild UP-TO-DATE
+> Task :matrix-core:quarkusDependenciesBuild UP-TO-DATE
+> Task :matrix-core:quarkusBuild UP-TO-DATE
+
+BUILD SUCCESSFUL in 1s
+10 actionable tasks: 10 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+  OK    the packaged application is built
+  ..    the test-only artifact is compiled against the application's jars
+  ..    the command: javac -cp '/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' -d '/tmp/crj01-ea1-packaged-2ucrO9/injector' '/commission/repo/matrix-core/src/test/java/io/matrix/crj/ea1/PackagedWitnessInjector.java'
+  OK    the test-only artifact compiled against the application's own jars
+  ..    the Redis TEST DOUBLE starts on port 59417 (it stores nothing)
+  ..    the command: python3 scripts/redis-acceptance-stub.py --port 59417 &
+  ..    the Redis test double is listening on port 59417 (pid 1608)
+  OK    the Redis TEST DOUBLE is up: it is a harness dependency and stores nothing
+
+===== the first process — the observations are made =====
+  ..    the application starts: cwd=/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm port=58419 database=/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/knowledge.sqlite
+  ..    the application answers on port 58419 (pid 1617)
+  OK    the packaged application observed both kinds of corner over HTTP: the lamp was ON at power=1,switch=1 and OFF at power=0,switch=0
+  ..    before the kill: 4 occurrence(s); the durable model holds 1 candidate(s)
+
+===== the process dies — a real SIGKILL =====
+  ..    the kill: gone=yes status=137
+  OK    the application was killed by a real SIGKILL (status 137)
+
+===== the independent measurement — written from OUTSIDE the process =====
+  ..    the independent measurement is written while the application is DOWN: power=1,switch=1 (admit)
+  ..    the command: java -cp '/tmp/crj01-ea1-packaged-2ucrO9/injector:/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' io.matrix.crj.ea1.PackagedWitnessInjector --database '/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/knowledge.sqlite' --workspace microworld --assignment 'power=1,switch=1' --mode 'admit' --report '/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/injector-admitted.json'
+  OK    the measurement that CONFIRMS the act of observing at power=1,switch=1 is written
+  ..    the independent measurement is written while the application is DOWN: power=0,switch=0 (reject)
+  ..    the command: java -cp '/tmp/crj01-ea1-packaged-2ucrO9/injector:/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' io.matrix.crj.ea1.PackagedWitnessInjector --database '/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/knowledge.sqlite' --workspace microworld --assignment 'power=0,switch=0' --mode 'reject' --report '/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/injector-refuted.json'
+  OK    the measurement that CONTRADICTS the act of observing at power=0,switch=0 is written
+
+===== the second process — the same database, a new process =====
+  ..    the application starts: cwd=/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm port=58419 database=/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/knowledge.sqlite
+  ..    the application answers on port 58419 (pid 1850)
+  OK    the occurrence standing survived the process boundary: [["occ-evd-234de15d", "REJECTED", "att-77febb58-df70-3459-8bd6-cc6c8d686219"], ["occ-evd-c7613ab9", "ADMITTED", "att-fb629120-1721-320d-b155-a26b871ad65f"]]
+  OK    the confirmed act of observing is still ADMITTED after the restart
+  OK    the refuted act of observing is still REJECTED after the restart
+  OK    the replay of the completed request answered 200
+  OK    the replay committed no second occurrence (4, as before)
+  ..    the durable model before the kill held 1 candidate(s); the model the 
+  ..    restarted process rebuilt from the same cases holds 2
+  OK    the refuted act of observing does NOT constrain the model after the restart: the 
+  OK    rebuilt model holds 2 candidate(s) against 1 before the kill
+  OK    no family verdict was emitted: nothing was certified without evidence that stands
+
+===== the recovered process — what it holds, frozen before the next kill =====
+  ..    the expectations are FROZEN before the next kill: /tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/frozen-expectations.json
+  ..    the digest of the frozen expectations: 67a7a7a62fcab31d61dc1398b39dc5c2563a5ee6bc8da84ce73a1cd72d824a77
+
+===== the recovered process dies again — a real SIGKILL =====
+  ..    the kill: gone=yes status=137
+  OK    the recovered process was killed by a real SIGKILL (status 137)
+  ..    between this kill and the next process there is NO injector and NO writer
+
+===== the third process — the same database, nothing written between =====
+  ..    the application starts: cwd=/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm port=34877 database=/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/knowledge.sqlite
+  ..    the application answers on port 34877 (pid 2012)
+  OK    no writer between the two processes: the durable state after the second kill is exactly the state that was frozen (digest 5968bdbfc6f7da70)
+  OK    the adjudicated standings are preserved EXACTLY: [["occ-evd-234de15d", "case-aed5f06b", "REJECTED", "att-77febb58-df70-3459-8bd6-cc6c8d686219", "ea1-packaged-witness", "ea1-independent-photodiode"], ["occ-evd-c7613ab9", "case-cb90e8c5", "ADMITTED", "att-fb629120-1721-320d-b155-a26b871ad65f", "ea1-packaged-witness", "ea1-independent-photodiode"]]
+  OK    every standing is still bound to the attestation of the SAME act of observing: [["occ-evd-234de15d", "REJECTED", "att-77febb58-df70-3459-8bd6-cc6c8d686219"], ["occ-evd-c7613ab9", "ADMITTED", "att-fb629120-1721-320d-b155-a26b871ad65f"]]
+  OK    the attestations are preserved EXACTLY: [["att-77febb58-df70-3459-8bd6-cc6c8d686219", "occ-evd-234de15d", "ea1-packaged-witness", "ea1-independent-photodiode", "CONTRADICTED"], ["att-fb629120-1721-320d-b155-a26b871ad65f", "occ-evd-c7613ab9", "ea1-packaged-witness", "ea1-independent-photodiode", "CONFIRMED"]]
+  OK    the adaptation ledger is preserved EXACTLY: []
+  OK    no family verdict stands in the ledger: nothing is certified without evidence that stands
+  OK    the idempotent replay answers with the EXACT stored payload (sha256 2ecaef6f95e93b15dc6cfb3117bc7e999736696b115fed99a604acd498617d16)
+  OK    the replayed payload is byte-for-byte the payload the recovered process served
+  OK    the replay committed NOTHING: the durable state is unchanged (digest 5968bdbfc6f7da70)
+  OK    the third process rebuilds EXACTLY the frozen candidate set: ["h-0001"]
+  OK    the refuted act of observing is redundant for the candidate set here: the other acts of observing already pin the model to ["h-0001"], so honouring the refutation and ignoring it yield the same candidates (["h-0001"])
+  OK    honouring the refutation never REMOVES a candidate: the frozen candidate set contains every candidate of the counterfactual one
+  OK    the refuted act of observing is NOT among the acts that constrain the rebuilt model: 4 of the 5 restored acts constrain it, and ['obs-occ-evd-234de15d'] of them would if the refutation were ignored
+  OK    the served restoration agrees with the frozen expectation: rebuilt from 4 recorded case(s); 4 constrain the model, 1 are held; 1 candidate(s) survive
+  OK    the prediction of the rebuilt model is the prediction of the frozen candidate set (lamp=true at the requested corner)
+  OK    the fresh act of observing did not touch the adjudicated standings: [["occ-evd-234de15d", "case-aed5f06b", "REJECTED", "att-77febb58-df70-3459-8bd6-cc6c8d686219", "ea1-packaged-witness", "ea1-independent-photodiode"], ["occ-evd-c7613ab9", "case-cb90e8c5", "ADMITTED", "att-fb629120-1721-320d-b155-a26b871ad65f", "ea1-packaged-witness", "ea1-independent-photodiode"]]
+  OK    the act(s) of observing made after the kill carry NO standing: nothing adjudicated them between the two processes (1 new act(s): ["occ-evd-d0544300"])
+  OK    the fresh request certified nothing: the ledger still holds no family verdict
+  OK    the expectations were not rewritten after they were frozen (sha256 67a7a7a62fcab31d61dc1398b39dc5c2563a5ee6bc8da84ce73a1cd72d824a77)
+
+===== the production artifact carries no research witness =====
+  OK    no class of the research tree and no witness implementation is in the packaged artifact
+
+===== the record =====
+  ..    the machine-readable record: /tmp/crj01-ea1-packaged-2ucrO9/CRJ-01-EA1-PACKAGED-J.json
+
+===== the summary =====
+  checks: 36, failures: 0
+  the commands:
+    flock /commission/gradle.lock ./gradlew --offline --max-workers=2 :matrix-core:quarkusBuild -x test
+    javac -cp '/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' -d '/tmp/crj01-ea1-packaged-2ucrO9/injector' '/commission/repo/matrix-core/src/test/java/io/matrix/crj/ea1/PackagedWitnessInjector.java'
+    python3 scripts/redis-acceptance-stub.py --port 59417 &
+    java -cp '/tmp/crj01-ea1-packaged-2ucrO9/injector:/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' io.matrix.crj.ea1.PackagedWitnessInjector --database '/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/knowledge.sqlite' --workspace microworld --assignment 'power=1,switch=1' --mode 'admit' --report '/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/injector-admitted.json'
+    java -cp '/tmp/crj01-ea1-packaged-2ucrO9/injector:/commission/repo/matrix-core/build/quarkus-app/app/*:/commission/repo/matrix-core/build/quarkus-app/lib/main/*:/commission/repo/matrix-core/build/quarkus-app/lib/boot/*' io.matrix.crj.ea1.PackagedWitnessInjector --database '/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/knowledge.sqlite' --workspace microworld --assignment 'power=0,switch=0' --mode 'reject' --report '/tmp/crj01-ea1-packaged-2ucrO9/journey-CqqgDm/injector-refuted.json'
+
+the packaged control J: every assertion held
+
+the private directory is KEPT: /tmp/crj01-ea1-packaged-2ucrO9

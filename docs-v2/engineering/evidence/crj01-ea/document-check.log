@@ -1,0 +1,9 @@
+docs-v2/engineering/CRJ-01-EA-STATUS.md:1  UNREACHABLE_FROM_INDEX  docs-v2/INDEX.md  the index does not reach this document
+
+----- the reachability from the index -----
+  the index reaches 187 document(s) by a link a reader can click, and
+  345 when the paths it NAMES in prose are counted as well.
+
+----- the summary -----
+  defects: 3076  strict failures: 0  external links (UNVERIFIED): 150
+  the exit code: 0

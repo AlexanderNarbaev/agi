@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.api.AuthorizationFilterTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T08:15:00.859Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.08">
+  <properties/>
+  <testcase name="in local-only mode an anonymous write is allowed" classname="io.matrix.api.AuthorizationFilterTest" time="0.05"/>
+  <testcase name="in network-exposed mode an anonymous write is refused" classname="io.matrix.api.AuthorizationFilterTest" time="0.013"/>
+  <testcase name="in network-exposed mode a write with the credential is allowed" classname="io.matrix.api.AuthorizationFilterTest" time="0.001"/>
+  <testcase name="the tenant of an authenticated request comes from the authenticated identity" classname="io.matrix.api.AuthorizationFilterTest" time="0.0"/>
+  <testcase name="every state-changing method is covered, and no read method is" classname="io.matrix.api.AuthorizationFilterTest" time="0.001"/>
+  <testcase name="the tenant of a request is the server's, never the caller's header" classname="io.matrix.api.AuthorizationFilterTest" time="0.004"/>
+  <testcase name="in network-exposed mode an anonymous read is allowed" classname="io.matrix.api.AuthorizationFilterTest" time="0.0"/>
+  <testcase name="in network-exposed mode a write with a wrong credential is refused" classname="io.matrix.api.AuthorizationFilterTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

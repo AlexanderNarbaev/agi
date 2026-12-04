@@ -1,0 +1,58 @@
+> Task :matrix-core:generateBuildInfo UP-TO-DATE
+> Task :matrix-core:processResources UP-TO-DATE
+> Task :matrix-core:quarkusGenerateAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCode UP-TO-DATE
+> Task :matrix-core:compileJava UP-TO-DATE
+> Task :matrix-core:classes UP-TO-DATE
+> Task :matrix-core:compileQuarkusTestGeneratedSourcesJava NO-SOURCE
+> Task :matrix-core:quarkusGenerateTestAppModel
+> Task :matrix-core:quarkusGenerateCodeTests
+> Task :matrix-core:compileTestJava UP-TO-DATE
+> Task :matrix-core:processTestResources UP-TO-DATE
+> Task :matrix-core:testClasses UP-TO-DATE
+
+> Task :matrix-core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+
+HypothesisFormationServedTest > RED: an UNSAFE certification — the served route declares a verified family verdict on evidence that no review has decided FAILED
+    java.lang.AssertionError at HypothesisFormationServedTest.java:389
+
+8 tests completed, 1 failed
+
+> Task :matrix-core:test FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':matrix-core:test'.
+> There were failing tests. See the report at: file:///home/alexandr-narbaev/Projects/matrix-worktrees/crj01-ea/matrix-core/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 6s
+10 actionable tasks: 3 executed, 7 up-to-date
+Command exited with non-zero status 1
+	Command being timed: "./gradlew :matrix-core:test --tests io.matrix.cognitive.HypothesisFormationServedTest"
+	User time (seconds): 0.83
+	System time (seconds): 0.09
+	Percent of CPU this job got: 13%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.68
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 129632
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 29611
+	Voluntary context switches: 15130
+	Involuntary context switches: 64
+	Swaps: 0
+	File system inputs: 8
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

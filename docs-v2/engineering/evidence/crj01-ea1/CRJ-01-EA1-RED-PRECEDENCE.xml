@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" tests="7" skipped="0" failures="6" errors="0" timestamp="2026-12-04T13:52:30.020Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.771">
+  <properties/>
+  <testcase name="a measurement that settles NOTHING does not erase a REJECTED standing either" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.379">
+    <failure message="org.opentest4j.AssertionFailedError: [the refutation stands: the absence of evidence is not a contradiction] &#10;expected: REJECTED&#10; but was: UNRESOLVED" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the refutation stands: the absence of evidence is not a contradiction] 
+expected: REJECTED
+ but was: UNRESOLVED
+	at io.matrix.knowledge.OccurrenceStandingPrecedenceTest.anInconclusiveMeasurementDoesNotEraseARejectedStanding(OccurrenceStandingPrecedenceTest.java:115)
+</failure>
+  </testcase>
+  <testcase name="a CONFLICT is durable, and a third measurement does not settle it" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.066">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: UNRESOLVED&#10; but was: ADMITTED" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: UNRESOLVED
+ but was: ADMITTED
+	at io.matrix.knowledge.OccurrenceStandingPrecedenceTest.aConflictIsDurableAndAThirdMeasurementDoesNotSettleIt(OccurrenceStandingPrecedenceTest.java:189)
+</failure>
+  </testcase>
+  <testcase name="a measurement that settles NOTHING does not erase an ADMITTED standing" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.062">
+    <failure message="org.opentest4j.AssertionFailedError: [the standing that rests on an independent confirmation stands] &#10;expected: ADMITTED&#10; but was: UNRESOLVED" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the standing that rests on an independent confirmation stands] 
+expected: ADMITTED
+ but was: UNRESOLVED
+	at io.matrix.knowledge.OccurrenceStandingPrecedenceTest.anInconclusiveMeasurementDoesNotEraseAnAdmittedStanding(OccurrenceStandingPrecedenceTest.java:81)
+</failure>
+  </testcase>
+  <testcase name="an INDEPENDENT second confirmation keeps the occurrence ADMITTED" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.068"/>
+  <testcase name="a REPLAY of the same measurement changes nothing" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.061">
+    <failure message="org.opentest4j.AssertionFailedError: [the decision a replay returns is the standing that stands] &#10;expected: ADMITTED&#10; but was: UNRESOLVED" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the decision a replay returns is the standing that stands] 
+expected: ADMITTED
+ but was: UNRESOLVED
+	at io.matrix.knowledge.OccurrenceStandingPrecedenceTest.aReplayChangesNothing(OccurrenceStandingPrecedenceTest.java:227)
+</failure>
+  </testcase>
+  <testcase name="CONFLICTING decisive measurements leave the occurrence UNRESOLVED, in EITHER order" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.06">
+    <failure message="org.opentest4j.AssertionFailedError: [the last writer does not win: the two measurements disagree] &#10;expected: UNRESOLVED&#10; but was: REJECTED" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the last writer does not win: the two measurements disagree] 
+expected: UNRESOLVED
+ but was: REJECTED
+	at io.matrix.knowledge.OccurrenceStandingPrecedenceTest.conflictingDecisiveMeasurementsLeaveTheOccurrenceUnresolved(OccurrenceStandingPrecedenceTest.java:138)
+</failure>
+  </testcase>
+  <testcase name="the LEGACY writer obeys the same precedence" classname="io.matrix.knowledge.OccurrenceStandingPrecedenceTest" time="0.059">
+    <failure message="org.opentest4j.AssertionFailedError: [the legacy writer may not move a decisive standing either] &#10;expected: ADMITTED&#10; but was: UNRESOLVED" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [the legacy writer may not move a decisive standing either] 
+expected: ADMITTED
+ but was: UNRESOLVED
+	at io.matrix.knowledge.OccurrenceStandingPrecedenceTest.theLegacyWriterObeysTheSamePrecedence(OccurrenceStandingPrecedenceTest.java:278)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.CognitiveContradictionDurabilityTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-03T08:15:00.948Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="1.331">
+  <properties/>
+  <testcase name="the disposition table is the one the store reads" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.415"/>
+  <testcase name="the reference method reads the model-eligible observations, not every observation" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.051"/>
+  <testcase name="an environment that contradicts the model produces a held observation in a cycle" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.292"/>
+  <testcase name="a v16 database is migrated to v17 and its dispositions are backfilled" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.1"/>
+  <testcase name="a later independent observation does not turn the old contradiction into active data" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.032"/>
+  <testcase name="the W44 restoration path applied a held contradiction — the characterisation of the defect" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.031"/>
+  <testcase name="the case's origin is not the disposition: a reported case can still be eligible" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.03"/>
+  <testcase name="a session that sees a contradicting observation holds it out of its hypothesis set" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.029"/>
+  <testcase name="a held contradiction survives a restart and stays out of the active model" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.078"/>
+  <testcase name="the case, its source, its evidence, the link and the disposition are all written" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.083"/>
+  <testcase name="the reference method and the fast path read the same observations" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.029"/>
+  <testcase name="a review can adjudicate a held observation without deleting anything" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.079"/>
+  <testcase name="a fresh database is built at the current schema version" classname="io.matrix.cognitive.CognitiveContradictionDurabilityTest" time="0.075"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

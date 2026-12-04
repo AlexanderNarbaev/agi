@@ -1,0 +1,6 @@
+scripts/formal-gate.sh: line 45: awk: command not found
+the formal tool is not the pinned one:
+  expected fc6878c603f0fdc18b9fe3e5bf51860cb90ab5b1154e3c371660c036d6bdd63e
+  actual   
+the specifications were model-checked with the pinned bytes; a different
+tool must be a deliberate upgrade, not an accident

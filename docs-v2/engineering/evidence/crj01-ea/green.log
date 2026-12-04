@@ -1,0 +1,74 @@
+Starting a Gradle Daemon, 1 incompatible Daemon could not be reused, use --status for details
+
+> Task :matrix-core:generateBuildInfo
+matrix-build-info: 9544 @Test methods across 1427 test files
+
+> Task :matrix-core:processResources
+> Task :matrix-core:quarkusGenerateAppModel
+> Task :matrix-core:quarkusGenerateCode
+
+> Task :matrix-core:compileJava
+warning: [incubating] using incubating module(s): jdk.incubator.vector
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 warning
+
+> Task :matrix-core:classes
+> Task :matrix-core:compileQuarkusTestGeneratedSourcesJava NO-SOURCE
+> Task :matrix-core:quarkusGenerateTestAppModel
+> Task :matrix-core:quarkusGenerateCodeTests
+
+> Task :matrix-core:compileTestJava
+warning: [incubating] using incubating module(s): jdk.incubator.vector
+/home/alexandr-narbaev/Projects/matrix-worktrees/crj01-ea/matrix-core/src/test/java/io/matrix/integration/MctsIntegrationTest.java:60: warning: non-varargs call of varargs method with inexact argument type for last parameter;
+        assertThat(bestAction.type()).isIn(MctsAction.ActionType.values());
+                                                                       ^
+  cast to Object for a varargs call
+  cast to Object[] for a non-varargs call and to suppress this warning
+/home/alexandr-narbaev/Projects/matrix-worktrees/crj01-ea/matrix-core/src/test/java/io/matrix/mcts/MctsLatsConvergenceTest.java:49: warning: non-varargs call of varargs method with inexact argument type for last parameter;
+        assertThat(best.type()).isIn(MctsAction.ActionType.values());
+                                                                 ^
+  cast to Object for a varargs call
+  cast to Object[] for a non-varargs call and to suppress this warning
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+3 warnings
+
+> Task :matrix-core:processTestResources
+> Task :matrix-core:testClasses
+
+> Task :matrix-core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+
+[Incubating] Problems report is available at: file:///home/alexandr-narbaev/Projects/matrix-worktrees/crj01-ea/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 32s
+10 actionable tasks: 10 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+	Command being timed: "./gradlew :matrix-core:test --tests io.matrix.cognitive.HypothesisFormationServedTest --tests io.matrix.knowledge.ObservationDispositionDurabilityTest"
+	User time (seconds): 0.97
+	System time (seconds): 0.13
+	Percent of CPU this job got: 3%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:32.52
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 124192
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 76
+	Minor (reclaiming a frame) page faults: 28334
+	Voluntary context switches: 18116
+	Involuntary context switches: 74
+	Swaps: 0
+	File system inputs: 44400
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

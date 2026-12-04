@@ -1,0 +1,9 @@
+> Task :matrix-core:test FAILED
+OccurrenceStandingWriterAuthorityTest > the RULE of the standing is the store's own, not the caller's FAILED
+OccurrenceStandingWriterAuthorityTest > a MISBOUND assignment establishes no standing at all FAILED
+OccurrenceStandingWriterAuthorityTest > an UNRELATED revision establishes no standing at all FAILED
+OccurrenceStandingBindingTest > A MEASUREMENT THAT DOES NOT NAME ITS ASSIGNMENT leaves the question open FAILED
+OccurrenceStandingBindingTest > AN UNRELATED REVISION does not certify: the measurement was made under a revision this occurrence never had FAILED
+OccurrenceStandingBindingTest > A MEASUREMENT MADE AT ANOTHER ASSIGNMENT does not certify: the channel measured a different corner of the world FAILED
+14 tests completed, 6 failed
+BUILD FAILED in 12s

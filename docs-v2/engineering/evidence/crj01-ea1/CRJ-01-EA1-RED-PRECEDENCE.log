@@ -1,0 +1,50 @@
+> Task :matrix-core:generateBuildInfo UP-TO-DATE
+> Task :matrix-core:processResources UP-TO-DATE
+> Task :matrix-core:quarkusGenerateAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCode UP-TO-DATE
+
+> Task :matrix-core:compileJava
+warning: [incubating] using incubating module(s): jdk.incubator.vector
+1 warning
+
+> Task :matrix-core:classes
+> Task :matrix-core:compileQuarkusTestGeneratedSourcesJava NO-SOURCE
+> Task :matrix-core:quarkusGenerateTestAppModel
+> Task :matrix-core:quarkusGenerateCodeTests
+> Task :matrix-core:compileTestJava UP-TO-DATE
+> Task :matrix-core:processTestResources UP-TO-DATE
+> Task :matrix-core:testClasses UP-TO-DATE
+
+> Task :matrix-core:test FAILED
+WARNING: Using incubator modules: jdk.incubator.vector
+
+OccurrenceStandingPrecedenceTest > a measurement that settles NOTHING does not erase a REJECTED standing either FAILED
+    org.opentest4j.AssertionFailedError at OccurrenceStandingPrecedenceTest.java:115
+
+OccurrenceStandingPrecedenceTest > a CONFLICT is durable, and a third measurement does not settle it FAILED
+    org.opentest4j.AssertionFailedError at OccurrenceStandingPrecedenceTest.java:189
+
+OccurrenceStandingPrecedenceTest > a measurement that settles NOTHING does not erase an ADMITTED standing FAILED
+    org.opentest4j.AssertionFailedError at OccurrenceStandingPrecedenceTest.java:81
+
+OccurrenceStandingPrecedenceTest > CONFLICTING decisive measurements leave the occurrence UNRESOLVED, in EITHER order FAILED
+    org.opentest4j.AssertionFailedError at OccurrenceStandingPrecedenceTest.java:138
+
+OccurrenceStandingPrecedenceTest > the LEGACY writer obeys the same precedence FAILED
+    org.opentest4j.AssertionFailedError at OccurrenceStandingPrecedenceTest.java:278
+
+7 tests completed, 5 failed
+
+[Incubating] Problems report is available at: file:///commission/repo/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':matrix-core:test'.
+> There were failing tests. See the report at: file:///commission/repo/matrix-core/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 6s
+10 actionable tasks: 4 executed, 6 up-to-date

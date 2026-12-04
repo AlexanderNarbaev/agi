@@ -1,0 +1,19 @@
+OK no writer between the two processes: the durable state after the second kill is exactly the state that was frozen (digest 5968bdbfc6f7da70)
+OK the adjudicated standings are preserved EXACTLY: [["occ-evd-234de15d", "case-aed5f06b", "REJECTED", "att-77febb58-df70-3459-8bd6-cc6c8d686219", "ea1-packaged-witness", "ea1-independent-photodiode"], ["occ-evd-c7613ab9", "case-cb90e8c5", "ADMITTED", "att-fb629120-1721-320d-b155-a26b871ad65f", "ea1-packaged-witness", "ea1-independent-photodiode"]]
+OK every standing is still bound to the attestation of the SAME act of observing: [["occ-evd-234de15d", "REJECTED", "att-77febb58-df70-3459-8bd6-cc6c8d686219"], ["occ-evd-c7613ab9", "ADMITTED", "att-fb629120-1721-320d-b155-a26b871ad65f"]]
+OK the attestations are preserved EXACTLY: [["att-77febb58-df70-3459-8bd6-cc6c8d686219", "occ-evd-234de15d", "ea1-packaged-witness", "ea1-independent-photodiode", "CONTRADICTED"], ["att-fb629120-1721-320d-b155-a26b871ad65f", "occ-evd-c7613ab9", "ea1-packaged-witness", "ea1-independent-photodiode", "CONFIRMED"]]
+OK the adaptation ledger is preserved EXACTLY: []
+OK no family verdict stands in the ledger: nothing is certified without evidence that stands
+OK the idempotent replay answers with the EXACT stored payload (sha256 2ecaef6f95e93b15dc6cfb3117bc7e999736696b115fed99a604acd498617d16)
+OK the replayed payload is byte-for-byte the payload the recovered process served
+OK the replay committed NOTHING: the durable state is unchanged (digest 5968bdbfc6f7da70)
+OK the third process rebuilds EXACTLY the frozen candidate set: ["h-0001"]
+OK the refuted act of observing is redundant for the candidate set here: the other acts of observing already pin the model to ["h-0001"], so honouring the refutation and ignoring it yield the same candidates (["h-0001"])
+OK honouring the refutation never REMOVES a candidate: the frozen candidate set contains every candidate of the counterfactual one
+OK the refuted act of observing is NOT among the acts that constrain the rebuilt model: 4 of the 5 restored acts constrain it, and ['obs-occ-evd-234de15d'] of them would if the refutation were ignored
+OK the served restoration agrees with the frozen expectation: rebuilt from 4 recorded case(s); 4 constrain the model, 1 are held; 1 candidate(s) survive
+OK the prediction of the rebuilt model is the prediction of the frozen candidate set (lamp=true at the requested corner)
+OK the fresh act of observing did not touch the adjudicated standings: [["occ-evd-234de15d", "case-aed5f06b", "REJECTED", "att-77febb58-df70-3459-8bd6-cc6c8d686219", "ea1-packaged-witness", "ea1-independent-photodiode"], ["occ-evd-c7613ab9", "case-cb90e8c5", "ADMITTED", "att-fb629120-1721-320d-b155-a26b871ad65f", "ea1-packaged-witness", "ea1-independent-photodiode"]]
+OK the act(s) of observing made after the kill carry NO standing: nothing adjudicated them between the two processes (1 new act(s): ["occ-evd-d0544300"])
+OK the fresh request certified nothing: the ledger still holds no family verdict
+OK the expectations were not rewritten after they were frozen (sha256 67a7a7a62fcab31d61dc1398b39dc5c2563a5ee6bc8da84ce73a1cd72d824a77)

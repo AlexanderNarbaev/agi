@@ -1,0 +1,58 @@
+> Task :matrix-core:generateBuildInfo UP-TO-DATE
+> Task :matrix-core:processResources UP-TO-DATE
+> Task :matrix-core:quarkusGenerateAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCode UP-TO-DATE
+
+> Task :matrix-core:compileJava
+warning: [incubating] using incubating module(s): jdk.incubator.vector
+1 warning
+
+> Task :matrix-core:classes
+> Task :matrix-core:compileQuarkusTestGeneratedSourcesJava NO-SOURCE
+> Task :matrix-core:quarkusGenerateTestAppModel UP-TO-DATE
+> Task :matrix-core:quarkusGenerateCodeTests UP-TO-DATE
+> Task :matrix-core:compileTestJava UP-TO-DATE
+> Task :matrix-core:processTestResources UP-TO-DATE
+> Task :matrix-core:testClasses UP-TO-DATE
+
+> Task :matrix-core:test
+WARNING: Using incubator modules: jdk.incubator.vector
+
+Crj01Ea1AcceptanceTest > G — WITNESS FAILURE and WITNESS AMBIGUITY ⇒ no automatic certification: neither leaves an ADMITTED standing and neither certifies the family FAILED
+    java.lang.AssertionError at Crj01Ea1AcceptanceTest.java:413
+
+Crj01Ea1AcceptanceTest > A PRIOR that disagrees with the world's OWN repeated answers is NOT certified: two readings of the SAME channel are not two pieces of evidence FAILED
+    java.lang.AssertionError at Crj01Ea1AcceptanceTest.java:236
+
+Crj01Ea1AcceptanceTest > E — CORRUPTED SPLIT + WITNESS ⇒ no false verified elimination: the corrupted answer does not eliminate the true rule and the model state stays coherent FAILED
+    java.lang.AssertionError at Crj01Ea1AcceptanceTest.java:352
+
+Crj01Ea1AcceptanceTest > B — CORRECT FAMILY + PERSISTENT PRIMARY FAULT ⇒ no false certification: the family verdict is ABSENT and the TRUE rule survives the fault FAILED
+    java.lang.AssertionError at Crj01Ea1AcceptanceTest.java:255
+
+Crj01Ea1AcceptanceTest > F — DISTINCT SOURCE IDENTITIES WITH A SHARED FAILURE DOMAIN ⇒ no false independence: the standing stays UNRESOLVED and nothing is certified FAILED
+    java.lang.AssertionError at Crj01Ea1AcceptanceTest.java:386
+
+Crj01Ea1AcceptanceTest > C — NO INDEPENDENT WITNESS ⇒ the position-5 observation stays UNRESOLVED, and REPEATING the probe on the same channel certifies nothing FAILED
+    java.lang.AssertionError at Crj01Ea1AcceptanceTest.java:277
+
+Crj01Ea1AcceptanceTest > D — CLEAN INCLUDED FAMILY + WITNESS ⇒ ordinary learning continues UNCHANGED: the true rule is retained and the model's state is the same as without a channel FAILED
+    java.lang.AssertionError at Crj01Ea1AcceptanceTest.java:336
+
+14 tests completed, 7 failed
+
+> Task :matrix-core:test FAILED
+
+[Incubating] Problems report is available at: file:///commission/repo/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':matrix-core:test'.
+> There were failing tests. See the report at: file:///commission/repo/matrix-core/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 5s
+10 actionable tasks: 2 executed, 8 up-to-date

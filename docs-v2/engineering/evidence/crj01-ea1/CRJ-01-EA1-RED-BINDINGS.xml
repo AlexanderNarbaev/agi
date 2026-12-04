@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.standing.OccurrenceStandingBindingTest" tests="6" skipped="0" failures="3" errors="0" timestamp="2026-12-04T13:04:29.103Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.01">
+  <properties/>
+  <testcase name="A MEASUREMENT BOUND TO THE OCCURRENCE'S OWN REVISION is admitted" classname="io.matrix.knowledge.standing.OccurrenceStandingBindingTest" time="0.001"/>
+  <testcase name="A MEASUREMENT THAT DOES NOT NAME ITS ASSIGNMENT leaves the question open" classname="io.matrix.knowledge.standing.OccurrenceStandingBindingTest" time="0.006">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;expected: UNRESOLVED&#10; but was: ADMITTED" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+expected: UNRESOLVED
+ but was: ADMITTED
+	at io.matrix.knowledge.standing.OccurrenceStandingBindingTest.aMeasurementWithoutAnAssignmentLeavesTheQuestionOpen(OccurrenceStandingBindingTest.java:115)
+</failure>
+  </testcase>
+  <testcase name="AN UNRELATED REVISION does not certify: the measurement was made under a revision this occurrence never had" classname="io.matrix.knowledge.standing.OccurrenceStandingBindingTest" time="0.0">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;Expecting value to be false but was true" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+Expecting value to be false but was true
+	at io.matrix.knowledge.standing.OccurrenceStandingBindingTest.anUnrelatedRevisionDoesNotCertify(OccurrenceStandingBindingTest.java:65)
+</failure>
+  </testcase>
+  <testcase name="A MEASUREMENT MADE AT ANOTHER ASSIGNMENT does not certify: the channel measured a different corner of the world" classname="io.matrix.knowledge.standing.OccurrenceStandingBindingTest" time="0.001">
+    <failure message="org.opentest4j.AssertionFailedError: &#10;Expecting value to be false but was true" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 
+Expecting value to be false but was true
+	at io.matrix.knowledge.standing.OccurrenceStandingBindingTest.aMeasurementMadeAtAnotherAssignmentDoesNotCertify(OccurrenceStandingBindingTest.java:101)
+</failure>
+  </testcase>
+  <testcase name="A LATER MODEL-ONLY REVISION stays valid: the world did not change because the model did" classname="io.matrix.knowledge.standing.OccurrenceStandingBindingTest" time="0.0"/>
+  <testcase name="A MISSING revision binding leaves the question open" classname="io.matrix.knowledge.standing.OccurrenceStandingBindingTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

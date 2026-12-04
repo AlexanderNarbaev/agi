@@ -1,0 +1,17 @@
+{
+  "harness": "DeepSeek Harness 0.2.2-rc.5",
+  "profile": "headless",
+  "permission": "read-only",
+  "finalReview": false,
+  "errors": [
+    "session \"session-06a8a822-0d5a-43b2-977d-8e9cbeff85e9\": flush on a closed handle"
+  ],
+  "usage": {
+    "steps": 10,
+    "inputTokens": 57444,
+    "outputTokens": 6137,
+    "cacheReadTokens": 364160
+  },
+  "providerModelVerified": false,
+  "providerTokenPlanConsumptionVerified": false
+}

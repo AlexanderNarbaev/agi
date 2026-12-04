@@ -1,0 +1,277 @@
+{
+ "control": "J",
+ "milestone": "CRJ-01-EA.1",
+ "harness": "scripts/crj01-ea1-packaged-standing-journey.sh",
+ "artifact": "io.matrix.crj.ea1.PackagedWitnessInjector (TEST-ONLY, compiled from the test source set against the application's jars; never called by the application)",
+ "redis": "the packaged application opens a Redis connection at start-up and this machine has no Redis server: the journey runs against scripts/redis-acceptance-stub.py, a RESP TEST DOUBLE that stores nothing. It is a harness dependency; no claim of this journey is a claim about Redis, and the durable state under test lives in SQLite",
+ "targets": {
+  "admit": {
+   "occurrence": "occ-evd-24cbf661",
+   "case": "case-cb90e8c5",
+   "assignment": "power=1,switch=1",
+   "lamp": true,
+   "outcome": "the lamp was on"
+  },
+  "reject": {
+   "occurrence": "occ-evd-2f7bb0fe",
+   "case": "case-aed5f06b",
+   "assignment": "power=0,switch=0",
+   "lamp": false,
+   "outcome": "the lamp was off"
+  },
+  "cases": 4,
+  "occurrences": 4
+ },
+ "before": {
+  "occurrences": [
+   [
+    "occ-evd-24cbf661",
+    "case-cb90e8c5",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-2f7bb0fe",
+    "case-aed5f06b",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-4931c824",
+    "case-b4842762",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-e34ebaf9",
+    "case-15f46a18",
+    "ELIGIBLE"
+   ]
+  ],
+  "standings": [],
+  "attestations": [],
+  "model_revisions": [],
+  "survivors": [],
+  "episodes": [
+   [
+    "ep-sig-27fd6a44-7f5b-488f-a0c4-6a210fc4a4b9"
+   ],
+   [
+    "ep-sig-6ad7cae4-1a8e-4868-9714-154d4b134da9"
+   ],
+   [
+    "ep-sig-876c585a-4018-45b5-b7da-204da5e97993"
+   ],
+   [
+    "ep-sig-8e4f8088-b929-40c8-926a-20b07651c5c5"
+   ]
+  ],
+  "predictions": [
+   [
+    "prd-ep-sig-27fd6a44-7f5b-488f-a0c4-6a210fc4a4b9"
+   ],
+   [
+    "prd-ep-sig-27fd6a44-7f5b-488f-a0c4-6a210fc4a4b9-probe"
+   ],
+   [
+    "prd-ep-sig-6ad7cae4-1a8e-4868-9714-154d4b134da9"
+   ],
+   [
+    "prd-ep-sig-6ad7cae4-1a8e-4868-9714-154d4b134da9-probe"
+   ],
+   [
+    "prd-ep-sig-876c585a-4018-45b5-b7da-204da5e97993"
+   ],
+   [
+    "prd-ep-sig-876c585a-4018-45b5-b7da-204da5e97993-probe"
+   ],
+   [
+    "prd-ep-sig-8e4f8088-b929-40c8-926a-20b07651c5c5"
+   ],
+   [
+    "prd-ep-sig-8e4f8088-b929-40c8-926a-20b07651c5c5-probe"
+   ]
+  ],
+  "family_verdicts": []
+ },
+ "after": {
+  "occurrences": [
+   [
+    "occ-evd-24cbf661",
+    "case-cb90e8c5",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-2f7bb0fe",
+    "case-aed5f06b",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-4931c824",
+    "case-b4842762",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-ad31b043",
+    "case-aed5f06b",
+    "ELIGIBLE"
+   ],
+   [
+    "occ-evd-e34ebaf9",
+    "case-15f46a18",
+    "ELIGIBLE"
+   ]
+  ],
+  "standings": [
+   [
+    "occ-evd-24cbf661",
+    "ADMITTED",
+    "att-79a79331-2cd5-3f97-9476-87b00c7a7a1e"
+   ],
+   [
+    "occ-evd-2f7bb0fe",
+    "REJECTED",
+    "att-3f86d572-9280-32bc-a5a9-63f69f21a085"
+   ]
+  ],
+  "attestations": [
+   [
+    "att-3f86d572-9280-32bc-a5a9-63f69f21a085",
+    "occ-evd-2f7bb0fe",
+    "ea1-packaged-witness",
+    "ea1-independent-photodiode",
+    "CONTRADICTED"
+   ],
+   [
+    "att-79a79331-2cd5-3f97-9476-87b00c7a7a1e",
+    "occ-evd-24cbf661",
+    "ea1-packaged-witness",
+    "ea1-independent-photodiode",
+    "CONFIRMED"
+   ]
+  ],
+  "model_revisions": [],
+  "survivors": [],
+  "episodes": [
+   [
+    "ep-sig-27fd6a44-7f5b-488f-a0c4-6a210fc4a4b9"
+   ],
+   [
+    "ep-sig-6ad7cae4-1a8e-4868-9714-154d4b134da9"
+   ],
+   [
+    "ep-sig-876c585a-4018-45b5-b7da-204da5e97993"
+   ],
+   [
+    "ep-sig-8e4f8088-b929-40c8-926a-20b07651c5c5"
+   ],
+   [
+    "ep-sig-e9a77540-bb4a-4aa0-8ed4-3ab21a7f3920"
+   ]
+  ],
+  "predictions": [
+   [
+    "prd-ep-sig-27fd6a44-7f5b-488f-a0c4-6a210fc4a4b9"
+   ],
+   [
+    "prd-ep-sig-27fd6a44-7f5b-488f-a0c4-6a210fc4a4b9-probe"
+   ],
+   [
+    "prd-ep-sig-6ad7cae4-1a8e-4868-9714-154d4b134da9"
+   ],
+   [
+    "prd-ep-sig-6ad7cae4-1a8e-4868-9714-154d4b134da9-probe"
+   ],
+   [
+    "prd-ep-sig-876c585a-4018-45b5-b7da-204da5e97993"
+   ],
+   [
+    "prd-ep-sig-876c585a-4018-45b5-b7da-204da5e97993-probe"
+   ],
+   [
+    "prd-ep-sig-8e4f8088-b929-40c8-926a-20b07651c5c5"
+   ],
+   [
+    "prd-ep-sig-8e4f8088-b929-40c8-926a-20b07651c5c5-probe"
+   ],
+   [
+    "prd-ep-sig-e9a77540-bb4a-4aa0-8ed4-3ab21a7f3920"
+   ],
+   [
+    "prd-ep-sig-e9a77540-bb4a-4aa0-8ed4-3ab21a7f3920-probe"
+   ]
+  ],
+  "family_verdicts": []
+ },
+ "restored_candidate_state": {
+  "detail": "the session was rebuilt from 4 recorded case(s); 3 of them constrain the model and 1 are held as unresolved conflicts; the model holds 2 surviving hypothesis(es)",
+  "recorded": 4,
+  "constraining": 3,
+  "held": 1,
+  "survivors": 2,
+  "revision_detail": "the observation was COMMITTED as the case case-aed5f06b and the model went from 2 to 1 surviving hypothesis(es); it settled on lamp is true exactly when power=1,switch=1; the durable applied revision was recorded at the durable position 20",
+  "revision_survivors": 1
+ },
+ "measurements": {
+  "admitted": {
+   "artifact": "io.matrix.crj.ea1.PackagedWitnessInjector",
+   "artifact_kind": "TEST-ONLY: it is not a route, not a provider and not a permission; the packaged application never calls it",
+   "assignment": "power=1,switch=1",
+   "mode": "admit",
+   "source_id": "ea1-packaged-witness",
+   "failure_domain": "ea1-independent-photodiode",
+   "primary_failure_domain": "primary-channel",
+   "occurrences_before": 4,
+   "attestations_before": 0,
+   "standings_before": {},
+   "occurrence": "occ-evd-24cbf661",
+   "case": "case-cb90e8c5",
+   "reported_value": "true",
+   "decision_code": "CONFIRMED_BY_INDEPENDENT_SOURCE",
+   "decision_reason": "the independent channel 'ea1-packaged-witness' measured the same value the occurrence reports, in the failure domain 'ea1-independent-photodiode'",
+   "decision_admissible": true,
+   "standing_written": "ADMITTED",
+   "attestations_after": 1,
+   "standings_after": {
+    "occ-evd-24cbf661": "ADMITTED"
+   }
+  },
+  "refuted": {
+   "artifact": "io.matrix.crj.ea1.PackagedWitnessInjector",
+   "artifact_kind": "TEST-ONLY: it is not a route, not a provider and not a permission; the packaged application never calls it",
+   "assignment": "power=0,switch=0",
+   "mode": "reject",
+   "source_id": "ea1-packaged-witness",
+   "failure_domain": "ea1-independent-photodiode",
+   "primary_failure_domain": "primary-channel",
+   "occurrences_before": 4,
+   "attestations_before": 1,
+   "standings_before": {
+    "occ-evd-24cbf661": "ADMITTED"
+   },
+   "occurrence": "occ-evd-2f7bb0fe",
+   "case": "case-aed5f06b",
+   "reported_value": "false",
+   "decision_code": "CONTRADICTED_BY_INDEPENDENT_SOURCE",
+   "decision_reason": "the independent channel 'ea1-packaged-witness' measured a different value than the occurrence reports, in the failure domain 'ea1-independent-photodiode'",
+   "decision_admissible": true,
+   "standing_written": "REJECTED",
+   "attestations_after": 2,
+   "standings_after": {
+    "occ-evd-2f7bb0fe": "REJECTED",
+    "occ-evd-24cbf661": "ADMITTED"
+   }
+  }
+ },
+ "http": {
+  "first": {
+   "status": "200",
+   "body": "{\"episodeId\":\"ep-sig-876c585a-4018-45b5-b7da-204da5e97993\",\"status\":\"COMPLETED\",\"answer\":\"The experiment was run and the outcome observed: lamp=false.\",\"channel\":\"STRUCTURED\",\"malformed\":false,\"prediction\":{\"basis\":\"surviving-hypotheses\",\"basisVersion\":\"v1\",\"caseIds\":[],\"confidence\":0.0,\"episodeId\":\"ep-sig-876c585a-4018-45b5-b7da-204da5e97993\",\"id\":\"prd-ep-sig-876c585a-4018-45b5-b7da-204da5e97993\""
+  },
+  "replay": {
+   "status": "200",
+   "body": "{\"episodeId\":\"ep-sig-876c585a-4018-45b5-b7da-204da5e97993\",\"status\":\"COMPLETED\",\"answer\":\"The experiment was run and the outcome observed: lamp=false.\",\"channel\":\"STRUCTURED\",\"malformed\":false,\"prediction\":{\"basis\":\"surviving-hypotheses\",\"basisVersion\":\"v1\",\"caseIds\":[],\"confidence\":0.0,\"episodeId\":\"ep-sig-876c585a-4018-45b5-b7da-204da5e97993\",\"id\":\"prd-ep-sig-876c585a-4018-45b5-b7da-204da5e97993\""
+  },
+  "after_restart": {
+   "status": "200",
+   "body": "{\"episodeId\":\"ep-sig-e9a77540-bb4a-4aa0-8ed4-3ab21a7f3920\",\"status\":\"COMPLETED\",\"answer\":\"The experiment was run and the outcome observed: lamp=false.\",\"channel\":\"STRUCTURED\",\"malformed\":false,\"prediction\":{\"basis\":\"surviving-hypotheses\",\"basisVersion\":\"v1\",\"caseIds\":[\"obs-occ-evd-24cbf661\"],\"confidence\":1.0,\"episodeId\":\"ep-sig-e9a77540-bb4a-4aa0-8ed4-3ab21a7f3920\",\"id\":\"prd-ep-sig-e9a77540-bb4a-4"
+  }
+ }
+}

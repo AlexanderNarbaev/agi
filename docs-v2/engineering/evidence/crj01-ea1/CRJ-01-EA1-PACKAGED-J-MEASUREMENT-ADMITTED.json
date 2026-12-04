@@ -1,0 +1,24 @@
+{
+  "artifact": "io.matrix.crj.ea1.PackagedWitnessInjector",
+  "artifact_kind": "TEST-ONLY: it is not a route, not a provider and not a permission; the packaged application never calls it",
+  "assignment": "power=1,switch=1",
+  "mode": "admit",
+  "source_id": "ea1-packaged-witness",
+  "failure_domain": "ea1-independent-photodiode",
+  "primary_failure_domain": "primary-channel",
+  "occurrences_before": 4,
+  "attestations_before": 0,
+  "standings_before": {
+  },
+  "occurrence": "occ-evd-24cbf661",
+  "case": "case-cb90e8c5",
+  "reported_value": "true",
+  "decision_code": "CONFIRMED_BY_INDEPENDENT_SOURCE",
+  "decision_reason": "the independent channel 'ea1-packaged-witness' measured the same value the occurrence reports, in the failure domain 'ea1-independent-photodiode'",
+  "decision_admissible": true,
+  "standing_written": "ADMITTED",
+  "attestations_after": 1,
+  "standings_after": {
+    "occ-evd-24cbf661": "ADMITTED"
+  }
+}
