@@ -1,0 +1,313 @@
+package io.matrix.cognitive.hypothesis;
+
+import io.matrix.cognitive.ActiveDiscovery;
+import io.matrix.cognitive.CognitiveStore;
+import io.matrix.cognitive.MicroWorldCodec;
+import io.matrix.cognitive.WorldAdaptationEvent;
+import io.matrix.cognitive.WorldModelRevision;
+import io.matrix.cognitive.microworld.HypothesisSpace;
+import io.matrix.cognitive.microworld.Observation;
+import io.matrix.cognitive.microworld.RuleHypothesis;
+import io.matrix.cognitive.microworld.WorldInput;
+import io.matrix.knowledge.KnowledgeStore;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the atomic activation of a promoted successor.
+ *
+ * <h2>What it writes</h2>
+ *
+ * <p>Exactly one durable successor version of the SAME model, plus the ledger events that say why
+ * it exists, written together in ONE transaction through the existing single writer
+ * ({@link CognitiveStore#activateEpoch}). The version identifier and the durable positions are
+ * allocated BEFORE that transaction opens, so a concurrent writer could take the same version and
+ * the activation would then fail on the store's immutable-record conflict rather than silently
+ * overwrite anything; the single-writer guarantee is the deployment's, and this class does not
+ * claim to strengthen it. The model identifier does not change, the epoch does not
+ * change and the environment does not change: the world did not move, the model did. Keeping the
+ * identifier and the parent link is what makes the earlier measurements still applicable — the
+ * revision lineage is a chain of replacements, and a successor that changed the identifier would
+ * silently orphan every admitted occurrence the promotion rests on.</p>
+ *
+ * <h2>What it refuses</h2>
+ *
+ * <ul>
+ *   <li>no supported candidate — the mechanism ABSTAINS and nothing is written;</li>
+ *   <li>no predecessor, or a predecessor that is no longer the active version — a promotion is a
+ *       decision about the version in force, not about a version someone remembers;</li>
+ *   <li>a successor already promoted from this predecessor — an exact replay writes nothing;</li>
+ *   <li>a promoted set that the durable record does not reproduce — the successor is replayed
+ *       against the durable admissible observations and the promotion is refused when the replay
+ *       disagrees with what was promoted. The activation therefore never widens a model beyond what
+ *       the record supports, and it never reads the world.</li>
+ * </ul>
+ *
+ * <h2>Why the state is computed and never assumed</h2>
+ *
+ * <p>A successor with several surviving candidates is not a settled model. Its state is computed the
+ * way the kernel computes it: one candidate is ACTIVE, several candidates that a permitted probe can
+ * still narrow are ACTIVE, and several candidates that no permitted probe can narrow are
+ * INSUFFICIENT — exhausted when no contradiction is open, conflicted when one is. A reader who finds
+ * a successor with two candidates and a state of ACTIVE has found a record that claims more than it
+ * can support.</p>
+ */
+public final class HypothesisSuccessorActivation {
+
+    /** The disposition of a version that a promotion wrote. */
+    public static final String DISPOSITION = "HYPOTHESIS_FORMATION";
+
+    /** The ledger kind that records the construction the promotion came from. */
+    public static final String KIND_CONSTRUCTION = "HYPOTHESIS_CONSTRUCTION";
+
+    /** The ledger kind that records the promotion itself. */
+    public static final String KIND_PROMOTION = "CANDIDATE_PROMOTION";
+
+    /** The successor was activated. */
+    public static final String CODE_ACTIVATED = "ACTIVATED";
+
+    /** Nothing was supported well enough to promote: the mechanism abstains. */
+    public static final String CODE_ABSTAINED = "ABSTAINED_NO_SUPPORTED_CANDIDATE";
+
+    /** There is no version to promote from. */
+    public static final String CODE_NO_PREDECESSOR = "NO_PREDECESSOR";
+
+    /** The version named is not the version in force. */
+    public static final String CODE_STALE_PREDECESSOR = "STALE_PREDECESSOR";
+
+    /** This predecessor has already been promoted; an exact replay writes nothing. */
+    public static final String CODE_ALREADY_PROMOTED = "ALREADY_PROMOTED";
+
+    /** The durable record does not reproduce the promoted candidate set. */
+    public static final String CODE_REPLAY_MISMATCH = "REPLAY_MISMATCH";
+
+    private HypothesisSuccessorActivation() {
+    }
+
+    /**
+     * The outcome of an activation attempt.
+     *
+     * @param activated whether anything was written
+     * @param code      the machine-readable outcome
+     * @param reason    the words that say what happened
+     * @param revision  the version that was written, or null
+     * @param events    the ledger events that were written, or an empty list
+     */
+    public record Decision(boolean activated, String code, String reason,
+                           WorldModelRevision revision, List<WorldAdaptationEvent> events) {
+
+        public Decision {
+            events = events == null ? List.of() : List.copyOf(events);
+        }
+    }
+
+    /**
+     * Promotes a validated candidate set into a durable successor version.
+     *
+     * @param store                 the single writer of the cognitive database
+     * @param knowledge             the knowledge store over the same database file
+     * @param workspaceId           the workspace
+     * @param modelId               the model; it does NOT change, so the lineage survives
+     * @param predecessor           the version in force that this promotion replaces
+     * @param successorFamilyId     the identifier of the successor family
+     * @param successorFamilyVersion the version of the successor family
+     * @param successorSpace        the space the successor is defined over
+     * @param promoted              the candidates the validation evidence supports
+     * @param reservedAssignmentKeys the assignments no probe may narrow the model on
+     * @param assumptions           the assumptions of the successor
+     * @param scope                 the scope of the successor
+     * @param provenance            the words that say how the candidates were constructed
+     * @param episodeId             the episode the promotion belongs to
+     * @param now                   the instant, supplied by the caller; no clock is read here
+     * @return the decision; nothing is written when it refuses
+     */
+    public static Decision activate(CognitiveStore store, KnowledgeStore knowledge,
+                                    String workspaceId, String modelId,
+                                    WorldModelRevision predecessor,
+                                    String successorFamilyId, String successorFamilyVersion,
+                                    HypothesisSpace successorSpace,
+                                    List<RuleHypothesis> promoted,
+                                    Set<String> reservedAssignmentKeys,
+                                    String assumptions, String scope, String provenance,
+                                    String episodeId, String now) {
+        if (store == null || knowledge == null) {
+            throw new IllegalArgumentException("an activation needs both stores");
+        }
+        if (workspaceId == null || workspaceId.isBlank() || modelId == null || modelId.isBlank()) {
+            throw new IllegalArgumentException("an activation must name the workspace and the model");
+        }
+        if (successorSpace == null) {
+            throw new IllegalArgumentException("an activation needs the successor space");
+        }
+        List<RuleHypothesis> promotedCandidates = promoted == null ? List.of() : promoted;
+        if (promotedCandidates.isEmpty()) {
+            return new Decision(false, CODE_ABSTAINED,
+                    "no constructed candidate is supported well enough to be promoted; the "
+                            + "mechanism retains the uncertainty and abstains, and no version was "
+                            + "written", null, List.of());
+        }
+        if (predecessor == null) {
+            return new Decision(false, CODE_NO_PREDECESSOR,
+                    "there is no version in force to promote from; a promotion replaces a version "
+                            + "and cannot invent one", null, List.of());
+        }
+        WorldModelRevision active = store.activeWorldModelRevision(workspaceId, modelId);
+        if (active == null || !active.version().equals(predecessor.version())) {
+            return new Decision(false, CODE_STALE_PREDECESSOR,
+                    "the version named as the predecessor is " + predecessor.version()
+                            + " while the version in force is "
+                            + (active == null ? "none" : active.version())
+                            + "; a promotion is a decision about the version in force", null,
+                    List.of());
+        }
+        if (DISPOSITION.equals(active.disposition())
+                && successorFamilyId != null && successorFamilyId.equals(active.familyId())) {
+            return new Decision(false, CODE_ALREADY_PROMOTED,
+                    "the predecessor " + predecessor.version() + " has already been promoted to "
+                            + "the family " + successorFamilyId + " at version " + active.version()
+                            + "; an exact replay writes nothing", null, List.of());
+        }
+
+        List<Observation> remembered = MicroWorldCodec.readCases(knowledge, workspaceId,
+                new LinkedHashSet<>(successorSpace.variables()));
+        List<Observation> projected = MicroWorldCodec.applyOccurrenceStandings(knowledge,
+                workspaceId, remembered);
+        List<Observation> admissible = new ArrayList<>();
+        List<String> held = new ArrayList<>();
+        for (Observation observation : projected) {
+            if (observation.constrainsModel()) {
+                admissible.add(observation);
+            } else {
+                held.add(observation.assignmentKey());
+            }
+        }
+        List<RuleHypothesis> replayed = successorSpace.consistentWith(admissible);
+        List<String> replayedIds = new ArrayList<>();
+        for (RuleHypothesis candidate : replayed) {
+            replayedIds.add(candidate.id());
+        }
+        List<String> promotedIds = new ArrayList<>();
+        for (RuleHypothesis candidate : promotedCandidates) {
+            promotedIds.add(candidate.id());
+        }
+        // The comparison is by TRUTH TABLE, not by identifier: an identifier is a name a caller
+        // chose, and a caller that passed a candidate whose id matches but whose table differs
+        // would otherwise slip past a guard whose whole purpose is semantic.
+        List<Map<String, Boolean>> replayedTables = new ArrayList<>();
+        for (RuleHypothesis candidate : replayed) {
+            replayedTables.add(candidate.truthTable());
+        }
+        List<Map<String, Boolean>> promotedTables = new ArrayList<>();
+        for (RuleHypothesis candidate : promotedCandidates) {
+            promotedTables.add(candidate.truthTable());
+        }
+        if (!new LinkedHashSet<>(replayedTables).equals(new LinkedHashSet<>(promotedTables))
+                || !new LinkedHashSet<>(replayedIds).equals(new LinkedHashSet<>(promotedIds))) {
+            return new Decision(false, CODE_REPLAY_MISMATCH,
+                    "the promoted candidate set " + promotedIds + " is not what the durable record "
+                            + "reproduces over the successor space: the replay holds " + replayedIds
+                            + " from " + admissible.size() + " admissible observation(s). A "
+                            + "promotion may not differ from what the record supports — neither "
+                            + "wider nor narrower, and neither in name nor in meaning",
+                    null, List.of());
+        }
+
+        Set<String> observed = new LinkedHashSet<>();
+        for (Observation observation : admissible) {
+            observed.add(observation.assignmentKey());
+        }
+        Set<String> reserved = reservedAssignmentKeys == null ? Set.of()
+                : new LinkedHashSet<>(reservedAssignmentKeys);
+        String state = stateOf(successorSpace, replayed, observed, reserved, held);
+
+        String version = store.nextWorldModelVersion(workspaceId, modelId);
+        // Every durable position is unique inside its table, so the successor takes a position
+        // strictly after the version it replaces and the two ledger events take positions of
+        // their own. A promotion that reused a position would collide with the record it is
+        // supposed to extend.
+        long sequence = nextSequenceAbove(store, predecessor.sequence());
+        long constructionSequence = nextSequenceAbove(store, sequence);
+        long promotionSequence = nextSequenceAbove(store, constructionSequence);
+        String reason = "the family " + predecessor.familyId() + " " + predecessor.familyVersion()
+                + " was refuted by admissible evidence and the bounded construction over the "
+                + "declared grammar produced " + promotedIds.size() + " candidate(s) that the "
+                + "separate validation evidence supports; " + provenance;
+        WorldModelRevision successor = new WorldModelRevision(modelId, version, workspaceId,
+                episodeId, sequence, predecessor.environmentId(), predecessor.epoch(),
+                successorFamilyId, successorFamilyVersion, predecessor.version(), replayedIds,
+                replayedIds.size(), predecessor.survivorCount(), null, null, null, DISPOSITION,
+                reason, assumptions, scope, state, now);
+        List<WorldAdaptationEvent> events = List.of(
+                new WorldAdaptationEvent("wa-" + modelId + "-hfc-" + version, workspaceId, modelId,
+                        constructionSequence, predecessor.environmentId(), predecessor.epoch(), "",
+                        "", "", KIND_CONSTRUCTION, "", "", "", "", "", version, "", provenance,
+                        assumptions, scope, now),
+                new WorldAdaptationEvent("wa-" + modelId + "-hfp-" + version, workspaceId, modelId,
+                        promotionSequence, predecessor.environmentId(), predecessor.epoch(), "", "",
+                        "", KIND_PROMOTION, "", "", "", "", "", version, "",
+                        "the promoted candidates are " + replayedIds + "; the predecessor "
+                                + predecessor.version() + " is replaced and the model abstains "
+                                + "where the promoted candidates disagree",
+                        assumptions, scope, now));
+        store.activateEpoch(successor, events);
+        return new Decision(true, CODE_ACTIVATED, reason, successor, events);
+    }
+
+    /**
+     * The next durable position strictly above a bound.
+     *
+     * <p>The store's counter is monotonic, but a version written by an earlier process — or by a
+     * caller that supplied its own position — may already sit at the counter's next value, and the
+     * durable positions are unique inside their tables. The counter is therefore advanced until it
+     * is past the bound, and the loop is bounded so that a counter that cannot advance fails loudly
+     * instead of spinning.</p>
+     *
+     * @param store the store
+     * @param bound the position the new record must be strictly after
+     * @return the position
+     */
+    private static long nextSequenceAbove(CognitiveStore store, long bound) {
+        long sequence = store.nextSequence(ActiveDiscovery.SEQUENCE);
+        for (int attempt = 0; attempt < 64 && sequence <= bound; attempt++) {
+            sequence = store.nextSequence(ActiveDiscovery.SEQUENCE);
+        }
+        if (sequence <= bound) {
+            throw new IllegalStateException("the durable position counter did not advance past "
+                    + bound + "; a promotion cannot take a position that is already taken");
+        }
+        return sequence;
+    }
+
+    /**
+     * The state of a successor, computed the way the kernel computes the state of a version.
+     *
+     * @param space     the successor space
+     * @param survivors the candidates that survive the admissible record
+     * @param observed  the assignments the admissible record covers
+     * @param reserved  the assignments no probe may narrow the model on
+     * @param held      the assignments whose observation does not constrain the model
+     * @return the durable state
+     */
+    private static String stateOf(HypothesisSpace space, List<RuleHypothesis> survivors,
+                                  Set<String> observed, Set<String> reserved, List<String> held) {
+        if (survivors.isEmpty()) {
+            return WorldModelRevision.STATE_INSUFFICIENT_NO_SURVIVOR;
+        }
+        if (survivors.size() == 1) {
+            return WorldModelRevision.STATE_ACTIVE;
+        }
+        for (WorldInput assignment : space.allAssignments()) {
+            if (observed.contains(assignment.key()) || reserved.contains(assignment.key())) {
+                continue;
+            }
+            if (HypothesisSpace.informationGain(assignment, survivors) > 0.0) {
+                return WorldModelRevision.STATE_ACTIVE;
+            }
+        }
+        return held.isEmpty() ? WorldModelRevision.STATE_INSUFFICIENT_EXHAUSTED
+                : WorldModelRevision.STATE_INSUFFICIENT_CONFLICTED;
+    }
+}

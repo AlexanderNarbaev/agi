@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:59:40.974Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="2.305">
+  <properties/>
+  <testcase name="WITH the independent witness the matched pair SEPARATES: the clean EXCLUDED arm declares a VERIFIED family incompatibility, and the control — whose truth IS inside the family — declares NO verdict and its true rule SURVIVES" classname="io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest" time="0.387"/>
+  <testcase name="the MEASURED ROWS are retained: the exact primary traces, the same-channel and the witness provenance, the standings and the budget" classname="io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest" time="0.586"/>
+  <testcase name="the MATCHED PAIR reproduces the HISTORICAL five primary pairs exactly — the clean EXCLUDED arm and the control arm are asked the same questions and see the same answers, corner for corner, and the budget is the historical eight" classname="io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest" time="0.383"/>
+  <testcase name="WITHOUT independent evidence BOTH matched members stay UNRESOLVED: no verdict, no ADMITTED occurrence, and the held contradiction is never resolved — so the historical counterexample stands exactly where it stood" classname="io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest" time="0.367"/>
+  <testcase name="the instrument this gate runs on is the one the independent P0 gate verified, and the excluded family is the historical one" classname="io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest" time="0.007"/>
+  <testcase name="the witness is acquired SEPARATELY and from the world's OWN measurement state: every act of observing carries exactly one measurement from a channel in another failure domain, and the instrument reads a truth table and nothing else" classname="io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest" time="0.384"/>
+  <testcase name="the ADDITIONAL pre-frozen matched control — the family's one-hot member at P5 as the latent rule and the channel lying at P3 — also produces the historical four requested pairs, declares NO verdict and keeps its true rule" classname="io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest" time="0.187"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

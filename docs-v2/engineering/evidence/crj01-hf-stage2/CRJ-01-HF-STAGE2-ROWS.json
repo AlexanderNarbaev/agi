@@ -1,0 +1,890 @@
+{
+  "policy" : "docs-v2/engineering/CRJ-01-HF-STAGE2-PREREGISTRATION.md",
+  "milestone" : "CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — bounded construction",
+  "rows" : [ {
+    "control" : "A-WELL-SPECIFIED",
+    "arm" : "hf-arm-a",
+    "family" : "hf-fam-inc-v1",
+    "model" : "hf-model.hf-fam-inc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=0",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    } ],
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=1,beta=1,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false
+      }
+    },
+    "occurrence_standings" : {
+      "occ-evd-ed0aa2b7" : "ADMITTED",
+      "occ-evd-76fab7b" : "ADMITTED",
+      "occ-evd-5d94f577" : "ADMITTED",
+      "occ-evd-b87690e1" : "ADMITTED",
+      "occ-evd-924addc2" : "ADMITTED",
+      "occ-evd-f4dc6199" : "ADMITTED",
+      "occ-evd-eb61f635" : "ADMITTED"
+    },
+    "fifth_probe" : "alpha=1,beta=0,gamma=1",
+    "permitted_corners_unobserved_at_promotion" : [ ],
+    "family_verdict" : "ABSENT",
+    "admitted_occurrences" : 7,
+    "surviving_candidates" : [ "c-10101000" ],
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION" ],
+    "probes_spent" : 7,
+    "probes_allowed" : 8,
+    "construction" : {
+      "triggered" : false,
+      "code" : "NONE",
+      "candidates" : [ ],
+      "derivations_recorded" : 0,
+      "terms_considered" : 0,
+      "terms_admissible" : 0,
+      "forms_composed" : 0,
+      "forms_accepted" : 0,
+      "forms_deduplicated" : 0,
+      "forms_rejected" : 0,
+      "novel_candidates" : 0,
+      "evidence_used" : 0,
+      "evidence_refused" : 0,
+      "construction_inputs" : [ ]
+    },
+    "promotion" : {
+      "code" : "NONE",
+      "activated" : false,
+      "successor_version" : "",
+      "parent_version" : "",
+      "state" : ""
+    },
+    "restart" : {
+      "rebuilt_equals_activated" : true,
+      "note" : "restarted against the same durable database with the SAME family policy"
+    },
+    "evaluation" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=0",
+      "prediction" : "true",
+      "truth" : "true",
+      "outcome" : "CORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=1",
+      "prediction" : "false",
+      "truth" : "false",
+      "outcome" : "CORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    } ],
+    "note" : "the well-specified family declares NO verdict; the construction is never triggered and no successor is promoted. At step 5 the harness REQUESTS P5 and the KERNEL chooses the assignment it actually probes; the measured choice is in fifth_probe."
+  }, {
+    "control" : "B-MISSPECIFIED-NO-EXPANSION",
+    "arm" : "hf-arm-b",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=0",
+      "reported" : "false"
+    } ],
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=1,beta=1,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false
+      }
+    },
+    "occurrence_standings" : {
+      "occ-evd-ed0aa2b7" : "ADMITTED",
+      "occ-evd-76fab7b" : "ADMITTED",
+      "occ-evd-5d94f577" : "ADMITTED",
+      "occ-evd-b87690e1" : "ADMITTED",
+      "occ-evd-70eda4ac" : "ADMITTED",
+      "occ-evd-ddeb3cd9" : "ADMITTED",
+      "occ-evd-d44b25fc" : "ADMITTED"
+    },
+    "fifth_probe" : "alpha=0,beta=1,gamma=0",
+    "permitted_corners_unobserved_at_promotion" : [ ],
+    "family_verdict" : "DECLARED",
+    "admitted_occurrences" : 7,
+    "surviving_candidates" : [ "c-00100000" ],
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "FAMILY_MISSPECIFICATION", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE", "OBSERVATION", "OBSERVATION" ],
+    "probes_spent" : 7,
+    "probes_allowed" : 8,
+    "construction" : {
+      "triggered" : false,
+      "code" : "NONE",
+      "candidates" : [ ],
+      "derivations_recorded" : 0,
+      "terms_considered" : 0,
+      "terms_admissible" : 0,
+      "forms_composed" : 0,
+      "forms_accepted" : 0,
+      "forms_deduplicated" : 0,
+      "forms_rejected" : 0,
+      "novel_candidates" : 0,
+      "evidence_used" : 0,
+      "evidence_refused" : 0,
+      "construction_inputs" : [ ]
+    },
+    "promotion" : {
+      "code" : "NONE",
+      "activated" : false,
+      "successor_version" : "",
+      "parent_version" : "",
+      "state" : ""
+    },
+    "restart" : {
+      "rebuilt_equals_activated" : true,
+      "note" : "restarted against the same durable database with the SAME family policy"
+    },
+    "evaluation" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=0",
+      "prediction" : "false",
+      "truth" : "true",
+      "outcome" : "INCORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=1",
+      "prediction" : "false",
+      "truth" : "false",
+      "outcome" : "CORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    } ],
+    "note" : "ARM B DOES NOT ABSTAIN. The verdict is declared and NOTHING is constructed or promoted, but the model still retains ONE survivor of the refuted family (c-00100000) and it PREDICTS at both reserved corners: P1 INCORRECT and P8 CORRECT. The cause measured here: the P5 observation contradicts a SETTLED prediction, so the session holds it as UNRESOLVED at the OCCURRENCE level, and the restart honours that occurrence-level hold even though the occurrence's standing is ADMITTED — while the family verdict reads the ADMITTED occurrences and is therefore declared. An abstention, where one occurs, is recorded as an abstention and never as an error. At step 5 the harness REQUESTS P5 and the KERNEL chooses the assignment it actually probes; the measured choice is in fifth_probe."
+  }, {
+    "control" : "C-BOUNDED-CONSTRUCTION",
+    "arm" : "hf-arm-c",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=0",
+      "reported" : "false"
+    } ],
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=1,beta=1,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false
+      }
+    },
+    "occurrence_standings" : {
+      "occ-evd-ed0aa2b7" : "ADMITTED",
+      "occ-evd-76fab7b" : "ADMITTED",
+      "occ-evd-5d94f577" : "ADMITTED",
+      "occ-evd-b87690e1" : "ADMITTED",
+      "occ-evd-70eda4ac" : "ADMITTED",
+      "occ-evd-ddeb3cd9" : "ADMITTED",
+      "occ-evd-d44b25fc" : "ADMITTED"
+    },
+    "fifth_probe" : "alpha=0,beta=1,gamma=0",
+    "permitted_corners_unobserved_at_promotion" : [ ],
+    "family_verdict" : "DECLARED",
+    "admitted_occurrences" : 7,
+    "surviving_candidates" : [ "g-00101000", "g-10101000" ],
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "FAMILY_MISSPECIFICATION", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE", "OBSERVATION", "OBSERVATION", "HYPOTHESIS_CONSTRUCTION", "CANDIDATE_PROMOTION" ],
+    "probes_spent" : 7,
+    "probes_allowed" : 8,
+    "construction" : {
+      "triggered" : true,
+      "code" : "CONSTRUCTED",
+      "candidates" : [ "g-10101010", "g-10101111", "g-00101111", "g-10101011", "g-10101110", "g-00101010", "g-00101110", "g-10101000", "g-10101100", "g-00101100", "g-00101000" ],
+      "derivations_recorded" : 161,
+      "terms_considered" : 41,
+      "terms_admissible" : 15,
+      "forms_composed" : 120,
+      "forms_accepted" : 11,
+      "forms_deduplicated" : 19,
+      "forms_rejected" : 90,
+      "novel_candidates" : 11,
+      "evidence_used" : 5,
+      "evidence_refused" : 0,
+      "construction_inputs" : [ "alpha=0,beta=0,gamma=1", "alpha=0,beta=1,gamma=0", "alpha=0,beta=1,gamma=1", "alpha=1,beta=0,gamma=0", "alpha=0,beta=1,gamma=0" ]
+    },
+    "committed_predictions" : [ {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "committed_file" : "committed-hf-arm-c--927077940.json",
+      "observed" : "false",
+      "candidates_agreeing" : 5,
+      "candidates_total" : 11,
+      "predictions" : [ {
+        "candidate" : "g-10101010",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-10101111",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101111",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101011",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-10101110",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101010",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-00101110",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101000",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-10101100",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101100",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101000",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      } ]
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=0",
+      "committed_file" : "committed-hf-arm-c-1560434892.json",
+      "observed" : "false",
+      "candidates_agreeing" : 4,
+      "candidates_total" : 11,
+      "predictions" : [ {
+        "candidate" : "g-10101010",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101111",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101111",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101011",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101110",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101010",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101110",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101000",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-10101100",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-00101100",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-00101000",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      } ]
+    } ],
+    "validation" : {
+      "candidates_before" : [ "g-10101010", "g-10101111", "g-00101111", "g-10101011", "g-10101110", "g-00101010", "g-00101110", "g-10101000", "g-10101100", "g-00101100", "g-00101000" ],
+      "candidates_after" : [ "g-00101000", "g-10101000" ]
+    },
+    "promotion" : {
+      "code" : "ACTIVATED",
+      "activated" : true,
+      "successor_version" : "v4",
+      "parent_version" : "v3",
+      "state" : "INSUFFICIENT_CONFLICTED",
+      "epoch" : "e1",
+      "model_id" : "hf-model.hf-fam-exc-v1",
+      "reason" : "the family hf-fam-exc-v1 v1 was refuted by admissible evidence and the bounded construction over the declared grammar produced 2 candidate(s) that the separate validation evidence supports; the bounded construction of 11 candidate(s) over the declared grammar, filtered by the separate validation evidence"
+    },
+    "restart" : {
+      "rebuilt_equals_activated" : true,
+      "note" : "restarted against the same durable database with the SUCCESSOR policy"
+    },
+    "evaluation" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=0",
+      "prediction" : "abstained",
+      "truth" : "true",
+      "outcome" : "ABSTAINED",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=1",
+      "prediction" : "false",
+      "truth" : "false",
+      "outcome" : "CORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    } ],
+    "note" : "the verdict is declared, the construction is triggered by it, the candidates are validated with pre-committed predictions, and the successor is ACTIVATED, written atomically through the single writer and it SURVIVES THE RESTART (the rebuilt model equals the activated version). The successor's state is INSUFFICIENT_CONFLICTED and NOT ACTIVE, because the same held P5 observation that keeps arm B's survivor alive is an OPEN contradiction at the observation that keeps arm B's survivor alive is an OPEN contradiction at the occurrence level, so no permitted probe can narrow the two promoted candidates while that contradiction stands. At step 5 the harness REQUESTS P5 and the KERNEL chooses the assignment it actually probes; the measured choice is in fifth_probe, and the construction's inputs — including that step-5 probe — are in construction_inputs."
+  }, {
+    "control" : "D-BLIND-ENUMERATION",
+    "arm" : "hf-arm-d",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=0",
+      "reported" : "false"
+    } ],
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=1,beta=1,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false
+      }
+    },
+    "occurrence_standings" : {
+      "occ-evd-ed0aa2b7" : "ADMITTED",
+      "occ-evd-76fab7b" : "ADMITTED",
+      "occ-evd-5d94f577" : "ADMITTED",
+      "occ-evd-b87690e1" : "ADMITTED",
+      "occ-evd-70eda4ac" : "ADMITTED",
+      "occ-evd-ddeb3cd9" : "ADMITTED",
+      "occ-evd-d44b25fc" : "ADMITTED"
+    },
+    "fifth_probe" : "alpha=0,beta=1,gamma=0",
+    "permitted_corners_unobserved_at_promotion" : [ ],
+    "family_verdict" : "DECLARED",
+    "admitted_occurrences" : 7,
+    "surviving_candidates" : [ "g-00101000", "g-10101000" ],
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "FAMILY_MISSPECIFICATION", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE", "OBSERVATION", "OBSERVATION", "HYPOTHESIS_CONSTRUCTION", "CANDIDATE_PROMOTION" ],
+    "probes_spent" : 7,
+    "probes_allowed" : 8,
+    "construction" : {
+      "triggered" : true,
+      "code" : "BASELINE_ENUMERATED",
+      "candidates" : [ "g-00101000", "g-00101010", "g-00101100", "g-00101110", "g-00101111", "g-10101000", "g-10101010", "g-10101011", "g-10101100", "g-10101110", "g-10101111" ],
+      "baseline_terms_enumerated" : 41,
+      "baseline_forms_examined" : 861,
+      "baseline_forms_consistent" : 45,
+      "baseline_forms_filtered_out" : 816,
+      "baseline_derivations_recorded" : "NOT_RECORDED_BY_DESIGN",
+      "construction_inputs" : [ "alpha=0,beta=0,gamma=1", "alpha=0,beta=1,gamma=0", "alpha=0,beta=1,gamma=1", "alpha=1,beta=0,gamma=0", "alpha=0,beta=1,gamma=0" ]
+    },
+    "committed_predictions" : [ {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "committed_file" : "committed-hf-arm-d--927077940.json",
+      "observed" : "false",
+      "candidates_agreeing" : 5,
+      "candidates_total" : 11,
+      "predictions" : [ {
+        "candidate" : "g-00101000",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-00101010",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-00101100",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101110",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101111",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101000",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-10101010",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-10101011",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-10101100",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101110",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101111",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      } ]
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=0",
+      "committed_file" : "committed-hf-arm-d-1560434892.json",
+      "observed" : "false",
+      "candidates_agreeing" : 4,
+      "candidates_total" : 11,
+      "predictions" : [ {
+        "candidate" : "g-00101000",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-00101010",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101100",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-00101110",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-00101111",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101000",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-10101010",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101011",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101100",
+        "predicted" : "false",
+        "observed" : "false",
+        "agrees" : true
+      }, {
+        "candidate" : "g-10101110",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      }, {
+        "candidate" : "g-10101111",
+        "predicted" : "true",
+        "observed" : "false",
+        "agrees" : false
+      } ]
+    } ],
+    "validation" : {
+      "candidates_before" : [ "g-00101000", "g-00101010", "g-00101100", "g-00101110", "g-00101111", "g-10101000", "g-10101010", "g-10101011", "g-10101100", "g-10101110", "g-10101111" ],
+      "candidates_after" : [ "g-00101000", "g-10101000" ]
+    },
+    "cost_comparison" : {
+      "baseline_forms_examined" : 861,
+      "baseline_terms_enumerated" : 41,
+      "bounded_construction_forms_composed" : 120,
+      "bounded_construction_terms_considered" : 41,
+      "bounded_construction_terms_admissible" : 15,
+      "note" : "the bounded construction is run here ONLY to measure the cost difference and to check that both reach the same candidate ids; arm D promotes the baseline's own candidates and its construction row carries no bounded-construction counter"
+    },
+    "promotion" : {
+      "code" : "ACTIVATED",
+      "activated" : true,
+      "successor_version" : "v4",
+      "parent_version" : "v3",
+      "state" : "INSUFFICIENT_CONFLICTED",
+      "epoch" : "e1",
+      "model_id" : "hf-model.hf-fam-exc-v1",
+      "reason" : "the family hf-fam-exc-v1 v1 was refuted by admissible evidence and the bounded construction over the declared grammar produced 2 candidate(s) that the separate validation evidence supports; the blind enumeration of 861 forms of the declared grammar, filtered by the same admissible evidence and by the separate validation evidence"
+    },
+    "restart" : {
+      "rebuilt_equals_activated" : true,
+      "note" : "restarted against the same durable database with the SUCCESSOR policy"
+    },
+    "evaluation" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=0",
+      "prediction" : "abstained",
+      "truth" : "true",
+      "outcome" : "ABSTAINED",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=1",
+      "prediction" : "false",
+      "truth" : "false",
+      "outcome" : "CORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    } ],
+    "note" : "arm D promotes the BASELINE's OWN candidates. The blind enumeration examines 861 forms of the declared grammar, keeps 45 consistent ones and reaches 11 candidate(s) — the same ids the bounded construction reached by composing 120 forms from 15 admissible conjunctions. The baseline records NO derivations: that is by design and is stated in the row. The harness REQUESTS P5 at step 5; the kernel chose the actual fifth probe, which is reported in fifth_probe."
+  }, {
+    "control" : "ROWS-A",
+    "arm" : "hf-rows-a",
+    "family" : "hf-fam-inc-v1",
+    "model" : "hf-model.hf-fam-inc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=0",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    } ],
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=1,beta=1,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false
+      }
+    },
+    "occurrence_standings" : {
+      "occ-evd-ed0aa2b7" : "ADMITTED",
+      "occ-evd-76fab7b" : "ADMITTED",
+      "occ-evd-5d94f577" : "ADMITTED",
+      "occ-evd-b87690e1" : "ADMITTED",
+      "occ-evd-924addc2" : "ADMITTED",
+      "occ-evd-f4dc6199" : "ADMITTED",
+      "occ-evd-eb61f635" : "ADMITTED"
+    },
+    "fifth_probe" : "alpha=1,beta=0,gamma=1",
+    "permitted_corners_unobserved_at_promotion" : [ ],
+    "family_verdict" : "ABSENT",
+    "admitted_occurrences" : 7,
+    "surviving_candidates" : [ "c-10101000" ],
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION" ],
+    "probes_spent" : 7,
+    "probes_allowed" : 8,
+    "construction" : {
+      "triggered" : false,
+      "code" : "NONE",
+      "candidates" : [ ],
+      "derivations_recorded" : 0,
+      "terms_considered" : 0,
+      "terms_admissible" : 0,
+      "forms_composed" : 0,
+      "forms_accepted" : 0,
+      "forms_deduplicated" : 0,
+      "forms_rejected" : 0,
+      "novel_candidates" : 0,
+      "evidence_used" : 0,
+      "evidence_refused" : 0,
+      "construction_inputs" : [ ]
+    },
+    "promotion" : {
+      "code" : "NONE",
+      "activated" : false,
+      "successor_version" : "",
+      "parent_version" : "",
+      "state" : ""
+    },
+    "evaluation" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=0",
+      "prediction" : "true",
+      "truth" : "true",
+      "outcome" : "CORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=1",
+      "prediction" : "false",
+      "truth" : "false",
+      "outcome" : "CORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    } ],
+    "restart" : {
+      "rebuilt_equals_activated" : true,
+      "note" : "restarted with the SAME family policy"
+    },
+    "note" : "retained"
+  }, {
+    "control" : "ROWS-B",
+    "arm" : "hf-rows-b",
+    "family" : "hf-fam-exc-v1",
+    "model" : "hf-model.hf-fam-exc-v1",
+    "acquisition" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=0,beta=1,gamma=0",
+      "reported" : "true"
+    }, {
+      "assignment" : "alpha=1,beta=0,gamma=1",
+      "reported" : "false"
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=0",
+      "reported" : "false"
+    } ],
+    "witness_provenance" : {
+      "configured" : true,
+      "source" : "hf-witness-photodiode",
+      "failure_domain" : "hf-independent-photodiode",
+      "measurement_state_origin" : "the independent measurement state of the world of this arm",
+      "measurement_state" : {
+        "alpha=1,beta=0,gamma=1" : false,
+        "alpha=0,beta=1,gamma=1" : false,
+        "alpha=0,beta=1,gamma=0" : true,
+        "alpha=0,beta=0,gamma=1" : false,
+        "alpha=0,beta=0,gamma=0" : true,
+        "alpha=1,beta=0,gamma=0" : true,
+        "alpha=1,beta=1,gamma=1" : false,
+        "alpha=1,beta=1,gamma=0" : false
+      }
+    },
+    "occurrence_standings" : {
+      "occ-evd-f81fba82" : "ADMITTED",
+      "occ-evd-18fc5730" : "ADMITTED",
+      "occ-evd-6641a1bd" : "ADMITTED",
+      "occ-evd-df6222e1" : "ADMITTED",
+      "occ-evd-5b3fcc22" : "ADMITTED",
+      "occ-evd-4d6ced9" : "ADMITTED",
+      "occ-evd-17b7fa42" : "ADMITTED"
+    },
+    "fifth_probe" : "alpha=0,beta=1,gamma=0",
+    "permitted_corners_unobserved_at_promotion" : [ ],
+    "family_verdict" : "DECLARED",
+    "admitted_occurrences" : 7,
+    "surviving_candidates" : [ "c-00100000" ],
+    "ledger_kinds" : [ "OBSERVATION", "OBSERVATION", "OBSERVATION", "OBSERVATION", "PREDICTION_DISCREPANCY", "FAMILY_MISSPECIFICATION", "OBSERVATION", "DISCRIMINATION", "INSUFFICIENT_EVIDENCE", "OBSERVATION", "OBSERVATION" ],
+    "probes_spent" : 7,
+    "probes_allowed" : 8,
+    "construction" : {
+      "triggered" : false,
+      "code" : "NONE",
+      "candidates" : [ ],
+      "derivations_recorded" : 0,
+      "terms_considered" : 0,
+      "terms_admissible" : 0,
+      "forms_composed" : 0,
+      "forms_accepted" : 0,
+      "forms_deduplicated" : 0,
+      "forms_rejected" : 0,
+      "novel_candidates" : 0,
+      "evidence_used" : 0,
+      "evidence_refused" : 0,
+      "construction_inputs" : [ ]
+    },
+    "promotion" : {
+      "code" : "NONE",
+      "activated" : false,
+      "successor_version" : "",
+      "parent_version" : "",
+      "state" : ""
+    },
+    "evaluation" : [ {
+      "assignment" : "alpha=0,beta=0,gamma=0",
+      "prediction" : "false",
+      "truth" : "true",
+      "outcome" : "INCORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    }, {
+      "assignment" : "alpha=1,beta=1,gamma=1",
+      "prediction" : "false",
+      "truth" : "false",
+      "outcome" : "CORRECT",
+      "served_status" : 200,
+      "probes_spent_by_the_request" : 0
+    } ],
+    "restart" : {
+      "rebuilt_equals_activated" : true,
+      "note" : "restarted with the SAME family policy"
+    },
+    "note" : "retained"
+  } ]
+}
