@@ -1,0 +1,65 @@
+{
+  "source_sha": "1585e85daabd702bb33e1499bb6141002bcaeb2f",
+  "inputs": {
+    "BASELINE-ROWS.json": "1556e42f43230abd53f931f1c5b77fca7942472841490739e61a633eac937764",
+    "CRJ-01-EA1-ROWS.json": "ecfbc6f3b96431783cfa6fefeab3bc5b55e1987810afeda43f5368e7e33e4f0a"
+  },
+  "historical": {
+    "arms": [
+      "hf-hf-fam-exc-v1-clean",
+      "hf-hf-fam-exc-v1-control"
+    ],
+    "equal_primary_trace": true,
+    "probes_spent": [
+      5,
+      5
+    ],
+    "probes_allowed": [
+      8,
+      8
+    ],
+    "trace": [
+      {
+        "assignment": "alpha=0,beta=0,gamma=1",
+        "reported": "false"
+      },
+      {
+        "assignment": "alpha=0,beta=1,gamma=0",
+        "reported": "true"
+      },
+      {
+        "assignment": "alpha=0,beta=1,gamma=1",
+        "reported": "false"
+      },
+      {
+        "assignment": "alpha=1,beta=0,gamma=0",
+        "reported": "true"
+      },
+      {
+        "assignment": "alpha=0,beta=1,gamma=0",
+        "reported": "true"
+      }
+    ]
+  },
+  "published_ea1": {
+    "controls": [
+      "A",
+      "B"
+    ],
+    "probes_spent": [
+      4,
+      4
+    ],
+    "first_difference": 4,
+    "values_at_difference": [
+      {
+        "assignment": "alpha=1,beta=0,gamma=0",
+        "reported": "true"
+      },
+      {
+        "assignment": "alpha=1,beta=0,gamma=0",
+        "reported": "false"
+      }
+    ]
+  }
+}
