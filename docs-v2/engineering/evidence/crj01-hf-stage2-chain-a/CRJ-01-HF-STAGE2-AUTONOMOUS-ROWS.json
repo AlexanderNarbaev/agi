@@ -1,0 +1,51 @@
+[ {
+  "arm" : "C-AUTONOMOUS",
+  "probes_spent" : 7,
+  "probed_assignments" : [ "alpha=0,beta=0,gamma=1", "alpha=0,beta=1,gamma=0", "alpha=0,beta=1,gamma=1", "alpha=1,beta=0,gamma=0", "alpha=0,beta=1,gamma=0", "alpha=1,beta=0,gamma=1", "alpha=1,beta=1,gamma=0" ],
+  "witness_attestations" : 7,
+  "family_verdict" : "DECLARED",
+  "prepared" : true,
+  "code" : "CONSTRUCTED",
+  "reason" : "constructed 5 candidate(s) and committed their validation predictions",
+  "candidates" : [ "g-10101010", "g-10101011", "g-00101010", "g-10101000", "g-00101000" ],
+  "validation_keys" : [ "alpha=1,beta=1,gamma=0" ],
+  "survivors" : [ "g-00101000", "g-10101000" ],
+  "promotion_code" : "ACTIVATED",
+  "activated" : true,
+  "evaluation" : [ {
+    "assignment" : "alpha=0,beta=0,gamma=0",
+    "prediction" : "abstained",
+    "outcome" : "ABSTAINED",
+    "probes_spent_by_the_request" : 0
+  }, {
+    "assignment" : "alpha=1,beta=1,gamma=1",
+    "prediction" : "false",
+    "outcome" : "CORRECT",
+    "probes_spent_by_the_request" : 0
+  } ]
+}, {
+  "arm" : "D-AUTONOMOUS",
+  "probes_spent" : 6,
+  "probed_assignments" : [ "alpha=0,beta=0,gamma=1", "alpha=0,beta=1,gamma=0", "alpha=0,beta=1,gamma=1", "alpha=1,beta=0,gamma=0", "alpha=0,beta=1,gamma=0", "alpha=1,beta=0,gamma=1" ],
+  "witness_attestations" : 6,
+  "family_verdict" : "DECLARED",
+  "terms_enumerated" : 41,
+  "forms_examined" : 861,
+  "forms_consistent" : 35,
+  "candidates" : [ "g-10101010", "g-10101011", "g-10101000", "g-00101010", "g-00101000" ],
+  "validation_keys" : [ "alpha=1,beta=1,gamma=0" ],
+  "survivors" : [ "g-00101000", "g-10101000" ],
+  "promotion_code" : "ACTIVATED",
+  "activated" : true,
+  "evaluation" : [ {
+    "assignment" : "alpha=0,beta=0,gamma=0",
+    "prediction" : "abstained",
+    "outcome" : "ABSTAINED",
+    "probes_spent_by_the_request" : 0
+  }, {
+    "assignment" : "alpha=1,beta=1,gamma=1",
+    "prediction" : "false",
+    "outcome" : "CORRECT",
+    "probes_spent_by_the_request" : 0
+  } ]
+} ]

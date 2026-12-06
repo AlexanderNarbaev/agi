@@ -84,6 +84,9 @@ public final class HypothesisSuccessorActivation {
     /** The durable record does not reproduce the promoted candidate set. */
     public static final String CODE_REPLAY_MISMATCH = "REPLAY_MISMATCH";
 
+    /** The version in force is itself a promoted successor and no new construction record exists. */
+    public static final String CODE_PREDECESSOR_NOT_ELIGIBLE = "PREDECESSOR_NOT_ELIGIBLE";
+
     private HypothesisSuccessorActivation() {
     }
 
@@ -133,6 +136,75 @@ public final class HypothesisSuccessorActivation {
                                     Set<String> reservedAssignmentKeys,
                                     String assumptions, String scope, String provenance,
                                     String episodeId, String now) {
+        return activate(store, knowledge, workspaceId, modelId, predecessor, successorFamilyId,
+                successorFamilyVersion, successorSpace, promoted, reservedAssignmentKeys,
+                assumptions, scope, provenance, episodeId, now, List.of());
+    }
+
+    /**
+     * An additional durable provenance row that must be written in the SAME transaction as the
+     * successor version.
+     *
+     * <p>The Stage 2 component run wrote the construction and the promotion together and left the
+     * VALIDATION decision outside the transaction. A promotion whose validation record is a
+     * separate write can be observed without it, and a reader cannot then tell a validated
+     * successor from an unvalidated one. The rows below are therefore allocated their durable
+     * positions inside the activation itself and are committed with it or not at all.</p>
+     *
+     * @param kind          the ledger kind of the row
+     * @param assignmentKey the assignment the row is about, or {@code ""}
+     * @param observationId the observation the row is about, or {@code ""}
+     * @param caseId        the case the row is about, or {@code ""}
+     * @param reason        the words that say what the row records
+     */
+    public record Provenance(String kind, String assignmentKey, String observationId, String caseId,
+                             String reason) {
+
+        public Provenance {
+            if (kind == null || kind.isBlank()) {
+                throw new IllegalArgumentException("a provenance row must name its kind");
+            }
+            if (reason == null || reason.isBlank()) {
+                throw new IllegalArgumentException("a provenance row must say what it records");
+            }
+            assignmentKey = assignmentKey == null ? "" : assignmentKey;
+            observationId = observationId == null ? "" : observationId;
+            caseId = caseId == null ? "" : caseId;
+        }
+    }
+
+    /**
+     * Promotes a validated candidate set into a durable successor version, writing additional
+     * provenance rows in the SAME transaction through the single writer.
+     *
+     * @param store                 the single writer of the cognitive database
+     * @param knowledge             the knowledge store over the same database file
+     * @param workspaceId           the workspace
+     * @param modelId               the model; it does NOT change, so the lineage survives
+     * @param predecessor           the version in force that this promotion replaces
+     * @param successorFamilyId     the identifier of the successor family
+     * @param successorFamilyVersion the version of the successor family
+     * @param successorSpace        the space the successor is defined over
+     * @param promoted              the candidates the validation evidence supports
+     * @param reservedAssignmentKeys the assignments no probe may narrow the model on
+     * @param assumptions           the assumptions of the successor
+     * @param scope                 the scope of the successor
+     * @param provenance            the words that say how the candidates were constructed
+     * @param episodeId             the episode the promotion belongs to
+     * @param now                   the instant, supplied by the caller; no clock is read here
+     * @param additionalProvenance  extra ledger rows committed with the successor, or empty
+     * @return the decision; nothing is written when it refuses
+     */
+    public static Decision activate(CognitiveStore store, KnowledgeStore knowledge,
+                                    String workspaceId, String modelId,
+                                    WorldModelRevision predecessor,
+                                    String successorFamilyId, String successorFamilyVersion,
+                                    HypothesisSpace successorSpace,
+                                    List<RuleHypothesis> promoted,
+                                    Set<String> reservedAssignmentKeys,
+                                    String assumptions, String scope, String provenance,
+                                    String episodeId, String now,
+                                    List<Provenance> additionalProvenance) {
         if (store == null || knowledge == null) {
             throw new IllegalArgumentException("an activation needs both stores");
         }
@@ -169,6 +241,24 @@ public final class HypothesisSuccessorActivation {
                     "the predecessor " + predecessor.version() + " has already been promoted to "
                             + "the family " + successorFamilyId + " at version " + active.version()
                             + "; an exact replay writes nothing", null, List.of());
+        }
+        if (DISPOSITION.equals(active.disposition())) {
+            // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up) — a promotion FROM a successor.
+            //
+            // The host review named this false success: an activation that is called with the
+            // NOW-ACTIVE successor as its predecessor, another episode and another provenance
+            // string, and reports a promotion. Nothing in the durable record says that a second
+            // candidate decision was ever constructed, so this API refuses it. A further
+            // promotion from a successor needs a NEW durable construction record, and the
+            // construction record is written by the chain, not by this method; a caller that
+            // wants one must go through the chain, which binds the record before it promotes.
+            return new Decision(false, CODE_PREDECESSOR_NOT_ELIGIBLE,
+                    "the version in force " + active.version() + " is itself a promoted successor "
+                            + "(family " + active.familyId() + "); promoting from it into the "
+                            + "family " + successorFamilyId + " would report a candidate decision "
+                            + "the durable record does not contain. A further promotion needs a "
+                            + "new durable construction record, which this API does not accept",
+                    null, List.of());
         }
 
         List<Observation> remembered = MicroWorldCodec.readCases(knowledge, workspaceId,
@@ -240,7 +330,7 @@ public final class HypothesisSuccessorActivation {
                 successorFamilyId, successorFamilyVersion, predecessor.version(), replayedIds,
                 replayedIds.size(), predecessor.survivorCount(), null, null, null, DISPOSITION,
                 reason, assumptions, scope, state, now);
-        List<WorldAdaptationEvent> events = List.of(
+        List<WorldAdaptationEvent> events = new ArrayList<>(List.of(
                 new WorldAdaptationEvent("wa-" + modelId + "-hfc-" + version, workspaceId, modelId,
                         constructionSequence, predecessor.environmentId(), predecessor.epoch(), "",
                         "", "", KIND_CONSTRUCTION, "", "", "", "", "", version, "", provenance,
@@ -251,7 +341,21 @@ public final class HypothesisSuccessorActivation {
                         "the promoted candidates are " + replayedIds + "; the predecessor "
                                 + predecessor.version() + " is replaced and the model abstains "
                                 + "where the promoted candidates disagree",
-                        assumptions, scope, now));
+                        assumptions, scope, now)));
+        List<Provenance> extra = additionalProvenance == null ? List.of()
+                : List.copyOf(additionalProvenance);
+        long bound = promotionSequence;
+        int index = 0;
+        for (Provenance row : extra) {
+            long extraSequence = nextSequenceAbove(store, bound);
+            bound = extraSequence;
+            events.add(new WorldAdaptationEvent("wa-" + modelId + "-hfx-" + version + "-" + index,
+                    workspaceId, modelId, extraSequence, predecessor.environmentId(),
+                    predecessor.epoch(), "", "", "", row.kind(), row.assignmentKey(), "", "",
+                    row.observationId(), row.caseId(), version, "", row.reason(), assumptions,
+                    scope, now));
+            index++;
+        }
         store.activateEpoch(successor, events);
         return new Decision(true, CODE_ACTIVATED, reason, successor, events);
     }

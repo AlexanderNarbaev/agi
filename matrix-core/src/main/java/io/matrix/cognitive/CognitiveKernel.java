@@ -929,6 +929,49 @@ public final class CognitiveKernel {
             notes.add("the model " + worldModelPolicy.modelId() + " is INSUFFICIENT at version "
                     + modelVersion.version() + ": " + modelVersion.reason());
         }
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up) — the REFUTED PRIOR must not answer.
+        //
+        // The Stage 2 component run measured this gap on arm B: a verified family-incompatibility
+        // verdict stood in the ledger, and the prediction-only path still answered from the prior
+        // that verdict refuted, which produced an incorrect answer at a reserved corner. A verdict
+        // is a statement that NO member of the family survives the evidence, so an answer from
+        // that family is an answer from a model its own record has refuted.
+        //
+        // The guard is narrow on purpose:
+        //   * it applies ONLY on the prediction-only (reserved) path, so ordinary learning, the
+        //     probe budget and the conflict gate are untouched;
+        //   * it fires ONLY for a verdict that is CURRENTLY APPLICABLE — same epoch as the epoch in
+        //     force, and applicable to the revision in force through the revision lineage — so an
+        //     old or irrelevant verdict stays history and changes nothing;
+        //   * it does NOT fire once a validated successor is in force (disposition
+        //     HYPOTHESIS_FORMATION): the refutation has then been answered and the successor
+        //     answers, abstaining where its own candidates disagree;
+        //   * it is behind the research/dev enablement, so a deployment that has not switched it on
+        //     behaves exactly as the frozen component run measured.
+        if (io.matrix.cognitive.hypothesis.HypothesisFormationEnablement.enabled()
+                && isReservedAssignment(requested.key())
+                && applicableFamilyRefutation(modelVersion)) {
+            prediction = new Prediction("prd-" + episodeId, WORKSPACE_ID, episodeId,
+                    "lamp@" + MicroWorldCodec.describe(requested), "abstained",
+                    modelVersion == null ? "surviving-hypotheses" : worldModelPolicy.basis(),
+                    modelVersion == null ? "v1" : modelVersion.version(), 0.0, false, List.of(),
+                    now);
+            store.recordPrediction(prediction);
+            listener.at(RequestCheckpoint.PREDICTION_WRITTEN);
+            trace.step("PREDICT", "HypothesisFormation",
+                    "the family of the version in force is refuted by a currently applicable "
+                            + "verdict and no validated successor has replaced it: the durable "
+                            + "answer for " + requested.key() + " is an ABSTENTION and the world is "
+                            + "not asked");
+            notes.add("the prior was refuted by a currently applicable family verdict and no "
+                    + "validated successor is active; the model abstains rather than answering "
+                    + "from a refuted family");
+            store.closeEpisode(episodeId, now);
+            return new CognitiveOutcome(episodeId, CognitiveOutcome.Status.REFUSED,
+                    "The family in force is refuted and no validated successor is active: "
+                            + "the assignment was not answered.",
+                    percept, prediction, null, null, persist(trace, episodeId, now), notes);
+        }
         HypothesisPrediction forecast = session.predict(requested);
         // CRJ-01 / WORLD-MODEL-REVISION — the ABSTENTION. The legacy record writes the
         // majority's value and lets the confidence of 0.0 say that the model was not sure.
@@ -3172,6 +3215,56 @@ public final class CognitiveKernel {
             return worldModelPolicy.effectiveSpace();
         }
         return adaptationPolicy == null ? null : adaptationPolicy.effectiveSpace();
+    }
+
+    /**
+     * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up) — whether a family verdict that is
+     * CURRENTLY APPLICABLE refutes the family of the version in force.
+     *
+     * <p>"Currently applicable" is the whole point: the ledger is append-only, so a verdict
+     * recorded in an epoch the world has moved past, or against a revision the revision in force
+     * does not descend from, is history and must not change what the system answers. The epoch
+     * comparison and the revision lineage are the standing layer's own rules, reused here rather
+     * than re-invented.</p>
+     *
+     * @param active the version in force, when there is one
+     * @return true when an applicable, reasoned verdict refutes the family in force
+     */
+    private boolean applicableFamilyRefutation(WorldModelRevision active) {
+        if (active == null || worldModelPolicy == null) {
+            return false;
+        }
+        if (io.matrix.cognitive.hypothesis.HypothesisSuccessorActivation.DISPOSITION
+                .equals(active.disposition())) {
+            return false;
+        }
+        String epoch = currentEpoch();
+        String currentKey = revisionKey(active);
+        java.util.List<io.matrix.knowledge.standing.ModelRevisionBinding> bindings =
+                modelRevisionBindings();
+        for (WorldAdaptationEvent event : store.worldAdaptationEvents(WORKSPACE_ID,
+                worldModelPolicy.modelId())) {
+            if (!WorldAdaptationEvent.KIND_FAMILY_MISSPECIFICATION.equals(event.kind())) {
+                continue;
+            }
+            if (event.reason() == null || event.reason().isBlank()) {
+                continue;
+            }
+            if (epoch != null && !epoch.isBlank() && !epoch.equals(event.epoch())) {
+                continue;
+            }
+            if (event.modelVersion() == null || event.modelVersion().isBlank()) {
+                continue;
+            }
+            String verdictKey = worldModelPolicy.modelId() + "@" + event.modelVersion();
+            java.util.Set<String> applicable =
+                    io.matrix.knowledge.standing.ModelRevisionLineage.applicableTo(verdictKey,
+                            bindings);
+            if (applicable.contains(currentKey)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

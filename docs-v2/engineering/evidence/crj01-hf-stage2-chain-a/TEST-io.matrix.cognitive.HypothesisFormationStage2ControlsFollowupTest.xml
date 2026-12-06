@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:36:46.675Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.747">
+  <properties/>
+  <testcase name="control 2 follow-up: the frozen regime change is measured as the mechanism acquires it and in a contrast arm that requests the separating corners, and in neither does the model widen silently; the observability limit itself stays with the untouched frozen control 2" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest" time="0.499"/>
+  <testcase name="control 3 follow-up: with a corrupted act in the record AND a corrected act beside it, a verdict is declared and a promotion is attempted, and no candidate the corrected evidence refutes may be promoted" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest" time="0.248"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

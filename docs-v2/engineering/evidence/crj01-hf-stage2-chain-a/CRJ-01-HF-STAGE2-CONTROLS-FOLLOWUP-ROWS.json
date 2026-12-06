@@ -1,0 +1,40 @@
+[ {
+  "control" : "2-ENVIRONMENTAL-CHANGE-AS-ACQUIRED",
+  "probes_spent" : 8,
+  "probed_assignments" : [ "alpha=0,beta=0,gamma=1", "alpha=0,beta=1,gamma=0", "alpha=0,beta=1,gamma=1", "alpha=1,beta=0,gamma=0", "alpha=0,beta=1,gamma=0", "alpha=0,beta=1,gamma=0", "alpha=0,beta=0,gamma=1", "alpha=0,beta=1,gamma=1" ],
+  "witness_attestations" : 8,
+  "separating_events_in_allowed_observations" : [ "alpha=0,beta=1,gamma=0", "alpha=0,beta=0,gamma=1" ],
+  "epoch_reported" : "e2",
+  "family_verdict" : "DECLARED",
+  "successor_written" : false
+}, {
+  "control" : "2-CONTRAST-OBSERVED-CHANGE",
+  "probes_spent" : 5,
+  "probed_assignments" : [ "alpha=0,beta=0,gamma=1", "alpha=0,beta=1,gamma=0", "alpha=0,beta=1,gamma=1", "alpha=1,beta=0,gamma=0", "alpha=0,beta=1,gamma=0" ],
+  "witness_attestations" : 5,
+  "separating_events_in_allowed_observations" : [ "alpha=0,beta=1,gamma=0" ],
+  "prepared" : true,
+  "code" : "CONSTRUCTED",
+  "reason" : "constructed 11 candidate(s) and committed their validation predictions",
+  "validation_code" : "INVALID_VALIDATION_INPUT",
+  "survivors" : [ ],
+  "promotion_code" : "NOT_VALIDATED",
+  "activated" : false
+}, {
+  "control" : "3-TRANSIENT-FALSIFIABLE",
+  "probes_spent" : 5,
+  "probed_assignments" : [ "alpha=0,beta=0,gamma=1", "alpha=0,beta=1,gamma=0", "alpha=0,beta=1,gamma=1", "alpha=1,beta=0,gamma=0", "alpha=0,beta=1,gamma=0" ],
+  "witness_attestations" : 5,
+  "acts_at_the_faulty_corner" : 1,
+  "standings_at_the_faulty_corner" : [ "REJECTED" ],
+  "corrected_value" : "false",
+  "prepared" : true,
+  "code" : "CONSTRUCTED",
+  "reason" : "constructed 14 candidate(s) and committed their validation predictions",
+  "family_verdict" : "DECLARED",
+  "promotion_code" : "ACTIVATED",
+  "activated" : true,
+  "promotion_attempted" : true,
+  "promoted" : [ "g-00101000", "g-10101000" ],
+  "promoted_but_refuted_by_the_corrected_evidence" : [ ]
+} ]

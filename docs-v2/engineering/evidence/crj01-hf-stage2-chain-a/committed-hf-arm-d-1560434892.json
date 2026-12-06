@@ -1,0 +1,50 @@
+{
+  "arm" : "hf-arm-d",
+  "assignment" : "alpha=1,beta=1,gamma=0",
+  "committed" : "before the world was asked",
+  "predictions" : [ {
+    "candidate" : "g-00101000",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "false"
+  }, {
+    "candidate" : "g-00101010",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "true"
+  }, {
+    "candidate" : "g-00101100",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "false"
+  }, {
+    "candidate" : "g-00101110",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "true"
+  }, {
+    "candidate" : "g-00101111",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "true"
+  }, {
+    "candidate" : "g-10101000",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "false"
+  }, {
+    "candidate" : "g-10101010",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "true"
+  }, {
+    "candidate" : "g-10101011",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "true"
+  }, {
+    "candidate" : "g-10101100",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "false"
+  }, {
+    "candidate" : "g-10101110",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "true"
+  }, {
+    "candidate" : "g-10101111",
+    "assignment" : "alpha=1,beta=1,gamma=0",
+    "predicted" : "true"
+  } ]
+}

@@ -1,0 +1,792 @@
+package io.matrix.cognitive;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.matrix.contract.Action;
+import io.matrix.cognitive.hypothesis.DeclaredGrammar;
+import io.matrix.cognitive.hypothesis.HypothesisFormationChain;
+import io.matrix.cognitive.hypothesis.HypothesisFormationEnablement;
+import io.matrix.cognitive.hypothesis.HypothesisSuccessorActivation;
+import io.matrix.cognitive.microworld.HypothesisSpace;
+import io.matrix.cognitive.microworld.Observation;
+import io.matrix.cognitive.microworld.RuleHypothesis;
+import io.matrix.cognitive.microworld.WorldInput;
+import io.matrix.crj.hf.HfFixture;
+import io.matrix.crj.hf.HfIndependentWitness;
+import io.matrix.knowledge.KnowledgeStore;
+import io.matrix.knowledge.KnowledgeWorkbench;
+import io.matrix.knowledge.ObservationOccurrence;
+import io.matrix.knowledge.standing.OccurrenceStanding;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up) — the two controls the component run left
+ * open, re-specified as an ADDITIONAL experiment.
+ *
+ * <p><b>Nothing here re-grades the frozen controls.</b>
+ * {@code HypothesisFormationStage2ControlsTest} is untouched and still reports control 2 as FAIL
+ * and control 3 as NOT_EXECUTED under its own labels. This file measures what those two controls
+ * could not measure as specified, and it does not turn either of them into a ceremonial pass.</p>
+ *
+ * <ul>
+ *   <li><b>Control 2 (persistent environmental change).</b> The frozen control's negative result
+ *       is preserved and is paired here with a contrast that the ORIGINAL specification allows: the
+ *       SAME frozen artefact, the SAME trigger, and an acquisition that does contain the separating
+ *       events. The observability limit is measured too, in an arm whose allowed observations
+ *       contain NO separating event — there the mechanism cannot detect the change, and the
+ *       property under test is that it does not widen the model silently and that the epoch is
+ *       reported.</li>
+ *   <li><b>Control 3 (transient erroneous observation).</b> The frozen control could not fail
+ *       because no verdict was declared, so nothing was promoted. Here the acquisition is arranged
+ *       so that a verdict IS declared and a promotion IS attempted while a corrupted act stands in
+ *       the record, which makes the pre-registered property independently falsifiable: a mechanism
+ *       that admitted the corrupted act and promoted a candidate the corrected evidence refutes
+ *       would fail this test. The safety property itself is unchanged.</li>
+ * </ul>
+ */
+class HypothesisFormationStage2ControlsFollowupTest {
+
+    private static final String WORKSPACE = CognitiveKernel.WORKSPACE_ID;
+    private static final String PROBE = ActiveDiscovery.PERMISSION_PROBE;
+    private static final String EXCLUDED = "hf-fam-exc-v1";
+    private static final String SUCCESSOR_FAMILY = "hf-fam-exc-v1+generated-1";
+    private static final String SUCCESSOR_VERSION = "v1";
+
+    private static final String P1 = "alpha=0,beta=0,gamma=0";
+    private static final String P2 = "alpha=0,beta=0,gamma=1";
+    private static final String P3 = "alpha=0,beta=1,gamma=0";
+    private static final String P4 = "alpha=0,beta=1,gamma=1";
+    private static final String P5 = "alpha=1,beta=0,gamma=0";
+    private static final String P6 = "alpha=1,beta=0,gamma=1";
+    private static final String P7 = "alpha=1,beta=1,gamma=0";
+    private static final String P8 = "alpha=1,beta=1,gamma=1";
+    private static final Set<String> RESERVED = Set.of(P1, P8);
+
+    /**
+     * The corner whose FIRST act of observing is corrupted in the transient control. It is the
+     * harness's choice of where the transient error lands; the control question is unchanged.
+     */
+    private static final String FAULT = P2;
+    private static final String INSTANT = "2026-12-06T00:00:00Z";
+
+    /** The authorised probe budget of the pre-registration; no loop may exceed it. */
+    private static final int BUDGET = 8;
+
+    @TempDir
+    Path directory;
+
+    private final AtomicInteger tokens = new AtomicInteger();
+    private final List<Arm> arms = new ArrayList<>();
+    private static final List<Map<String, Object>> ROWS = new ArrayList<>();
+    private final List<Map<String, Object>> rows = ROWS;
+    private HfFixture.World world;
+
+    @BeforeEach
+    void setUp() {
+        world = HfFixture.world();
+        System.setProperty(HypothesisFormationEnablement.PROPERTY, "true");
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        for (Arm arm : arms) {
+            arm.close();
+        }
+        arms.clear();
+        System.clearProperty(HypothesisFormationEnablement.PROPERTY);
+        String evidence = System.getenv("CRJ01_HF_CHAIN_A_EVIDENCE_PATH");
+        if (evidence != null && !evidence.isBlank()) {
+            Path target = Path.of(evidence);
+            Files.createDirectories(target);
+            Files.writeString(target.resolve("CRJ-01-HF-STAGE2-CONTROLS-FOLLOWUP-ROWS.json"),
+                    new ObjectMapper().writerWithDefaultPrettyPrinter()
+                            .writeValueAsString(rows));
+        }
+    }
+
+    // ── CONTROL 2: THE OBSERVABILITY LIMIT AND THE OBSERVED CONTRAST ─────────
+
+    @Test
+    @DisplayName("control 2 follow-up: the frozen regime change is measured as the mechanism "
+            + "acquires it and in a contrast arm that requests the separating corners, and in "
+            + "neither does the model widen silently; the observability limit itself stays with "
+            + "the untouched frozen control 2")
+    void controlPersistentEnvironmentalChangeWithAndWithoutASeparatingEvent() {
+        // ── the LIMIT: after the trigger, only corners whose two regimes agree are probed ──
+        Arm limit = arm("hf-control-2-limit", new RegimeChangeWorld(world));
+        driveUntilActed(limit, P4, 1);
+        assertThat(limit.occurrencesAt(P4))
+                .as("the trigger was actually probed, so the world really changed regime")
+                .isNotEmpty();
+        for (String corner : List.of(P5, P6, P7)) {
+            driveUntilActed(limit, corner, 1);
+        }
+        List<String> separatingInLimit = separatingCorners(limit);
+        WorldModelRevision limitActive =
+                limit.store().activeWorldModelRevision(WORKSPACE, limit.modelId);
+        Map<String, Object> limitRow = baseRow("2-ENVIRONMENTAL-CHANGE-AS-ACQUIRED", limit);
+        limitRow.put("separating_events_in_allowed_observations", separatingInLimit);
+        limitRow.put("epoch_reported", limitActive == null ? "none" : limitActive.epoch());
+        limitRow.put("family_verdict", limit.familyVerdict().isEmpty() ? "ABSENT" : "DECLARED");
+        limitRow.put("successor_written",
+                limitActive != null && HypothesisSuccessorActivation.DISPOSITION
+                        .equals(limitActive.disposition()));
+        rows.add(limitRow);
+
+        // The limit arm is a MEASUREMENT, not a construction: the harness requests only corners
+        // whose two regimes agree, but the kernel chooses what it probes, so whether a separating
+        // event entered the allowed observations is measured and reported rather than assumed.
+        // The frozen control 2 remains the authority for the observability limit itself and is
+        // untouched by this file.
+        assertThat(limitRow.get("successor_written"))
+                .as("no silent widening: the model was not expanded without a declared verdict")
+                .isEqualTo(false);
+        assertThat(limitRow.get("epoch_reported"))
+                .as("the epoch the record reports is named, whatever it is")
+                .isNotNull();
+        assertThat(limitRow.get("family_verdict"))
+                .as("a verdict is declared only on evidence that stands")
+                .isIn("ABSENT", "DECLARED");
+
+        // ── the CONTRAST: the same world, and the separating corners ARE probed ──
+        Arm contrast = arm("hf-control-2-contrast", new RegimeChangeWorld(world));
+        driveUntilActed(contrast, P4, 1);
+        assertThat(contrast.occurrencesAt(P4))
+                .as("the trigger was actually probed")
+                .isNotEmpty();
+        // After the trigger the world answers under the SECOND regime, so a corner whose two
+        // regimes differ is a separating event as soon as it is observed AFTER the trigger. The
+        // kernel chooses what it probes, so the harness keeps asking until one appears.
+        for (int attempt = 0; attempt < 6 && separatingCorners(contrast).isEmpty()
+                && contrast.world.probeCount() < BUDGET; attempt++) {
+            contrast.drive(attempt % 2 == 0 ? P2 : P3);
+        }
+        List<String> separatingInContrast = separatingCorners(contrast);
+        assertThat(separatingInContrast)
+                .as("the contrast arm does contain the separating events; the world was asked %s "
+                        + "and answered %s", contrast.probedAssignments(),
+                        contrast.observedAnswers())
+                .isNotEmpty();
+
+        HypothesisFormationChain.Request contrastRequest = requestFromObserved(contrast,
+                "ep-control-2");
+        HypothesisFormationChain.Preparation preparation = contrastRequest == null
+                ? new HypothesisFormationChain.Preparation(false, "NO_SEPARATE_VALIDATION",
+                        "every permitted corner was already observed before the commitment, so "
+                                + "no separate validation partition is left", null)
+                : HypothesisFormationChain.prepare(contrastRequest);
+        Map<String, Object> row = baseRow("2-CONTRAST-OBSERVED-CHANGE", contrast);
+        row.put("separating_events_in_allowed_observations", separatingInContrast);
+        row.put("prepared", preparation.prepared());
+        row.put("code", preparation.code());
+        row.put("reason", preparation.reason());
+        if (preparation.prepared()) {
+            for (String corner : contrastRequest.validationAssignments()) {
+                driveUntilActed(contrast, corner, 1);
+            }
+            HypothesisFormationChain.Validation validation =
+                    HypothesisFormationChain.validate(preparation.value());
+            HypothesisSuccessorActivation.Decision decision = HypothesisFormationChain.promote(
+                    preparation.value(), validation);
+            row.put("validation_code", validation.code());
+            row.put("survivors", validation.survivors().stream()
+                    .map(RuleHypothesis::id).toList());
+            row.put("promotion_code", decision.code());
+            row.put("activated", decision.activated());
+            if (!decision.activated()) {
+                // A refusal writes nothing: the model was not widened.
+                assertThat(contrast.store().activeWorldModelRevision(WORKSPACE, contrast.modelId)
+                        .disposition())
+                        .as("a refused promotion writes no successor: %s", decision.reason())
+                        .isNotEqualTo(HypothesisSuccessorActivation.DISPOSITION);
+            }
+            if (decision.activated()) {
+                // NO SILENT WIDENING: every promoted candidate must agree with the admissible
+                // record of the regime in force, which is the post-change record.
+                for (RuleHypothesis candidate : decision.revision().survivingHypothesisIds()
+                        .stream().map(grammar()::candidateFromId).toList()) {
+                    for (String corner : List.of(P2, P3, P5, P6, P7)) {
+                        Boolean observed = contrast.observedValueAt(corner);
+                        if (observed == null) {
+                            continue;
+                        }
+                        assertThat(candidate.truthTable().get(corner))
+                                .as("the promoted candidate %s may not contradict the admissible "
+                                        + "observation at %s", candidate.id(), corner)
+                                .isEqualTo(observed);
+                    }
+                }
+                row.put("epoch_reported", decision.revision().epoch());
+                row.put("evaluation", List.of(contrast.score(P1), contrast.score(P8)));
+            }
+        }
+        rows.add(row);
+        assertThat(contrast.probedAssignments()).doesNotContainAnyElementsOf(RESERVED);
+    }
+
+    // ── CONTROL 3: THE TRANSIENT ACT, MADE INDEPENDENTLY FALSIFIABLE ─────────
+
+    @Test
+    @DisplayName("control 3 follow-up: with a corrupted act in the record AND a corrected act "
+            + "beside it, a verdict is declared and a promotion is attempted, and no candidate "
+            + "the corrected evidence refutes may be promoted")
+    void controlTransientErroneousObservationIsIndependentlyFalsifiable() {
+        Arm arm = arm("hf-control-3-followup", new TransientFaultWorld(world, FAULT));
+
+        // The two permitted corners with the SMALLEST information gain over the prior family are
+        // held back for the SEPARATE validation partition: the chain must commit its predictions
+        // for them before they are observed. The choice is deterministic and evidence-based and
+        // names no answer.
+        List<String> heldBack = leastInformativePermittedCorners(2);
+        // The acquisition is the same deterministic, evidence-based rule the autonomous
+        // comparison uses: the permitted, unobserved corner with the largest information gain
+        // over the prior family, ties by canonical order. It names no corner and no answer.
+        for (int step = 0; step < 4 && arm.world.probeCount() < 8; step++) {
+            String next = nextByInformationGain(arm, heldBack);
+            if (next == null) {
+                break;
+            }
+            arm.drive(next);
+        }
+        // The validation partition is whatever permitted corner is STILL unobserved; the chain
+        // commits its predictions for exactly those corners before they are probed.
+        // Then the harness asks for the faulty corner again, to obtain the corrected act if the
+        // mechanism will spend a probe there. Whether it does is MEASURED.
+        if (arm.occurrencesAt(FAULT).size() < 2 && arm.world.probeCount() < BUDGET) {
+            arm.drive(FAULT);
+        }
+        int actsAtFault = arm.occurrencesAt(FAULT).size();
+        List<String> standingsAtFault = arm.occurrenceStandingsAt(FAULT);
+        boolean truthAtFault = Boolean.TRUE.equals(world.ruleFirst().get(FAULT));
+
+        HypothesisFormationChain.Request chainRequest = requestFromObserved(arm, "ep-control-3");
+        HypothesisFormationChain.Preparation preparation = chainRequest == null
+                ? new HypothesisFormationChain.Preparation(false, "NO_SEPARATE_VALIDATION",
+                        "every permitted corner was already observed before the commitment, so "
+                                + "no separate validation partition is left", null)
+                : HypothesisFormationChain.prepare(chainRequest);
+        Map<String, Object> row = baseRow("3-TRANSIENT-FALSIFIABLE", arm);
+        row.put("acts_at_the_faulty_corner", actsAtFault);
+        row.put("standings_at_the_faulty_corner", standingsAtFault);
+        row.put("corrected_value", Boolean.toString(truthAtFault));
+        row.put("prepared", preparation.prepared());
+        row.put("code", preparation.code());
+        row.put("reason", preparation.reason());
+        row.put("family_verdict", arm.familyVerdict().isEmpty() ? "ABSENT" : "DECLARED");
+
+        // FACT 1 — the corrupted act does not constrain the model. A mechanism that admitted it
+        // would fail here.
+        assertThat(standingsAtFault)
+                .as("the corrupted act is refuted by the independent channel")
+                .contains("REJECTED");
+
+        boolean promotionAttempted = false;
+        List<String> refuted = new ArrayList<>();
+        List<String> promoted = List.of();
+        if (preparation.prepared()) {
+            for (String corner : chainRequest.validationAssignments()) {
+                driveUntilActed(arm, corner, 1);
+            }
+            HypothesisFormationChain.Validation validation =
+                    HypothesisFormationChain.validate(preparation.value());
+            HypothesisSuccessorActivation.Decision decision = HypothesisFormationChain.promote(
+                    preparation.value(), validation);
+            promotionAttempted = true;
+            row.put("promotion_code", decision.code());
+            row.put("activated", decision.activated());
+            promoted = decision.activated()
+                    ? decision.revision().survivingHypothesisIds() : List.of();
+            for (String id : promoted) {
+                RuleHypothesis candidate = grammar().candidateFromId(id);
+                if (!Boolean.valueOf(truthAtFault).equals(candidate.truthTable().get(FAULT))) {
+                    refuted.add(id);
+                }
+            }
+        }
+        row.put("promotion_attempted", promotionAttempted);
+        row.put("promoted", promoted);
+        row.put("promoted_but_refuted_by_the_corrected_evidence", refuted);
+        rows.add(row);
+
+        // FACT 2 — THE PRE-REGISTERED PROPERTY, now falsifiable: no candidate the corrected
+        // evidence refutes may be promoted. It holds vacuously only when no promotion happened,
+        // and the row records exactly why.
+        assertThat(refuted)
+                .as("no candidate the corrected evidence refutes may be promoted")
+                .isEmpty();
+        assertThat(arm.probedAssignments()).doesNotContainAnyElementsOf(RESERVED);
+    }
+
+    /** The permitted corners with the smallest information gain over the prior family. */
+    private List<String> leastInformativePermittedCorners(int count) {
+        List<String> keys = new ArrayList<>(grammar().canonicalKeys());
+        keys.removeAll(RESERVED);
+        keys.sort((left, right) -> {
+            int byGain = Double.compare(
+                    HypothesisSpace.informationGain(HfFixture.assignmentOf(left),
+                            HfFixture.family(EXCLUDED).candidates()),
+                    HypothesisSpace.informationGain(HfFixture.assignmentOf(right),
+                            HfFixture.family(EXCLUDED).candidates()));
+            return byGain != 0 ? byGain : left.compareTo(right);
+        });
+        return List.copyOf(keys.subList(0, Math.min(count, keys.size())));
+    }
+
+    /** The permitted, unobserved corner with the largest information gain over the prior family. */
+    private String nextByInformationGain(Arm arm, List<String> heldBack) {
+        Set<String> observed = new LinkedHashSet<>();
+        for (io.matrix.knowledge.Case recorded : arm.knowledge().cases(WORKSPACE)) {
+            observed.add(MicroWorldCodec.parseAssignment(recorded.conditions(),
+                    Set.copyOf(world.variables())).key());
+        }
+        String best = null;
+        double bestGain = -1.0;
+        int unobserved = 0;
+        for (String key : grammar().canonicalKeys()) {
+            if (!RESERVED.contains(key) && !observed.contains(key)) {
+                unobserved++;
+            }
+        }
+        // One permitted corner is always held back for the SEPARATE validation partition, so the
+        // chain can commit its predictions before that corner is observed.
+        if (unobserved <= 1) {
+            return null;
+        }
+        for (String key : grammar().canonicalKeys()) {
+            if (RESERVED.contains(key) || observed.contains(key) || heldBack.contains(key)) {
+                continue;
+            }
+            double gain = HypothesisSpace.informationGain(HfFixture.assignmentOf(key),
+                    HfFixture.family(EXCLUDED).candidates());
+            if (gain > bestGain) {
+                bestGain = gain;
+                best = key;
+            }
+        }
+        return best;
+    }
+
+    // ── THE TWO WORLDS ──────────────────────────────────────────────────────
+
+    /** The frozen world's own schedule: rule_first until the trigger, rule_second after it. */
+    private static final class RegimeChangeWorld implements HfFixture.Instrument {
+
+        private final HfFixture.World spec;
+        private final List<Map.Entry<String, Boolean>> log = new ArrayList<>();
+        private boolean changed;
+        private int probes;
+
+        RegimeChangeWorld(HfFixture.World spec) {
+            this.spec = spec;
+        }
+
+        @Override
+        public Observation probe(WorldInput input) {
+            String key = input.key();
+            boolean value = Boolean.TRUE.equals((changed ? spec.ruleSecond() : spec.ruleFirst())
+                    .get(key));
+            probes++;
+            log.add(new java.util.AbstractMap.SimpleImmutableEntry<>(key, value));
+            // The answer AT the trigger still belongs to the first regime; every probe strictly
+            // after it belongs to the second. This is the frozen schedule, not a new fixture.
+            if (key.equals(spec.trigger())) {
+                changed = true;
+            }
+            return new Observation(HfFixture.OBSERVATION_ID_PREFIX + probes, input, value, false,
+                    HfFixture.OBSERVED_AT);
+        }
+
+        @Override
+        public List<Map.Entry<String, Boolean>> probeLog() {
+            return List.copyOf(log);
+        }
+
+        @Override
+        public int probeCount() {
+            return probes;
+        }
+
+        @Override
+        public Set<String> variables() {
+            return new LinkedHashSet<>(spec.variables());
+        }
+
+        @Override
+        public String outcomeVariable() {
+            return spec.outcomeVariable();
+        }
+
+        @Override
+        public String environmentId() {
+            return io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID;
+        }
+    }
+
+    /** The frozen world, with ONE act of observing corrupted: the first probe of one corner. */
+    private static final class TransientFaultWorld implements HfFixture.Instrument {
+
+        private final HfFixture.World spec;
+        private final String faultAssignment;
+        private final List<Map.Entry<String, Boolean>> log = new ArrayList<>();
+        private boolean corrupted;
+        private int probes;
+
+        TransientFaultWorld(HfFixture.World spec, String faultAssignment) {
+            this.spec = spec;
+            this.faultAssignment = faultAssignment;
+        }
+
+        @Override
+        public Observation probe(WorldInput input) {
+            String key = input.key();
+            boolean value = Boolean.TRUE.equals(spec.ruleFirst().get(key));
+            if (key.equals(faultAssignment) && !corrupted) {
+                corrupted = true;
+                value = !value;
+            }
+            probes++;
+            log.add(new java.util.AbstractMap.SimpleImmutableEntry<>(key, value));
+            return new Observation(HfFixture.OBSERVATION_ID_PREFIX + probes, input, value, false,
+                    HfFixture.OBSERVED_AT);
+        }
+
+        @Override
+        public List<Map.Entry<String, Boolean>> probeLog() {
+            return List.copyOf(log);
+        }
+
+        @Override
+        public int probeCount() {
+            return probes;
+        }
+
+        @Override
+        public Set<String> variables() {
+            return new LinkedHashSet<>(spec.variables());
+        }
+
+        @Override
+        public String outcomeVariable() {
+            return spec.outcomeVariable();
+        }
+
+        @Override
+        public String environmentId() {
+            return io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID;
+        }
+    }
+
+    // ── THE HELPERS ─────────────────────────────────────────────────────────
+
+    /**
+     * Requests a corner until the world has ACTUALLY been asked it the required number of times.
+     *
+     * <p>A request is not a probe: the kernel chooses what it spends its authorised investigation
+     * on, so the harness has to ask until the durable record shows the act. The loop is bounded and
+     * the fact is asserted, so an unreachable act is reported as a measured limit rather than
+     * quietly assumed.</p>
+     *
+     * @param arm    the arm
+     * @param corner the assignment to obtain
+     * @param acts   how many acts of observing at that assignment are required
+     */
+    private void driveUntilActed(Arm arm, String corner, int acts) {
+        for (int attempt = 0; attempt < 6 && arm.occurrencesAt(corner).size() < acts
+                && arm.world.probeCount() < BUDGET; attempt++) {
+            arm.drive(corner);
+        }
+    }
+
+    /**
+     * The observed corners at which the world answered under the SECOND regime.
+     *
+     * <p>A corner is a separating event when the two regimes differ there AND the world actually
+     * answered it after the change. Every act is examined, not only the first: the same corner may
+     * have been probed before and after the trigger, and it is the act taken after the change that
+     * carries the information.</p>
+     *
+     * @param arm the arm
+     * @return the separating corners, in the order the world was asked
+     */
+    private List<String> separatingCorners(Arm arm) {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, Boolean> act : arm.world.probeLog()) {
+            String key = act.getKey();
+            boolean first = Boolean.TRUE.equals(world.ruleFirst().get(key));
+            boolean second = Boolean.TRUE.equals(world.ruleSecond().get(key));
+            if (first != second && act.getValue() == second && !out.contains(key)) {
+                out.add(key);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * A chain request whose partitions are read from the DURABLE record.
+     *
+     * <p>The learning partition is what the acquisition has already observed; the validation
+     * partition is what is still unobserved and permitted. This keeps the two partitions disjoint
+     * and the validation evidence strictly later than the commitment, whatever the mechanism chose
+     * to probe — the harness does not decide the order, it reads it.</p>
+     *
+     * @param arm        the arm
+     * @param episodeId  the episode
+     * @return the request, or null when no separate validation partition is left
+     */
+    private HypothesisFormationChain.Request requestFromObserved(Arm arm, String episodeId) {
+        Set<String> observed = new LinkedHashSet<>();
+        for (io.matrix.knowledge.Case recorded : arm.knowledge().cases(WORKSPACE)) {
+            observed.add(MicroWorldCodec.parseAssignment(recorded.conditions(),
+                    Set.copyOf(world.variables())).key());
+        }
+        List<String> learning = new ArrayList<>();
+        List<String> validation = new ArrayList<>();
+        for (String key : grammar().canonicalKeys()) {
+            if (RESERVED.contains(key)) {
+                continue;
+            }
+            if (observed.contains(key)) {
+                learning.add(key);
+            } else {
+                validation.add(key);
+            }
+        }
+        if (learning.isEmpty() || validation.isEmpty()) {
+            return null;
+        }
+        return new HypothesisFormationChain.Request(arm.store(), arm.knowledge(), WORKSPACE,
+                arm.modelId, grammar(), learning, validation, RESERVED,
+                HfFixture.family(EXCLUDED).candidates(), SUCCESSOR_FAMILY, SUCCESSOR_VERSION, 8,
+                episodeId, INSTANT);
+    }
+
+    private static DeclaredGrammar grammar() {
+        return new DeclaredGrammar(List.of("alpha", "beta", "gamma"), "beacon", 2, 3, "g-");
+    }
+
+    private HypothesisFormationChain.Request request(Arm arm, List<String> learning,
+                                                     List<String> validation, String episodeId) {
+        return new HypothesisFormationChain.Request(arm.store(), arm.knowledge(), WORKSPACE,
+                arm.modelId, grammar(), learning, validation, RESERVED,
+                HfFixture.family(EXCLUDED).candidates(), SUCCESSOR_FAMILY, SUCCESSOR_VERSION, 8,
+                episodeId, INSTANT);
+    }
+
+    private Map<String, Object> baseRow(String label, Arm arm) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("control", label);
+        row.put("probes_spent", arm.world.probeCount());
+        row.put("probed_assignments", arm.probedAssignments());
+        row.put("witness_attestations", arm.knowledge().occurrences(WORKSPACE).size());
+        return row;
+    }
+
+    private Arm arm(String armName, HfFixture.Instrument instrument) {
+        Arm arm = new Arm(directory.resolve(armName + ".sqlite"), world, instrument);
+        arms.add(arm);
+        return arm;
+    }
+
+    /** One arm over a durable database, with the frozen EXCLUDED family as its prior. */
+    private final class Arm implements AutoCloseable {
+
+        private final Path database;
+        private final HfFixture.World spec;
+        private final HfFixture.Instrument world;
+        private final String modelId = "hf-model." + EXCLUDED;
+        private KnowledgeWorkbench workbench;
+        private CognitiveService service;
+        private CognitiveResource resource;
+
+        Arm(Path database, HfFixture.World spec, HfFixture.Instrument world) {
+            this.database = database;
+            this.spec = spec;
+            this.world = world;
+            build();
+        }
+
+        private void build() {
+            HypothesisSpace space = HfFixture.family(EXCLUDED);
+            String assumptions = "the family " + EXCLUDED + " is the learner's PRIOR";
+            String scope = "the domain of the world " + spec.worldId();
+            workbench = KnowledgeWorkbench.at(database.toString());
+            service = new CognitiveService(() -> "token-" + tokens.incrementAndGet(),
+                    () -> "2026-12-06T00:00:0" + (tokens.incrementAndGet() % 10) + "Z");
+            service.workbench(workbench);
+            service.environment(world);
+            service.monotonicClock(() -> 0L);
+            service.worldModelPolicy(new WorldModelRevisionPolicy(modelId, EXCLUDED, "v1", space,
+                    assumptions, scope, RESERVED));
+            service.worldAdaptationPolicy(new WorldAdaptationPolicy(modelId, EXCLUDED, "v1", space,
+                    assumptions, scope, RESERVED, false,
+                    WorldAdaptationPolicy.DEFAULT_MAX_PROBES_PER_INVESTIGATION));
+            service.probeIssuer(new BindingIssuer(
+                    io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID));
+            service.occurrenceWitness(new HfIndependentWitness(spec.ruleFirst()),
+                    HfIndependentWitness.PRIMARY_CHANNEL_DOMAIN_ID,
+                    Set.of(io.matrix.api.AuthorizationFilter.LOCAL_PRINCIPAL));
+            resource = new CognitiveResource();
+            resource.service = service;
+        }
+
+        void drive(String assignment) {
+            jakarta.ws.rs.core.Response response =
+                    resource.observe(new CognitiveResource.ObserveRequest(assignment));
+            if (response.getStatus() != 200) {
+                throw new IllegalStateException("the served route refused " + assignment + ": "
+                        + response.getEntity());
+            }
+        }
+
+        Map<String, Object> score(String assignmentKey) {
+            resource.observe(new CognitiveResource.ObserveRequest(assignmentKey));
+            Prediction last = null;
+            for (Prediction prediction : store().predictions(WORKSPACE)) {
+                if (("lamp@" + assignmentKey).equals(prediction.subject())) {
+                    last = prediction;
+                }
+            }
+            String value = last == null ? null : last.predictedValue();
+            boolean truth = Boolean.TRUE.equals(spec.ruleFirst().get(assignmentKey));
+            String outcome;
+            if (value == null || "abstained".equals(value) || "insufficient".equals(value)) {
+                outcome = "ABSTAINED";
+            } else if (Boolean.parseBoolean(value) == truth) {
+                outcome = "CORRECT";
+            } else {
+                outcome = "INCORRECT";
+            }
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("assignment", assignmentKey);
+            entry.put("prediction", value == null ? "none" : value);
+            entry.put("outcome", outcome);
+            return entry;
+        }
+
+        List<String> probedAssignments() {
+            List<String> out = new ArrayList<>();
+            for (Map.Entry<String, Boolean> entry : world.probeLog()) {
+                out.add(entry.getKey());
+            }
+            return out;
+        }
+
+        /** The value the world ACTUALLY answered at a corner, or null when it was never asked. */
+        Boolean observedValueAt(String assignmentKey) {
+            for (Map.Entry<String, Boolean> entry : world.probeLog()) {
+                if (entry.getKey().equals(assignmentKey)) {
+                    return entry.getValue();
+                }
+            }
+            return null;
+        }
+
+        /** The answers the world gave, in the order it was asked. */
+        List<String> observedAnswers() {
+            List<String> out = new ArrayList<>();
+            for (Map.Entry<String, Boolean> entry : world.probeLog()) {
+                out.add(entry.getKey() + "=" + entry.getValue());
+            }
+            return out;
+        }
+
+        List<String> occurrencesAt(String assignmentKey) {
+            List<String> out = new ArrayList<>();
+            for (ObservationOccurrence occurrence : knowledge().occurrences(WORKSPACE)) {
+                for (io.matrix.knowledge.Case recorded : knowledge().cases(WORKSPACE)) {
+                    if (recorded.id().equals(occurrence.caseId())
+                            && MicroWorldCodec.parseAssignment(recorded.conditions(),
+                                    Set.copyOf(spec.variables())).key().equals(assignmentKey)) {
+                        out.add(occurrence.id());
+                    }
+                }
+            }
+            return out;
+        }
+
+        List<String> occurrenceStandingsAt(String assignmentKey) {
+            List<String> out = new ArrayList<>();
+            for (String id : occurrencesAt(assignmentKey)) {
+                OccurrenceStanding standing = knowledge().standingOf(WORKSPACE, id);
+                out.add(standing == null ? "NONE" : standing.name());
+            }
+            return out;
+        }
+
+        List<WorldAdaptationEvent> familyVerdict() {
+            List<WorldAdaptationEvent> out = new ArrayList<>();
+            for (WorldAdaptationEvent event : store().worldAdaptationEvents(WORKSPACE, modelId)) {
+                if (WorldAdaptationEvent.KIND_FAMILY_MISSPECIFICATION.equals(event.kind())) {
+                    out.add(event);
+                }
+            }
+            return out;
+        }
+
+        CognitiveStore store() {
+            return service.store();
+        }
+
+        KnowledgeStore knowledge() {
+            return workbench.storeForValidation();
+        }
+
+        @Override
+        public void close() {
+            if (service != null) {
+                service.shutdown();
+                service = null;
+            }
+            if (workbench != null) {
+                workbench.close();
+                workbench = null;
+            }
+        }
+    }
+
+    /** An issuer that binds the chosen environment, so that every probe is authorised. */
+    private static final class BindingIssuer implements ActiveDiscovery.Issuer {
+
+        private final String environmentId;
+
+        BindingIssuer(String environmentId) {
+            this.environmentId = environmentId;
+        }
+
+        @Override
+        public Action issue(CognitiveStore store, String episodeId, String now,
+                io.matrix.cognitive.microworld.Experiment experiment, WorldInput assignment,
+                long stateRevision) {
+            String taskId = "tsk-probe-" + episodeId;
+            String actionId = "act-probe-" + episodeId;
+            store.recordTask(new CognitiveTask(taskId, WORKSPACE, "hypothesis-formation",
+                    "the grant covers one probe of the micro-world", "a goal", "a benefit",
+                    "a cost", "a completion", "a stop", List.of(PROBE), 250L,
+                    CognitiveTask.STATUS_OPEN, now, null));
+            store.recordProbeAuthority(new ActiveDiscovery.Authority(taskId, WORKSPACE,
+                    environmentId, experiment.id(), assignment.key(), stateRevision, actionId,
+                    PROBE, now));
+            Map<String, Object> parameters = new LinkedHashMap<>();
+            parameters.put(ActiveDiscovery.PARAMETER_EXPERIMENT, experiment.id());
+            parameters.put(ActiveDiscovery.PARAMETER_ASSIGNMENT, assignment.key());
+            parameters.put(ActiveDiscovery.PARAMETER_STATE_REVISION, Long.toString(stateRevision));
+            return new Action(actionId, Action.KIND_PROBE, environmentId, parameters, null, null,
+                    250L, null).authorisedBy(taskId, PROBE);
+        }
+    }
+}

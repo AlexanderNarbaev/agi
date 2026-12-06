@@ -1,5 +1,7 @@
 package io.matrix.cognitive.hypothesis;
 
+import io.matrix.cognitive.microworld.HypothesisSpace;
+import io.matrix.cognitive.microworld.RuleHypothesis;
 import io.matrix.cognitive.microworld.WorldInput;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -108,5 +110,87 @@ public record DeclaredGrammar(List<String> variables, String outcomeVariable, in
     /** The identifier a truth signature receives under this grammar. */
     public String candidateId(String signature) {
         return idPrefix + signature;
+    }
+
+    /**
+     * The truth signature an identifier denotes under this grammar, or {@code null} when the
+     * identifier is not one this grammar can denote.
+     *
+     * <p>This is the inverse of {@link #candidateId(String)} and it is what makes a cold start
+     * possible: a durable successor names its candidates by identifier, and the identifier
+     * convention is the declared semantic rule, so the meaning is recoverable from the durable
+     * record and this grammar alone — with no candidate list handed in by a caller and no
+     * in-memory construction.</p>
+     *
+     * @param id the identifier to read
+     * @return the truth signature, or {@code null} when the identifier is not denotable
+     */
+    public String signatureOfId(String id) {
+        if (id == null || !id.startsWith(idPrefix)) {
+            return null;
+        }
+        String signature = id.substring(idPrefix.length());
+        List<String> keys = canonicalKeys();
+        if (signature.length() != keys.size()) {
+            return null;
+        }
+        for (int index = 0; index < signature.length(); index++) {
+            char bit = signature.charAt(index);
+            if (bit != '0' && bit != '1') {
+                return null;
+            }
+        }
+        return signature;
+    }
+
+    /**
+     * The candidate an identifier denotes under this grammar.
+     *
+     * <p>The truth table is DERIVED from the identifier, never accepted from a caller: a cold
+     * reader that took a table from its caller could be handed a table the durable record does
+     * not denote, and the whole point of the reconstruction is that the durable record is the only
+     * source of meaning.</p>
+     *
+     * @param id the identifier of the candidate
+     * @return the candidate, with the truth table the identifier denotes
+     * @throws IllegalArgumentException when the identifier is not one this grammar can denote
+     */
+    public RuleHypothesis candidateFromId(String id) {
+        String signature = signatureOfId(id);
+        if (signature == null) {
+            throw new IllegalArgumentException("the identifier '" + id + "' is not a candidate "
+                    + "this declared grammar can denote: it must be the prefix '" + idPrefix
+                    + "' followed by one truth bit per canonical assignment key");
+        }
+        List<String> keys = canonicalKeys();
+        Map<String, Boolean> table = new LinkedHashMap<>();
+        for (int index = 0; index < keys.size(); index++) {
+            table.put(keys.get(index), signature.charAt(index) == '1');
+        }
+        return new RuleHypothesis(id, outcomeVariable + " is true at the assignments "
+                + signature + " of the declared domain", table, 0, 0);
+    }
+
+    /**
+     * The space the given identifiers denote under this grammar.
+     *
+     * @param ids the identifiers, which must all be denotable and distinct
+     * @return the space over this grammar's variables
+     * @throws IllegalArgumentException when an identifier is not denotable, or is repeated
+     */
+    public HypothesisSpace spaceFromIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new IllegalArgumentException("a successor space needs at least one candidate");
+        }
+        List<RuleHypothesis> candidates = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+        for (String id : ids) {
+            if (!seen.add(id)) {
+                throw new IllegalArgumentException("the identifier '" + id + "' is repeated; a "
+                        + "successor space holds distinct candidates");
+            }
+            candidates.add(candidateFromId(id));
+        }
+        return new HypothesisSpace(variables(), candidates);
     }
 }

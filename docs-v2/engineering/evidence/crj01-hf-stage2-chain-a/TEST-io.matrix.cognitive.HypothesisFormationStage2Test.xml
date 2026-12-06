@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationStage2Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:36:51.192Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="2.169">
+  <properties/>
+  <testcase name="the measured rows are retained: every arm and every scoring" classname="io.matrix.cognitive.HypothesisFormationStage2Test" time="0.501"/>
+  <testcase name="arm A: the well-specified family needs no construction — no verdict, no expansion, and the reserved corners are never probed" classname="io.matrix.cognitive.HypothesisFormationStage2Test" time="0.254"/>
+  <testcase name="across every arm the reserved corners appear in no probe log and in no construction input" classname="io.matrix.cognitive.HypothesisFormationStage2Test" time="0.645"/>
+  <testcase name="arm B: the misspecified family IS refuted, no construction and no promotion happen, and the model STILL ANSWERS from the refuted prior" classname="io.matrix.cognitive.HypothesisFormationStage2Test" time="0.249"/>
+  <testcase name="arm D: the blind enumeration of the whole declared grammar reaches the SAME candidates as arm C, at a measured higher cost, under the SAME matched evidence, validation, promotion, restart and evaluation" classname="io.matrix.cognitive.HypothesisFormationStage2Test" time="0.256"/>
+  <testcase name="the instrument this milestone runs on is the one the independent P0 gate verified" classname="io.matrix.cognitive.HypothesisFormationStage2Test" time="0.002"/>
+  <testcase name="arm C: the bounded construction is triggered by the verdict, retains competing candidates, is validated with pre-committed predictions, is promoted atomically, survives a restart and is scored prediction-only" classname="io.matrix.cognitive.HypothesisFormationStage2Test" time="0.261"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
