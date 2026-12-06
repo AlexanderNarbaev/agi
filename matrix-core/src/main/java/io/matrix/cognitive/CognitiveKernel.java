@@ -1134,7 +1134,17 @@ public final class CognitiveKernel {
 
         deadline.check("COMPUTE");
         boolean unsettled = !forecast.unanimous();
-        Experiment experiment = session.proposeExperiment();
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up 2) — the SCOPED ACQUISITION.
+        //
+        // A durable declaration may hold assignments back for the SEPARATE validation partition
+        // until a construction-and-commitment row exists. The hold NARROWS this cycle's selection
+        // and grants nothing: a held assignment is not proposed, not probed and not a selection
+        // signal, exactly as a reserved assignment is not. With no declaration in the ledger the
+        // set is empty and every route behaves exactly as it did.
+        java.util.Set<String> validationHold = validationHoldAssignments();
+        Experiment experiment = validationHold.isEmpty()
+                ? session.proposeExperiment()
+                : session.proposeExperimentExcluding(validationHold);
         double gain = experiment.expectedInformationGain();
         // The evidence request has THREE reasons to act, and each of them names a different
         // thing to act on.
@@ -1160,7 +1170,12 @@ public final class CognitiveKernel {
         // split, not of the request: a reserved assignment never becomes a selection signal and
         // never narrows the model.
         boolean reserved = isReservedAssignment(requested.key());
-        if (reserved) {
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up 2) — a HELD-FOR-VALIDATION request is
+        // answered without asking the world, exactly as a reserved one is: the separate validation
+        // partition is spent only after the predictions for it are committed. The hold is released
+        // by the durable commitment row and by nothing else.
+        boolean heldForValidation = validationHold.contains(requested.key());
+        if (reserved || heldForValidation) {
             learning = false;
             confirmingNew = false;
             confirmatory = false;
@@ -1192,7 +1207,7 @@ public final class CognitiveKernel {
         // makes it an investigation is only WHY it was chosen — and that reason is in the
         // ledger, not in the probe's own record.
         WorldInput investigation = null;
-        if (adaptation != null && !reserved) {
+        if (adaptation != null && !reserved && !heldForValidation) {
             // A RESERVED request is INERT: the world is not asked, the ledger is not written
             // and the model is not moved — not even by an open investigation. The
             // investigation waits: the next ordinary request carries it. A reserved
@@ -1200,6 +1215,17 @@ public final class CognitiveKernel {
             // experiment, and the experiment would then be measuring itself.
             Optional<String> investigationKey =
                     adaptation.investigationAssignment(remembered);
+            if (investigationKey.isPresent() && validationHold.contains(investigationKey.get())) {
+                // The investigation's own choice is held back for the separate validation
+                // partition. The investigation WAITS — it does not spend the partition, and it
+                // does not silently pick a different corner either.
+                trace.step("PROPOSE", "HypothesisFormation",
+                        "the investigation would probe " + investigationKey.get()
+                                + ", which is held for the separate validation partition until a "
+                                + "durable commitment exists; the investigation waits and no probe "
+                                + "was spent");
+                investigationKey = Optional.empty();
+            }
             if (investigationKey.isPresent()) {
                 investigation = assignmentOf(investigationKey.get());
                 probed = investigation;
@@ -1677,8 +1703,13 @@ public final class CognitiveKernel {
             if (adaptation != null) {
                 String version = modelVersion == null ? "" : modelVersion.version();
                 long observationSequence = store.nextSequence(PROBE_SEQUENCE);
+                // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the P3 durable evidence review. The row
+                // carries the EXACT OCCURRENCE this act of observing is, so that a reader can bind
+                // an occurrence to its own act instead of grouping rows by a canonical case that
+                // every act of observing the same fact shares.
                 adaptation.recordObservation(observed, applied,
-                        store.nextSequence(PROBE_SEQUENCE), observationSequence, version, now);
+                        store.nextSequence(PROBE_SEQUENCE), observationSequence, version, now,
+                        occurrenceId);
                 boolean discrepancy = !applied && probedForecast != null
                         && probedForecast.unanimous()
                         && probedForecast.value() != observed.lamp();
@@ -2782,6 +2813,32 @@ public final class CognitiveKernel {
             return true;
         }
         return adaptationPolicy != null && adaptationPolicy.isReserved(assignmentKey);
+    }
+
+    /**
+     * The assignments this cycle may not spend because they are held for a SEPARATE validation
+     * partition.
+     *
+     * <p>CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up 2). The set is read from the DURABLE
+     * record — a scope declaration, released only by a durable construction-and-commitment row —
+     * and only when the research/dev enablement is on. It narrows the acquisition's selection and
+     * grants no probe authority; with nothing declared it is empty and every route is exactly what
+     * it was.</p>
+     *
+     * @return the held assignment keys
+     */
+    private java.util.Set<String> validationHoldAssignments() {
+        if (!io.matrix.cognitive.hypothesis.HypothesisFormationEnablement.enabled()
+                || store == null) {
+            return java.util.Set.of();
+        }
+        String modelId = worldModelPolicy != null ? worldModelPolicy.modelId()
+                : (adaptationPolicy != null ? adaptationPolicy.modelId() : null);
+        if (modelId == null) {
+            return java.util.Set.of();
+        }
+        return io.matrix.cognitive.hypothesis.HypothesisValidationScope.heldAssignments(store,
+                WORKSPACE_ID, modelId);
     }
 
     private java.util.Set<String> worldVocabulary() {

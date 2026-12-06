@@ -494,13 +494,32 @@ public final class MicroWorldSession {
      * @return the proposal
      */
     public Experiment proposeExperiment() {
+        return proposeExperimentExcluding(Set.of());
+    }
+
+    /**
+     * The assignment that best separates the surviving hypotheses, with a SCOPE.
+     *
+     * <p>CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up 2). The scope NARROWS the pool and
+     * never widens it: an excluded assignment is not a candidate for this proposal, exactly as a
+     * reserved assignment is not. With an empty exclusion the pool is exactly what
+     * {@link #proposeExperiment()} has always used, so the default behaviour of every existing
+     * session is unchanged.</p>
+     *
+     * @param excluded the canonical keys this proposal may not choose, in addition to the reserved
+     *                 assignments
+     * @return the proposal
+     */
+    public Experiment proposeExperimentExcluding(Set<String> excluded) {
+        Set<String> scope = excluded == null || excluded.isEmpty() ? Set.of() : Set.copyOf(excluded);
         // CRJ-01 / WORLD-MODEL-REVISION — a RESERVED assignment is not a candidate at all. It
         // is not proposed, so it is never probed, so it never becomes a selection signal and
         // never narrows the model. The pool is the whole space minus the reserved keys; with
         // nothing reserved the pool is exactly what it was.
         List<WorldInput> pool = new ArrayList<>();
         for (WorldInput assignment : space.allAssignments()) {
-            if (!reservedAssignments.contains(assignment.key())) {
+            if (!reservedAssignments.contains(assignment.key())
+                    && !scope.contains(assignment.key())) {
                 pool.add(assignment);
             }
         }

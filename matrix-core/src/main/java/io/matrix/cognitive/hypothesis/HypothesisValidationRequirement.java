@@ -1,0 +1,513 @@
+package io.matrix.cognitive.hypothesis;
+
+import io.matrix.cognitive.CognitiveStore;
+import io.matrix.cognitive.MicroWorldCodec;
+import io.matrix.cognitive.WorldAdaptationEvent;
+import io.matrix.cognitive.WorldModelRevision;
+import io.matrix.cognitive.microworld.Observation;
+import io.matrix.cognitive.microworld.ObservationDisposition;
+import io.matrix.cognitive.microworld.RuleHypothesis;
+import io.matrix.cognitive.microworld.WorldInput;
+import io.matrix.knowledge.KnowledgeStore;
+import io.matrix.knowledge.ObservationOccurrence;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up 2) — the SEPARATE, APPLICABLE VALIDATION that an
+ * activation requires, read from the durable record alone.
+ *
+ * <h2>The defect this closes</h2>
+ *
+ * <p>The previous handoff left one requirement open (§5.2): the coverage rule was a property of the
+ * CHAIN, not of the served route, so a caller that did not use the chain could still promote through
+ * the raw activation API. Original P3 requires "use separate validation data before promotion" as a
+ * property of the mechanism, not of one orchestration. This class makes it a property of the
+ * ACTIVATION: when the research/dev enablement is on, no successor is written unless the durable
+ * record shows</p>
+ *
+ * <ol>
+ *   <li>a construction-and-commitment row that applies to the version in force (absent →
+ *       {@link #CODE_MISSING}, a row of another version, epoch or environment →
+ *       {@link #CODE_STALE});</li>
+ *   <li>for every assignment the commitment committed predictions for, an ADMITTED, applicable
+ *       observation whose act of observing is DURABLY LATER than the commitment (an observation
+ *       that already existed when the commitment was written is not separate validation →
+ *       {@link #CODE_PRE_COMMIT});</li>
+ *   <li>promoted candidates that are among the committed candidates and that the validation
+ *       evidence of exactly that scope does not refute (evidence of another scope, or a set the
+ *       committed scope does not support → {@link #CODE_WRONG_SCOPE});</li>
+ *   <li>and a commitment that no earlier activation has already consumed
+ *       ({@link #CODE_REPLAY}).</li>
+ * </ol>
+ *
+ * <p>It reads the ledger, the cases, the occurrence standings and the revision lineage. It never
+ * reads a world, an oracle, an evaluator label or a hidden rule, it takes no candidate list from a
+ * caller beyond the set being promoted, and it grants no authority.</p>
+ */
+public final class HypothesisValidationRequirement {
+
+    /** No durable construction-and-commitment row, or no admissible validation observation. */
+    public static final String CODE_MISSING = "SEPARATE_VALIDATION_MISSING";
+
+    /** A commitment exists but does not apply to the version, epoch or environment in force. */
+    public static final String CODE_STALE = "SEPARATE_VALIDATION_STALE";
+
+    /** The validation observation existed before the commitment: it is not separate evidence. */
+    public static final String CODE_PRE_COMMIT = "SEPARATE_VALIDATION_PRE_COMMIT";
+
+    /** The promoted set is outside the committed scope, or the committed scope refutes it. */
+    public static final String CODE_WRONG_SCOPE = "SEPARATE_VALIDATION_WRONG_SCOPE";
+
+    /** The commitment has already been consumed by an earlier activation. */
+    public static final String CODE_REPLAY = "SEPARATE_VALIDATION_REPLAY";
+
+    /** The durable row an activation writes to record that a commitment has been consumed. */
+    public static final String KIND_CONSUMED = "HYPOTHESIS_VALIDATION_CONSUMED";
+
+    /** The requirement is satisfied. */
+    public static final String CODE_SATISFIED = "SEPARATE_VALIDATION_SATISFIED";
+
+    /**
+     * The durable row cannot be read back unambiguously — an entry cannot be separated from the
+     * next, because the encoding it was written in uses a separator that also occurs inside an
+     * assignment key.
+     */
+    public static final String CODE_AMBIGUOUS = "SEPARATE_VALIDATION_AMBIGUOUS";
+
+    /** The durable row is readable but does not carry every committed pair. */
+    public static final String CODE_INCOMPLETE = "SEPARATE_VALIDATION_INCOMPLETE";
+
+    /**
+     * The durable record carries no identifier that binds an admitted occurrence to its OWN act of
+     * observing, so the reader cannot establish that the act postdates the commitment. The reader
+     * FAILS CLOSED: it does not infer freshness from a case-grouped position.
+     */
+    public static final String CODE_ACT_UNBOUND = "SEPARATE_VALIDATION_ACT_UNBOUND";
+
+    private HypothesisValidationRequirement() {
+    }
+
+    /**
+     * The outcome of checking the requirement.
+     *
+     * @param satisfied  whether the separate, applicable validation stands
+     * @param code       the machine-readable outcome
+     * @param reason     the words that say what happened
+     * @param commitment the applicable durable commitment, or null
+     */
+    public record Reading(boolean satisfied, String code, String reason,
+                          WorldAdaptationEvent commitment) {
+    }
+
+    /**
+     * The machine-readable payload of a durable construction-and-commitment row.
+     *
+     * <p>One format for every writer, so that a reader can recover the committed candidates and
+     * their committed predictions from the row alone.</p>
+     *
+     * @param candidateIds          the candidate identifiers, in order
+     * @param candidates            the candidates the predictions are read from
+     * @param validationAssignments the assignments the predictions are committed for
+     * @return the payload
+     */
+    public static String payload(List<String> candidateIds, List<RuleHypothesis> candidates,
+                                 List<String> validationAssignments) {
+        StringBuilder builder = new StringBuilder("candidates=");
+        builder.append(String.join("|", candidateIds));
+        builder.append(";commit=");
+        List<String> entries = new ArrayList<>();
+        for (String key : validationAssignments) {
+            for (RuleHypothesis candidate : candidates) {
+                Boolean value = candidate.truthTable().get(key);
+                entries.add(key + ":" + candidate.id() + "="
+                        + (Boolean.TRUE.equals(value) ? "1" : "0"));
+            }
+        }
+        // Entries are separated by ';' because an assignment key itself contains ',' — a separator
+        // that also occurs inside a key would make the row unreadable to the very reader that has
+        // to recover the committed predictions from it.
+        builder.append(String.join(";", entries));
+        return builder.toString();
+    }
+
+    /**
+     * The committed candidate identifiers, the assignments they were committed for, and the
+     * COMMITTED PREDICTION BIT of every (assignment, candidate) pair.
+     *
+     * @param candidateIds the committed candidate identifiers, in order
+     * @param assignments  the committed assignments, in order
+     * @param predictions  the committed bits, keyed by assignment and then by candidate id
+     */
+    public record Committed(List<String> candidateIds, List<String> assignments,
+                            Map<String, Map<String, Boolean>> predictions) {
+
+        public Committed {
+            candidateIds = candidateIds == null ? List.of() : List.copyOf(candidateIds);
+            assignments = assignments == null ? List.of() : List.copyOf(assignments);
+            predictions = predictions == null ? Map.of() : Map.copyOf(predictions);
+        }
+
+        /** The committed bit of one pair, or null when the pair was not committed. */
+        public Boolean prediction(String assignmentKey, String candidateId) {
+            Map<String, Boolean> byCandidate = predictions.get(assignmentKey);
+            return byCandidate == null ? null : byCandidate.get(candidateId);
+        }
+    }
+
+    /**
+     * The outcome of reading a durable commitment payload.
+     *
+     * @param code      {@link #CODE_SATISFIED}, {@link #CODE_AMBIGUOUS},
+     *                  {@link #CODE_INCOMPLETE} or {@link #CODE_MISSING}
+     * @param reason    the words that say what happened
+     * @param committed the commitment, or null when the row is refused
+     */
+    public record Read(String code, String reason, Committed committed) {
+    }
+
+    /**
+     * Parses a durable commitment payload.
+     *
+     * @param payload the payload
+     * @return the committed candidates, assignments and bits, or null when the row is refused
+     */
+    public static Committed parse(String payload) {
+        return read(payload).committed();
+    }
+
+    /**
+     * Reads a durable commitment payload STRICTLY.
+     *
+     * <p>The encoding is {@code candidates=<id>|<id>;commit=<key>:<id>=<0|1>;<key>:<id>=<0|1>}.
+     * Every entry must be exactly one pair whose identifier is one of the committed candidates and
+     * whose bit is 0 or 1, every pair must appear exactly once, and the pairs must form the full
+     * rectangle of committed assignments by committed candidates. An entry that does not have that
+     * shape is AMBIGUOUS — which is what an encoding whose separator also occurs inside an
+     * assignment key produces — and a readable row that is missing a pair is INCOMPLETE. Neither is
+     * guessed at.</p>
+     *
+     * @param payload the payload
+     * @return the reading
+     */
+    public static Read read(String payload) {
+        if (payload == null || !payload.startsWith("candidates=")
+                || !payload.contains(";commit=")) {
+            return new Read(CODE_MISSING, "the row does not carry a candidates section and a "
+                    + "commit section", null);
+        }
+        String candidates = payload.substring("candidates=".length(), payload.indexOf(";commit="));
+        String commit = payload.substring(payload.indexOf(";commit=") + ";commit=".length());
+        List<String> ids = new ArrayList<>();
+        for (String id : candidates.split("\\|")) {
+            if (id.isBlank()) {
+                return new Read(CODE_AMBIGUOUS, "the candidates section carries a blank "
+                        + "identifier, so the committed set cannot be recovered", null);
+            }
+            ids.add(id.trim());
+        }
+        if (ids.isEmpty()) {
+            return new Read(CODE_MISSING, "the row commits no candidate", null);
+        }
+        if (commit.isBlank()) {
+            return new Read(CODE_MISSING, "the row commits no prediction", null);
+        }
+        // Every committed pair ENDS with ":<committedCandidateId>=<0|1>". That terminator is what
+        // makes the row recoverable: an assignment key contains ',' but never ':', so the pairs can
+        // be separated without guessing where a key ends — which is exactly what a reader that
+        // split on the entry separator could not do.
+        List<String> keys = new ArrayList<>();
+        Map<String, Map<String, Boolean>> predictions = new LinkedHashMap<>();
+        int cursor = 0;
+        while (cursor < commit.length()) {
+            int matchStart = -1;
+            String matchedId = null;
+            char matchedBit = 0;
+            for (String id : ids) {
+                String tail = ":" + id + "=";
+                int at = commit.indexOf(tail, cursor);
+                while (at >= 0) {
+                    int bitAt = at + tail.length();
+                    if (bitAt < commit.length()
+                            && (commit.charAt(bitAt) == '0' || commit.charAt(bitAt) == '1')) {
+                        if (matchStart < 0 || at < matchStart) {
+                            matchStart = at;
+                            matchedId = id;
+                            matchedBit = commit.charAt(bitAt);
+                        } else if (at == matchStart && !id.equals(matchedId)) {
+                            return new Read(CODE_AMBIGUOUS, "the pair at position " + at
+                                    + " could be read as more than one committed candidate", null);
+                        }
+                        break;
+                    }
+                    at = commit.indexOf(tail, at + 1);
+                }
+            }
+            if (matchStart < 0) {
+                return new Read(CODE_AMBIGUOUS, "the commit section carries text from position "
+                        + cursor + " that ends no committed pair ('"
+                        + commit.substring(cursor) + "'); the row cannot be read back "
+                        + "unambiguously", null);
+            }
+            String segment = commit.substring(cursor, matchStart);
+            if (cursor > 0) {
+                if (segment.isEmpty() || (segment.charAt(0) != ',' && segment.charAt(0) != ';')) {
+                    return new Read(CODE_AMBIGUOUS, "the pair at position " + matchStart
+                            + " is not separated from the pair before it", null);
+                }
+                segment = segment.substring(1);
+            }
+            String key = segment.trim();
+            if (key.isBlank() || key.indexOf(':') >= 0) {
+                return new Read(CODE_AMBIGUOUS, "the committed pair at position " + matchStart
+                        + " names no assignment", null);
+            }
+            if (!keys.contains(key)) {
+                keys.add(key);
+            }
+            Map<String, Boolean> byCandidate =
+                    predictions.computeIfAbsent(key, ignored -> new LinkedHashMap<>());
+            if (byCandidate.put(matchedId, matchedBit == '1') != null) {
+                return new Read(CODE_AMBIGUOUS, "the pair " + key + " / " + matchedId
+                        + " is committed twice", null);
+            }
+            cursor = matchStart + (":" + matchedId + "=").length() + 1;
+        }
+        for (String key : keys) {
+            Map<String, Boolean> byCandidate = predictions.get(key);
+            for (String id : ids) {
+                if (!byCandidate.containsKey(id)) {
+                    return new Read(CODE_INCOMPLETE, "the commitment carries no prediction for the "
+                            + "pair " + key + " / " + id + "; a partial rectangle cannot be "
+                            + "validated", null);
+                }
+            }
+        }
+        for (String key : predictions.keySet()) {
+            if (predictions.get(key).size() != ids.size()) {
+                return new Read(CODE_INCOMPLETE, "the commitment at " + key + " does not cover "
+                        + "every committed candidate", null);
+            }
+        }
+        return new Read(CODE_SATISFIED, "the commitment names " + ids.size() + " candidate(s) and "
+                + keys.size() + " assignment(s) with a committed prediction for every pair",
+                new Committed(List.copyOf(ids), List.copyOf(keys), predictions));
+    }
+
+    /**
+     * Checks that the durable record carries a separate, applicable validation for the promotion.
+     *
+     * @param store       the durable cognitive store
+     * @param knowledge   the knowledge store over the same database
+     * @param workspaceId the workspace
+     * @param modelId     the model
+     * @param predecessor the version in force the promotion replaces
+     * @param promoted    the candidates the promotion would write
+     * @param variables   the vocabulary of the domain
+     * @return the reading; a refusal names what the record does not contain
+     */
+    public static Reading verify(CognitiveStore store, KnowledgeStore knowledge, String workspaceId,
+                                 String modelId, WorldModelRevision predecessor,
+                                 List<RuleHypothesis> promoted, Set<String> variables) {
+        if (store == null || knowledge == null || predecessor == null) {
+            throw new IllegalArgumentException("the requirement needs both stores and the version "
+                    + "in force");
+        }
+        List<WorldAdaptationEvent> commitments = new ArrayList<>();
+        List<WorldAdaptationEvent> consumed = new ArrayList<>();
+        for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
+            if (HypothesisFormationChain.KIND_COMMITMENT.equals(event.kind())) {
+                commitments.add(event);
+            } else if (KIND_CONSUMED.equals(event.kind())) {
+                consumed.add(event);
+            }
+        }
+        if (commitments.isEmpty()) {
+            return new Reading(false, CODE_MISSING, "no durable construction-and-commitment row "
+                    + "exists for the model " + modelId + "; a promotion without a commitment has "
+                    + "no predictions to have been committed before the outcomes, so no separate "
+                    + "validation can stand", null);
+        }
+        WorldAdaptationEvent applicable = null;
+        for (WorldAdaptationEvent event : commitments) {
+            boolean sameVersion = event.modelVersion() != null
+                    && event.modelVersion().equals(predecessor.version());
+            boolean sameEpoch = event.epoch() == null
+                    || event.epoch().equals(predecessor.epoch());
+            boolean sameEnvironment = event.environmentId() == null
+                    || event.environmentId().equals(predecessor.environmentId());
+            if (sameVersion && sameEpoch && sameEnvironment) {
+                applicable = event;
+            }
+        }
+        if (applicable == null) {
+            return new Reading(false, CODE_STALE, "a commitment exists for the model " + modelId
+                    + " but none of them applies to the version " + predecessor.version()
+                    + " in force (epoch " + predecessor.epoch() + ", environment "
+                    + predecessor.environmentId() + "); a commitment about another version, epoch "
+                    + "or environment is history and cannot validate this promotion", null);
+        }
+        for (WorldAdaptationEvent event : consumed) {
+            if (applicable.id().equals(event.state())) {
+                return new Reading(false, CODE_REPLAY, "the commitment " + applicable.id()
+                        + " has already been consumed by an earlier activation (row " + event.id()
+                        + "); a promotion may not reuse the validation evidence of a decision that "
+                        + "was already made", applicable);
+            }
+        }
+        Read row = read(applicable.state());
+        if (row.committed() == null) {
+            return new Reading(false, row.code(), "the durable commitment " + applicable.id()
+                    + " cannot be read back: " + row.reason(), applicable);
+        }
+        Committed committed = row.committed();
+        List<String> promotedIds = new ArrayList<>();
+        for (RuleHypothesis candidate : promoted) {
+            promotedIds.add(candidate.id());
+        }
+        for (String id : promotedIds) {
+            if (!committed.candidateIds().contains(id)) {
+                return new Reading(false, CODE_WRONG_SCOPE, "the promoted candidate " + id
+                        + " is not among the candidates the commitment " + applicable.id()
+                        + " names (" + committed.candidateIds() + "); a promotion may not promote "
+                        + "outside the scope that was committed", applicable);
+            }
+        }
+
+        // ── the COMMITTED PREDICTION BITS ──────────────────────────────────────
+        // The commitment carries what each candidate predicted at each committed assignment. The
+        // promoted candidate is the thing the activation will write, so its own prediction at
+        // every committed assignment must BE the committed bit: an identifier is a name, and a
+        // candidate that carries a committed identifier while predicting something else was never
+        // committed.
+        for (RuleHypothesis candidate : promoted) {
+            for (String key : committed.assignments()) {
+                Boolean bit = committed.prediction(key, candidate.id());
+                if (bit == null) {
+                    return new Reading(false, CODE_INCOMPLETE, "the commitment " + applicable.id()
+                            + " carries no prediction for the pair " + key + " / " + candidate.id(),
+                            applicable);
+                }
+                WorldInput input;
+                try {
+                    input = MicroWorldCodec.parseAssignment(key, variables);
+                } catch (IllegalArgumentException e) {
+                    return new Reading(false, CODE_WRONG_SCOPE, "the committed assignment " + key
+                            + " is not an assignment of the declared vocabulary", applicable);
+                }
+                if (candidate.valueAt(input).isEmpty()
+                        || candidate.valueAt(input).get() != bit) {
+                    return new Reading(false, CODE_WRONG_SCOPE, "the promoted candidate "
+                            + candidate.id() + " predicts "
+                            + candidate.valueAt(input).map(Object::toString).orElse("nothing")
+                            + " at the committed assignment " + key + " while the commitment "
+                            + applicable.id() + " committed " + bit + "; a promotion binds the "
+                            + "predictions that were committed, not a name", applicable);
+                }
+            }
+        }
+
+        // ── the admissible evidence of exactly the committed scope ─────────────
+        // Admissibility is judged against the revision lineage of the version NOW in force — the
+        // same rule the chain's own validation applies — while the commitment's applicability is
+        // judged against the predecessor the promotion replaces.
+        WorldModelRevision current = store.activeWorldModelRevision(workspaceId, modelId);
+        WorldModelRevision judged = current == null ? predecessor : current;
+        Set<String> admitted = new LinkedHashSet<>(FamilyVerdictReader.admittedApplicableOccurrences(
+                store, knowledge, workspaceId, judged.environmentId(), judged.epoch(), judged));
+        Map<String, io.matrix.knowledge.Case> cases = new LinkedHashMap<>();
+        for (io.matrix.knowledge.Case recorded : knowledge.cases(workspaceId)) {
+            cases.put(recorded.id(), recorded);
+        }
+        // ── THE EXACT ACT ─────────────────────────────────────────────────────
+        // An occurrence is bound to its own act of observing only when a ledger row carries one of
+        // that occurrence's OWN durable identifiers. Grouping ledger rows by CANONICAL CASE is not
+        // a binding: two acts of observing the same fact share the case, so a later act would make
+        // an EARLIER admitted occurrence look fresh. Where the binding is unavailable the reader
+        // FAILS CLOSED rather than inferring a position it cannot establish.
+        Map<String, Long> actSequenceByOccurrence = new LinkedHashMap<>();
+        for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
+            if (!WorldAdaptationEvent.KIND_OBSERVATION.equals(event.kind())
+                    || event.observationId() == null || event.observationId().isBlank()) {
+                continue;
+            }
+            // The row names the EXACT occurrence it is the act of; nothing else binds.
+            actSequenceByOccurrence.merge(event.observationId(), event.sequence(), Math::max);
+        }
+        List<Observation> validation = new ArrayList<>();
+        for (String key : committed.assignments()) {
+            Observation after = null;
+            boolean admissible = false;
+            for (ObservationOccurrence occurrence : knowledge.occurrences(workspaceId)) {
+                if (!admitted.contains(occurrence.id())) {
+                    continue;
+                }
+                io.matrix.knowledge.Case recorded = cases.get(occurrence.caseId());
+                if (recorded == null) {
+                    continue;
+                }
+                WorldInput input;
+                try {
+                    input = MicroWorldCodec.parseAssignment(recorded.conditions(), variables);
+                } catch (IllegalArgumentException e) {
+                    continue;
+                }
+                if (!input.key().equals(key)) {
+                    continue;
+                }
+                admissible = true;
+                Long sequence = actSequenceByOccurrence.get(occurrence.id());
+                if (sequence == null) {
+                    return new Reading(false, CODE_ACT_UNBOUND, "the admitted occurrence "
+                            + occurrence.id() + " at the committed assignment " + key + " cannot be "
+                            + "bound to its own act of observing: no ledger row carries its "
+                            + "identifier (" + occurrence.id() + ", " + occurrence.evidenceId()
+                            + ", " + occurrence.sourceId() + "), and the canonical case "
+                            + occurrence.caseId() + " is shared by every act of observing the same "
+                            + "fact. The reader will not infer a position from a shared case, so "
+                            + "it cannot certify that this act postdates the commitment "
+                            + applicable.id(), applicable);
+                }
+                if (sequence > applicable.sequence()) {
+                    boolean lamp = recorded.outcome() != null
+                            && recorded.outcome().contains(MicroWorldCodec.LAMP_ON);
+                    after = new Observation("obs-" + occurrence.id(), input, lamp, false,
+                            occurrence.observedAt(), ObservationDisposition.ACCEPTED);
+                }
+            }
+            if (!admissible) {
+                return new Reading(false, CODE_MISSING, "the committed validation assignment " + key
+                        + " carries no admitted, applicable observation; a candidate set cannot be "
+                        + "validated on evidence that was never taken", applicable);
+            }
+            if (after == null) {
+                return new Reading(false, CODE_PRE_COMMIT, "every admitted observation of the "
+                        + "committed validation assignment " + key + " was already in the record "
+                        + "when the commitment " + applicable.id() + " was written; a prediction "
+                        + "committed after the outcome is not a commitment, and the evidence is "
+                        + "not separate", applicable);
+            }
+            validation.add(after);
+        }
+
+        for (RuleHypothesis candidate : promoted) {
+            for (Observation observation : validation) {
+                if (candidate.valueAt(observation.input()).isPresent()
+                        && candidate.valueAt(observation.input()).get() != observation.lamp()) {
+                    return new Reading(false, CODE_WRONG_SCOPE, "the promoted candidate "
+                            + candidate.id() + " is refuted by the committed validation evidence at "
+                            + observation.assignmentKey() + "; the separate validation data of the "
+                            + "committed scope does not support it", applicable);
+                }
+            }
+        }
+        return new Reading(true, CODE_SATISFIED, "the commitment " + applicable.id() + " applies to "
+                + "the version " + predecessor.version() + " in force and is followed by "
+                + validation.size() + " admitted, applicable validation observation(s) of the "
+                + "committed scope", applicable);
+    }
+}

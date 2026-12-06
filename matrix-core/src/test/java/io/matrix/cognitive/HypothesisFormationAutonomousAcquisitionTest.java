@@ -209,6 +209,11 @@ class HypothesisFormationAutonomousAcquisitionTest {
             return row;
         }
         List<String> validation = rankedUnobserved(arm, baseline.candidates(), 2);
+        // The baseline commits its predictions for the validation assignments DURABLY, before it
+        // observes them — the same commitment the chain writes, so that the promotion it attempts
+        // rests on separate validation evidence and not on the enumeration alone.
+        io.matrix.cognitive.hypothesis.HypothesisValidationCommitment.commit(arm.store(), WORKSPACE,
+                arm.modelId, baseline.candidates(), validation, "ep-auto-d", INSTANT);
         for (String corner : validation) {
             arm.drive(corner);
         }

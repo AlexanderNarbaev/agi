@@ -261,6 +261,25 @@ public final class HypothesisSuccessorActivation {
                     null, List.of());
         }
 
+        // ── CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up 2) ──────────────────────────
+        // THE SEPARATE, APPLICABLE VALIDATION, as a property of the ACTIVATION and not of one
+        // orchestration. With the research/dev enablement on, no successor is written unless the
+        // durable record carries a construction-and-commitment row that applies to the version in
+        // force and admitted, applicable validation evidence of exactly that committed scope taken
+        // AFTER the commitment. With the enablement off nothing here runs and the activation
+        // behaves exactly as the frozen component run measured.
+        WorldAdaptationEvent consumedCommitment = null;
+        if (HypothesisFormationEnablement.enabled()) {
+            HypothesisValidationRequirement.Reading reading =
+                    HypothesisValidationRequirement.verify(store, knowledge, workspaceId, modelId,
+                            predecessor, promotedCandidates,
+                            new LinkedHashSet<>(successorSpace.variables()));
+            if (!reading.satisfied()) {
+                return new Decision(false, reading.code(), reading.reason(), null, List.of());
+            }
+            consumedCommitment = reading.commitment();
+        }
+
         List<Observation> remembered = MicroWorldCodec.readCases(knowledge, workspaceId,
                 new LinkedHashSet<>(successorSpace.variables()));
         List<Observation> projected = MicroWorldCodec.applyOccurrenceStandings(knowledge,
@@ -355,6 +374,17 @@ public final class HypothesisSuccessorActivation {
                     row.observationId(), row.caseId(), version, "", row.reason(), assumptions,
                     scope, now));
             index++;
+        }
+        if (consumedCommitment != null) {
+            long consumedSequence = nextSequenceAbove(store, bound);
+            events.add(new WorldAdaptationEvent("wa-" + modelId + "-hfv-" + version, workspaceId,
+                    modelId, consumedSequence, predecessor.environmentId(), predecessor.epoch(), "",
+                    "", "", HypothesisValidationRequirement.KIND_CONSUMED, "", "", "", "", "",
+                    version, consumedCommitment.id(),
+                    "this activation consumed the commitment " + consumedCommitment.id()
+                            + ": its committed predictions and the separate validation evidence "
+                            + "taken after them are spent, and no later promotion may reuse them",
+                    assumptions, scope, now));
         }
         store.activateEpoch(successor, events);
         return new Decision(true, CODE_ACTIVATED, reason, successor, events);

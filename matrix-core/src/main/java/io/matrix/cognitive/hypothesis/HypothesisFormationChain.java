@@ -571,18 +571,8 @@ public final class HypothesisFormationChain {
 
     /** The machine-readable payload of the durable commitment row. */
     private static String commitmentPayload(Request request, Construction construction) {
-        StringBuilder builder = new StringBuilder("candidates=");
-        builder.append(String.join("|", construction.candidateIds()));
-        builder.append(";commit=");
-        List<String> entries = new ArrayList<>();
-        for (String key : request.validationAssignments()) {
-            for (RuleHypothesis candidate : construction.candidates()) {
-                Boolean value = candidate.truthTable().get(key);
-                entries.add(key + ":" + candidate.id() + "=" + (Boolean.TRUE.equals(value) ? "1" : "0"));
-            }
-        }
-        builder.append(String.join(",", entries));
-        return builder.toString();
+        return HypothesisValidationRequirement.payload(construction.candidateIds(),
+                construction.candidates(), request.validationAssignments());
     }
 
     private static Preparation refuse(String code, String reason) {
