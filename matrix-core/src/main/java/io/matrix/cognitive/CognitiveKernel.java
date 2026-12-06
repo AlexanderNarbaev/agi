@@ -1745,9 +1745,9 @@ public final class CognitiveKernel {
                 // Without that, the behaviour is exactly the legacy behaviour — the model
                 // abstains, the candidate set is empty — and the only thing that does NOT
                 // happen is the claim that the family was refuted.
-                java.util.List<io.matrix.cognitive.microworld.Observation> admitted =
-                        admittedObservations(revisionKey(modelVersion));
-                if (familyIsIncompatibleWithAdmittedEvidence(admitted)) {
+                java.util.List<io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support> support =
+                        familyExclusionSupport(admittedActs(revisionKey(modelVersion)));
+                if (!support.isEmpty()) {
                     if (!familyVerdictAlreadyRecorded(adaptation)) {
                         adaptation.recordFamilyMisspecification(probed.key(),
                                 store.nextSequence(PROBE_SEQUENCE), version, now,
@@ -1755,7 +1755,10 @@ public final class CognitiveKernel {
                                         + adaptationPolicy.familyVersion() + " is contradicted by an "
                                         + "occurrence that an independent channel confirmed: the "
                                         + "PRIOR is refuted, not the world, and the family is NOT "
-                                        + "enlarged to hide the fact. The model abstains.");
+                                        + "enlarged to hide the fact. The model abstains.",
+                                support.get(0).occurrenceId(), support.get(0).caseId(),
+                                io.matrix.cognitive.hypothesis.FamilyVerdictReader
+                                        .supportPayload(support));
                         trace.step("WORLD-MODEL", "WorldAdaptation",
                                 "the verified evidence of the epoch " + adaptation.currentEpoch()
                                         + " excludes EVERY candidate of the family "
@@ -2702,16 +2705,19 @@ public final class CognitiveKernel {
                 // is therefore emitted ONLY when the family is incompatible with evidence
                 // that INDEPENDENTLY STANDS; otherwise the mechanism keeps the ambiguity and
                 // records that the evidence is insufficient.
-                java.util.List<io.matrix.cognitive.microworld.Observation> admitted =
-                        admittedObservations(revisionKey(parent));
-                if (familyIsIncompatibleWithAdmittedEvidence(admitted)) {
+                java.util.List<io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support> support =
+                        familyExclusionSupport(admittedActs(revisionKey(parent)));
+                if (!support.isEmpty()) {
                     adaptation.recordFamilyMisspecification(probed.key(),
                             store.nextSequence(PROBE_SEQUENCE), version, now,
                             "every candidate of the family " + adaptationPolicy.familyId() + " "
                                     + adaptationPolicy.familyVersion() + " is contradicted by an "
                                     + "occurrence that an independent channel confirmed: the "
                                     + "PRIOR is refuted, not the world, and the family is NOT "
-                                    + "enlarged to hide the fact. The model abstains.");
+                                    + "enlarged to hide the fact. The model abstains.",
+                            support.get(0).occurrenceId(), support.get(0).caseId(),
+                            io.matrix.cognitive.hypothesis.FamilyVerdictReader
+                                    .supportPayload(support));
                     trace.step("WORLD-MODEL", "WorldAdaptation",
                             "the world answered " + value + " at " + probed.key() + " and it had "
                                     + "answered " + prior + " there before: the world has NOT changed "
@@ -3197,14 +3203,35 @@ public final class CognitiveKernel {
      * @param currentRevisionKey the model revision in force when the claim is made
      * @return the admitted observations, each with the assignment and the value it reports
      */
-    private java.util.List<io.matrix.cognitive.microworld.Observation> admittedObservations(
-            String currentRevisionKey) {
+    /**
+     * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — one admitted, applicable act of observing, with the
+     * identity a verdict must record when it rests on it.
+     *
+     * @param occurrenceId the identity of the act
+     * @param caseId       the canonical case the act observed
+     * @param input        the assignment the case is
+     * @param lamp         what the act observed
+     * @param observedAt   when the act observed it
+     */
+    private record AdmittedAct(String occurrenceId, String caseId,
+                               io.matrix.cognitive.microworld.WorldInput input, boolean lamp,
+                               String observedAt) {
+    }
+
+    /**
+     * The admitted acts whose durable circumstances still apply to the claim made now, each with
+     * the occurrence and case identity a verdict records.
+     *
+     * @param currentRevisionKey the model revision in force when the claim is made
+     * @return the admitted acts, oldest first
+     */
+    private java.util.List<AdmittedAct> admittedActs(String currentRevisionKey) {
         io.matrix.knowledge.KnowledgeStore knowledge = workbench.storeForValidation();
         java.util.Map<String, io.matrix.knowledge.Case> cases = new java.util.LinkedHashMap<>();
         for (io.matrix.knowledge.Case c : knowledge.cases(WORKSPACE_ID)) {
             cases.put(c.id(), c);
         }
-        java.util.List<io.matrix.cognitive.microworld.Observation> out = new java.util.ArrayList<>();
+        java.util.List<AdmittedAct> out = new java.util.ArrayList<>();
         for (io.matrix.knowledge.ObservationOccurrence occurrence : applicableAdmittedOccurrences(
                 knowledge, WORKSPACE_ID,
                 io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID,
@@ -3220,48 +3247,53 @@ public final class CognitiveKernel {
                 continue;
             }
             boolean lamp = c.outcome() != null && c.outcome().contains(MicroWorldCodec.LAMP_ON);
-            out.add(new io.matrix.cognitive.microworld.Observation("obs-" + occurrence.id(), input,
-                    lamp, false, occurrence.observedAt(), ObservationDisposition.ACCEPTED));
+            out.add(new AdmittedAct(occurrence.id(), occurrence.caseId(), input, lamp,
+                    occurrence.observedAt()));
         }
         return out;
     }
 
     /**
-     * CRJ-01-EA.1 — whether EVERY candidate of the family is contradicted by an admitted
-     * occurrence.
+     * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the EXACT acts the family exclusion rests on.
      *
-     * <p>The question is asked of the whole family, not of the surviving set: a verdict about
-     * a family is a statement that NO member of it survives the evidence. A candidate that
-     * has no opinion about an assignment is not contradicted by it, and a candidate that no
-     * admitted observation contradicts keeps the family alive.</p>
+     * <p>The exclusion is a statement about the whole family: every candidate must be contradicted
+     * by an admitted act. This returns, for each candidate, the act that contradicts it — the
+     * evidence the verdict actually rests on — and an empty list when the family is NOT excluded.
+     * The verdict records exactly these acts, so the reader can revalidate them and a different
+     * admitted act in the same context cannot substitute for them.</p>
      *
-     * @param admitted the observations an independent channel confirmed
-     * @return true when the family is incompatible with the admitted evidence
+     * @param acts the admitted, applicable acts
+     * @return the acts the exclusion rests on, or an empty list when there is no exclusion
      */
-    private boolean familyIsIncompatibleWithAdmittedEvidence(
-            java.util.List<io.matrix.cognitive.microworld.Observation> admitted) {
+    private java.util.List<io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support>
+            familyExclusionSupport(java.util.List<AdmittedAct> acts) {
         io.matrix.cognitive.microworld.HypothesisSpace space = familySpace();
-        if (space == null || admitted.isEmpty()) {
-            return false;
+        if (space == null || acts.isEmpty()) {
+            return java.util.List.of();
         }
         java.util.List<RuleHypothesis> candidates = space.candidates();
         if (candidates.isEmpty()) {
-            return false;
+            return java.util.List.of();
         }
+        java.util.Map<String, io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support> out =
+                new java.util.LinkedHashMap<>();
         for (RuleHypothesis candidate : candidates) {
             boolean contradicted = false;
-            for (io.matrix.cognitive.microworld.Observation observation : admitted) {
-                java.util.Optional<Boolean> value = candidate.valueAt(observation.input());
-                if (value.isPresent() && value.get() != observation.lamp()) {
+            for (AdmittedAct act : acts) {
+                java.util.Optional<Boolean> value = candidate.valueAt(act.input());
+                if (value.isPresent() && value.get() != act.lamp()) {
+                    out.putIfAbsent(act.occurrenceId(),
+                            new io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support(
+                                    act.occurrenceId(), act.caseId(), act.input().key()));
                     contradicted = true;
                     break;
                 }
             }
             if (!contradicted) {
-                return false;
+                return java.util.List.of();
             }
         }
-        return true;
+        return new java.util.ArrayList<>(out.values());
     }
 
     /**
@@ -3295,33 +3327,14 @@ public final class CognitiveKernel {
                 .equals(active.disposition())) {
             return false;
         }
-        String epoch = currentEpoch();
-        String currentKey = revisionKey(active);
-        java.util.List<io.matrix.knowledge.standing.ModelRevisionBinding> bindings =
-                modelRevisionBindings();
-        for (WorldAdaptationEvent event : store.worldAdaptationEvents(WORKSPACE_ID,
-                worldModelPolicy.modelId())) {
-            if (!WorldAdaptationEvent.KIND_FAMILY_MISSPECIFICATION.equals(event.kind())) {
-                continue;
-            }
-            if (event.reason() == null || event.reason().isBlank()) {
-                continue;
-            }
-            if (epoch != null && !epoch.isBlank() && !epoch.equals(event.epoch())) {
-                continue;
-            }
-            if (event.modelVersion() == null || event.modelVersion().isBlank()) {
-                continue;
-            }
-            String verdictKey = worldModelPolicy.modelId() + "@" + event.modelVersion();
-            java.util.Set<String> applicable =
-                    io.matrix.knowledge.standing.ModelRevisionLineage.applicableTo(verdictKey,
-                            bindings);
-            if (applicable.contains(currentKey)) {
-                return true;
-            }
-        }
-        return false;
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the prediction path and the preparation path use
+        // the SAME decision. The reader revalidates the exact acts the verdict records, so a
+        // verdict whose recorded support no longer stands abstains on NEITHER path, and a verdict
+        // that an unrelated admitted act happens to accompany abstains on neither path either.
+        return io.matrix.cognitive.hypothesis.FamilyVerdictReader.read(store,
+                workbench.storeForValidation(), WORKSPACE_ID, worldModelPolicy.modelId(),
+                io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID,
+                currentEpoch(), worldVocabulary()).present();
     }
 
     /**

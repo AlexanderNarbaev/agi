@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationActivationValidationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:27:21.579Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="1.529">
+  <properties/>
+  <testcase name="with the research/dev enablement OFF the activation behaves exactly as the frozen component run measured, and the ordinary prediction path still abstains from a refuted prior" classname="io.matrix.cognitive.HypothesisFormationActivationValidationTest" time="0.415"/>
+  <testcase name="WRONG SCOPE: a promotion may not promote a candidate the commitment does not name, and may not promote a candidate the committed evidence refutes" classname="io.matrix.cognitive.HypothesisFormationActivationValidationTest" time="0.253"/>
+  <testcase name="STALE: a commitment made against another version in force is history and cannot validate this promotion" classname="io.matrix.cognitive.HypothesisFormationActivationValidationTest" time="0.176"/>
+  <testcase name="MISSING: with the enablement on, an activation without a durable commitment writes no successor, and a commitment whose validation assignment was never observed writes no successor either" classname="io.matrix.cognitive.HypothesisFormationActivationValidationTest" time="0.176"/>
+  <testcase name="REPLAY: a commitment an earlier activation already consumed cannot validate a second promotion" classname="io.matrix.cognitive.HypothesisFormationActivationValidationTest" time="0.258"/>
+  <testcase name="PRE-COMMIT: an observation that already existed when the commitment was written is not separate validation evidence" classname="io.matrix.cognitive.HypothesisFormationActivationValidationTest" time="0.25"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

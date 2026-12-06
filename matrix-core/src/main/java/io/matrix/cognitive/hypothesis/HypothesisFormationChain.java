@@ -243,7 +243,8 @@ public final class HypothesisFormationChain {
         // ── 2. the verdict: absent, superseded and unsupported all refuse ─────
         FamilyVerdictReader.Reading reading = FamilyVerdictReader.read(request.store(),
                 request.knowledge(), request.workspaceId(), request.modelId(),
-                active.environmentId(), active.epoch());
+                active.environmentId(), active.epoch(),
+                new LinkedHashSet<>(request.grammar().variables()));
         if (!reading.present()) {
             return refuse(reading.code(), reading.reason());
         }

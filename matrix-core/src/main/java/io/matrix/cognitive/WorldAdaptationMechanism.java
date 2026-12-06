@@ -1071,11 +1071,39 @@ public final class WorldAdaptationMechanism {
     public WorldAdaptationEvent recordFamilyMisspecification(String assignmentKey, long sequence,
                                                              String modelVersion, String now,
                                                              String reason) {
+        return recordFamilyMisspecification(assignmentKey, sequence, modelVersion, now, reason, "",
+                "", "");
+    }
+
+    /**
+     * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — records the family verdict WITH the exact acts of
+     * observing it rests on.
+     *
+     * <p>A verdict is a claim that the family is excluded BY ITS OWN EVIDENCE, so the row records
+     * which acts exclude it: the occurrence identity, the case and the assignment of each. The
+     * reader revalidates exactly those acts, and a different admitted act in the same context does
+     * not substitute for them.</p>
+     *
+     * @param assignmentKey the assignment the verdict was reached at
+     * @param sequence      the durable sequence of the verdict
+     * @param modelVersion  the model version the verdict belongs to
+     * @param now           when the verdict was recorded
+     * @param reason        the reason, which may not be missing
+     * @param observationId the primary act of observing the exclusion rests on
+     * @param caseId        the canonical case that act observed
+     * @param state         the payload that records the exact support
+     * @return the event
+     */
+    public WorldAdaptationEvent recordFamilyMisspecification(String assignmentKey, long sequence,
+                                                             String modelVersion, String now,
+                                                             String reason, String observationId,
+                                                             String caseId, String state) {
         WorldAdaptationEvent event = new WorldAdaptationEvent(
                 "wa-" + policy.modelId() + "-m-" + sequence, workspaceId, policy.modelId(),
                 sequence, environmentId(), currentEpoch(), null, null, currentRegime(),
-                WorldAdaptationEvent.KIND_FAMILY_MISSPECIFICATION, assignmentKey, "", "", "", "",
-                modelVersion, "",
+                WorldAdaptationEvent.KIND_FAMILY_MISSPECIFICATION, assignmentKey, "", "",
+                observationId == null ? "" : observationId, caseId == null ? "" : caseId,
+                modelVersion, state == null ? "" : state,
                 reason == null || reason.isBlank()
                         ? throwMissingReason(assignmentKey)
                         : reason,

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationServedCycleTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:27:29.012Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="1.115">
+  <properties/>
+  <testcase name="a server-side declaration that disagrees with the durable one is REFUSED: the definition and the scope of the search may not change under a record that was made under another one" classname="io.matrix.cognitive.HypothesisFormationServedCycleTest" time="0.098"/>
+  <testcase name="the ordinary research-enabled boot declares the grammar, the scope and the prior durably, prepares from the record alone, and a SEPARATE PROCESS that declares NOTHING recovers the exact definition and scope, promotes the successor and scores the untouched assignments without probing" classname="io.matrix.cognitive.HypothesisFormationServedCycleTest" time="0.663"/>
+  <testcase name="a durable declaration that cannot be read back, and two durable declarations that are not the same definition, are DEFECTIVE state and the cycle refuses them" classname="io.matrix.cognitive.HypothesisFormationServedCycleTest" time="0.096"/>
+  <testcase name="an unreadable durable scope is DEFECTIVE state; a process that declares nothing and finds nothing writes nothing at all" classname="io.matrix.cognitive.HypothesisFormationServedCycleTest" time="0.173"/>
+  <testcase name="the served lifecycle does nothing at all without the explicit research enablement, and no request can switch it on" classname="io.matrix.cognitive.HypothesisFormationServedCycleTest" time="0.083"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
