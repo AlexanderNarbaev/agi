@@ -1,5 +1,6 @@
 package io.matrix.cognitive.hypothesis;
 
+import io.matrix.cognitive.ActiveDiscovery;
 import io.matrix.cognitive.CognitiveStore;
 import io.matrix.cognitive.MicroWorldCodec;
 import io.matrix.cognitive.WorldAdaptationEvent;
@@ -89,6 +90,12 @@ public final class HypothesisValidationRequirement {
      */
     public static final String CODE_ACT_UNBOUND = "SEPARATE_VALIDATION_ACT_UNBOUND";
 
+    /** More than one durable row claims the same occurrence or the same episode. */
+    public static final String CODE_DUPLICATE_ROW = "SEPARATE_VALIDATION_DUPLICATE_ROW";
+
+    /** A durable row that binds an occurrence names a different case or assignment. */
+    public static final String CODE_MISMATCHED_ROW = "SEPARATE_VALIDATION_MISMATCHED_ROW";
+
     private HypothesisValidationRequirement() {
     }
 
@@ -101,7 +108,24 @@ public final class HypothesisValidationRequirement {
      * @param commitment the applicable durable commitment, or null
      */
     public record Reading(boolean satisfied, String code, String reason,
-                          WorldAdaptationEvent commitment) {
+                          WorldAdaptationEvent commitment, List<Provenance> provenance) {
+
+        public Reading(boolean satisfied, String code, String reason,
+                       WorldAdaptationEvent commitment) {
+            this(satisfied, code, reason, commitment, List.of());
+        }
+    }
+
+    /**
+     * The exact occurrence and case a committed assignment was validated on.
+     *
+     * @param assignmentKey the committed assignment
+     * @param occurrenceId  the exact admitted occurrence the validation rests on
+     * @param caseId        the canonical case that occurrence observed
+     * @param markerSequence the durable position of the PRE-EXECUTION marker of that act
+     */
+    public record Provenance(String assignmentKey, String occurrenceId, String caseId,
+                             long markerSequence) {
     }
 
     /**
@@ -423,22 +447,38 @@ public final class HypothesisValidationRequirement {
         for (io.matrix.knowledge.Case recorded : knowledge.cases(workspaceId)) {
             cases.put(recorded.id(), recorded);
         }
-        // ── THE EXACT ACT ─────────────────────────────────────────────────────
-        // An occurrence is bound to its own act of observing only when a ledger row carries one of
-        // that occurrence's OWN durable identifiers. Grouping ledger rows by CANONICAL CASE is not
-        // a binding: two acts of observing the same fact share the case, so a later act would make
-        // an EARLIER admitted occurrence look fresh. Where the binding is unavailable the reader
-        // FAILS CLOSED rather than inferring a position it cannot establish.
+        // ── THE EXACT ACT, AND THE EXACT ORDERING ────────────────────────────
+        // The adaptation row that names an occurrence is allocated AFTER the measurement, so its
+        // position cannot establish WHEN the measurement occurred: it can only say that the row was
+        // written later. The durable marker allocated BEFORE the world is asked is the probe
+        // proposal of the episode the occurrence belongs to; an episode carries at most one act of
+        // observing, so that marker bounds the measurement from below. The reader therefore binds
+        // the occurrence to its own act AND requires the pre-execution marker to postdate the
+        // commitment. Duplicate or mismatched rows are refused rather than reconciled.
+        // The marker is bound by the proposal's IDENTIFIER, which the writer derives from the
+        // episode ("prp-" + episodeId). It is deliberately not read through the proposal record's
+        // episode field: the store's proposal reader maps workspace and episode in the opposite
+        // order, so that field is not the episode (see the outstanding finding in the handoff).
+        Map<String, ActiveDiscovery.Proposal> proposalById = new LinkedHashMap<>();
+        for (ActiveDiscovery.Proposal proposal : store.probeProposals(workspaceId)) {
+            proposalById.put(proposal.id(), proposal);
+        }
         Map<String, Long> actSequenceByOccurrence = new LinkedHashMap<>();
+        Map<String, WorldAdaptationEvent> actRowByOccurrence = new LinkedHashMap<>();
         for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
             if (!WorldAdaptationEvent.KIND_OBSERVATION.equals(event.kind())
                     || event.observationId() == null || event.observationId().isBlank()) {
                 continue;
             }
-            // The row names the EXACT occurrence it is the act of; nothing else binds.
-            actSequenceByOccurrence.merge(event.observationId(), event.sequence(), Math::max);
+            if (actRowByOccurrence.put(event.observationId(), event) != null) {
+                return new Reading(false, CODE_DUPLICATE_ROW, "two adaptation rows claim the "
+                        + "occurrence " + event.observationId() + "; a reader cannot tell which row "
+                        + "is the act", applicable);
+            }
+            actSequenceByOccurrence.put(event.observationId(), event.sequence());
         }
         List<Observation> validation = new ArrayList<>();
+        List<Provenance> provenance = new ArrayList<>();
         for (String key : committed.assignments()) {
             Observation after = null;
             boolean admissible = false;
@@ -460,23 +500,46 @@ public final class HypothesisValidationRequirement {
                     continue;
                 }
                 admissible = true;
-                Long sequence = actSequenceByOccurrence.get(occurrence.id());
-                if (sequence == null) {
+                WorldAdaptationEvent actRow = actRowByOccurrence.get(occurrence.id());
+                if (actRow == null) {
                     return new Reading(false, CODE_ACT_UNBOUND, "the admitted occurrence "
-                            + occurrence.id() + " at the committed assignment " + key + " cannot be "
-                            + "bound to its own act of observing: no ledger row carries its "
-                            + "identifier (" + occurrence.id() + ", " + occurrence.evidenceId()
-                            + ", " + occurrence.sourceId() + "), and the canonical case "
-                            + occurrence.caseId() + " is shared by every act of observing the same "
-                            + "fact. The reader will not infer a position from a shared case, so "
-                            + "it cannot certify that this act postdates the commitment "
-                            + applicable.id(), applicable);
+                            + occurrence.id() + " at the committed assignment " + key + " is named "
+                            + "by no adaptation row, so it cannot be bound to its own act of "
+                            + "observing; the canonical case " + occurrence.caseId() + " is shared "
+                            + "by every act of observing the same fact and cannot bind it",
+                            applicable);
                 }
-                if (sequence > applicable.sequence()) {
+                if (!key.equals(actRow.assignmentKey())
+                        || !occurrence.caseId().equals(actRow.caseId())) {
+                    return new Reading(false, CODE_MISMATCHED_ROW, "the adaptation row "
+                            + actRow.id() + " that claims the occurrence " + occurrence.id()
+                            + " names the assignment " + actRow.assignmentKey() + " and the case "
+                            + actRow.caseId() + ", while the occurrence is at " + key + " on the "
+                            + "case " + occurrence.caseId() + "; a mismatched row binds nothing",
+                            applicable);
+                }
+                ActiveDiscovery.Proposal marker =
+                        proposalById.get("prp-" + occurrence.episodeId());
+                if (marker == null) {
+                    return new Reading(false, CODE_ACT_UNBOUND, "the occurrence "
+                            + occurrence.id() + " belongs to the episode " + occurrence.episodeId()
+                            + ", which carries no probe proposal; without the marker allocated "
+                            + "BEFORE the world was asked, the reader cannot establish when the "
+                            + "measurement occurred", applicable);
+                }
+                if (!key.equals(marker.assignmentKey())) {
+                    return new Reading(false, CODE_MISMATCHED_ROW, "the pre-execution marker "
+                            + marker.id() + " of the occurrence " + occurrence.id() + " names the "
+                            + "assignment " + marker.assignmentKey() + " while the occurrence is at "
+                            + key, applicable);
+                }
+                if (marker.sequence() > applicable.sequence()) {
                     boolean lamp = recorded.outcome() != null
                             && recorded.outcome().contains(MicroWorldCodec.LAMP_ON);
                     after = new Observation("obs-" + occurrence.id(), input, lamp, false,
                             occurrence.observedAt(), ObservationDisposition.ACCEPTED);
+                    provenance.add(new Provenance(key, occurrence.id(), occurrence.caseId(),
+                            marker.sequence()));
                 }
             }
             if (!admissible) {
@@ -508,6 +571,7 @@ public final class HypothesisValidationRequirement {
         return new Reading(true, CODE_SATISFIED, "the commitment " + applicable.id() + " applies to "
                 + "the version " + predecessor.version() + " in force and is followed by "
                 + validation.size() + " admitted, applicable validation observation(s) of the "
-                + "committed scope", applicable);
+                + "committed scope, each bound to its own act and to a pre-execution marker later "
+                + "than the commitment", applicable, List.copyOf(provenance));
     }
 }

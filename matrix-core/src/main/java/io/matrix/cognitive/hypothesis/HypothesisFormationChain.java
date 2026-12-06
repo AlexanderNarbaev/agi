@@ -327,10 +327,18 @@ public final class HypothesisFormationChain {
      * @param survivors the candidates the validation evidence leaves, or an empty list
      */
     public record Validation(boolean validated, String code, String reason,
-                             List<RuleHypothesis> survivors) {
+                             List<RuleHypothesis> survivors,
+                             Map<String, String> occurrenceIds, Map<String, String> caseIds) {
 
         public Validation {
             survivors = survivors == null ? List.of() : List.copyOf(survivors);
+            occurrenceIds = occurrenceIds == null ? Map.of() : Map.copyOf(occurrenceIds);
+            caseIds = caseIds == null ? Map.of() : Map.copyOf(caseIds);
+        }
+
+        public Validation(boolean validated, String code, String reason,
+                          List<RuleHypothesis> survivors) {
+            this(validated, code, reason, survivors, Map.of(), Map.of());
         }
     }
 
@@ -358,6 +366,8 @@ public final class HypothesisFormationChain {
         }
         Map<String, Observation> byKey = admissibleObservations(request, active);
         List<Observation> validation = new ArrayList<>();
+        Map<String, String> occurrenceIds = new LinkedHashMap<>();
+        Map<String, String> caseIds = new LinkedHashMap<>();
         for (String key : request.validationAssignments()) {
             Observation observation = byKey.get(key);
             if (observation == null) {
@@ -372,6 +382,9 @@ public final class HypothesisFormationChain {
                         + "act of observing cannot validate a candidate", List.of());
             }
             validation.add(observation);
+            occurrenceIds.put(key, observation.id().startsWith("obs-")
+                    ? observation.id().substring("obs-".length()) : observation.id());
+            caseIds.put(key, caseOf(request, key));
         }
         for (Observation observation : validation) {
             if (request.reservedAssignments().contains(observation.assignmentKey())) {
@@ -386,7 +399,7 @@ public final class HypothesisFormationChain {
         return new Validation(true, "VALIDATED", "the separate validation evidence of "
                 + validation.size() + " observation(s) leaves " + survivors.size()
                 + " of " + prepared.construction().candidateIds().size() + " candidate(s)",
-                survivors);
+                survivors, occurrenceIds, caseIds);
     }
 
     /**
@@ -491,9 +504,13 @@ public final class HypothesisFormationChain {
 
         List<HypothesisSuccessorActivation.Provenance> rows = new ArrayList<>();
         for (String key : request.validationAssignments()) {
-            rows.add(new HypothesisSuccessorActivation.Provenance(KIND_VALIDATION, key, "", "",
+            rows.add(new HypothesisSuccessorActivation.Provenance(KIND_VALIDATION, key,
+                    validation.occurrenceIds().getOrDefault(key, ""),
+                    validation.caseIds().getOrDefault(key, ""),
                     "the validation assignment " + key + " was observed after the candidates' "
-                            + "predictions were committed, and it left "
+                            + "predictions were committed, on the exact occurrence "
+                            + validation.occurrenceIds().getOrDefault(key, "none") + " of the case "
+                            + validation.caseIds().getOrDefault(key, "none") + ", and it left "
                             + validation.survivors().size() + " candidate(s) of "
                             + prepared.construction().candidateIds().size()));
         }
@@ -567,6 +584,22 @@ public final class HypothesisFormationChain {
                     occurrence.observedAt(), ObservationDisposition.ACCEPTED));
         }
         return out;
+    }
+
+    /** The canonical case the admissible record holds for one assignment, or "". */
+    private static String caseOf(Request request, String assignmentKey) {
+        for (io.matrix.knowledge.Case recorded : request.knowledge().cases(request.workspaceId())) {
+            try {
+                if (MicroWorldCodec.parseAssignment(recorded.conditions(),
+                        new LinkedHashSet<>(request.grammar().variables())).key()
+                        .equals(assignmentKey)) {
+                    return recorded.id();
+                }
+            } catch (IllegalArgumentException e) {
+                // not an observation of this domain
+            }
+        }
+        return "";
     }
 
     /** The machine-readable payload of the durable commitment row. */

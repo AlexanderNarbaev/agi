@@ -278,6 +278,35 @@ public final class HypothesisSuccessorActivation {
                 return new Decision(false, reading.code(), reading.reason(), null, List.of());
             }
             consumedCommitment = reading.commitment();
+            // The validation provenance this activation is about to write must name the EXACT
+            // occurrence and case the reader bound: a row that names another occurrence, or none,
+            // would record a validation that did not happen.
+            List<Provenance> extra0 = additionalProvenance == null ? List.of()
+                    : List.copyOf(additionalProvenance);
+            for (Provenance row : extra0) {
+                if (!HypothesisFormationChain.KIND_VALIDATION.equals(row.kind())) {
+                    continue;
+                }
+                HypothesisValidationRequirement.Provenance bound = null;
+                for (HypothesisValidationRequirement.Provenance candidate : reading.provenance()) {
+                    if (candidate.assignmentKey().equals(row.assignmentKey())) {
+                        bound = candidate;
+                    }
+                }
+                if (bound == null || !bound.occurrenceId().equals(row.observationId())
+                        || !bound.caseId().equals(row.caseId())) {
+                    return new Decision(false,
+                            HypothesisValidationRequirement.CODE_MISMATCHED_ROW,
+                            "the validation provenance row for " + row.assignmentKey()
+                                    + " names the occurrence '" + row.observationId() + "' and the "
+                                    + "case '" + row.caseId() + "' while the reader bound "
+                                    + (bound == null ? "no act at all"
+                                            : "the occurrence " + bound.occurrenceId()
+                                                    + " of the case " + bound.caseId())
+                                    + "; a promotion records the validation that happened",
+                            null, List.of());
+                }
+            }
         }
 
         List<Observation> remembered = MicroWorldCodec.readCases(knowledge, workspaceId,
@@ -386,7 +415,29 @@ public final class HypothesisSuccessorActivation {
                             + "taken after them are spent, and no later promotion may reuse them",
                     assumptions, scope, now));
         }
-        store.activateEpoch(successor, events);
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the served integration acceptance. The
+        // predecessor and the consumption of the commitment are re-checked INSIDE the
+        // transaction, so a writer that moved the version in force between this method's checks
+        // and the write cannot produce a second successor from the same predecessor, and a
+        // commitment cannot be consumed twice.
+        final WorldAdaptationEvent consumed = consumedCommitment;
+        CognitiveStore.Precondition guard = () -> {
+            WorldModelRevision inForce = store.activeWorldModelRevision(workspaceId, modelId);
+            if (inForce == null || !inForce.version().equals(predecessor.version())) {
+                return false;
+            }
+            if (consumed == null) {
+                return true;
+            }
+            for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
+                if (HypothesisValidationRequirement.KIND_CONSUMED.equals(event.kind())
+                        && consumed.id().equals(event.state())) {
+                    return false;
+                }
+            }
+            return true;
+        };
+        store.activateEpoch(successor, events, guard);
         return new Decision(true, CODE_ACTIVATED, reason, successor, events);
     }
 

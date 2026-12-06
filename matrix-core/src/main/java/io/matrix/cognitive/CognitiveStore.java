@@ -3937,6 +3937,47 @@ public final class CognitiveStore
      */
     public synchronized void activateEpoch(WorldModelRevision revision,
                                            List<WorldAdaptationEvent> events) {
+        activateEpoch(revision, events, Precondition.ALWAYS);
+    }
+
+    /**
+     * A condition that must hold INSIDE the activation's transaction.
+     *
+     * <p>CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the served integration acceptance. A caller that
+     * checks a precondition BEFORE the transaction opens has checked a fact that may no longer hold
+     * by the time the rows are written. A precondition evaluated inside the transaction is a
+     * compare-and-set: when it does not hold, nothing at all is written.</p>
+     */
+    @FunctionalInterface
+    public interface Precondition {
+
+        /** A precondition that always holds; the behaviour of every existing caller. */
+        Precondition ALWAYS = () -> true;
+
+        /**
+         * Whether the activation may proceed. It is evaluated inside the transaction, after the
+         * transaction has opened and before any row is written.
+         *
+         * @return true when the activation may write
+         */
+        boolean holds();
+    }
+
+    /**
+     * Activates a version together with its ledger events in ONE transaction, subject to a
+     * precondition evaluated inside that transaction.
+     *
+     * <p>Any failure — a constraint, an immutable-record conflict, or a precondition that does not
+     * hold — rolls the WHOLE transaction back, so a promotion that fails on a later event leaves no
+     * durable partial state: no version, and none of the earlier rows.</p>
+     *
+     * @param revision     the version to write
+     * @param events       the ledger events to write with it
+     * @param precondition the condition that must hold inside the transaction
+     */
+    public synchronized void activateEpoch(WorldModelRevision revision,
+                                           List<WorldAdaptationEvent> events,
+                                           Precondition precondition) {
         List<String> existing = worldModelRevisionContent(revision.workspaceId(), revision.id(),
                 revision.version());
         if (existing != null && !existing.equals(revision.content())) {
@@ -3947,9 +3988,16 @@ public final class CognitiveStore
                             + "rewritten");
         }
         boolean autoCommit = true;
+        boolean committed = false;
         try {
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
+            if (!precondition.holds()) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the activation's precondition does not hold inside the transaction; "
+                                + "nothing was written");
+            }
             if (existing == null) {
                 writeWorldModelRevisionInTransaction(revision);
             }
@@ -3966,26 +4014,40 @@ public final class CognitiveStore
                 }
             }
             connection.commit();
+            committed = true;
         } catch (SQLException e) {
-            try {
-                connection.rollback();
-            } catch (SQLException ignored) {
-                LOG.log(System.Logger.Level.WARNING,
-                        "failed to roll the epoch activation back", ignored);
-            }
+            rollbackQuietly();
             if (isConstraintViolation(e)) {
                 throw new CognitiveConflictException(
                         CognitiveConflictException.Kind.IMMUTABLE_RECORD,
                         "the epoch activation collides with an existing record");
             }
             throw new IllegalStateException("failed to activate the epoch", e);
+        } catch (RuntimeException e) {
+            // A conflict raised by the loop above, or a precondition that does not hold, must not
+            // leave the rows written so far in the durable record.
+            rollbackQuietly();
+            throw e;
         } finally {
+            if (!committed) {
+                rollbackQuietly();
+            }
             try {
                 connection.setAutoCommit(autoCommit);
             } catch (SQLException ignored) {
                 LOG.log(System.Logger.Level.WARNING,
                         "failed to restore the auto-commit", ignored);
             }
+        }
+    }
+
+    /** Rolls the open transaction back; a rollback that itself fails is logged and not rethrown. */
+    private void rollbackQuietly() {
+        try {
+            connection.rollback();
+        } catch (SQLException ignored) {
+            LOG.log(System.Logger.Level.WARNING,
+                    "failed to roll the epoch activation back", ignored);
         }
     }
 
