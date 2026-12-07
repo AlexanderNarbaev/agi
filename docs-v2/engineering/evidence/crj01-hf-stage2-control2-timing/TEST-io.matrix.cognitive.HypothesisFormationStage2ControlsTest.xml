@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T19:29:44.477Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="1.185">
+  <properties/>
+  <testcase name="diagnosticControl2WitnessTracksTheOccurrenceOrContradictsIt()" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="1.179"/>
+  <system-out><![CDATA[hf-control-2-snapshot-diagnostic	occ-evd-4b5702a5	false	REJECTED
+hf-control-2-aligned-diagnostic	occ-evd-33588967	true	ADMITTED
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

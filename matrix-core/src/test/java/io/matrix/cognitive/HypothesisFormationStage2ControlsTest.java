@@ -1199,6 +1199,41 @@ class HypothesisFormationStage2ControlsTest {
         assertThat(arm.probedAssignments()).doesNotContain(P1, P8);
     }
 
+    @Test
+    void diagnosticControl2WitnessTracksTheOccurrenceOrContradictsIt() {
+        RegimeChangeWorld snapshotWorld = new RegimeChangeWorld(world);
+        Arm snapshot = arm("hf-control-2-snapshot-diagnostic", INCLUDED, snapshotWorld, true);
+        RegimeChangeWorld alignedWorld = new RegimeChangeWorld(world);
+        Arm aligned = arm("hf-control-2-aligned-diagnostic", INCLUDED, alignedWorld, true);
+        aligned.service.occurrenceWitness(
+                request -> new HfIndependentWitness(alignedWorld.measurementState()).measure(request),
+                HfIndependentWitness.PRIMARY_CHANNEL_DOMAIN_ID,
+                Set.of(io.matrix.api.AuthorizationFilter.LOCAL_PRINCIPAL));
+
+        driveTheHistoricalPartition(snapshot);
+        driveValidation(snapshot);
+        driveTheHistoricalPartition(aligned);
+        driveValidation(aligned);
+        assertThat(snapshotWorld.probeLog()).hasSize(7).isEqualTo(alignedWorld.probeLog());
+
+        String caseId = MicroWorldCodec.caseIdFor(HfFixture.assignmentOf(P2), true);
+        for (Arm arm : List.of(snapshot, aligned)) {
+            var occurrence = arm.knowledge().occurrences(WORKSPACE).stream()
+                    .filter(row -> caseId.equals(row.caseId())).findFirst().orElseThrow();
+            var attestation = arm.knowledge().attestations(WORKSPACE).stream()
+                    .filter(row -> occurrence.id().equals(row.occurrenceId()))
+                    .findFirst().orElseThrow();
+            boolean timeAligned = arm == aligned;
+            assertThat(attestation.measuredAssignment()).isEqualTo(P2);
+            assertThat(attestation.measuredValue()).isEqualTo(Boolean.toString(timeAligned));
+            var standing = arm.knowledge().standingOf(WORKSPACE, occurrence.id());
+            assertThat(standing).isEqualTo(timeAligned
+                    ? OccurrenceStanding.ADMITTED : OccurrenceStanding.REJECTED);
+            System.out.printf("%s	%s	%s	%s%n", arm.armName,
+                    occurrence.id(), attestation.measuredValue(), standing);
+        }
+    }
+
     // ── 3. THE TRANSIENT ERRONEOUS OBSERVATION ────────────────────────────────
 
     @Test
