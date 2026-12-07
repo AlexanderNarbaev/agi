@@ -1440,6 +1440,18 @@ public final class CognitiveKernel {
                             + " and the state revision "
                             + (authorization == null ? "(none)"
                                     : authorization.boundStateRevision()));
+            if (!io.matrix.cognitive.hypothesis.HypothesisConfirmation.reserveServedProbe(
+                    store, workbench.storeForValidation(), WORKSPACE_ID, modelVersion,
+                    probed.key(), episodeId, now)) {
+                String reason = "the Stage 2 scope does not authorise another probe";
+                trace.step("AUTHORIZE", "ActiveDiscovery", reason);
+                closeProbeAuthority(authorization, now);
+                store.closeEpisode(episodeId, now);
+                listener.at(RequestCheckpoint.EPISODE_CLOSED);
+                return new CognitiveOutcome(episodeId, CognitiveOutcome.Status.REFUSED,
+                        reason, percept, prediction, null, decision,
+                        persist(trace, episodeId, now), notes);
+            }
             observed = probeTheWorld(probed, described, world, session, episodeId, now, signal,
                     authorization, priorSurvivingCount, probedForecast);
             probesExecuted++;

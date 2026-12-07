@@ -13,6 +13,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Locale;
 
@@ -3153,6 +3155,23 @@ public final class CognitiveStore
                         "the probe execution " + execution.id() + " already exists");
             }
             throw new IllegalStateException("failed to record the probe execution", e);
+        }
+    }
+
+    public synchronized Set<String> reservedStage2Executions(String workspaceId) {
+        Set<String> ids = new LinkedHashSet<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT state FROM cognitive_world_adaptation WHERE workspace_id = ? AND kind = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, io.matrix.cognitive.hypothesis.HypothesisConfirmation.KIND_PROBE_RESERVED);
+            try (ResultSet rows = ps.executeQuery()) {
+                while (rows.next()) {
+                    ids.add(rows.getString(1));
+                }
+            }
+            return ids;
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read Stage 2 probe reservations", e);
         }
     }
 

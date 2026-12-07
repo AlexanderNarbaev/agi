@@ -200,6 +200,37 @@ public final class HypothesisConfirmation {
         return probeBudget - probesSpent(store, knowledge, workspaceId);
     }
 
+    public static final String KIND_PROBE_RESERVED = "HYPOTHESIS_PROBE_RESERVED";
+
+    /** Reserve a budget unit before invoking the instrument while holding the store writer monitor. */
+    public static boolean reserveServedProbe(CognitiveStore store, KnowledgeStore knowledge,
+            String workspaceId, WorldModelRevision model, String assignment, String episodeId,
+            String now) {
+        if (model == null || !HypothesisFormationEnablement.enabled()) {
+            return true;
+        }
+        synchronized (store) {
+            HypothesisFormationServedScope.Reading scope =
+                    HypothesisFormationServedScope.recover(store, workspaceId, model.id());
+            if (HypothesisFormationServedScope.CODE_ABSENT.equals(scope.code())) {
+                return true;
+            }
+            String executionId = "exe-" + episodeId;
+            if (!scope.present() || scope.reserved().contains(assignment)
+                    || store.reservedStage2Executions(workspaceId).contains(executionId)
+                    || budgetRemaining(store, knowledge, workspaceId, scope.probeBudget()) <= 0) {
+                return false;
+            }
+            store.recordWorldAdaptationEvent(new WorldAdaptationEvent(
+                    "wa-hf-reserved-" + episodeId, workspaceId, model.id(),
+                    store.nextSequence(ActiveDiscovery.SEQUENCE), model.environmentId(), model.epoch(),
+                    "", "", "", KIND_PROBE_RESERVED, assignment, "", "", "", "", model.version(),
+                    executionId, "a budget unit was reserved before asking the instrument",
+                    "", "", now));
+            return true;
+        }
+    }
+
     static int probesSpent(CognitiveStore store, KnowledgeStore knowledge, String workspaceId) {
         record Act(String episodeId, String signalId) {}
         Set<Act> observedExecutions = new LinkedHashSet<>();
@@ -211,7 +242,11 @@ public final class HypothesisConfirmation {
                 observedExecutions.add(new Act(execution.episodeId(), execution.signalId()));
             }
         }
-        int spent = executions.size();
+        Set<String> charged = store.reservedStage2Executions(workspaceId);
+        for (ActiveDiscovery.Execution execution : executions) {
+            charged.add(execution.id());
+        }
+        int spent = charged.size();
         for (ObservationOccurrence occurrence : knowledge.occurrences(workspaceId)) {
             if (!observedExecutions.remove(new Act(occurrence.episodeId(), occurrence.signalId()))) {
                 spent++;

@@ -414,6 +414,45 @@ class HypothesisFormationValidationContractTest {
     }
 
     @Test
+    void oneReservationSurvivesReopenWithoutAnExecution() throws Exception {
+        Arm arm = arm("hf-contract-reservation");
+        arm.drive(P2);
+        WorldModelRevision model = arm.store().activeWorldModelRevision(WORKSPACE, arm.modelId);
+        int budget = arm.store().probeExecutions(WORKSPACE).size() + 1;
+        String property = HypothesisFormationServedScope.PROPERTY;
+        System.setProperty(property, "held=" + P6 + ";reserved=" + P1 + ";budget=" + budget);
+        try {
+            assertThat(HypothesisFormationServedScope.declare(
+                    arm.store(), WORKSPACE, arm.modelId, "ep-scope", NOW).present()).isTrue();
+            CognitiveStore store = arm.store();
+            KnowledgeStore knowledge = arm.knowledge();
+            try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+                var first = pool.submit(() -> HypothesisConfirmation.reserveServedProbe(
+                        store, knowledge, WORKSPACE, model, P3, "ep-first", NOW));
+                var second = pool.submit(() -> HypothesisConfirmation.reserveServedProbe(
+                        store, knowledge, WORKSPACE, model, P4, "ep-second", NOW));
+                assertThat(List.of(first.get(10, java.util.concurrent.TimeUnit.SECONDS),
+                        second.get(10, java.util.concurrent.TimeUnit.SECONDS)))
+                        .containsExactlyInAnyOrder(true, false);
+            }
+
+            Path database = arm.database;
+            arm.close();
+            arms.remove(arm);
+            try (CognitiveStore reopenedStore = new CognitiveStore(database);
+                 KnowledgeWorkbench reopened = KnowledgeWorkbench.at(database.toString())) {
+                assertThat(reopenedStore.reservedStage2Executions(WORKSPACE)).hasSize(1);
+                assertThat(reopenedStore.probeExecutions(WORKSPACE)).hasSize(budget - 1);
+                assertThat(HypothesisConfirmation.reserveServedProbe(reopenedStore,
+                        reopened.storeForValidation(), WORKSPACE, model, P3, "ep-reopened", NOW))
+                        .isFalse();
+            }
+        } finally {
+            System.clearProperty(property);
+        }
+    }
+
+    @Test
     @DisplayName("BUDGET: a RESUMED confirmation on a spent budget plans nothing — the check the "
             + "resumed path was missing")
     void aResumedConfirmationOnASpentBudgetPlansNothing() {        Arm arm = arm("hf-contract-resumed");
@@ -514,6 +553,13 @@ class HypothesisFormationValidationContractTest {
             assertThat(arm.observed())
                     .as("the committed corner was never probed")
                     .doesNotContain(committed);
+
+            int executions = arm.store().probeExecutions(WORKSPACE).size();
+            assertThat(arm.service.observe(committed).status())
+                    .as("an ordinary served request cannot bypass the exhausted budget")
+                    .isEqualTo(CognitiveOutcome.Status.REFUSED);
+            assertThat(arm.store().probeExecutions(WORKSPACE)).hasSize(executions);
+            assertThat(arm.observed()).doesNotContain(committed);
         } finally {
             System.clearProperty(HypothesisFormationServedLifecycle.MODEL_PROPERTY);
             System.clearProperty(HypothesisFormationGrammarDeclaration.PROPERTY);
