@@ -2,6 +2,8 @@
 
 **Language:** [English](README.md) · [Русский](README.ru.md)
 
+[Engineering portfolio](PORTFOLIO.md)
+
 > A deterministic neuro-symbolic core: knowledge is stored as truth tables and their
 > compilable forms, learning is separated from inference, and the serving path executes
 > compiled artefacts only — no LLM calls, no wall-clock, no unseeded randomness.
