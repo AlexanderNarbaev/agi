@@ -2903,9 +2903,16 @@ public final class CognitiveStore
                     int requestedUnanimous = rs.getInt("requested_prediction_unanimous");
                     Boolean requestedUnanimousValue =
                             rs.wasNull() ? null : requestedUnanimous == 1;
+                    // The record declares (id, sequence, episodeId, workspaceId, …), so the
+                    // episode column must be handed to the episode position and the workspace
+                    // column to the workspace position. The writer binds the named columns
+                    // workspace_id ← proposal.workspaceId() and episode_id ← proposal.episodeId(),
+                    // so the two must not be transposed here: a reader that swapped them would
+                    // still filter correctly and still return the right identifier, sequence and
+                    // assignment, and would mis-report only these two identity fields.
                     out.add(new ActiveDiscovery.Proposal(rs.getString("id"),
-                            rs.getLong("sequence"), rs.getString("workspace_id"),
-                            rs.getString("episode_id"), rs.getString("environment_id"),
+                            rs.getLong("sequence"), rs.getString("episode_id"),
+                            rs.getString("workspace_id"), rs.getString("environment_id"),
                             rs.getString("experiment_id"), rs.getString("assignment_key"),
                             rs.getLong("state_revision"),
                             rs.getDouble("expected_information_gain"),
@@ -3062,9 +3069,12 @@ public final class CognitiveStore
             ps.setString(1, workspaceId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    // The record declares (id, sequence, episodeId, workspaceId, …); the writer
+                    // binds workspace_id ← authorization.workspaceId() and
+                    // episode_id ← authorization.episodeId(). See probeProposals.
                     out.add(new ActiveDiscovery.Authorization(rs.getString("id"),
-                            rs.getLong("sequence"), rs.getString("workspace_id"),
-                            rs.getString("episode_id"), rs.getString("environment_id"),
+                            rs.getLong("sequence"), rs.getString("episode_id"),
+                            rs.getString("workspace_id"), rs.getString("environment_id"),
                             rs.getString("experiment_id"), rs.getString("assignment_key"),
                             rs.getLong("bound_state_revision"),
                             rs.getLong("current_state_revision"), rs.getString("action_id"),
@@ -3225,9 +3235,12 @@ public final class CognitiveStore
                     Boolean observedValue = rs.wasNull() ? null : observed == 1;
                     int unanimous = rs.getInt("prediction_unanimous");
                     Boolean unanimousValue = rs.wasNull() ? null : unanimous == 1;
+                    // The record declares (id, sequence, episodeId, workspaceId, …); the writer
+                    // binds workspace_id ← execution.workspaceId() and
+                    // episode_id ← execution.episodeId(). See probeProposals.
                     out.add(new ActiveDiscovery.Execution(rs.getString("id"),
-                            rs.getLong("sequence"), rs.getString("workspace_id"),
-                            rs.getString("episode_id"), rs.getString("environment_id"),
+                            rs.getLong("sequence"), rs.getString("episode_id"),
+                            rs.getString("workspace_id"), rs.getString("environment_id"),
                             rs.getString("experiment_id"), rs.getString("assignment_key"),
                             rs.getString("status"), rs.getString("observation_id"), observedValue,
                             rs.getString("predicted_lamp"), unanimousValue,
@@ -3469,9 +3482,12 @@ public final class CognitiveStore
             ps.setString(1, workspaceId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    // The record declares (id, sequence, episodeId, workspaceId, …); the writer
+                    // binds workspace_id ← revision.workspaceId() and
+                    // episode_id ← revision.episodeId(). See probeProposals.
                     out.add(new ActiveDiscovery.Revision(rs.getString("id"),
-                            rs.getLong("sequence"), rs.getString("workspace_id"),
-                            rs.getString("episode_id"), rs.getString("execution_id"),
+                            rs.getLong("sequence"), rs.getString("episode_id"),
+                            rs.getString("workspace_id"), rs.getString("execution_id"),
                             rs.getString("environment_id"), rs.getString("experiment_id"),
                             rs.getString("assignment_key"), rs.getString("case_id"),
                             rs.getInt("post_surviving_count"), rs.getString("settled_statement"),

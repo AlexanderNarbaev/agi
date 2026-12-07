@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-07T04:53:26.950Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.996">
+  <properties/>
+  <testcase name="the writer records the EXACT acts the exclusion rests on, and the reader revalidates each of them — occurrence, case, assignment, standing, environment, epoch and revision lineage" classname="io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest" time="0.184"/>
+  <testcase name="a LEGACY verdict row — one written before the acts were bound to the verdict — stays readable as history and authorises NO construction" classname="io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest" time="0.18"/>
+  <testcase name="a verdict that has already been answered is not replayed: once a validated successor is in force the refuted prior is history, and reading it again says so" classname="io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest" time="0.176"/>
+  <testcase name="a model with no verdict in its ledger has NO verdict: the reader does not invent one" classname="io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest" time="0.083"/>
+  <testcase name="an UNRELATED admitted act in the same context does not substitute for the recorded support: a verdict naming an act that does not stand is refused, and so is one that names the wrong case or the wrong assignment" classname="io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest" time="0.189"/>
+  <testcase name="a verdict of another epoch, another model version, another environment, or with no words, does not apply" classname="io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest" time="0.183"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

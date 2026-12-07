@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-07T04:53:41.830Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.002">
+  <properties/>
+  <testcase name="REPETITION IS NOT INDEPENDENCE: a channel whose domain is already counted adds nothing" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="a measurement in another failure domain that agrees ADMIT the occurrence" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.001"/>
+  <testcase name="ANOTHER ENVIRONMENT leaves the question open" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="A STALE epoch leaves the question open" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="AN UNDECLARED primary failure domain leaves the question open" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="a measurement in another failure domain that disagrees REJECTS the occurrence" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="A LATER MODEL-ONLY REVISION does not invalidate evidence about an unchanged world" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="WITNESS FAILURE leaves the question open" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.001"/>
+  <testcase name="AN UNRELATED MODEL REVISION does not certify: the measurement was made under a revision this occurrence never had" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="DISTINCT IDENTITIES WITH A SHARED FAILURE DOMAIN are not independent" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="WITNESS AMBIGUITY leaves the question open" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="A MISBOUND attestation is refused and carries no standing" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <testcase name="AN UNAUTHORIZED principal is refused and carries no standing" classname="io.matrix.knowledge.standing.OccurrenceStandingPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

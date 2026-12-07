@@ -456,9 +456,10 @@ public final class HypothesisValidationRequirement {
         // the occurrence to its own act AND requires the pre-execution marker to postdate the
         // commitment. Duplicate or mismatched rows are refused rather than reconciled.
         // The marker is bound by the proposal's IDENTIFIER, which the writer derives from the
-        // episode ("prp-" + episodeId). It is deliberately not read through the proposal record's
-        // episode field: the store's proposal reader maps workspace and episode in the opposite
-        // order, so that field is not the episode (see the outstanding finding in the handoff).
+        // episode ("prp-" + episodeId). That binding is unchanged by the correction of the
+        // store's proposal reader, which previously transposed the episode and workspace
+        // columns and now hands each column to the record's own position; the identifier, the
+        // sequence and the assignment this reading depends on were never affected.
         Map<String, ActiveDiscovery.Proposal> proposalById = new LinkedHashMap<>();
         for (ActiveDiscovery.Proposal proposal : store.probeProposals(workspaceId)) {
             proposalById.put(proposal.id(), proposal);
