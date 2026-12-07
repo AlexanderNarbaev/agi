@@ -59,6 +59,7 @@ readonly STARTUP_WAIT_SECONDS=180
 readonly REDIS_STARTUP_WAIT_SECONDS=30
 readonly HTTP_TIMEOUT_SECONDS=60
 readonly SIGKILL_EXIT=137
+readonly PROCESS_EXIT_POLL_LIMIT=50
 readonly MODEL="hf-model.bridge"
 
 # The declarations of THIS deployment: server-side configuration, fixed before the process
@@ -169,7 +170,7 @@ kill_app() {
   status=$?
   APP_PID=""
   local waited=0
-  while [ -d "/proc/$pid" ] && [ "$waited" -lt 50 ]; do
+  while [ -d "/proc/$pid" ] && [ "$waited" -lt "$PROCESS_EXIT_POLL_LIMIT" ]; do
     sleep 0.1
     waited=$((waited + 1))
   done
@@ -224,6 +225,8 @@ artifact_is_clean() {
   [ "$found" -eq 0 ]
 }
 
+# Called by the EXIT trap.
+# shellcheck disable=SC2329
 cleanup() {
   [ -n "$APP_PID" ] && kill -9 "$APP_PID" 2>/dev/null
   [ -n "$REDIS_PID" ] && kill -9 "$REDIS_PID" 2>/dev/null
@@ -233,7 +236,7 @@ cleanup() {
     rm -rf "$PRIV"
   fi
 }
-trap cleanup EXIT
+trap 'cleanup' EXIT
 
 PRIV="$(mktemp -d "${TMPDIR:-/tmp}/crj01-hf-bridge-XXXXXX")" || exit 1
 DB="$PRIV/knowledge.sqlite"
@@ -282,8 +285,11 @@ for kind in HYPOTHESIS_GRAMMAR_DECLARATION HYPOTHESIS_SERVED_SCOPE HYPOTHESIS_SE
   fi
 done
 kill_app
-[ "${KILL_STATUS:-0}" = "$SIGKILL_EXIT" ] && pass "phase 1 ended with a real SIGKILL (137)" \
-  || fail "phase 1 kill status was '${KILL_STATUS:-none}'"
+if [ "${KILL_STATUS:-0}" = "$SIGKILL_EXIT" ]; then
+  pass "phase 1 ended with a real SIGKILL (status $SIGKILL_EXIT)"
+else
+  fail "phase 1 kill status was '${KILL_STATUS:-none}'"
+fi
 
 # ── phase 2: the independently admitted observations, while the app is DOWN ──
 

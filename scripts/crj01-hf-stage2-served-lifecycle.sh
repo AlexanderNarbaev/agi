@@ -52,6 +52,7 @@ readonly STARTUP_WAIT_SECONDS=180
 readonly REDIS_STARTUP_WAIT_SECONDS=30
 readonly HTTP_TIMEOUT_SECONDS=60
 readonly SIGKILL_EXIT=137
+readonly PROCESS_EXIT_POLL_LIMIT=50
 readonly MODEL="hf-model.packaged"
 
 # The declarations of THIS deployment. They are server-side configuration: fixed before the
@@ -165,7 +166,7 @@ kill_app() {
   status=$?
   APP_PID=""
   local waited=0
-  while [ -d "/proc/$pid" ] && [ "$waited" -lt 50 ]; do
+  while [ -d "/proc/$pid" ] && [ "$waited" -lt "$PROCESS_EXIT_POLL_LIMIT" ]; do
     sleep 0.1
     waited=$((waited + 1))
   done
@@ -234,6 +235,8 @@ finally:
 PY
 }
 
+# Called by the EXIT trap.
+# shellcheck disable=SC2329
 cleanup() {
   [ -n "$APP_PID" ] && kill -9 "$APP_PID" 2>/dev/null
   [ -n "$REDIS_PID" ] && kill -9 "$REDIS_PID" 2>/dev/null
@@ -243,7 +246,7 @@ cleanup() {
     rm -rf "$PRIV"
   fi
 }
-trap cleanup EXIT
+trap 'cleanup' EXIT
 
 # ── build ────────────────────────────────────────────────────────────────────
 
