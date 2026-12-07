@@ -113,3 +113,11 @@ is `/commission/evidence/TERMINAL-hf-stage2.md`.
   milestone, not a solved problem;
 * the standalone global ShellCheck diagnostics are inherited and out of scope;
 * the full `matrix-core` suite is not run (OD-041 not assumed).
+
+## Control 2 measurement timing follow-up
+
+The frozen control retains its FAIL grade. The matched diagnostic recorded that
+the witness initialized from the first regime contradicted the post-trigger
+observation, while a time-aligned witness admitted it on the same probe trace.
+The latter reads the synthetic world's state, so this result isolates measurement
+timing under laboratory assumptions. See the [diagnostic and retained JUnit evidence](evidence/crj01-hf-stage2-control2-timing/README.md).
