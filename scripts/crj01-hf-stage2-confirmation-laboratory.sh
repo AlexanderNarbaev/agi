@@ -218,7 +218,8 @@ jget() {
   python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));
 p=sys.argv[2].split(".");
 for k in p: d = d.get(k) if isinstance(d,dict) else None
-print("" if d is None else d)' "$1" "$2" 2>/dev/null
+if isinstance(d,bool): print("true" if d else "false")
+else: print("" if d is None else d)' "$1" "$2" 2>/dev/null
 }
 
 artifact_is_clean() {
@@ -430,6 +431,91 @@ note "the rejection reason: $con_reason"
 [ "${con_acq:-0}" -gt 0 ] 2>/dev/null \
   && pass "the lifecycle's acquisition stayed BOUNDED ($con_acq served request(s)) and settled nothing" \
   || fail "the lifecycle spent '$con_acq' acquisition request(s)"
+
+# ── the ACTUAL EXECUTION COUNTS, per scenario ────────────────────────────────
+# The retained evidence of an earlier run measured NINE probes against a budget of EIGHT in the
+# contradiction scenario. Every scenario is therefore measured here on the counts themselves —
+# the owner's declared budget, the durable probe-execution rows and the world instrument's own
+# counter — and the budget is asserted, not inferred from the lifecycle's log.
+
+head1 "the ACTUAL EXECUTION COUNTS, per scenario"
+DECLARED_BUDGET="${LAB_SCOPE##*budget=}"
+for mode in positive witness-fail witness-ambiguous shared-domain unauthorized-principal \
+    no-witness contradiction; do
+  json="$PRIV/lab-$mode.json"
+  budget="$(jget "$json" probe_budget)"
+  executions="$(jget "$json" probe_executions)"
+  world_probes="$(jget "$json" world_probes)"
+  attempts="$(jget "$json" attempts_after_commitment)"
+  remaining="$(jget "$json" budget_remaining)"
+  note "$mode: budget=$budget probe_executions=$executions world_probes=$world_probes attempts_after_commitment=$attempts budget_remaining=$remaining"
+  [ "$budget" = "$DECLARED_BUDGET" ] \
+    && pass "$mode: the owner's declared probe budget is measured from the durable scope ($budget)" \
+    || fail "$mode: the declared probe budget is '$budget', the harness declares '$DECLARED_BUDGET'"
+  case "$executions" in
+    ''|*[!0-9]*) fail "$mode: the durable probe-execution count is '$executions'" ;;
+    *)
+      [ "$executions" -le "$budget" ] \
+        && pass "$mode: the durable probe executions ($executions) stay within the budget ($budget)" \
+        || fail "$mode: $executions durable probe execution(s) exceed the budget of $budget" ;;
+  esac
+  case "$world_probes" in
+    ''|*[!0-9]*) fail "$mode: the world's own probe count is '$world_probes'" ;;
+    *)
+      [ "$world_probes" -le "$budget" ] \
+        && pass "$mode: the world was asked $world_probes time(s), within the budget ($budget)" \
+        || fail "$mode: the world was asked $world_probes time(s), over the budget of $budget" ;;
+  esac
+done
+
+# ── a REFUSED WITNESS is not an ADMITTED CONTRADICTION ───────────────────────
+
+head1 "a REFUSED WITNESS is not an ADMITTED CONTRADICTION"
+unauth_att="$(jget "$PRIV/lab-unauthorized-principal.json" attestations)"
+unauth_refused="$(jget "$PRIV/lab-unauthorized-principal.json" witness_submission_refused)"
+unauth_contradiction="$(jget "$PRIV/lab-unauthorized-principal.json" contradiction_admitted)"
+unauth_rejected="$(jget "$PRIV/lab-unauthorized-principal.json" standings.REJECTED)"
+note "unauthorized-principal: attestations=$unauth_att refused=$unauth_refused contradiction_admitted=$unauth_contradiction rejected=$unauth_rejected"
+[ "$unauth_att" = "0" ] && [ "$unauth_refused" = "true" ] \
+  && [ "$unauth_contradiction" = "false" ] && [ "${unauth_rejected:-0}" = "0" ] \
+  && pass "unauthorized-principal: the witness submission was REFUSED — nothing was written and nothing stands REJECTED" \
+  || fail "unauthorized-principal: attestations='$unauth_att' refused='$unauth_refused' contradiction='$unauth_contradiction' rejected='$unauth_rejected'"
+
+nw_att="$(jget "$PRIV/lab-no-witness.json" attestations)"
+nw_refused="$(jget "$PRIV/lab-no-witness.json" witness_submission_refused)"
+nw_contradiction="$(jget "$PRIV/lab-no-witness.json" contradiction_admitted)"
+nw_none="$(jget "$PRIV/lab-no-witness.json" standings.NONE)"
+note "no-witness: attestations=$nw_att refused=$nw_refused contradiction_admitted=$nw_contradiction standings.NONE=$nw_none"
+[ "$nw_att" = "0" ] && [ "$nw_refused" = "false" ] && [ "$nw_contradiction" = "false" ] \
+  && pass "no-witness: no channel exists, so nothing was SUBMITTED, nothing was written and nothing stands REJECTED" \
+  || fail "no-witness: attestations='$nw_att' refused='$nw_refused' contradiction='$nw_contradiction'"
+
+con_contradicted="$(jget "$PRIV/lab-contradiction.json" attestation_outcomes.CONTRADICTED)"
+con_rejected_standing="$(jget "$PRIV/lab-contradiction.json" standings.REJECTED)"
+con_admitted="$(jget "$PRIV/lab-contradiction.json" contradiction_admitted)"
+con_refused="$(jget "$PRIV/lab-contradiction.json" witness_submission_refused)"
+note "contradiction: CONTRADICTED=$con_contradicted REJECTED=$con_rejected_standing contradiction_admitted=$con_admitted refused=$con_refused"
+[ "${con_contradicted:-0}" -gt 0 ] 2>/dev/null && [ "${con_rejected_standing:-0}" -gt 0 ] 2>/dev/null \
+  && [ "$con_admitted" = "true" ] && [ "$con_refused" = "false" ] \
+  && pass "contradiction: the measurement was WRITTEN and it refutes the occurrence — an ADMITTED CONTRADICTION, not a refused witness" \
+  || fail "contradiction: CONTRADICTED='$con_contradicted' REJECTED='$con_rejected_standing' admitted='$con_admitted' refused='$con_refused'"
+
+for mode in witness-fail witness-ambiguous; do
+  absent="$(jget "$PRIV/lab-$mode.json" evidence_absent)"
+  rejected="$(jget "$PRIV/lab-$mode.json" standings.REJECTED)"
+  att="$(jget "$PRIV/lab-$mode.json" attestations)"
+  note "$mode: attestations=$att evidence_absent=$absent rejected=${rejected:-0}"
+  [ "$absent" = "true" ] && [ "${rejected:-0}" = "0" ] && [ "${att:-0}" -gt 0 ] 2>/dev/null \
+    && pass "$mode: a measurement that settles nothing is the ABSENCE of evidence, not a contradiction" \
+    || fail "$mode: evidence_absent='$absent' rejected='${rejected:-0}' attestations='$att'"
+done
+
+shared_confirmed="$(jget "$PRIV/lab-shared-domain.json" attestation_outcomes.CONFIRMED)"
+shared_admitted="$(jget "$PRIV/lab-shared-domain.json" standings.ADMITTED)"
+note "shared-domain: CONFIRMED=$shared_confirmed ADMITTED=${shared_admitted:-0}"
+[ "${shared_confirmed:-0}" -gt 0 ] 2>/dev/null && [ "${shared_admitted:-0}" = "0" ] \
+  && pass "shared-domain: the measurement AGREED and the policy still admitted nothing — agreement in a shared failure domain is not independence" \
+  || fail "shared-domain: CONFIRMED='$shared_confirmed' ADMITTED='$shared_admitted'"
 
 # ── the witness's failure model, measured ────────────────────────────────────
 

@@ -1620,7 +1620,7 @@ public final class CognitiveKernel {
                     episodeId,
                     signal.id(),
                     evidenceId,
-                    "obs-" + io.matrix.knowledge.Ids.digest(episodeId + "|" + caseId),
+                    io.matrix.knowledge.ObservationOccurrence.legacyActId(episodeId, caseId),
                     // The CASE is not condemned by one refuted act of observing it: the case
                     // is the identity of the fact, and the verdict is about one act. The
                     // occurrence carries the verdict, and the readers that must honour it

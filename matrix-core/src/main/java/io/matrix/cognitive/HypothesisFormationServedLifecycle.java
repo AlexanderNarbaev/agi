@@ -1,6 +1,7 @@
 package io.matrix.cognitive;
 
 import io.matrix.cognitive.hypothesis.DeclaredGrammar;
+import io.matrix.cognitive.hypothesis.HypothesisConfirmation;
 import io.matrix.cognitive.hypothesis.HypothesisFormationColdStart;
 import io.matrix.cognitive.hypothesis.HypothesisFormationEnablement;
 import io.matrix.cognitive.hypothesis.HypothesisFormationGrammarDeclaration;
@@ -213,6 +214,7 @@ public class HypothesisFormationServedLifecycle {
         StringBuilder acquisition = new StringBuilder();
         String confirmationAssignment = null;
         String confirmationCommitmentId = null;
+        boolean budgetRefused = false;
         for (int round = 0; round < MAX_CONFIRMATION_ROUNDS; round++) {
             if (!HypothesisFormationServedCycle.CODE_CONFIRMATION_REQUIRED.equals(outcome.code())) {
                 break;
@@ -220,7 +222,20 @@ public class HypothesisFormationServedLifecycle {
             String assignment = outcome.confirmationAssignment();
             confirmationAssignment = assignment;
             confirmationCommitmentId = outcome.confirmationCommitmentId();
+            WorldAdaptationEvent commitmentRow = HypothesisConfirmation.durable(store, workspaceId,
+                    modelId);
+            long commitmentSequence = commitmentRow == null ? 0L : commitmentRow.sequence();
             for (int attempt = 0; attempt < MAX_ACQUISITION_ATTEMPTS; attempt++) {
+                // The budget is checked BEFORE EVERY ATTEMPT and from the DURABLE record alone, so
+                // a restarted process answers exactly as the process that wrote the commitment, and
+                // an attempt that produced no evidence at the committed assignment still costs
+                // budget. A resumed confirmation may not spend what the owner has not authorised.
+                if (!HypothesisConfirmation.mayAttempt(store, knowledge, workspaceId,
+                        scope.probeBudget(), commitmentSequence)) {
+                    acquisition.append(assignment).append(":BUDGET_REFUSED ");
+                    budgetRefused = true;
+                    break;
+                }
                 CognitiveOutcome acquired = service.observe(assignment);
                 requests++;
                 acquisition.append(assignment).append('#').append(attempt).append(':')
@@ -229,6 +244,16 @@ public class HypothesisFormationServedLifecycle {
                     break;
                 }
             }
+            if (budgetRefused) {
+                break;
+            }
+            outcome = HypothesisFormationServedCycle.run(store, knowledge, workspaceId, modelId,
+                    episodeId, now);
+        }
+        if (budgetRefused) {
+            // The record is consulted once more, so the reported outcome is what the durable record
+            // now says — including the budget exhaustion the planning rule itself reports — rather
+            // than the outcome the refused attempt interrupted.
             outcome = HypothesisFormationServedCycle.run(store, knowledge, workspaceId, modelId,
                     episodeId, now);
         }

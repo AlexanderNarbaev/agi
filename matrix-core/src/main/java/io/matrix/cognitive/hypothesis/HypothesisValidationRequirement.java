@@ -227,7 +227,10 @@ public final class HypothesisValidationRequirement {
         String candidates = payload.substring("candidates=".length(), payload.indexOf(";commit="));
         String commit = payload.substring(payload.indexOf(";commit=") + ";commit=".length());
         List<String> ids = new ArrayList<>();
-        for (String id : candidates.split("\\|")) {
+        // The limit -1 keeps a TRAILING separator, which a plain split would silently drop: a row
+        // that ends its candidates section with '|' names a candidate that is not there, and a
+        // reader that dropped the empty tail would commit a set the row does not carry.
+        for (String id : candidates.split("\\|", -1)) {
             if (id.isBlank()) {
                 return new Read(CODE_AMBIGUOUS, "the candidates section carries a blank "
                         + "identifier, so the committed set cannot be recovered", null);
@@ -246,6 +249,10 @@ public final class HypothesisValidationRequirement {
         // split on the entry separator could not do.
         List<String> keys = new ArrayList<>();
         Map<String, Map<String, Boolean>> predictions = new LinkedHashMap<>();
+        // A row is written in ONE encoding. The retained legacy grammar joins its entries with ','
+        // and the current grammar joins them with ';'; a row that mixes the two is not a row any
+        // writer wrote, and a reader that accepted it would be reading a format that does not exist.
+        Character separator = null;
         int cursor = 0;
         while (cursor < commit.length()) {
             int matchStart = -1;
@@ -282,6 +289,14 @@ public final class HypothesisValidationRequirement {
                 if (segment.isEmpty() || (segment.charAt(0) != ',' && segment.charAt(0) != ';')) {
                     return new Read(CODE_AMBIGUOUS, "the pair at position " + matchStart
                             + " is not separated from the pair before it", null);
+                }
+                char boundary = segment.charAt(0);
+                if (separator == null) {
+                    separator = boundary;
+                } else if (boundary != separator) {
+                    return new Read(CODE_AMBIGUOUS, "the row mixes the entry separators '"
+                            + separator + "' and '" + boundary + "': no writer writes a row in two "
+                            + "encodings, so the pairs cannot be recovered unambiguously", null);
                 }
                 segment = segment.substring(1);
             }
@@ -502,6 +517,15 @@ public final class HypothesisValidationRequirement {
                 }
                 admissible = true;
                 WorldAdaptationEvent actRow = actRowByOccurrence.get(occurrence.id());
+                if (actRow == null) {
+                    // A RETAINED row, written before the occurrence identity was persisted in the
+                    // ledger, names the instrument's own act identifier. That identifier is derived
+                    // from this occurrence's own episode and case, so binding by it identifies THIS
+                    // act and is not the case-grouped inference the review forbids. A row claiming
+                    // it twice was already refused above.
+                    actRow = actRowByOccurrence.get(io.matrix.knowledge.ObservationOccurrence
+                            .legacyActId(occurrence.episodeId(), occurrence.caseId()));
+                }
                 if (actRow == null) {
                     return new Reading(false, CODE_ACT_UNBOUND, "the admitted occurrence "
                             + occurrence.id() + " at the committed assignment " + key + " is named "

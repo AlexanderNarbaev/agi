@@ -178,6 +178,101 @@ public final class HypothesisConfirmation {
         return last;
     }
 
+    // ── THE ACTUAL PROBE BUDGET OWNER ────────────────────────────────────────────────
+    //
+    // The owner of the budget is the DURABLE, SERVER-DECLARED served scope
+    // (HypothesisFormationServedScope.probeBudget(), written into the record by the deployment and
+    // never chosen by a request). What it is measured against is the SAME quantity the chain's
+    // coverage rule and this class's planning rule measure: the acts of observing the workspace
+    // already holds. Both are durable, so a resumed process computes the same remaining budget as
+    // the process that wrote the commitment.
+
+    /**
+     * The budget the owner still has, in the owner's own measure.
+     *
+     * @param knowledge   the knowledge store over the same database
+     * @param workspaceId the workspace
+     * @param probeBudget the authorised probe budget the served scope declares
+     * @return the remaining budget; zero or less means the budget is spent
+     */
+    public static int budgetRemaining(KnowledgeStore knowledge, String workspaceId, int probeBudget) {
+        return probeBudget - knowledge.occurrences(workspaceId).size();
+    }
+
+    /**
+     * The attempts this confirmation has already spent: every durable probe EXECUTION written
+     * after the commitment, whatever became of it.
+     *
+     * <p>This is what makes an UNSUCCESSFUL or UNRELATED request cost budget. A request whose probe
+     * landed on another corner, whose probe was refused, or whose probe failed writes an execution
+     * row and produces no evidence for the commitment; a reader that counted only the observations
+     * at the committed assignment would let such a confirmation spend without limit.</p>
+     *
+     * @param store               the durable cognitive store
+     * @param workspaceId         the workspace
+     * @param commitmentSequence  the durable position of the commitment
+     * @return the number of attempts already spent by this confirmation
+     */
+    public static int attemptsSpent(CognitiveStore store, String workspaceId,
+                                    long commitmentSequence) {
+        int out = 0;
+        for (ActiveDiscovery.Execution execution : store.probeExecutions(workspaceId)) {
+            if (execution.sequence() > commitmentSequence) {
+                out++;
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Whether a resumed confirmation may still spend an attempt.
+     *
+     * <p>Checked BEFORE EVERY ATTEMPT, from the durable record alone: the budget the owner has left
+     * must be positive, and the attempts this confirmation has already spent must not have consumed
+     * it. Both quantities are durable, so a restarted process answers exactly as the process that
+     * wrote the commitment.</p>
+     *
+     * @param store               the durable cognitive store
+     * @param knowledge           the knowledge store over the same database
+     * @param workspaceId         the workspace
+     * @param probeBudget         the authorised probe budget the served scope declares
+     * @param commitmentSequence  the durable position of the commitment
+     * @return true when one more attempt is permitted
+     */
+    public static boolean mayAttempt(CognitiveStore store, KnowledgeStore knowledge,
+                                     String workspaceId, int probeBudget, long commitmentSequence) {
+        int remaining = budgetRemaining(knowledge, workspaceId, probeBudget);
+        if (remaining <= 0) {
+            return false;
+        }
+        return attemptsSpent(store, workspaceId, commitmentSequence) < remaining;
+    }
+
+    /**
+     * Why a resumed confirmation may not spend another attempt.
+     *
+     * @param store               the durable cognitive store
+     * @param knowledge           the knowledge store over the same database
+     * @param workspaceId         the workspace
+     * @param probeBudget         the authorised probe budget the served scope declares
+     * @param commitmentSequence  the durable position of the commitment
+     * @return the words that say why
+     */
+    public static String attemptRefused(CognitiveStore store, KnowledgeStore knowledge,
+                                        String workspaceId, int probeBudget,
+                                        long commitmentSequence) {
+        int remaining = budgetRemaining(knowledge, workspaceId, probeBudget);
+        int spent = attemptsSpent(store, workspaceId, commitmentSequence);
+        if (remaining <= 0) {
+            return "the authorised budget of " + probeBudget + " probe(s) is already spent ("
+                    + knowledge.occurrences(workspaceId).size() + " occurrence(s) in the record): "
+                    + "no fresh evidence may be acquired for this commitment";
+        }
+        return "this confirmation has already spent " + spent + " attempt(s) of the " + remaining
+                + " the budget still allows; an attempt that produced no evidence at the committed "
+                + "assignment still costs budget, so no further attempt is authorised";
+    }
+
     /**
      * The confirmation the scope and the evidence call for, and its durable commitment.
      *
@@ -225,6 +320,17 @@ public final class HypothesisConfirmation {
                         null, existing.id(), ids);
             }
             if (!observed.contains(parsed[0])) {
+                // A RESUMED confirmation spends budget exactly as a new one does: the check the
+                // planning path below already made was missing here, so an outstanding commitment
+                // could be acquired for ever on a budget that was already spent.
+                if (budgetRemaining(knowledge, workspaceId, probeBudget) <= 0) {
+                    return new Plan(false, CODE_BUDGET_EXHAUSTED, "the confirmation commitment "
+                            + existing.id() + " for the assignment " + parsed[0] + " is outstanding "
+                            + "and the authorised budget of " + probeBudget + " probe(s) is already "
+                            + "spent (" + knowledge.occurrences(workspaceId).size()
+                            + " occurrence(s) in the record): no fresh evidence may be acquired, "
+                            + "and the model is not settled on it", parsed[0], existing.id(), ids);
+                }
                 return new Plan(true, CODE_COMMITTED, "the confirmation commitment " + existing.id()
                         + " for the assignment " + parsed[0] + " is outstanding: its evidence is "
                         + "acquired before anything else", parsed[0], existing.id(), ids);
@@ -421,6 +527,15 @@ public final class HypothesisConfirmation {
             // that names the occurrence must name this assignment and this case, and the
             // pre-execution marker of the episode must postdate the commitment.
             WorldAdaptationEvent actRow = actRowByOccurrence.get(occurrence.id());
+            if (actRow == null) {
+                // A RETAINED row, written before the occurrence identity was persisted in the
+                // ledger, names the instrument's own act identifier, derived from this occurrence's
+                // own episode and case. Binding by it identifies THIS act and is not the
+                // case-grouped inference the durable review forbids; a row claiming it twice was
+                // already refused above.
+                actRow = actRowByOccurrence.get(io.matrix.knowledge.ObservationOccurrence
+                        .legacyActId(occurrence.episodeId(), occurrence.caseId()));
+            }
             if (actRow == null) {
                 return new Reading(false, CODE_INCONCLUSIVE, "the admitted occurrence "
                         + occurrence.id() + " at the committed assignment " + assignment + " is "

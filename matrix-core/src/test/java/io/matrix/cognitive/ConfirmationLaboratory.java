@@ -3,12 +3,16 @@ package io.matrix.cognitive;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.matrix.cognitive.hypothesis.HypothesisConfirmation;
 import io.matrix.cognitive.hypothesis.HypothesisFormationServedCycle;
+import io.matrix.cognitive.hypothesis.HypothesisFormationServedScope;
 import io.matrix.cognitive.microworld.MicroWorldEnvironment;
 import io.matrix.cognitive.microworld.Observation;
 import io.matrix.cognitive.microworld.WorldInput;
 import io.matrix.crj.hf.HfIndependentWitness;
 import io.matrix.knowledge.KnowledgeStore;
 import io.matrix.knowledge.KnowledgeWorkbench;
+import io.matrix.knowledge.ObservationOccurrence;
+import io.matrix.knowledge.standing.EvidenceAttestation;
+import io.matrix.knowledge.standing.OccurrenceStanding;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -263,6 +267,56 @@ public final class ConfirmationLaboratory {
         HypothesisFormationServedLifecycle.Report boot1 =
                 HypothesisFormationServedLifecycle.boot(service, workbench);
         document.put("boot1", report(boot1));
+
+        // ── the ACTUAL EXECUTION COUNTS, and what became of every measurement ────────────
+        // The owner's own measure, the durable execution rows and the world's own counter are
+        // reported side by side, so a reader can see whether a scenario spent what its budget
+        // authorised. A count is reported here; it is never inferred from the lifecycle's log.
+        HypothesisFormationServedScope.Reading scope =
+                HypothesisFormationServedScope.recover(store, WORKSPACE, MODEL);
+        int probeBudget = scope.present() ? scope.probeBudget() : -1;
+        document.put("probe_budget", probeBudget);
+        document.put("scope_code", scope.code());
+        List<ActiveDiscovery.Execution> executions = store.probeExecutions(WORKSPACE);
+        document.put("probe_executions", executions.size());
+        Map<String, Integer> executionStatuses = new LinkedHashMap<>();
+        for (ActiveDiscovery.Execution execution : executions) {
+            executionStatuses.merge(execution.status(), 1, Integer::sum);
+        }
+        document.put("probe_execution_statuses", executionStatuses);
+        document.put("attempts_after_commitment", commitment == null ? 0
+                : HypothesisConfirmation.attemptsSpent(store, WORKSPACE, commitment.sequence()));
+        document.put("budget_remaining", probeBudget < 0 ? null
+                : HypothesisConfirmation.budgetRemaining(knowledge, WORKSPACE, probeBudget));
+
+        // What every occurrence stands as, and what every independent measurement said. This is
+        // what distinguishes a REFUSED WITNESS (nothing was written at all) from an ADMITTED
+        // CONTRADICTION (the measurement was written and it refutes the occurrence) and from the
+        // ABSENCE of evidence (a measurement was written and it settles nothing).
+        List<ObservationOccurrence> occurrences = knowledge.occurrences(WORKSPACE);
+        Map<String, Integer> standings = new LinkedHashMap<>();
+        for (ObservationOccurrence occurrence : occurrences) {
+            // A submission that was REFUSED writes no standing row at all, so the reader answers
+            // null. That is reported as NONE and is not folded into UNRESOLVED: an occurrence the
+            // record says nothing about is not the same as one the record leaves open.
+            OccurrenceStanding standing = knowledge.standingOf(WORKSPACE, occurrence.id());
+            standings.merge(standing == null ? "NONE" : standing.name(), 1, Integer::sum);
+        }
+        document.put("standings", standings);
+        List<EvidenceAttestation> attestations = knowledge.attestations(WORKSPACE);
+        document.put("attestations", attestations.size());
+        Map<String, Integer> outcomes = new LinkedHashMap<>();
+        for (EvidenceAttestation attestation : attestations) {
+            outcomes.merge(attestation.outcome().name(), 1, Integer::sum);
+        }
+        document.put("attestation_outcomes", outcomes);
+        boolean contradicted = outcomes.getOrDefault("CONTRADICTED", 0) > 0;
+        boolean rejected = standings.getOrDefault("REJECTED", 0) > 0;
+        document.put("witness_submission_refused",
+                wire && attestations.isEmpty() && !occurrences.isEmpty());
+        document.put("contradiction_admitted", contradicted && rejected);
+        document.put("evidence_absent",
+                !contradicted && standings.getOrDefault("ADMITTED", 0) == 0);
 
         // ── the measured durable state ───────────────────────────────────────────────────
         document.put("observed_after", new ArrayList<>(observedCorners(knowledge)));

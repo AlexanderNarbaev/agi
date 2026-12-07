@@ -130,6 +130,23 @@ public final class HypothesisValidationScope {
      * declaration: the commitment is what releases the hold, so the acquisition can only spend the
      * validation partition after the predictions for it are in the record.</p>
      *
+     * <p><b>What releases the hold, and what does not.</b> Only a commitment that</p>
+     * <ol>
+     *   <li>is durably LATER than the declaration,</li>
+     *   <li>reads back STRICTLY — a malformed row, a row that mixes the legacy comma encoding with
+     *       the current one, or a row with a trailing candidate separator is not a commitment and
+     *       releases nothing,</li>
+     *   <li>is APPLICABLE — it names the version, epoch and environment in force, so a commitment
+     *       about another version, epoch or environment is history and releases nothing, and</li>
+     *   <li>is OVER THE HELD PARTITION — it commits predictions for every assignment the declaration
+     *       holds, so a commitment about other corners releases nothing</li>
+     * </ol>
+     *
+     * <p>Any other row leaves the hold exactly where it was. The previous rule released the hold on
+     * the mere EXISTENCE of a later commitment row, so a row that could not be read, that belonged
+     * to another regime, or that committed nothing about the held partition opened the validation
+     * partition to the acquisition before any prediction for it was in the record.</p>
+     *
      * @param store       the durable cognitive store
      * @param workspaceId the workspace
      * @param modelId     the model
@@ -150,20 +167,45 @@ public final class HypothesisValidationScope {
         if (declaration == null) {
             return out;
         }
-        for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
-            if (HypothesisFormationChain.KIND_COMMITMENT.equals(event.kind())
-                    && event.sequence() > declaration.sequence()) {
-                // The commitment is durable and later than the declaration: the hold is released.
-                return out;
-            }
-        }
+        List<String> declared = new ArrayList<>();
         if (declaration.state() != null && !declaration.state().isBlank()) {
             for (String key : declaration.state().split("\\|")) {
                 if (!key.isBlank()) {
-                    out.add(key.trim());
+                    declared.add(key.trim());
                 }
             }
         }
+        WorldModelRevision active = store.activeWorldModelRevision(workspaceId, modelId);
+        for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
+            if (!HypothesisFormationChain.KIND_COMMITMENT.equals(event.kind())
+                    || event.sequence() <= declaration.sequence()) {
+                continue;
+            }
+            HypothesisValidationRequirement.Read row =
+                    HypothesisValidationRequirement.read(event.state());
+            if (row.committed() == null) {
+                // A row that cannot be read back strictly is not a commitment.
+                continue;
+            }
+            if (active != null) {
+                boolean sameVersion = event.modelVersion() != null
+                        && event.modelVersion().equals(active.version());
+                boolean sameEpoch = event.epoch() == null || event.epoch().equals(active.epoch());
+                boolean sameEnvironment = event.environmentId() == null
+                        || event.environmentId().equals(active.environmentId());
+                if (!sameVersion || !sameEpoch || !sameEnvironment) {
+                    // A commitment about another version, epoch or environment is history.
+                    continue;
+                }
+            }
+            if (!row.committed().assignments().containsAll(declared)) {
+                // A commitment that says nothing about the held partition releases nothing.
+                continue;
+            }
+            // The hold is released by this commitment and by nothing else.
+            return out;
+        }
+        out.addAll(declared);
         return out;
     }
 }
