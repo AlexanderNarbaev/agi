@@ -184,35 +184,42 @@ public final class HypothesisValidationScope {
         DeclaredGrammar grammar = grammarRequired
                 ? HypothesisFormationGrammarDeclaration.recover(store, workspaceId, modelId).grammar()
                 : null;
-        for (WorldAdaptationEvent event : events) {
-            if (!HypothesisFormationChain.KIND_COMMITMENT.equals(event.kind())
-                    || event.sequence() <= declaration.sequence()) {
-                continue;
-            }
-            HypothesisValidationRequirement.Read row =
-                    HypothesisValidationRequirement.read(event.state());
-            if (row.committed() == null) {
-                // A row that cannot be read back strictly is not a commitment.
-                continue;
-            }
-            if (active == null || event.modelVersion() == null || event.epoch() == null
-                    || event.environmentId() == null
-                    || !Objects.equals(event.modelVersion(), active.version())
-                    || !Objects.equals(event.epoch(), active.epoch())
-                    || !Objects.equals(event.environmentId(), active.environmentId())) {
-                continue;
-            }
-            if (!Set.copyOf(row.committed().assignments()).equals(Set.copyOf(declared))) {
-                continue;
-            }
-            if (grammarRequired && (grammar == null || !matchesGrammar(row.committed(), grammar))) {
-                continue;
-            }
-            // The hold is released by this commitment and by nothing else.
+        WorldAdaptationEvent event = latestCommitment(events, active);
+        if (event != null && releasesHold(event, Set.copyOf(declared), grammar, grammarRequired)) {
             return out;
         }
         out.addAll(declared);
         return out;
+    }
+
+    static WorldAdaptationEvent latestCommitment(List<WorldAdaptationEvent> events,
+                                                  WorldModelRevision active) {
+        if (active == null) {
+            return null;
+        }
+        WorldAdaptationEvent latest = null;
+        for (WorldAdaptationEvent event : events) {
+            if (KIND.equals(event.kind())) {
+                latest = null;
+            } else if (HypothesisFormationChain.KIND_COMMITMENT.equals(event.kind())
+                    && event.modelVersion() != null && event.epoch() != null
+                    && event.environmentId() != null
+                    && Objects.equals(event.modelVersion(), active.version())
+                    && Objects.equals(event.epoch(), active.epoch())
+                    && Objects.equals(event.environmentId(), active.environmentId())) {
+                latest = event;
+            }
+        }
+        return latest;
+    }
+
+    static boolean releasesHold(WorldAdaptationEvent event, Set<String> held,
+                                DeclaredGrammar grammar, boolean grammarRequired) {
+        HypothesisValidationRequirement.Committed commitment =
+                HypothesisValidationRequirement.parse(event.state());
+        return commitment != null
+                && Set.copyOf(commitment.assignments()).equals(held)
+                && (!grammarRequired || (grammar != null && matchesGrammar(commitment, grammar)));
     }
 
     private static boolean matchesGrammar(HypothesisValidationRequirement.Committed commitment,

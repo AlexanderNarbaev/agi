@@ -173,7 +173,9 @@ public final class HypothesisFormationServedCycle {
                     + "assignment(s); a cycle needs both");
         }
 
-        WorldAdaptationEvent commitment = lastCommitment(store, workspaceId, modelId);
+        WorldAdaptationEvent commitment = HypothesisValidationScope.latestCommitment(
+                store.worldAdaptationEvents(workspaceId, modelId),
+                store.activeWorldModelRevision(workspaceId, modelId));
         if (commitment == null) {
             return prepare(store, knowledge, workspaceId, modelId, declared, learning, validation,
                     scope, prior, episodeId, now);
@@ -234,6 +236,10 @@ public final class HypothesisFormationServedCycle {
             return inert(CODE_DEFECTIVE, "the durable commitment " + commitment.id()
                     + " cannot be read back (" + read.code() + " — " + read.reason()
                     + "); a commitment that cannot be recovered is not a commitment");
+        }
+        if (!HypothesisValidationScope.releasesHold(commitment, Set.copyOf(validation), grammar, true)) {
+            return inert(CODE_DEFECTIVE, "the durable commitment " + commitment.id()
+                    + " does not match the held partition and the durable grammar");
         }
         List<RuleHypothesis> candidates = new ArrayList<>();
         for (String id : read.committed().candidateIds()) {
@@ -391,17 +397,6 @@ public final class HypothesisFormationServedCycle {
     }
 
     /** The last durable construction-and-commitment row of a model, or null. */
-    private static WorldAdaptationEvent lastCommitment(CognitiveStore store, String workspaceId,
-                                                       String modelId) {
-        WorldAdaptationEvent last = null;
-        for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
-            if (HypothesisFormationChain.KIND_COMMITMENT.equals(event.kind())) {
-                last = event;
-            }
-        }
-        return last;
-    }
-
     /** Whether the durable record carries an observation at one assignment. */
     private static boolean observed(KnowledgeStore knowledge, String workspaceId,
                                     DeclaredGrammar grammar, String key) {

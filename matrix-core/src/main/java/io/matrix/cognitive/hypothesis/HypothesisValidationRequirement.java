@@ -412,7 +412,8 @@ public final class HypothesisValidationRequirement {
         }
         List<WorldAdaptationEvent> commitments = new ArrayList<>();
         List<WorldAdaptationEvent> consumed = new ArrayList<>();
-        for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
+        List<WorldAdaptationEvent> events = store.worldAdaptationEvents(workspaceId, modelId);
+        for (WorldAdaptationEvent event : events) {
             if (HypothesisFormationChain.KIND_COMMITMENT.equals(event.kind())) {
                 commitments.add(event);
             } else if (KIND_CONSUMED.equals(event.kind())) {
@@ -425,18 +426,7 @@ public final class HypothesisValidationRequirement {
                     + "no predictions to have been committed before the outcomes, so no separate "
                     + "validation can stand", null);
         }
-        WorldAdaptationEvent applicable = null;
-        for (WorldAdaptationEvent event : commitments) {
-            boolean sameVersion = event.modelVersion() != null
-                    && event.modelVersion().equals(predecessor.version());
-            boolean sameEpoch = event.epoch() == null
-                    || event.epoch().equals(predecessor.epoch());
-            boolean sameEnvironment = event.environmentId() == null
-                    || event.environmentId().equals(predecessor.environmentId());
-            if (sameVersion && sameEpoch && sameEnvironment) {
-                applicable = event;
-            }
-        }
+        WorldAdaptationEvent applicable = HypothesisValidationScope.latestCommitment(events, predecessor);
         if (applicable == null) {
             return new Reading(false, CODE_STALE, "a commitment exists for the model " + modelId
                     + " but none of them applies to the version " + predecessor.version()

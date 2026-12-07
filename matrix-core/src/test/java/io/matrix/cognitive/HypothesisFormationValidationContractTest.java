@@ -229,6 +229,16 @@ class HypothesisFormationValidationContractTest {
         assertThat(HypothesisValidationScope.heldAssignments(arm.store(), WORKSPACE, arm.modelId))
                 .as("an applicable commitment over the held partition releases the hold")
                 .isEmpty();
+
+        arm.commitment("ep-hold-stale-later", payloadFor(arm, held), null, "e-other", null);
+        assertThat(HypothesisValidationScope.heldAssignments(arm.store(), WORKSPACE, arm.modelId))
+                .as("a later commitment for a different epoch does not replace the active one")
+                .isEmpty();
+
+        arm.commitment("ep-hold-invalid-later", P6 + ";commit-nonsense", null, null, null);
+        assertThat(HypothesisValidationScope.heldAssignments(arm.store(), WORKSPACE, arm.modelId))
+                .as("a malformed replacement in the active context keeps the hold closed")
+                .containsExactlyInAnyOrderElementsOf(held);
     }
 
     @Test
