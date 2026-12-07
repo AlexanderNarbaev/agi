@@ -3158,6 +3158,11 @@ public final class CognitiveStore
         }
     }
 
+    /** Serializes compound probe-budget operations across guarded handles to this database. */
+    public Object probeBudgetMonitor() {
+        return writerLock == null ? this : writerLock.databaseMonitor();
+    }
+
     public synchronized Set<String> reservedStage2Executions(String workspaceId) {
         Set<String> ids = new LinkedHashSet<>();
         try (PreparedStatement ps = connection.prepareStatement(

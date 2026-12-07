@@ -277,6 +277,11 @@ public final class WriterLock implements AutoCloseable {
         }
     }
 
+    /** The monitor shared by every guarded connection to this database in this JVM. */
+    Object databaseMonitor() {
+        return holder;
+    }
+
     /** The database this lock guards. */
     public Path databaseFile() {
         return holder.databaseFile;

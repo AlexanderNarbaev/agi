@@ -209,7 +209,7 @@ public final class HypothesisConfirmation {
         if (model == null || !HypothesisFormationEnablement.enabled()) {
             return true;
         }
-        synchronized (store) {
+        synchronized (store.probeBudgetMonitor()) {
             HypothesisFormationServedScope.Reading scope =
                     HypothesisFormationServedScope.recover(store, workspaceId, model.id());
             if (HypothesisFormationServedScope.CODE_ABSENT.equals(scope.code())) {

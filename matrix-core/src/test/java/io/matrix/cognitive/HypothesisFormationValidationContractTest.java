@@ -426,11 +426,13 @@ class HypothesisFormationValidationContractTest {
                     arm.store(), WORKSPACE, arm.modelId, "ep-scope", NOW).present()).isTrue();
             CognitiveStore store = arm.store();
             KnowledgeStore knowledge = arm.knowledge();
-            try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            try (CognitiveStore secondStore = new CognitiveStore(arm.database);
+                 var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+                assertThat(secondStore.probeBudgetMonitor()).isSameAs(store.probeBudgetMonitor());
                 var first = pool.submit(() -> HypothesisConfirmation.reserveServedProbe(
                         store, knowledge, WORKSPACE, model, P3, "ep-first", NOW));
                 var second = pool.submit(() -> HypothesisConfirmation.reserveServedProbe(
-                        store, knowledge, WORKSPACE, model, P4, "ep-second", NOW));
+                        secondStore, knowledge, WORKSPACE, model, P4, "ep-second", NOW));
                 assertThat(List.of(first.get(10, java.util.concurrent.TimeUnit.SECONDS),
                         second.get(10, java.util.concurrent.TimeUnit.SECONDS)))
                         .containsExactlyInAnyOrder(true, false);
