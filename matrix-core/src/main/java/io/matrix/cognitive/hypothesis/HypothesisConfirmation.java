@@ -195,8 +195,29 @@ public final class HypothesisConfirmation {
      * @param probeBudget the authorised probe budget the served scope declares
      * @return the remaining budget; zero or less means the budget is spent
      */
-    public static int budgetRemaining(KnowledgeStore knowledge, String workspaceId, int probeBudget) {
-        return probeBudget - knowledge.occurrences(workspaceId).size();
+    public static int budgetRemaining(CognitiveStore store, KnowledgeStore knowledge,
+                                      String workspaceId, int probeBudget) {
+        return probeBudget - probesSpent(store, knowledge, workspaceId);
+    }
+
+    static int probesSpent(CognitiveStore store, KnowledgeStore knowledge, String workspaceId) {
+        record Act(String episodeId, String signalId) {}
+        Set<Act> observedExecutions = new LinkedHashSet<>();
+        List<ActiveDiscovery.Execution> executions = store.probeExecutions(workspaceId);
+        for (ActiveDiscovery.Execution execution : executions) {
+            if (ActiveDiscovery.Execution.EXECUTED.equals(execution.status())
+                    && execution.episodeId() != null && !execution.episodeId().isBlank()
+                    && execution.signalId() != null && !execution.signalId().isBlank()) {
+                observedExecutions.add(new Act(execution.episodeId(), execution.signalId()));
+            }
+        }
+        int spent = executions.size();
+        for (ObservationOccurrence occurrence : knowledge.occurrences(workspaceId)) {
+            if (!observedExecutions.remove(new Act(occurrence.episodeId(), occurrence.signalId()))) {
+                spent++;
+            }
+        }
+        return spent;
     }
 
     /**
@@ -241,11 +262,7 @@ public final class HypothesisConfirmation {
      */
     public static boolean mayAttempt(CognitiveStore store, KnowledgeStore knowledge,
                                      String workspaceId, int probeBudget, long commitmentSequence) {
-        int remaining = budgetRemaining(knowledge, workspaceId, probeBudget);
-        if (remaining <= 0) {
-            return false;
-        }
-        return attemptsSpent(store, workspaceId, commitmentSequence) < remaining;
+        return budgetRemaining(store, knowledge, workspaceId, probeBudget) > 0;
     }
 
     /**
@@ -261,16 +278,9 @@ public final class HypothesisConfirmation {
     public static String attemptRefused(CognitiveStore store, KnowledgeStore knowledge,
                                         String workspaceId, int probeBudget,
                                         long commitmentSequence) {
-        int remaining = budgetRemaining(knowledge, workspaceId, probeBudget);
-        int spent = attemptsSpent(store, workspaceId, commitmentSequence);
-        if (remaining <= 0) {
-            return "the authorised budget of " + probeBudget + " probe(s) is already spent ("
-                    + knowledge.occurrences(workspaceId).size() + " occurrence(s) in the record): "
-                    + "no fresh evidence may be acquired for this commitment";
-        }
-        return "this confirmation has already spent " + spent + " attempt(s) of the " + remaining
-                + " the budget still allows; an attempt that produced no evidence at the committed "
-                + "assignment still costs budget, so no further attempt is authorised";
+        return "the authorised budget of " + probeBudget + " probe(s) is already spent ("
+                + probesSpent(store, knowledge, workspaceId) + " durable attempt(s)): "
+                + "no fresh evidence may be acquired for this commitment";
     }
 
     /**
@@ -323,12 +333,12 @@ public final class HypothesisConfirmation {
                 // A RESUMED confirmation spends budget exactly as a new one does: the check the
                 // planning path below already made was missing here, so an outstanding commitment
                 // could be acquired for ever on a budget that was already spent.
-                if (budgetRemaining(knowledge, workspaceId, probeBudget) <= 0) {
+                if (budgetRemaining(store, knowledge, workspaceId, probeBudget) <= 0) {
                     return new Plan(false, CODE_BUDGET_EXHAUSTED, "the confirmation commitment "
                             + existing.id() + " for the assignment " + parsed[0] + " is outstanding "
                             + "and the authorised budget of " + probeBudget + " probe(s) is already "
-                            + "spent (" + knowledge.occurrences(workspaceId).size()
-                            + " occurrence(s) in the record): no fresh evidence may be acquired, "
+                            + "spent (" + probesSpent(store, knowledge, workspaceId)
+                            + " durable attempt(s) in the record): no fresh evidence may be acquired, "
                             + "and the model is not settled on it", parsed[0], existing.id(), ids);
                 }
                 return new Plan(true, CODE_COMMITTED, "the confirmation commitment " + existing.id()
@@ -369,7 +379,7 @@ public final class HypothesisConfirmation {
             return new Plan(false, CODE_NOT_REQUIRED, "no permitted assignment is left unobserved: "
                     + "the remaining budget cannot buy a measurement", null, null, ids);
         }
-        int spent = knowledge.occurrences(workspaceId).size();
+        int spent = probesSpent(store, knowledge, workspaceId);
         if (spent >= probeBudget) {
             return new Plan(false, CODE_BUDGET_EXHAUSTED, "the assignment " + chosen + " still "
                     + "separates the survivors and the authorised budget of " + probeBudget
@@ -493,6 +503,7 @@ public final class HypothesisConfirmation {
         for (ActiveDiscovery.Proposal proposal : store.probeProposals(workspaceId)) {
             proposalById.put(proposal.id(), proposal);
         }
+        List<ActiveDiscovery.Execution> executions = store.probeExecutions(workspaceId);
         Map<String, WorldAdaptationEvent> actRowByOccurrence = new LinkedHashMap<>();
         for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
             if (!WorldAdaptationEvent.KIND_OBSERVATION.equals(event.kind())
@@ -526,16 +537,8 @@ public final class HypothesisConfirmation {
             // The act is bound to the commitment exactly as a validation act is: the adaptation row
             // that names the occurrence must name this assignment and this case, and the
             // pre-execution marker of the episode must postdate the commitment.
-            WorldAdaptationEvent actRow = actRowByOccurrence.get(occurrence.id());
-            if (actRow == null) {
-                // A RETAINED row, written before the occurrence identity was persisted in the
-                // ledger, names the instrument's own act identifier, derived from this occurrence's
-                // own episode and case. Binding by it identifies THIS act and is not the
-                // case-grouped inference the durable review forbids; a row claiming it twice was
-                // already refused above.
-                actRow = actRowByOccurrence.get(io.matrix.knowledge.ObservationOccurrence
-                        .legacyActId(occurrence.episodeId(), occurrence.caseId()));
-            }
+            WorldAdaptationEvent actRow = HypothesisValidationRequirement.resolveAct(
+                    executions, actRowByOccurrence, occurrence, input);
             if (actRow == null) {
                 return new Reading(false, CODE_INCONCLUSIVE, "the admitted occurrence "
                         + occurrence.id() + " at the committed assignment " + assignment + " is "

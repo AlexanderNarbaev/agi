@@ -493,7 +493,8 @@ public final class HypothesisFormationChain {
                 narrowing.add(key);
             }
         }
-        int spent = request.knowledge().occurrences(request.workspaceId()).size();
+        int spent = HypothesisConfirmation.probesSpent(request.store(), request.knowledge(),
+                request.workspaceId());
         if (!narrowing.isEmpty() && spent < request.probeBudget()) {
             return new HypothesisSuccessorActivation.Decision(false,
                     CODE_NARROWING_EVIDENCE_AVAILABLE, "the validated candidates can still be "

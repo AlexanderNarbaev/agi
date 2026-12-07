@@ -179,6 +179,16 @@ class HypothesisFormationValidationContractTest {
         assertThat(HypothesisValidationRequirement.parse("candidates=g-10101010")).isNull();
     }
 
+    @Test
+    void malformedAssignmentTokensCannotBeReadAsCommitments() {
+        assertThat(HypothesisValidationRequirement.parse("candidates=g-0;commit=garbage:g-0=1"))
+                .isNull();
+        assertThat(HypothesisValidationRequirement.parse("candidates=g-0;commit=alpha=1,,beta=0:g-0=1"))
+                .isNull();
+        assertThat(HypothesisValidationRequirement.parse("candidates=g-0;commit=alpha=1,alpha=0:g-0=1"))
+                .isNull();
+    }
+
     // ══ 2. THE HOLD RELEASE ═══════════════════════════════════════════════════
 
     @Test
@@ -221,6 +231,48 @@ class HypothesisFormationValidationContractTest {
                 .isEmpty();
     }
 
+    @Test
+    void commitmentWithSurplusAssignmentsCannotReleaseHold() {
+        Arm arm = arm("hf-contract-hold-surplus");
+        for (String corner : List.of(P2, P3, P4, P5)) {
+            arm.drive(corner);
+        }
+        List<String> held = List.of(P6, P7);
+        HypothesisValidationScope.declare(arm.store(), WORKSPACE, arm.modelId, held, "ep-hold", NOW);
+        arm.commitment("ep-hold-surplus", payloadFor(arm, List.of(P3, P6, P7)), null, null, null);
+
+        assertThat(HypothesisValidationScope.heldAssignments(arm.store(), WORKSPACE, arm.modelId))
+                .containsExactlyInAnyOrderElementsOf(held);
+    }
+
+    @Test
+    void candidateOutsideTheDurableGrammarCannotReleaseHold() {
+        Arm arm = arm("hf-contract-hold-unknown");
+        for (String corner : List.of(P2, P3, P4, P5)) {
+            arm.drive(corner);
+        }
+        String property = HypothesisFormationGrammarDeclaration.PROPERTY;
+        String old = System.getProperty(property);
+        try {
+            System.setProperty(property, HypothesisFormationGrammarDeclaration.payload(grammar()));
+            assertThat(HypothesisFormationGrammarDeclaration.declare(
+                    arm.store(), WORKSPACE, arm.modelId, "ep-grammar", NOW).present()).isTrue();
+        } finally {
+            if (old == null) {
+                System.clearProperty(property);
+            } else {
+                System.setProperty(property, old);
+            }
+        }
+        List<String> held = List.of(P6, P7);
+        HypothesisValidationScope.declare(arm.store(), WORKSPACE, arm.modelId, held, "ep-hold", NOW);
+        arm.commitment("ep-hold-unknown",
+                "candidates=g-0;commit=" + P6 + ":g-0=0;" + P7 + ":g-0=0", null, null, null);
+
+        assertThat(HypothesisValidationScope.heldAssignments(arm.store(), WORKSPACE, arm.modelId))
+                .containsExactlyInAnyOrderElementsOf(held);
+    }
+
     // ══ 3. THE BUDGET OWNER AND THE RESUMED CONFIRMATION ══════════════════════
 
     @Test
@@ -236,7 +288,7 @@ class HypothesisFormationValidationContractTest {
         int budget = occurrences + 1;
         long commitmentSequence = arm.confirmationCommitment("ep-one", P6);
 
-        assertThat(HypothesisConfirmation.budgetRemaining(arm.knowledge(), WORKSPACE, budget))
+        assertThat(HypothesisConfirmation.budgetRemaining(arm.store(), arm.knowledge(), WORKSPACE, budget))
                 .as("exactly one authorised probe remains")
                 .isEqualTo(1);
         assertThat(HypothesisConfirmation.attemptsSpent(arm.store(), WORKSPACE, commitmentSequence))
@@ -261,6 +313,25 @@ class HypothesisFormationValidationContractTest {
                 budget, commitmentSequence))
                 .as("the refusal says what was spent")
                 .contains("already spent");
+    }
+
+    @Test
+    void anAttemptWithoutAnOccurrenceBeforeCommitmentStillCostsBudget() {
+        Arm arm = arm("hf-contract-early-unsuccessful");
+        for (String corner : List.of(P2, P3, P4, P5)) {
+            arm.drive(corner);
+        }
+        int budget = arm.knowledge().occurrences(WORKSPACE).size() + 1;
+        arm.store().recordProbeExecution(new ActiveDiscovery.Execution(
+                "exe-early-not-executed", arm.store().nextSequence(ActiveDiscovery.SEQUENCE),
+                "ep-early-not-executed", WORKSPACE,
+                io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID,
+                "exp-early", P6, ActiveDiscovery.Execution.NOT_EXECUTED, null, null, null, null,
+                List.of(), "NONE", 0, "aut-early", "sig-early", NOW));
+        long commitmentSequence = arm.confirmationCommitment("ep-early", P6);
+
+        assertThat(HypothesisConfirmation.mayAttempt(arm.store(), arm.knowledge(), WORKSPACE,
+                budget, commitmentSequence)).isFalse();
     }
 
     @Test
@@ -403,7 +474,7 @@ class HypothesisFormationValidationContractTest {
                     model);
             assertThat(commitment).as("the confirmation commitment is durable").isNotNull();
             String committed = required.confirmationAssignment();
-            int remaining = HypothesisConfirmation.budgetRemaining(arm.knowledge(), WORKSPACE, 6);
+            int remaining = HypothesisConfirmation.budgetRemaining(arm.store(), arm.knowledge(), WORKSPACE, 6);
             assertThat(remaining).as("the budget the owner still has").isPositive();
             for (int index = 0; index < remaining; index++) {
                 arm.store().recordProbeExecution(new ActiveDiscovery.Execution(
@@ -427,9 +498,9 @@ class HypothesisFormationValidationContractTest {
                     .as("the lifecycle spent NO served request once the budget was spent: %s",
                             report.acquisitionLog())
                     .isZero();
-            assertThat(report.acquisitionLog())
-                    .as("the refusal is recorded in what the boot did")
-                    .contains("BUDGET_REFUSED");
+            assertThat(report.cycleCode())
+                    .as("startup reports exhausted budget for the outstanding confirmation")
+                    .isEqualTo(HypothesisFormationServedCycle.CODE_CONFIRMATION_BUDGET_EXHAUSTED);
             assertThat(arm.observed())
                     .as("the committed corner was never probed")
                     .doesNotContain(committed);
@@ -446,7 +517,7 @@ class HypothesisFormationValidationContractTest {
             + "persisted carries the instrument's own act identifier — the reader derives it from "
             + "the occurrence's own episode and case and binds THAT act, instead of failing closed "
             + "on a record that really is resolvable")
-    void aRetainedRowIsBoundByItsDerivedActIdentifier() {
+    void aRetainedRowIsBoundThroughItsProbeExecution() {
         Arm arm = arm("hf-contract-retained");
         for (String corner : List.of(P2, P3, P4)) {
             arm.drive(corner);
@@ -472,19 +543,22 @@ class HypothesisFormationValidationContractTest {
             arm.drive(corner);
         }
 
-        // The RETAINED shape: the act rows carry the instrument's own act identifier, which an
-        // earlier writer derived from the episode and the case — and no row names the occurrence.
+        // The historical adaptation writer stored the instrument ID from the execution.
+        // No adaptation row for this model directly names the occurrence.
         for (String corner : committed) {
             io.matrix.knowledge.ObservationOccurrence occurrence = arm.occurrenceAt(corner);
             assertThat(occurrence).as("an occurrence exists at " + corner).isNotNull();
+            ActiveDiscovery.Execution execution = arm.store().probeExecutions(WORKSPACE).stream()
+                    .filter(row -> occurrence.episodeId().equals(row.episodeId()))
+                    .findFirst().orElseThrow();
+            assertThat(execution.observationId()).isNotBlank();
             arm.store().recordWorldAdaptationEvent(new WorldAdaptationEvent(
                     "wa-" + retainedModel + "-obs-retained-" + corner,
                     WORKSPACE, retainedModel,
                     arm.store().nextSequence(ActiveDiscovery.SEQUENCE),
                     predecessor.environmentId(), predecessor.epoch(), "", "", "",
-                    WorldAdaptationEvent.KIND_OBSERVATION, corner, "", "false",
-                    io.matrix.knowledge.ObservationOccurrence.legacyActId(occurrence.episodeId(),
-                            occurrence.caseId()),
+                    WorldAdaptationEvent.KIND_OBSERVATION, corner, "",
+                    execution.observedLamp().toString(), execution.observationId(),
                     occurrence.caseId(), predecessor.version(), "ELIGIBLE",
                     "a retained act row", "a test", "a test", NOW));
         }

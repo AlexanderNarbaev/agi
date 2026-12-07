@@ -300,10 +300,10 @@ public final class HypothesisValidationRequirement {
                 }
                 segment = segment.substring(1);
             }
-            String key = segment.trim();
-            if (key.isBlank() || key.indexOf(':') >= 0) {
+            String key = segment;
+            if (!isCanonicalAssignment(key)) {
                 return new Read(CODE_AMBIGUOUS, "the committed pair at position " + matchStart
-                        + " names no assignment", null);
+                        + " does not name a canonical assignment", null);
             }
             if (!keys.contains(key)) {
                 keys.add(key);
@@ -335,6 +335,60 @@ public final class HypothesisValidationRequirement {
         return new Read(CODE_SATISFIED, "the commitment names " + ids.size() + " candidate(s) and "
                 + keys.size() + " assignment(s) with a committed prediction for every pair",
                 new Committed(List.copyOf(ids), List.copyOf(keys), predictions));
+    }
+
+    static WorldAdaptationEvent resolveAct(List<ActiveDiscovery.Execution> executions,
+            Map<String, WorldAdaptationEvent> rows, ObservationOccurrence occurrence,
+            WorldInput input) {
+        WorldAdaptationEvent direct = rows.get(occurrence.id());
+        if (direct != null) {
+            return direct;
+        }
+        if (occurrence.episodeId() == null || occurrence.episodeId().isBlank()
+                || occurrence.signalId() == null || occurrence.signalId().isBlank()) {
+            return null;
+        }
+        WorldAdaptationEvent matched = null;
+        for (ActiveDiscovery.Execution execution : executions) {
+            if (!ActiveDiscovery.Execution.EXECUTED.equals(execution.status())
+                    || !occurrence.episodeId().equals(execution.episodeId())
+                    || !occurrence.signalId().equals(execution.signalId())
+                    || !input.key().equals(execution.assignmentKey())
+                    || execution.observedLamp() == null
+                    || !occurrence.caseId().equals(
+                            MicroWorldCodec.caseIdFor(input, execution.observedLamp()))) {
+                continue;
+            }
+            WorldAdaptationEvent row = rows.get(execution.observationId());
+            if (row == null || !java.util.Objects.equals(row.environmentId(), execution.environmentId())
+                    || !execution.observedLamp().toString().equals(row.observedValue())) {
+                continue;
+            }
+            if (matched != null) {
+                return null;
+            }
+            matched = row;
+        }
+        return matched;
+    }
+
+    private static boolean isCanonicalAssignment(String key) {
+        String previousName = "";
+        for (String token : key.split(",", -1)) {
+            int equals = token.indexOf('=');
+            if (equals <= 0 || equals != token.length() - 2) {
+                return false;
+            }
+            String name = token.substring(0, equals);
+            char bit = token.charAt(equals + 1);
+            if (name.compareTo(previousName) <= 0 || !name.equals(name.strip())
+                    || name.indexOf(':') >= 0 || name.indexOf(';') >= 0
+                    || (bit != '0' && bit != '1')) {
+                return false;
+            }
+            previousName = name;
+        }
+        return true;
     }
 
     /**
@@ -480,6 +534,7 @@ public final class HypothesisValidationRequirement {
             proposalById.put(proposal.id(), proposal);
         }
         Map<String, Long> actSequenceByOccurrence = new LinkedHashMap<>();
+        List<ActiveDiscovery.Execution> executions = store.probeExecutions(workspaceId);
         Map<String, WorldAdaptationEvent> actRowByOccurrence = new LinkedHashMap<>();
         for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
             if (!WorldAdaptationEvent.KIND_OBSERVATION.equals(event.kind())
@@ -516,16 +571,8 @@ public final class HypothesisValidationRequirement {
                     continue;
                 }
                 admissible = true;
-                WorldAdaptationEvent actRow = actRowByOccurrence.get(occurrence.id());
-                if (actRow == null) {
-                    // A RETAINED row, written before the occurrence identity was persisted in the
-                    // ledger, names the instrument's own act identifier. That identifier is derived
-                    // from this occurrence's own episode and case, so binding by it identifies THIS
-                    // act and is not the case-grouped inference the review forbids. A row claiming
-                    // it twice was already refused above.
-                    actRow = actRowByOccurrence.get(io.matrix.knowledge.ObservationOccurrence
-                            .legacyActId(occurrence.episodeId(), occurrence.caseId()));
-                }
+                WorldAdaptationEvent actRow = resolveAct(
+                        executions, actRowByOccurrence, occurrence, input);
                 if (actRow == null) {
                     return new Reading(false, CODE_ACT_UNBOUND, "the admitted occurrence "
                             + occurrence.id() + " at the committed assignment " + key + " is named "

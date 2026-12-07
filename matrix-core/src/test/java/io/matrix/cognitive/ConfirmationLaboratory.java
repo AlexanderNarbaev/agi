@@ -287,7 +287,7 @@ public final class ConfirmationLaboratory {
         document.put("attempts_after_commitment", commitment == null ? 0
                 : HypothesisConfirmation.attemptsSpent(store, WORKSPACE, commitment.sequence()));
         document.put("budget_remaining", probeBudget < 0 ? null
-                : HypothesisConfirmation.budgetRemaining(knowledge, WORKSPACE, probeBudget));
+                : HypothesisConfirmation.budgetRemaining(store, knowledge, WORKSPACE, probeBudget));
 
         // What every occurrence stands as, and what every independent measurement said. This is
         // what distinguishes a REFUSED WITNESS (nothing was written at all) from an ADMITTED

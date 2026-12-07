@@ -7,6 +7,7 @@ import io.matrix.cognitive.WorldModelRevision;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -159,10 +160,14 @@ public final class HypothesisValidationScope {
             return out;
         }
         WorldAdaptationEvent declaration = null;
-        for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
+        boolean grammarRequired = false;
+        List<WorldAdaptationEvent> events = store.worldAdaptationEvents(workspaceId, modelId);
+        for (WorldAdaptationEvent event : events) {
             if (KIND.equals(event.kind())) {
                 declaration = event;
             }
+            grammarRequired |= HypothesisFormationServedScope.KIND.equals(event.kind())
+                    || HypothesisFormationGrammarDeclaration.KIND.equals(event.kind());
         }
         if (declaration == null) {
             return out;
@@ -176,7 +181,10 @@ public final class HypothesisValidationScope {
             }
         }
         WorldModelRevision active = store.activeWorldModelRevision(workspaceId, modelId);
-        for (WorldAdaptationEvent event : store.worldAdaptationEvents(workspaceId, modelId)) {
+        DeclaredGrammar grammar = grammarRequired
+                ? HypothesisFormationGrammarDeclaration.recover(store, workspaceId, modelId).grammar()
+                : null;
+        for (WorldAdaptationEvent event : events) {
             if (!HypothesisFormationChain.KIND_COMMITMENT.equals(event.kind())
                     || event.sequence() <= declaration.sequence()) {
                 continue;
@@ -187,19 +195,17 @@ public final class HypothesisValidationScope {
                 // A row that cannot be read back strictly is not a commitment.
                 continue;
             }
-            if (active != null) {
-                boolean sameVersion = event.modelVersion() != null
-                        && event.modelVersion().equals(active.version());
-                boolean sameEpoch = event.epoch() == null || event.epoch().equals(active.epoch());
-                boolean sameEnvironment = event.environmentId() == null
-                        || event.environmentId().equals(active.environmentId());
-                if (!sameVersion || !sameEpoch || !sameEnvironment) {
-                    // A commitment about another version, epoch or environment is history.
-                    continue;
-                }
+            if (active == null || event.modelVersion() == null || event.epoch() == null
+                    || event.environmentId() == null
+                    || !Objects.equals(event.modelVersion(), active.version())
+                    || !Objects.equals(event.epoch(), active.epoch())
+                    || !Objects.equals(event.environmentId(), active.environmentId())) {
+                continue;
             }
-            if (!row.committed().assignments().containsAll(declared)) {
-                // A commitment that says nothing about the held partition releases nothing.
+            if (!Set.copyOf(row.committed().assignments()).equals(Set.copyOf(declared))) {
+                continue;
+            }
+            if (grammarRequired && (grammar == null || !matchesGrammar(row.committed(), grammar))) {
                 continue;
             }
             // The hold is released by this commitment and by nothing else.
@@ -208,4 +214,21 @@ public final class HypothesisValidationScope {
         out.addAll(declared);
         return out;
     }
+
+    private static boolean matchesGrammar(HypothesisValidationRequirement.Committed commitment,
+                                          DeclaredGrammar grammar) {
+        for (String id : commitment.candidateIds()) {
+            if (grammar.signatureOfId(id) == null) {
+                return false;
+            }
+            var table = grammar.candidateFromId(id).truthTable();
+            for (String assignment : commitment.assignments()) {
+                if (!Objects.equals(table.get(assignment), commitment.prediction(assignment, id))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
 }

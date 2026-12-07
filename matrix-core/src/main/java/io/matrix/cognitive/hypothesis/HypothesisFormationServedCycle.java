@@ -297,7 +297,12 @@ public final class HypothesisFormationServedCycle {
                     request.store(), request.knowledge(), request.workspaceId(), request.modelId(),
                     request.grammar(), survivors);
             if (reading.code().equals(HypothesisConfirmation.CODE_AWAITING)) {
-                return new Outcome(CODE_CONFIRMATION_REQUIRED, reading.reason(),
+                boolean exhausted = HypothesisConfirmation.budgetRemaining(request.store(),
+                        request.knowledge(), request.workspaceId(), request.probeBudget()) <= 0;
+                return new Outcome(exhausted ? CODE_CONFIRMATION_BUDGET_EXHAUSTED
+                        : CODE_CONFIRMATION_REQUIRED,
+                        exhausted ? "the authorised probe budget is spent: " + reading.reason()
+                                : reading.reason(),
                         prepared.candidateIds(), ids(survivors), null,
                         prepared.commitment().id(), reading.assignmentKey(),
                         reading.commitmentId());
