@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationConfirmationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:40:02.145Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="1.129">
+  <properties/>
+  <testcase name="the research-enabled lifecycle acquires the confirmation evidence through the ORDINARY served route, under the existing authorization and witness, and reports where the measurement was acquired" classname="io.matrix.cognitive.HypothesisFormationConfirmationTest" time="0.246"/>
+  <testcase name="the survivors' prediction for the unobserved permitted assignment is COMMITTED before the world is asked, and a confirming act is followed by the promotion" classname="io.matrix.cognitive.HypothesisFormationConfirmationTest" time="0.228"/>
+  <testcase name="a contradicting confirmation act promotes NOTHING and the mechanism abstains" classname="io.matrix.cognitive.HypothesisFormationConfirmationTest" time="0.225"/>
+  <testcase name="confirmation evidence that cannot be bound to its own act is INCONCLUSIVE: nothing is promoted" classname="io.matrix.cognitive.HypothesisFormationConfirmationTest" time="0.225"/>
+  <testcase name="an authorised budget that is already spent settles NOTHING: the cycle reports the exhaustion and writes no successor" classname="io.matrix.cognitive.HypothesisFormationConfirmationTest" time="0.201"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

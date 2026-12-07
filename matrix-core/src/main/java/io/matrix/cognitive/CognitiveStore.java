@@ -13,6 +13,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Locale;
 
@@ -2903,9 +2905,16 @@ public final class CognitiveStore
                     int requestedUnanimous = rs.getInt("requested_prediction_unanimous");
                     Boolean requestedUnanimousValue =
                             rs.wasNull() ? null : requestedUnanimous == 1;
+                    // The record declares (id, sequence, episodeId, workspaceId, …), so the
+                    // episode column must be handed to the episode position and the workspace
+                    // column to the workspace position. The writer binds the named columns
+                    // workspace_id ← proposal.workspaceId() and episode_id ← proposal.episodeId(),
+                    // so the two must not be transposed here: a reader that swapped them would
+                    // still filter correctly and still return the right identifier, sequence and
+                    // assignment, and would mis-report only these two identity fields.
                     out.add(new ActiveDiscovery.Proposal(rs.getString("id"),
-                            rs.getLong("sequence"), rs.getString("workspace_id"),
-                            rs.getString("episode_id"), rs.getString("environment_id"),
+                            rs.getLong("sequence"), rs.getString("episode_id"),
+                            rs.getString("workspace_id"), rs.getString("environment_id"),
                             rs.getString("experiment_id"), rs.getString("assignment_key"),
                             rs.getLong("state_revision"),
                             rs.getDouble("expected_information_gain"),
@@ -3062,9 +3071,12 @@ public final class CognitiveStore
             ps.setString(1, workspaceId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    // The record declares (id, sequence, episodeId, workspaceId, …); the writer
+                    // binds workspace_id ← authorization.workspaceId() and
+                    // episode_id ← authorization.episodeId(). See probeProposals.
                     out.add(new ActiveDiscovery.Authorization(rs.getString("id"),
-                            rs.getLong("sequence"), rs.getString("workspace_id"),
-                            rs.getString("episode_id"), rs.getString("environment_id"),
+                            rs.getLong("sequence"), rs.getString("episode_id"),
+                            rs.getString("workspace_id"), rs.getString("environment_id"),
                             rs.getString("experiment_id"), rs.getString("assignment_key"),
                             rs.getLong("bound_state_revision"),
                             rs.getLong("current_state_revision"), rs.getString("action_id"),
@@ -3143,6 +3155,28 @@ public final class CognitiveStore
                         "the probe execution " + execution.id() + " already exists");
             }
             throw new IllegalStateException("failed to record the probe execution", e);
+        }
+    }
+
+    /** Serializes compound probe-budget operations across guarded handles to this database. */
+    public Object probeBudgetMonitor() {
+        return writerLock == null ? this : writerLock.databaseMonitor();
+    }
+
+    public synchronized Set<String> reservedStage2Executions(String workspaceId) {
+        Set<String> ids = new LinkedHashSet<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT state FROM cognitive_world_adaptation WHERE workspace_id = ? AND kind = ?")) {
+            ps.setString(1, workspaceId);
+            ps.setString(2, io.matrix.cognitive.hypothesis.HypothesisConfirmation.KIND_PROBE_RESERVED);
+            try (ResultSet rows = ps.executeQuery()) {
+                while (rows.next()) {
+                    ids.add(rows.getString(1));
+                }
+            }
+            return ids;
+        } catch (SQLException e) {
+            throw new IllegalStateException("failed to read Stage 2 probe reservations", e);
         }
     }
 
@@ -3225,9 +3259,12 @@ public final class CognitiveStore
                     Boolean observedValue = rs.wasNull() ? null : observed == 1;
                     int unanimous = rs.getInt("prediction_unanimous");
                     Boolean unanimousValue = rs.wasNull() ? null : unanimous == 1;
+                    // The record declares (id, sequence, episodeId, workspaceId, …); the writer
+                    // binds workspace_id ← execution.workspaceId() and
+                    // episode_id ← execution.episodeId(). See probeProposals.
                     out.add(new ActiveDiscovery.Execution(rs.getString("id"),
-                            rs.getLong("sequence"), rs.getString("workspace_id"),
-                            rs.getString("episode_id"), rs.getString("environment_id"),
+                            rs.getLong("sequence"), rs.getString("episode_id"),
+                            rs.getString("workspace_id"), rs.getString("environment_id"),
                             rs.getString("experiment_id"), rs.getString("assignment_key"),
                             rs.getString("status"), rs.getString("observation_id"), observedValue,
                             rs.getString("predicted_lamp"), unanimousValue,
@@ -3469,9 +3506,12 @@ public final class CognitiveStore
             ps.setString(1, workspaceId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    // The record declares (id, sequence, episodeId, workspaceId, …); the writer
+                    // binds workspace_id ← revision.workspaceId() and
+                    // episode_id ← revision.episodeId(). See probeProposals.
                     out.add(new ActiveDiscovery.Revision(rs.getString("id"),
-                            rs.getLong("sequence"), rs.getString("workspace_id"),
-                            rs.getString("episode_id"), rs.getString("execution_id"),
+                            rs.getLong("sequence"), rs.getString("episode_id"),
+                            rs.getString("workspace_id"), rs.getString("execution_id"),
                             rs.getString("environment_id"), rs.getString("experiment_id"),
                             rs.getString("assignment_key"), rs.getString("case_id"),
                             rs.getInt("post_surviving_count"), rs.getString("settled_statement"),
@@ -3937,6 +3977,47 @@ public final class CognitiveStore
      */
     public synchronized void activateEpoch(WorldModelRevision revision,
                                            List<WorldAdaptationEvent> events) {
+        activateEpoch(revision, events, Precondition.ALWAYS);
+    }
+
+    /**
+     * A condition that must hold INSIDE the activation's transaction.
+     *
+     * <p>CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the served integration acceptance. A caller that
+     * checks a precondition BEFORE the transaction opens has checked a fact that may no longer hold
+     * by the time the rows are written. A precondition evaluated inside the transaction is a
+     * compare-and-set: when it does not hold, nothing at all is written.</p>
+     */
+    @FunctionalInterface
+    public interface Precondition {
+
+        /** A precondition that always holds; the behaviour of every existing caller. */
+        Precondition ALWAYS = () -> true;
+
+        /**
+         * Whether the activation may proceed. It is evaluated inside the transaction, after the
+         * transaction has opened and before any row is written.
+         *
+         * @return true when the activation may write
+         */
+        boolean holds();
+    }
+
+    /**
+     * Activates a version together with its ledger events in ONE transaction, subject to a
+     * precondition evaluated inside that transaction.
+     *
+     * <p>Any failure — a constraint, an immutable-record conflict, or a precondition that does not
+     * hold — rolls the WHOLE transaction back, so a promotion that fails on a later event leaves no
+     * durable partial state: no version, and none of the earlier rows.</p>
+     *
+     * @param revision     the version to write
+     * @param events       the ledger events to write with it
+     * @param precondition the condition that must hold inside the transaction
+     */
+    public synchronized void activateEpoch(WorldModelRevision revision,
+                                           List<WorldAdaptationEvent> events,
+                                           Precondition precondition) {
         List<String> existing = worldModelRevisionContent(revision.workspaceId(), revision.id(),
                 revision.version());
         if (existing != null && !existing.equals(revision.content())) {
@@ -3947,9 +4028,16 @@ public final class CognitiveStore
                             + "rewritten");
         }
         boolean autoCommit = true;
+        boolean committed = false;
         try {
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
+            if (!precondition.holds()) {
+                throw new CognitiveConflictException(
+                        CognitiveConflictException.Kind.IMMUTABLE_RECORD,
+                        "the activation's precondition does not hold inside the transaction; "
+                                + "nothing was written");
+            }
             if (existing == null) {
                 writeWorldModelRevisionInTransaction(revision);
             }
@@ -3966,26 +4054,40 @@ public final class CognitiveStore
                 }
             }
             connection.commit();
+            committed = true;
         } catch (SQLException e) {
-            try {
-                connection.rollback();
-            } catch (SQLException ignored) {
-                LOG.log(System.Logger.Level.WARNING,
-                        "failed to roll the epoch activation back", ignored);
-            }
+            rollbackQuietly();
             if (isConstraintViolation(e)) {
                 throw new CognitiveConflictException(
                         CognitiveConflictException.Kind.IMMUTABLE_RECORD,
                         "the epoch activation collides with an existing record");
             }
             throw new IllegalStateException("failed to activate the epoch", e);
+        } catch (RuntimeException e) {
+            // A conflict raised by the loop above, or a precondition that does not hold, must not
+            // leave the rows written so far in the durable record.
+            rollbackQuietly();
+            throw e;
         } finally {
+            if (!committed) {
+                rollbackQuietly();
+            }
             try {
                 connection.setAutoCommit(autoCommit);
             } catch (SQLException ignored) {
                 LOG.log(System.Logger.Level.WARNING,
                         "failed to restore the auto-commit", ignored);
             }
+        }
+    }
+
+    /** Rolls the open transaction back; a rollback that itself fails is logged and not rethrown. */
+    private void rollbackQuietly() {
+        try {
+            connection.rollback();
+        } catch (SQLException ignored) {
+            LOG.log(System.Logger.Level.WARNING,
+                    "failed to roll the epoch activation back", ignored);
         }
     }
 

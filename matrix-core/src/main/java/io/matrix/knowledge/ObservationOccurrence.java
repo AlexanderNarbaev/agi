@@ -92,4 +92,36 @@ public record ObservationOccurrence(
         }
         return ID_PREFIX + evidenceId;
     }
+
+    /**
+     * The act identifier a ledger row carried BEFORE the occurrence identity was persisted in it.
+     *
+     * <p>CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the P3 durable evidence review's positive-path
+     * item. A retained row written by an earlier writer names the INSTRUMENT's own observation
+     * identifier in its act field instead of the occurrence. That identifier is not opaque: the
+     * writer derived it from the episode and the case, both of which the occurrence itself carries,
+     * so a reader can compute it and bind the row to THIS act.</p>
+     *
+     * <p><b>Why this is narrow.</b> The derivation uses only the occurrence's own durable fields,
+     * so it identifies one act of one episode observing one case — it is not a case-grouped
+     * position, which is exactly the inference the review forbids. A row that claims the same
+     * identifier twice is still refused by the reader's duplicate rule, and every other check —
+     * the assignment, the case and the pre-execution marker postdating the commitment — still
+     * applies to a row bound this way.</p>
+     *
+     * <p>One definition, used by the writer and by the readers, so the two cannot drift.</p>
+     *
+     * @param episodeId the episode the act belongs to
+     * @param caseId    the canonical case the act observed
+     * @return the act identifier an earlier writer would have written
+     */
+    public static String legacyActId(String episodeId, String caseId) {
+        if (episodeId == null || episodeId.isBlank()) {
+            throw new IllegalArgumentException("the legacy act identifier needs the episode");
+        }
+        if (caseId == null || caseId.isBlank()) {
+            throw new IllegalArgumentException("the legacy act identifier needs the case");
+        }
+        return "obs-" + Ids.digest(episodeId + "|" + caseId);
+    }
 }

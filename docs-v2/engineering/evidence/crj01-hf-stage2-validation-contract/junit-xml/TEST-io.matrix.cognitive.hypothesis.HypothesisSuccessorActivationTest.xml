@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.hypothesis.HypothesisSuccessorActivationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-07T09:59:09.786Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.643">
+  <properties/>
+  <testcase name="without a predecessor, and with a predecessor that is no longer in force, the promotion refuses" classname="io.matrix.cognitive.hypothesis.HypothesisSuccessorActivationTest" time="0.09"/>
+  <testcase name="the earlier measurements stay applicable to the successor: the lineage is a chain of replacements within one model" classname="io.matrix.cognitive.hypothesis.HypothesisSuccessorActivationTest" time="0.093"/>
+  <testcase name="with no supported candidate the promotion abstains and writes nothing" classname="io.matrix.cognitive.hypothesis.HypothesisSuccessorActivationTest" time="0.098"/>
+  <testcase name="a supported promotion is activated atomically, keeps the model id and the epoch, links its parent, and an exact replay writes nothing" classname="io.matrix.cognitive.hypothesis.HypothesisSuccessorActivationTest" time="0.094"/>
+  <testcase name="a GENUINE exact replay — the same predecessor, the same arguments — writes nothing, because the version it names is no longer in force" classname="io.matrix.cognitive.hypothesis.HypothesisSuccessorActivationTest" time="0.097"/>
+  <testcase name="when no permitted probe can narrow the surviving candidates the successor is INSUFFICIENT, not ACTIVE" classname="io.matrix.cognitive.hypothesis.HypothesisSuccessorActivationTest" time="0.086"/>
+  <testcase name="a promoted set the durable record does not reproduce is refused: a promotion may not widen the model" classname="io.matrix.cognitive.hypothesis.HypothesisSuccessorActivationTest" time="0.081"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

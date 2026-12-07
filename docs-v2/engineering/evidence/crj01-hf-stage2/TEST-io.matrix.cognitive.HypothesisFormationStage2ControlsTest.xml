@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:59:45.859Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="3.81">
+  <properties/>
+  <testcase name="control 4: a persistent correlated sensor error — no false verdict, no promotion, and the corrupted occurrence does not stand" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="0.245"/>
+  <testcase name="control 7: an unauthorised acquisition — the probe is refused and the world's probe counter does not advance" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="0.102"/>
+  <testcase name="control 2: a persistent environmental change under a well-specified prior — the candidate set must NOT grow; a verdict here would be a false detection" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="0.253"/>
+  <testcase name="control 6: a rule outside the generator's expressivity — the construction must not produce the truth and the mechanism must abstain rather than settle on a wrong successor" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="0.286"/>
+  <testcase name="control 9: no reserved corner appears in any probe log, any construction input or any committed validation prediction" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="1.088"/>
+  <testcase name="control 8: a restart between the construction and the activation, and again after it — the activated version survives, the rebuild equals it and a second activation returns ALREADY_PROMOTED" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="0.262"/>
+  <testcase name="control 3: a transient erroneous observation — the corrupted act must not promote a candidate the corrected evidence refutes" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="0.26"/>
+  <testcase name="control 5: the evidence does not distinguish the explanations — more than one survivor is retained and the model abstains where they disagree" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="0.239"/>
+  <testcase name="control 10: an exact replay — re-submitting the SAME assignment under the SAME idempotency key creates no second occurrence, and re-running an activation writes nothing" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="0.812"/>
+  <testcase name="control 1: the unchanged world with a wrong prior — the verdict is declared and a successor is promoted from the admissible evidence" classname="io.matrix.cognitive.HypothesisFormationStage2ControlsTest" time="0.26"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

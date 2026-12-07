@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationValidationScopeTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:35:14.259Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.491">
+  <properties/>
+  <testcase name="the durable scope is a MECHANISM property: a request for an assignment held for separate validation spends no probe at all, and the hold is released by the durable commitment row and by nothing else" classname="io.matrix.cognitive.HypothesisFormationValidationScopeTest" time="0.22"/>
+  <testcase name="the transient fault on the governed Chain A route: the same permitted repeat measurement yields REJECTED then ADMITTED evidence, and at least one disjoint validation observation is saved until after the prediction commitment" classname="io.matrix.cognitive.HypothesisFormationValidationScopeTest" time="0.27"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

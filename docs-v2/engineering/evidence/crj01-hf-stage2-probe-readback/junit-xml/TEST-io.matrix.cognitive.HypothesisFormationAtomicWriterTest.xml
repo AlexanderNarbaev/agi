@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationAtomicWriterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T04:53:12.075Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="1.356">
+  <properties/>
+  <testcase name="ROLLBACK: when a LATER event insertion fails, the promotion leaves NO durable partial state — no successor version and none of the earlier ledger rows" classname="io.matrix.cognitive.HypothesisFormationAtomicWriterTest" time="0.177"/>
+  <testcase name="COMPARE-AND-SET: a promotion whose predecessor is no longer the version in force, or whose commitment has already been consumed, is refused INSIDE the transaction and writes nothing" classname="io.matrix.cognitive.HypothesisFormationAtomicWriterTest" time="0.175"/>
+  <testcase name="PROVENANCE: a validation provenance row that names another occurrence, or none, is refused — a promotion records the validation that happened" classname="io.matrix.cognitive.HypothesisFormationAtomicWriterTest" time="0.497"/>
+  <testcase name="in the SAME evidence model: a held assignment is not spent before the durable commitment releases it, and a candidate whose identifier does not denote its truth table is refused" classname="io.matrix.cognitive.HypothesisFormationAtomicWriterTest" time="0.26"/>
+  <testcase name="DUPLICATE: two adaptation rows claiming the same occurrence are refused — a reader cannot tell which row is the act" classname="io.matrix.cognitive.HypothesisFormationAtomicWriterTest" time="0.245"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

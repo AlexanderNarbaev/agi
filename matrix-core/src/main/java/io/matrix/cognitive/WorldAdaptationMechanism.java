@@ -860,20 +860,52 @@ public final class WorldAdaptationMechanism {
     public WorldAdaptationEvent recordObservation(Observation observation, boolean applied,
                                                   long sequence, long observationSequence,
                                                   String modelVersion, String now) {
+        return recordObservation(observation, applied, sequence, observationSequence, modelVersion,
+                now, null);
+    }
+
+    /**
+     * Records an observation in the ledger together with the EXACT OCCURRENCE it is the act of.
+     *
+     * <p>CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the P3 durable evidence review. A reader that has
+     * to establish that an act of observing postdates a commitment cannot group ledger rows by
+     * CANONICAL CASE: two acts of observing the same fact share the case, so a later act would make
+     * an earlier one look fresh. The occurrence identifier is minted per act and is the identity
+     * the durable record already trusts, so it is persisted here, in the same row, through the same
+     * single writer. The instrument's own observation identifier is kept in the row's words.</p>
+     *
+     * @param observation         the observation
+     * @param applied             whether it constrains the model
+     * @param sequence            the durable position of the ledger write
+     * @param observationSequence the durable position of the observation itself
+     * @param modelVersion        the model version the observation was computed against
+     * @param now                 the instant of the write
+     * @param occurrenceId        the identifier of the occurrence this row is the act of, or null
+     * @return the event that was written
+     */
+    public WorldAdaptationEvent recordObservation(Observation observation, boolean applied,
+                                                  long sequence, long observationSequence,
+                                                  String modelVersion, String now,
+                                                  String occurrenceId) {
+        String act = occurrenceId == null || occurrenceId.isBlank() ? observation.id() : occurrenceId;
         WorldAdaptationEvent event = new WorldAdaptationEvent(
                 "wa-" + policy.modelId() + "-" + sequence, workspaceId, policy.modelId(), sequence,
                 environmentId(), currentEpoch(), null, Long.toString(observationSequence),
                 currentRegime(),
                 WorldAdaptationEvent.KIND_OBSERVATION, observation.assignmentKey(),
-                "", Boolean.toString(observation.lamp()), observation.id(),
+                "", Boolean.toString(observation.lamp()), act,
                 MicroWorldCodec.caseIdFor(observation.input(), observation.lamp()), modelVersion,
                 applied ? DISPOSITION_ELIGIBLE : DISPOSITION_UNRESOLVED,
-                applied
+                (applied
                         ? "the observation was made under the epoch " + currentEpoch()
                                 + " and constrains the model of that epoch"
                         : "the observation was made under the epoch " + currentEpoch()
                                 + " and is HELD: it contradicts a settled prediction and does "
-                                + "NOT constrain the model of that epoch",
+                                + "NOT constrain the model of that epoch")
+                        + "; this row is the act of observing " + act
+                        + (act.equals(observation.id()) ? ""
+                                : " (the instrument's own observation id is " + observation.id()
+                                        + ")"),
                 policy.reasonPrefix(), policy.scopeText(), now);
         store.recordWorldAdaptationEvent(event);
         return event;
@@ -1039,11 +1071,39 @@ public final class WorldAdaptationMechanism {
     public WorldAdaptationEvent recordFamilyMisspecification(String assignmentKey, long sequence,
                                                              String modelVersion, String now,
                                                              String reason) {
+        return recordFamilyMisspecification(assignmentKey, sequence, modelVersion, now, reason, "",
+                "", "");
+    }
+
+    /**
+     * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — records the family verdict WITH the exact acts of
+     * observing it rests on.
+     *
+     * <p>A verdict is a claim that the family is excluded BY ITS OWN EVIDENCE, so the row records
+     * which acts exclude it: the occurrence identity, the case and the assignment of each. The
+     * reader revalidates exactly those acts, and a different admitted act in the same context does
+     * not substitute for them.</p>
+     *
+     * @param assignmentKey the assignment the verdict was reached at
+     * @param sequence      the durable sequence of the verdict
+     * @param modelVersion  the model version the verdict belongs to
+     * @param now           when the verdict was recorded
+     * @param reason        the reason, which may not be missing
+     * @param observationId the primary act of observing the exclusion rests on
+     * @param caseId        the canonical case that act observed
+     * @param state         the payload that records the exact support
+     * @return the event
+     */
+    public WorldAdaptationEvent recordFamilyMisspecification(String assignmentKey, long sequence,
+                                                             String modelVersion, String now,
+                                                             String reason, String observationId,
+                                                             String caseId, String state) {
         WorldAdaptationEvent event = new WorldAdaptationEvent(
                 "wa-" + policy.modelId() + "-m-" + sequence, workspaceId, policy.modelId(),
                 sequence, environmentId(), currentEpoch(), null, null, currentRegime(),
-                WorldAdaptationEvent.KIND_FAMILY_MISSPECIFICATION, assignmentKey, "", "", "", "",
-                modelVersion, "",
+                WorldAdaptationEvent.KIND_FAMILY_MISSPECIFICATION, assignmentKey, "", "",
+                observationId == null ? "" : observationId, caseId == null ? "" : caseId,
+                modelVersion, state == null ? "" : state,
                 reason == null || reason.isBlank()
                         ? throwMissingReason(assignmentKey)
                         : reason,

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationAutonomousAcquisitionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:27:24.573Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.592">
+  <properties/>
+  <testcase name="under one budget, one acquisition rule and one evaluation, the bounded construction (C) and the blind enumeration (D) are compared with comparable validation, promotion and post-restart scoring, and the witness cost is reported separately" classname="io.matrix.cognitive.HypothesisFormationAutonomousAcquisitionTest" time="0.591"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

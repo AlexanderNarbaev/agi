@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-07T09:59:10.430Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="4.802">
+  <properties/>
+  <testcase name="a DENIED authorization fails CLOSED: no evidence is looked up, no offer is evaluated, no observation and no revision are written, and the execution says NOT_EXECUTED" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.716"/>
+  <testcase name="the LEARNING-EPISODE route probes the world with NO authorization decision, and the wave discloses it rather than pretending it is covered" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.031"/>
+  <testcase name="the served journey EVALUATES the offer, and the episode's four records are written in an order that survives a restart" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.502"/>
+  <testcase name="an EQUAL-VALUE candidate set is a documented TIE-BREAK and not a discriminating choice" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.03"/>
+  <testcase name="the five acquisition policies are measured on MATCHED instances, and the rows go to the build directory and not to a tracked path" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="1.237"/>
+  <testcase name="a CONFLICTING acquisition is held as an UNRESOLVED observation and is never accepted into the model" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.42"/>
+  <testcase name="the FOUR refusals stop the fulfilment THROUGH THE SHARED SERVED ORCHESTRATION, and each one leaves the workspace's own model in the disposition the refusal names" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.452"/>
+  <testcase name="the ANNOTATED HTTP entry acquires when the operator enables it, and the permissions are UNCHANGED" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.488"/>
+  <testcase name="the SELECTION is outcome-blind: the counterfactual changes nothing, and a deliberately outcome-leaking selector IS detected" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.031"/>
+  <testcase name="the acquisition is DISABLED BY DEFAULT: an ordinary HTTP report is unchanged and nothing is acquired" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.446"/>
+  <testcase name="a REPLAYED request has NO second effect: no authority, no offer, no observation, no revision" classname="io.matrix.knowledge.InformationGuidedAcquisitionServedTest" time="0.443"/>
+  <system-out><![CDATA[DIAG after fixture: proposals=0 workspace=crj01-iga-served benchDb=/commission/hf-stage2/data/tmp/junit-16684275646798526428/db/workbench.sqlite
+DIAG after 403: proposals=1 ids=[prp-report-c2a.report.v1.4c9fe9045ed3f818d6837b0f-acquisition.ebde488f] body={error=consent_required, detail=the request must carry consent: true — the report is written to the server's output root, and the consent says so}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

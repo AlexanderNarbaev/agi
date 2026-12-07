@@ -1,0 +1,43 @@
+{
+  "boot_code" : "SERVED_BOOT_COMPLETED",
+  "boot_reason" : "the declarations were recovered from the durable record and one bounded cycle was run",
+  "grammar_code" : "GRAMMAR_RECOVERED",
+  "scope_code" : "SCOPE_RECOVERED",
+  "prior_code" : "PRIOR_RECOVERED",
+  "policy_source" : "the durable revision v4",
+  "rebuilt_candidate_ids" : [ "g-00101000", "g-10101000" ],
+  "cycle_code" : "SERVED_CYCLE_PROMOTED",
+  "cycle_reason" : "the family hf-fam-exc-v1 v1 was refuted by admissible evidence and the bounded construction over the declared grammar produced 2 candidate(s) that the separate validation evidence supports; the bounded construction of 11 candidate(s), committed before the validation evidence and filtered by it",
+  "commitment_id" : "wa-hf-model.hf-fam-exc-v1-hfcm-hfserved-35",
+  "successor_version" : "v4",
+  "active_version" : "v4",
+  "active_family" : "hf-fam-exc-v1+generated-1",
+  "probe_attempts" : 0,
+  "probes_before" : 7,
+  "probes_after" : 7,
+  "probe_proposals_before" : 7,
+  "probe_proposals_after" : 7,
+  "observations_before" : 7,
+  "observations_after" : 7,
+  "cases_before" : 6,
+  "cases_after" : 6,
+  "revisions_before" : 4,
+  "revisions_after" : 4,
+  "ledger_before" : 21,
+  "ledger_after" : 21,
+  "regulatory_before" : 3,
+  "regulatory_after" : 3,
+  "predictions_before" : 14,
+  "predictions_after" : 16,
+  "scored" : [ {
+    "assignment" : "alpha=0,beta=0,gamma=0",
+    "served_status" : 200,
+    "prediction" : "abstained",
+    "basis_version" : "v4"
+  }, {
+    "assignment" : "alpha=1,beta=1,gamma=1",
+    "served_status" : 200,
+    "prediction" : "false",
+    "basis_version" : "v4"
+  } ]
+}

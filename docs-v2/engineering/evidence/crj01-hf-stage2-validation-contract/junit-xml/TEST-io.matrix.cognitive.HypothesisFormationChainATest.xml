@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationChainATest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-07T09:58:43.493Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="3.171">
+  <properties/>
+  <testcase name="the Chain A orchestration is a research/dev capability and refuses to run without the explicit enablement; no request can switch it on" classname="io.matrix.cognitive.HypothesisFormationChainATest" time="0.182"/>
+  <testcase name="Chain A: the durable verdict triggers the construction, the predictions are committed before the validation observations exist, the successor is promoted atomically with its provenance, and a SEPARATE PROCESS rebuilt from the durable record alone scores the untouched assignments without probing or mutating" classname="io.matrix.cognitive.HypothesisFormationChainATest" time="0.703"/>
+  <testcase name="exact replay: re-sending the ORIGINAL idempotency key and the ORIGINAL payload returns the original answer and changes no durable effect, while a FRESH key on the same assignment is a legitimate repeated observation" classname="io.matrix.cognitive.HypothesisFormationChainATest" time="0.178"/>
+  <testcase name="activation replay: re-promoting binds the ORIGINAL predecessor and the ORIGINAL candidate decision, and calling with the now-active successor and another episode does not manufacture a success" classname="io.matrix.cognitive.HypothesisFormationChainATest" time="0.271"/>
+  <testcase name="coverage before promotion is a MECHANISM property: while a permitted, unobserved assignment could still narrow the validated candidates and the authorised budget is unspent, the chain refuses to settle the model" classname="io.matrix.cognitive.HypothesisFormationChainATest" time="0.242"/>
+  <testcase name="arm B: with the enablement OFF the prediction-only path still answers from the refuted prior (the original RED, preserved); with it ON the ordinary prediction path abstains; and a verdict of a SUPERSEDED epoch changes nothing" classname="io.matrix.cognitive.HypothesisFormationChainATest" time="0.715"/>
+  <testcase name="a verdict that a validated successor has already answered is SUPERSEDED and no longer triggers a construction" classname="io.matrix.cognitive.HypothesisFormationChainATest" time="0.279"/>
+  <testcase name="the chain refuses an ABSENT verdict, an OVERLAPPING partition, a validation assignment that is already observed, a MISSING validation input and a candidate whose identifier does not denote its truth table" classname="io.matrix.cognitive.HypothesisFormationChainATest" time="0.347"/>
+  <testcase name="a validation assignment that already carries an observation is refused: a prediction committed after the outcome is not a commitment" classname="io.matrix.cognitive.HypothesisFormationChainATest" time="0.251"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

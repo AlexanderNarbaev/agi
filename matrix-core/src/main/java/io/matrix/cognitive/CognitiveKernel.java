@@ -929,6 +929,49 @@ public final class CognitiveKernel {
             notes.add("the model " + worldModelPolicy.modelId() + " is INSUFFICIENT at version "
                     + modelVersion.version() + ": " + modelVersion.reason());
         }
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up) — the REFUTED PRIOR must not answer.
+        //
+        // The Stage 2 component run measured this gap on arm B: a verified family-incompatibility
+        // verdict stood in the ledger, and the prediction-only path still answered from the prior
+        // that verdict refuted, which produced an incorrect answer at a reserved corner. A verdict
+        // is a statement that NO member of the family survives the evidence, so an answer from
+        // that family is an answer from a model its own record has refuted.
+        //
+        // The guard is narrow on purpose:
+        //   * it applies ONLY on the prediction-only (reserved) path, so ordinary learning, the
+        //     probe budget and the conflict gate are untouched;
+        //   * it fires ONLY for a verdict that is CURRENTLY APPLICABLE — same epoch as the epoch in
+        //     force, and applicable to the revision in force through the revision lineage — so an
+        //     old or irrelevant verdict stays history and changes nothing;
+        //   * it does NOT fire once a validated successor is in force (disposition
+        //     HYPOTHESIS_FORMATION): the refutation has then been answered and the successor
+        //     answers, abstaining where its own candidates disagree;
+        //   * it is behind the research/dev enablement, so a deployment that has not switched it on
+        //     behaves exactly as the frozen component run measured.
+        if (io.matrix.cognitive.hypothesis.HypothesisFormationEnablement.enabled()
+                && isReservedAssignment(requested.key())
+                && applicableFamilyRefutation(modelVersion)) {
+            prediction = new Prediction("prd-" + episodeId, WORKSPACE_ID, episodeId,
+                    "lamp@" + MicroWorldCodec.describe(requested), "abstained",
+                    modelVersion == null ? "surviving-hypotheses" : worldModelPolicy.basis(),
+                    modelVersion == null ? "v1" : modelVersion.version(), 0.0, false, List.of(),
+                    now);
+            store.recordPrediction(prediction);
+            listener.at(RequestCheckpoint.PREDICTION_WRITTEN);
+            trace.step("PREDICT", "HypothesisFormation",
+                    "the family of the version in force is refuted by a currently applicable "
+                            + "verdict and no validated successor has replaced it: the durable "
+                            + "answer for " + requested.key() + " is an ABSTENTION and the world is "
+                            + "not asked");
+            notes.add("the prior was refuted by a currently applicable family verdict and no "
+                    + "validated successor is active; the model abstains rather than answering "
+                    + "from a refuted family");
+            store.closeEpisode(episodeId, now);
+            return new CognitiveOutcome(episodeId, CognitiveOutcome.Status.REFUSED,
+                    "The family in force is refuted and no validated successor is active: "
+                            + "the assignment was not answered.",
+                    percept, prediction, null, null, persist(trace, episodeId, now), notes);
+        }
         HypothesisPrediction forecast = session.predict(requested);
         // CRJ-01 / WORLD-MODEL-REVISION — the ABSTENTION. The legacy record writes the
         // majority's value and lets the confidence of 0.0 say that the model was not sure.
@@ -1091,7 +1134,17 @@ public final class CognitiveKernel {
 
         deadline.check("COMPUTE");
         boolean unsettled = !forecast.unanimous();
-        Experiment experiment = session.proposeExperiment();
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up 2) — the SCOPED ACQUISITION.
+        //
+        // A durable declaration may hold assignments back for the SEPARATE validation partition
+        // until a construction-and-commitment row exists. The hold NARROWS this cycle's selection
+        // and grants nothing: a held assignment is not proposed, not probed and not a selection
+        // signal, exactly as a reserved assignment is not. With no declaration in the ledger the
+        // set is empty and every route behaves exactly as it did.
+        java.util.Set<String> validationHold = validationHoldAssignments();
+        Experiment experiment = validationHold.isEmpty()
+                ? session.proposeExperiment()
+                : session.proposeExperimentExcluding(validationHold);
         double gain = experiment.expectedInformationGain();
         // The evidence request has THREE reasons to act, and each of them names a different
         // thing to act on.
@@ -1117,7 +1170,12 @@ public final class CognitiveKernel {
         // split, not of the request: a reserved assignment never becomes a selection signal and
         // never narrows the model.
         boolean reserved = isReservedAssignment(requested.key());
-        if (reserved) {
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up 2) — a HELD-FOR-VALIDATION request is
+        // answered without asking the world, exactly as a reserved one is: the separate validation
+        // partition is spent only after the predictions for it are committed. The hold is released
+        // by the durable commitment row and by nothing else.
+        boolean heldForValidation = validationHold.contains(requested.key());
+        if (reserved || heldForValidation) {
             learning = false;
             confirmingNew = false;
             confirmatory = false;
@@ -1149,7 +1207,7 @@ public final class CognitiveKernel {
         // makes it an investigation is only WHY it was chosen — and that reason is in the
         // ledger, not in the probe's own record.
         WorldInput investigation = null;
-        if (adaptation != null && !reserved) {
+        if (adaptation != null && !reserved && !heldForValidation) {
             // A RESERVED request is INERT: the world is not asked, the ledger is not written
             // and the model is not moved — not even by an open investigation. The
             // investigation waits: the next ordinary request carries it. A reserved
@@ -1157,6 +1215,17 @@ public final class CognitiveKernel {
             // experiment, and the experiment would then be measuring itself.
             Optional<String> investigationKey =
                     adaptation.investigationAssignment(remembered);
+            if (investigationKey.isPresent() && validationHold.contains(investigationKey.get())) {
+                // The investigation's own choice is held back for the separate validation
+                // partition. The investigation WAITS — it does not spend the partition, and it
+                // does not silently pick a different corner either.
+                trace.step("PROPOSE", "HypothesisFormation",
+                        "the investigation would probe " + investigationKey.get()
+                                + ", which is held for the separate validation partition until a "
+                                + "durable commitment exists; the investigation waits and no probe "
+                                + "was spent");
+                investigationKey = Optional.empty();
+            }
             if (investigationKey.isPresent()) {
                 investigation = assignmentOf(investigationKey.get());
                 probed = investigation;
@@ -1371,6 +1440,18 @@ public final class CognitiveKernel {
                             + " and the state revision "
                             + (authorization == null ? "(none)"
                                     : authorization.boundStateRevision()));
+            if (!io.matrix.cognitive.hypothesis.HypothesisConfirmation.reserveServedProbe(
+                    store, workbench.storeForValidation(), WORKSPACE_ID, modelVersion,
+                    probed.key(), episodeId, now)) {
+                String reason = "the Stage 2 scope does not authorise another probe";
+                trace.step("AUTHORIZE", "ActiveDiscovery", reason);
+                closeProbeAuthority(authorization, now);
+                store.closeEpisode(episodeId, now);
+                listener.at(RequestCheckpoint.EPISODE_CLOSED);
+                return new CognitiveOutcome(episodeId, CognitiveOutcome.Status.REFUSED,
+                        reason, percept, prediction, null, decision,
+                        persist(trace, episodeId, now), notes);
+            }
             observed = probeTheWorld(probed, described, world, session, episodeId, now, signal,
                     authorization, priorSurvivingCount, probedForecast);
             probesExecuted++;
@@ -1551,7 +1632,7 @@ public final class CognitiveKernel {
                     episodeId,
                     signal.id(),
                     evidenceId,
-                    "obs-" + io.matrix.knowledge.Ids.digest(episodeId + "|" + caseId),
+                    io.matrix.knowledge.ObservationOccurrence.legacyActId(episodeId, caseId),
                     // The CASE is not condemned by one refuted act of observing it: the case
                     // is the identity of the fact, and the verdict is about one act. The
                     // occurrence carries the verdict, and the readers that must honour it
@@ -1634,8 +1715,13 @@ public final class CognitiveKernel {
             if (adaptation != null) {
                 String version = modelVersion == null ? "" : modelVersion.version();
                 long observationSequence = store.nextSequence(PROBE_SEQUENCE);
+                // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the P3 durable evidence review. The row
+                // carries the EXACT OCCURRENCE this act of observing is, so that a reader can bind
+                // an occurrence to its own act instead of grouping rows by a canonical case that
+                // every act of observing the same fact shares.
                 adaptation.recordObservation(observed, applied,
-                        store.nextSequence(PROBE_SEQUENCE), observationSequence, version, now);
+                        store.nextSequence(PROBE_SEQUENCE), observationSequence, version, now,
+                        occurrenceId);
                 boolean discrepancy = !applied && probedForecast != null
                         && probedForecast.unanimous()
                         && probedForecast.value() != observed.lamp();
@@ -1671,9 +1757,9 @@ public final class CognitiveKernel {
                 // Without that, the behaviour is exactly the legacy behaviour — the model
                 // abstains, the candidate set is empty — and the only thing that does NOT
                 // happen is the claim that the family was refuted.
-                java.util.List<io.matrix.cognitive.microworld.Observation> admitted =
-                        admittedObservations(revisionKey(modelVersion));
-                if (familyIsIncompatibleWithAdmittedEvidence(admitted)) {
+                java.util.List<io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support> support =
+                        familyExclusionSupport(admittedActs(revisionKey(modelVersion)));
+                if (!support.isEmpty()) {
                     if (!familyVerdictAlreadyRecorded(adaptation)) {
                         adaptation.recordFamilyMisspecification(probed.key(),
                                 store.nextSequence(PROBE_SEQUENCE), version, now,
@@ -1681,7 +1767,10 @@ public final class CognitiveKernel {
                                         + adaptationPolicy.familyVersion() + " is contradicted by an "
                                         + "occurrence that an independent channel confirmed: the "
                                         + "PRIOR is refuted, not the world, and the family is NOT "
-                                        + "enlarged to hide the fact. The model abstains.");
+                                        + "enlarged to hide the fact. The model abstains.",
+                                support.get(0).occurrenceId(), support.get(0).caseId(),
+                                io.matrix.cognitive.hypothesis.FamilyVerdictReader
+                                        .supportPayload(support));
                         trace.step("WORLD-MODEL", "WorldAdaptation",
                                 "the verified evidence of the epoch " + adaptation.currentEpoch()
                                         + " excludes EVERY candidate of the family "
@@ -2628,16 +2717,19 @@ public final class CognitiveKernel {
                 // is therefore emitted ONLY when the family is incompatible with evidence
                 // that INDEPENDENTLY STANDS; otherwise the mechanism keeps the ambiguity and
                 // records that the evidence is insufficient.
-                java.util.List<io.matrix.cognitive.microworld.Observation> admitted =
-                        admittedObservations(revisionKey(parent));
-                if (familyIsIncompatibleWithAdmittedEvidence(admitted)) {
+                java.util.List<io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support> support =
+                        familyExclusionSupport(admittedActs(revisionKey(parent)));
+                if (!support.isEmpty()) {
                     adaptation.recordFamilyMisspecification(probed.key(),
                             store.nextSequence(PROBE_SEQUENCE), version, now,
                             "every candidate of the family " + adaptationPolicy.familyId() + " "
                                     + adaptationPolicy.familyVersion() + " is contradicted by an "
                                     + "occurrence that an independent channel confirmed: the "
                                     + "PRIOR is refuted, not the world, and the family is NOT "
-                                    + "enlarged to hide the fact. The model abstains.");
+                                    + "enlarged to hide the fact. The model abstains.",
+                            support.get(0).occurrenceId(), support.get(0).caseId(),
+                            io.matrix.cognitive.hypothesis.FamilyVerdictReader
+                                    .supportPayload(support));
                     trace.step("WORLD-MODEL", "WorldAdaptation",
                             "the world answered " + value + " at " + probed.key() + " and it had "
                                     + "answered " + prior + " there before: the world has NOT changed "
@@ -2739,6 +2831,32 @@ public final class CognitiveKernel {
             return true;
         }
         return adaptationPolicy != null && adaptationPolicy.isReserved(assignmentKey);
+    }
+
+    /**
+     * The assignments this cycle may not spend because they are held for a SEPARATE validation
+     * partition.
+     *
+     * <p>CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up 2). The set is read from the DURABLE
+     * record — a scope declaration, released only by a durable construction-and-commitment row —
+     * and only when the research/dev enablement is on. It narrows the acquisition's selection and
+     * grants no probe authority; with nothing declared it is empty and every route is exactly what
+     * it was.</p>
+     *
+     * @return the held assignment keys
+     */
+    private java.util.Set<String> validationHoldAssignments() {
+        if (!io.matrix.cognitive.hypothesis.HypothesisFormationEnablement.enabled()
+                || store == null) {
+            return java.util.Set.of();
+        }
+        String modelId = worldModelPolicy != null ? worldModelPolicy.modelId()
+                : (adaptationPolicy != null ? adaptationPolicy.modelId() : null);
+        if (modelId == null) {
+            return java.util.Set.of();
+        }
+        return io.matrix.cognitive.hypothesis.HypothesisValidationScope.heldAssignments(store,
+                WORKSPACE_ID, modelId);
     }
 
     private java.util.Set<String> worldVocabulary() {
@@ -3097,14 +3215,35 @@ public final class CognitiveKernel {
      * @param currentRevisionKey the model revision in force when the claim is made
      * @return the admitted observations, each with the assignment and the value it reports
      */
-    private java.util.List<io.matrix.cognitive.microworld.Observation> admittedObservations(
-            String currentRevisionKey) {
+    /**
+     * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — one admitted, applicable act of observing, with the
+     * identity a verdict must record when it rests on it.
+     *
+     * @param occurrenceId the identity of the act
+     * @param caseId       the canonical case the act observed
+     * @param input        the assignment the case is
+     * @param lamp         what the act observed
+     * @param observedAt   when the act observed it
+     */
+    private record AdmittedAct(String occurrenceId, String caseId,
+                               io.matrix.cognitive.microworld.WorldInput input, boolean lamp,
+                               String observedAt) {
+    }
+
+    /**
+     * The admitted acts whose durable circumstances still apply to the claim made now, each with
+     * the occurrence and case identity a verdict records.
+     *
+     * @param currentRevisionKey the model revision in force when the claim is made
+     * @return the admitted acts, oldest first
+     */
+    private java.util.List<AdmittedAct> admittedActs(String currentRevisionKey) {
         io.matrix.knowledge.KnowledgeStore knowledge = workbench.storeForValidation();
         java.util.Map<String, io.matrix.knowledge.Case> cases = new java.util.LinkedHashMap<>();
         for (io.matrix.knowledge.Case c : knowledge.cases(WORKSPACE_ID)) {
             cases.put(c.id(), c);
         }
-        java.util.List<io.matrix.cognitive.microworld.Observation> out = new java.util.ArrayList<>();
+        java.util.List<AdmittedAct> out = new java.util.ArrayList<>();
         for (io.matrix.knowledge.ObservationOccurrence occurrence : applicableAdmittedOccurrences(
                 knowledge, WORKSPACE_ID,
                 io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID,
@@ -3120,48 +3259,53 @@ public final class CognitiveKernel {
                 continue;
             }
             boolean lamp = c.outcome() != null && c.outcome().contains(MicroWorldCodec.LAMP_ON);
-            out.add(new io.matrix.cognitive.microworld.Observation("obs-" + occurrence.id(), input,
-                    lamp, false, occurrence.observedAt(), ObservationDisposition.ACCEPTED));
+            out.add(new AdmittedAct(occurrence.id(), occurrence.caseId(), input, lamp,
+                    occurrence.observedAt()));
         }
         return out;
     }
 
     /**
-     * CRJ-01-EA.1 — whether EVERY candidate of the family is contradicted by an admitted
-     * occurrence.
+     * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the EXACT acts the family exclusion rests on.
      *
-     * <p>The question is asked of the whole family, not of the surviving set: a verdict about
-     * a family is a statement that NO member of it survives the evidence. A candidate that
-     * has no opinion about an assignment is not contradicted by it, and a candidate that no
-     * admitted observation contradicts keeps the family alive.</p>
+     * <p>The exclusion is a statement about the whole family: every candidate must be contradicted
+     * by an admitted act. This returns, for each candidate, the act that contradicts it — the
+     * evidence the verdict actually rests on — and an empty list when the family is NOT excluded.
+     * The verdict records exactly these acts, so the reader can revalidate them and a different
+     * admitted act in the same context cannot substitute for them.</p>
      *
-     * @param admitted the observations an independent channel confirmed
-     * @return true when the family is incompatible with the admitted evidence
+     * @param acts the admitted, applicable acts
+     * @return the acts the exclusion rests on, or an empty list when there is no exclusion
      */
-    private boolean familyIsIncompatibleWithAdmittedEvidence(
-            java.util.List<io.matrix.cognitive.microworld.Observation> admitted) {
+    private java.util.List<io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support>
+            familyExclusionSupport(java.util.List<AdmittedAct> acts) {
         io.matrix.cognitive.microworld.HypothesisSpace space = familySpace();
-        if (space == null || admitted.isEmpty()) {
-            return false;
+        if (space == null || acts.isEmpty()) {
+            return java.util.List.of();
         }
         java.util.List<RuleHypothesis> candidates = space.candidates();
         if (candidates.isEmpty()) {
-            return false;
+            return java.util.List.of();
         }
+        java.util.Map<String, io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support> out =
+                new java.util.LinkedHashMap<>();
         for (RuleHypothesis candidate : candidates) {
             boolean contradicted = false;
-            for (io.matrix.cognitive.microworld.Observation observation : admitted) {
-                java.util.Optional<Boolean> value = candidate.valueAt(observation.input());
-                if (value.isPresent() && value.get() != observation.lamp()) {
+            for (AdmittedAct act : acts) {
+                java.util.Optional<Boolean> value = candidate.valueAt(act.input());
+                if (value.isPresent() && value.get() != act.lamp()) {
+                    out.putIfAbsent(act.occurrenceId(),
+                            new io.matrix.cognitive.hypothesis.FamilyVerdictReader.Support(
+                                    act.occurrenceId(), act.caseId(), act.input().key()));
                     contradicted = true;
                     break;
                 }
             }
             if (!contradicted) {
-                return false;
+                return java.util.List.of();
             }
         }
-        return true;
+        return new java.util.ArrayList<>(out.values());
     }
 
     /**
@@ -3172,6 +3316,37 @@ public final class CognitiveKernel {
             return worldModelPolicy.effectiveSpace();
         }
         return adaptationPolicy == null ? null : adaptationPolicy.effectiveSpace();
+    }
+
+    /**
+     * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 (follow-up) — whether a family verdict that is
+     * CURRENTLY APPLICABLE refutes the family of the version in force.
+     *
+     * <p>"Currently applicable" is the whole point: the ledger is append-only, so a verdict
+     * recorded in an epoch the world has moved past, or against a revision the revision in force
+     * does not descend from, is history and must not change what the system answers. The epoch
+     * comparison and the revision lineage are the standing layer's own rules, reused here rather
+     * than re-invented.</p>
+     *
+     * @param active the version in force, when there is one
+     * @return true when an applicable, reasoned verdict refutes the family in force
+     */
+    private boolean applicableFamilyRefutation(WorldModelRevision active) {
+        if (active == null || worldModelPolicy == null) {
+            return false;
+        }
+        if (io.matrix.cognitive.hypothesis.HypothesisSuccessorActivation.DISPOSITION
+                .equals(active.disposition())) {
+            return false;
+        }
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the prediction path and the preparation path use
+        // the SAME decision. The reader revalidates the exact acts the verdict records, so a
+        // verdict whose recorded support no longer stands abstains on NEITHER path, and a verdict
+        // that an unrelated admitted act happens to accompany abstains on neither path either.
+        return io.matrix.cognitive.hypothesis.FamilyVerdictReader.read(store,
+                workbench.storeForValidation(), WORKSPACE_ID, worldModelPolicy.modelId(),
+                io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID,
+                currentEpoch(), worldVocabulary()).present();
     }
 
     /**

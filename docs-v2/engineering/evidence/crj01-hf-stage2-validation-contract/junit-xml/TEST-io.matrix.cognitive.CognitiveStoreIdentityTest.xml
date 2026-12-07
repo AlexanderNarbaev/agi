@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.CognitiveStoreIdentityTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-07T09:58:35.806Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.49">
+  <properties/>
+  <testcase name="the same event id with different content is a conflict, not an overwrite" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.037"/>
+  <testcase name="two events cannot occupy the same position of the same episode" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.033"/>
+  <testcase name="the position of an event is unique in the database, not only in the code" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.034"/>
+  <testcase name="a new version of a procedure does not overwrite its predecessor" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.037"/>
+  <testcase name="re-promoting the same version is a no-op, and the measurement of the version stands" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.032"/>
+  <testcase name="a task is immutable: the same content is a no-op, different content a conflict" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.031"/>
+  <testcase name="the same version of a procedure with a different definition is a conflict" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.031"/>
+  <testcase name="the sequence never hands out the same number twice" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.035"/>
+  <testcase name="the same event written again is a no-op, and the stream does not grow" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.03"/>
+  <testcase name="an episode is opened once and closed once, and the close rewrites nothing else" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.031"/>
+  <testcase name="the sequence is durable: a restart does not reset it" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.034"/>
+  <testcase name="closing an episode that was never opened is a conflict" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.03"/>
+  <testcase name="opening an episode that exists with a different account is a conflict" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.029"/>
+  <testcase name="an error is immutable: the same content is a no-op, different content a conflict" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.029"/>
+  <testcase name="a prediction is immutable: the same content is a no-op, different content a conflict" classname="io.matrix.cognitive.CognitiveStoreIdentityTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

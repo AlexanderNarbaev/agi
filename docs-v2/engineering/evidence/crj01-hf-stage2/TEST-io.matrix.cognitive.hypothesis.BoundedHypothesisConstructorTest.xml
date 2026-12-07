@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:59:51.855Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.016">
+  <properties/>
+  <testcase name="the validation corners narrow the retained candidates to the two that survive" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.0"/>
+  <testcase name="the construction is deterministic: the same evidence produces the same record" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.001"/>
+  <testcase name="the construction cannot read a world, an oracle or a fixture: its only inputs are a declared grammar, observations, a family and a verdict" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.005"/>
+  <testcase name="without an established, reasoned insufficiency the construction refuses and examines nothing" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.0"/>
+  <testcase name="the construction over the four-corner evidence retains 11 competing candidates and records the work it did" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.0"/>
+  <testcase name="novelty is measured against the original family by truth table, not by spelling" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.001"/>
+  <testcase name="the promotion reads the durable record and no world: its parameters name no environment" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.001"/>
+  <testcase name="a rule outside the declared bounds is never produced, and the refusal says the bounds are the limit" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.0"/>
+  <testcase name="with no admissible evidence at all the construction is triggered and refuses" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.0"/>
+  <testcase name="the retained candidates are ordered by complexity and the refused derivations carry the reason they were refused" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.002"/>
+  <testcase name="every retained candidate agrees with every admissible observation, and the candidates are deduplicated by truth table" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.001"/>
+  <testcase name="evidence that does not stand is refused and counted, never used" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.0"/>
+  <testcase name="a domain too large for the bit-mask reasoning is REFUSED, not silently wrong" classname="io.matrix.cognitive.hypothesis.BoundedHypothesisConstructorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

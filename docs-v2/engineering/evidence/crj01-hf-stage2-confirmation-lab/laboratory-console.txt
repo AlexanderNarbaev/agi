@@ -1,0 +1,89 @@
+
+===== the segregation =====
+  OK    the ordinary packaged artifact contains no laboratory, no witness and no injector
+  ..    the packaged run jar: 9f200b17ebce8dddf19b71df7fd3c1b920f67d1a57803cd48cc973334f9231f9
+
+===== the ordinary packaged process (unchanged JAR, unchanged routes, unchanged policies) =====
+  ..    the Redis TEST DOUBLE starts on port 34873 (it stores nothing)
+  ..    the ordinary packaged application starts: port=44607 database=/tmp/crj01-hf-laboratory-ZOLabj/app.sqlite tag=app
+  ..    the application answers on port 44607 (pid 3018)
+  OK    the ordinary packaged application started over loopback
+  OK    the ordinary packaged process declared its own grammar
+  ..    the ordinary packaged process: admitted=0 attestations=0
+  OK    the ordinary packaged process admits NOTHING and writes NO attestation — it carries no channel
+  ..    the command: curl -X POST -H 'Content-Type: application/json' -d '{"assignment":"power=0,switch=0","idempotencyKey":"hf-lab-app-reserved"}' http://127.0.0.1:44607/v1/cognitive/observe
+  OK    the ordinary process FAILS CLOSED on the reserved corner (HTTP 409, status REFUSED)
+  OK    no probe was spent answering the reserved corner
+  OK    the refusal wrote NO prediction audit row
+  OK    the ordinary process ended with a real SIGKILL (137)
+
+===== the segregated laboratory artifact =====
+  ..    the command: javac -cp "$APP_CLASSPATH" -d /tmp/crj01-hf-laboratory-ZOLabj/laboratory /commission/hf-stage2/matrix-core/src/test/java/io/matrix/cognitive/ConfirmationLaboratory.java /commission/hf-stage2/matrix-core/src/test/java/io/matrix/crj/hf/HfIndependentWitness.java
+  OK    the laboratory and the approved research witness compiled against the application's own jars
+
+===== the POSITIVE acquisition — the approved research witness, the packaged lifecycle =====
+  ..    the command: java -Dmatrix.hypothesisFormation.research.enabled=true -Dmatrix.hypothesisFormation.research.model=hf-model.lab -cp "$APP_CLASSPATH:$PRIV/laboratory" io.matrix.cognitive.ConfirmationLaboratory /tmp/crj01-hf-laboratory-ZOLabj/lab-positive.sqlite positive /tmp/crj01-hf-laboratory-ZOLabj/lab-positive.json
+  OK    the laboratory process ran the positive mode
+  OK    the cycle REQUIRED a confirmation before any promotion
+  ..    the durable confirmation commitment: assignment=alpha=1,beta=0,gamma=0;predictions=g-10001000=1
+  OK    the commitment names the assignment and the survivors' predictions
+  ..    the lifecycle acquired: requests=1 log='alpha=1,beta=0,gamma=0#0:COMPLETED'
+  OK    the PACKAGED LIFECYCLE acquired the evidence through the ordinary served route
+  OK    the confirmation was followed by the PROMOTION (SERVED_CYCLE_PROMOTED)
+  OK    the version in force is the promoted successor (HYPOTHESIS_FORMATION)
+  ..    positive: admitted=6 attestations=6 source=hf-witness-photodiode domain=hf-independent-photodiode principal=local
+  OK    the record holds independently ADMITTED occurrences (6)
+  OK    the attestations were written by the APPROVED research witness (hf-witness-photodiode)
+  OK    the witness declared its own failure domain, apart from the primary channel
+  OK    the measurements were made under the existing server-side principal (local)
+
+===== the FAIL-CLOSED controls =====
+  ..    the command: java -Dmatrix.hypothesisFormation.research.enabled=true -Dmatrix.hypothesisFormation.research.model=hf-model.lab -cp "$APP_CLASSPATH:$PRIV/laboratory" io.matrix.cognitive.ConfirmationLaboratory /tmp/crj01-hf-laboratory-ZOLabj/lab-witness-fail.sqlite witness-fail /tmp/crj01-hf-laboratory-ZOLabj/lab-witness-fail.json
+  ..    witness-fail: the laboratory process ran
+  ..    witness-fail: admitted=0 promoted=0 cycle=SERVED_CYCLE_WAITING
+  OK    witness-fail: NOTHING was admitted and NOTHING was promoted
+  ..    the command: java -Dmatrix.hypothesisFormation.research.enabled=true -Dmatrix.hypothesisFormation.research.model=hf-model.lab -cp "$APP_CLASSPATH:$PRIV/laboratory" io.matrix.cognitive.ConfirmationLaboratory /tmp/crj01-hf-laboratory-ZOLabj/lab-witness-ambiguous.sqlite witness-ambiguous /tmp/crj01-hf-laboratory-ZOLabj/lab-witness-ambiguous.json
+  ..    witness-ambiguous: the laboratory process ran
+  ..    witness-ambiguous: admitted=0 promoted=0 cycle=SERVED_CYCLE_WAITING
+  OK    witness-ambiguous: NOTHING was admitted and NOTHING was promoted
+  ..    the command: java -Dmatrix.hypothesisFormation.research.enabled=true -Dmatrix.hypothesisFormation.research.model=hf-model.lab -cp "$APP_CLASSPATH:$PRIV/laboratory" io.matrix.cognitive.ConfirmationLaboratory /tmp/crj01-hf-laboratory-ZOLabj/lab-shared-domain.sqlite shared-domain /tmp/crj01-hf-laboratory-ZOLabj/lab-shared-domain.json
+  ..    shared-domain: the laboratory process ran
+  ..    shared-domain: admitted=0 promoted=0 cycle=SERVED_CYCLE_WAITING
+  OK    shared-domain: NOTHING was admitted and NOTHING was promoted
+  ..    the command: java -Dmatrix.hypothesisFormation.research.enabled=true -Dmatrix.hypothesisFormation.research.model=hf-model.lab -cp "$APP_CLASSPATH:$PRIV/laboratory" io.matrix.cognitive.ConfirmationLaboratory /tmp/crj01-hf-laboratory-ZOLabj/lab-unauthorized-principal.sqlite unauthorized-principal /tmp/crj01-hf-laboratory-ZOLabj/lab-unauthorized-principal.json
+  ..    unauthorized-principal: the laboratory process ran
+  ..    unauthorized-principal: admitted=0 promoted=0 cycle=SERVED_CYCLE_WAITING
+  OK    unauthorized-principal: NOTHING was admitted and NOTHING was promoted
+  ..    the command: java -Dmatrix.hypothesisFormation.research.enabled=true -Dmatrix.hypothesisFormation.research.model=hf-model.lab -cp "$APP_CLASSPATH:$PRIV/laboratory" io.matrix.cognitive.ConfirmationLaboratory /tmp/crj01-hf-laboratory-ZOLabj/lab-no-witness.sqlite no-witness /tmp/crj01-hf-laboratory-ZOLabj/lab-no-witness.json
+  ..    no-witness: the laboratory process ran
+  ..    no-witness: admitted=0 promoted=0 cycle=SERVED_CYCLE_WAITING
+  OK    no-witness: NOTHING was admitted and NOTHING was promoted
+
+===== the CONTRADICTION control — the witness's table disagrees with the world =====
+  ..    the command: java -Dmatrix.hypothesisFormation.research.enabled=true -Dmatrix.hypothesisFormation.research.model=hf-model.lab -cp "$APP_CLASSPATH:$PRIV/laboratory" io.matrix.cognitive.ConfirmationLaboratory /tmp/crj01-hf-laboratory-ZOLabj/lab-contradiction.sqlite contradiction /tmp/crj01-hf-laboratory-ZOLabj/lab-contradiction.json
+  ..    contradiction: the laboratory process ran
+  ..    contradiction: cycle=SERVED_CYCLE_CONFIRMATION_REQUIRED requests=4 promoted=0 rejected=1
+  OK    a contradicting witness promotes NOTHING
+  OK    the occurrence at the confirmation corner stands REJECTED (1)
+  ..    the rejection reason: the independent channel 'hf-witness-photodiode' measured a different value than the occurrence reports, in the failure domain 'hf-independent-photodiode'
+  OK    the lifecycle's acquisition stayed BOUNDED (4 served request(s)) and settled nothing
+
+===== the witness's FAILURE MODEL, measured =====
+  ..    the witness class: io.matrix.crj.hf.HfIndependentWitness
+  OK    the channel is the APPROVED research witness, not a new one
+  ..    positive: world=True witness=True | contradiction: world=True witness=False
+  OK    the approved witness CAN contradict: its verdict follows its OWN table, not the world's
+  ..    the laboratory supplies BOTH the world's table and the witness's table, so the measured
+  ..    independence is a property of this laboratory and not of the class; the policy checks the
+  ..    DECLARED failure domain strings only.
+
+===== the ordinary packaged artifact, after the laboratory =====
+  OK    the packaged run jar is byte-identical before and after (9f200b17ebce8dddf19b71df7fd3c1b920f67d1a57803cd48cc973334f9231f9)
+  OK    the ordinary packaged artifact still contains no laboratory, no witness and no injector
+
+===== the result =====
+  checks: 31, failures: 0
+the exact commands: /tmp/crj01-hf-laboratory-ZOLabj/COMMANDS.txt
+the laboratory reports: /tmp/crj01-hf-laboratory-ZOLabj/lab-*.json
+the private directory: /tmp/crj01-hf-laboratory-ZOLabj
+EXIT=0

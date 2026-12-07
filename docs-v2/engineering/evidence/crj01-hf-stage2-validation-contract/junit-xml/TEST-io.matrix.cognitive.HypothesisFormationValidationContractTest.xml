@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationValidationContractTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-07T09:58:57.167Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="1.431">
+  <properties/>
+  <testcase name="BUDGET: an UNSUCCESSFUL attempt — a probe that was not executed — costs budget exactly as a successful one does" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.2"/>
+  <testcase name="BUDGET: with exactly ONE probe left a resumed confirmation may spend exactly one attempt, and an attempt that produced no evidence at the committed assignment still costs it" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.206"/>
+  <testcase name="READER: a TRAILING candidate separator is refused — the row names a candidate that is not there, and a reader must not silently drop the empty tail" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.001"/>
+  <testcase name="READER: a row that MIXES the retained comma encoding with the current one is refused — no writer writes a row in two encodings" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.001"/>
+  <testcase name="RETAINED RECORDS: a ledger row written BEFORE the occurrence identity was persisted carries the instrument's own act identifier — the reader derives it from the occurrence's own episode and case and binds THAT act, instead of failing closed on a record that really is resolvable" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.198"/>
+  <testcase name="BUDGET: a RESUMED confirmation on a spent budget plans nothing — the check the resumed path was missing" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.185"/>
+  <testcase name="BUDGET: the remaining budget SURVIVES A RESTART — a new process over the same database answers exactly as the process that wrote the commitment" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.204"/>
+  <testcase name="READER: the retained legacy comma grammar is STILL recovered in full — both assignments, every candidate and all six bits" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.001"/>
+  <testcase name="BUDGET: the PACKAGED LIFECYCLE checks the remaining budget BEFORE it acquires a RESUMED confirmation — on a spent budget it spends no served request at all" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.231"/>
+  <testcase name="READER: malformed and incomplete rows are still refused, and the current encoding is still read" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.002"/>
+  <testcase name="HOLD: only a STRICTLY PARSED, APPLICABLE commitment over the HELD PARTITION releases the hold — a malformed row, a row of another regime and a row about other corners all release nothing" classname="io.matrix.cognitive.HypothesisFormationValidationContractTest" time="0.196"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

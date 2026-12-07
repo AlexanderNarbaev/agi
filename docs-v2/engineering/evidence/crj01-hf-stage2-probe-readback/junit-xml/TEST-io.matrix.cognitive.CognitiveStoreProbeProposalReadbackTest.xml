@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.CognitiveStoreProbeProposalReadbackTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T04:53:07.488Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="0.242">
+  <properties/>
+  <testcase name="the authorization read back carries its OWN episode and its OWN workspace" classname="io.matrix.cognitive.CognitiveStoreProbeProposalReadbackTest" time="0.03"/>
+  <testcase name="the four records of ONE episode agree on the episode, and each of them reports the workspace it was written under" classname="io.matrix.cognitive.CognitiveStoreProbeProposalReadbackTest" time="0.031"/>
+  <testcase name="the identity fields survive a REAL restart of the store over the same file" classname="io.matrix.cognitive.CognitiveStoreProbeProposalReadbackTest" time="0.03"/>
+  <testcase name="the execution read back carries its OWN episode and its OWN workspace" classname="io.matrix.cognitive.CognitiveStoreProbeProposalReadbackTest" time="0.031"/>
+  <testcase name="a proposal read back from the durable record carries its OWN episode and its OWN workspace — the two identity fields are not transposed" classname="io.matrix.cognitive.CognitiveStoreProbeProposalReadbackTest" time="0.03"/>
+  <testcase name="the whole record survives the round trip — the identity fields and every other component are the ones that were written" classname="io.matrix.cognitive.CognitiveStoreProbeProposalReadbackTest" time="0.03"/>
+  <testcase name="the reader filters by the workspace COLUMN and still reports each proposal under its own episode and its own workspace" classname="io.matrix.cognitive.CognitiveStoreProbeProposalReadbackTest" time="0.029"/>
+  <testcase name="the revision read back carries its OWN episode and its OWN workspace" classname="io.matrix.cognitive.CognitiveStoreProbeProposalReadbackTest" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

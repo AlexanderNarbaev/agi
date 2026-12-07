@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.matrix.cognitive.HypothesisFormationDurableReviewTest" tests="4" skipped="0" failures="2" errors="0" timestamp="2026-12-06T10:21:40.295Z" hostname="alexandr-narbaev-JIAOLONG-Series" time="1.273">
+  <properties/>
+  <testcase name="READER: the retained comma-separated commitment is RECOVERED — both assignments and all six committed bits — while an incomplete or malformed row is refused rather than guessed" classname="io.matrix.cognitive.HypothesisFormationDurableReviewTest" time="0.248">
+    <failure message="java.lang.AssertionError: [the retained encoding is recoverable: every pair ends with ':&lt;committedCandidateId&gt;=&lt;0|1&gt;' and an assignment key never contains ':'] &#10;Expecting actual not to be null" type="java.lang.AssertionError">java.lang.AssertionError: [the retained encoding is recoverable: every pair ends with ':&lt;committedCandidateId&gt;=&lt;0|1&gt;' and an assignment key never contains ':'] 
+Expecting actual not to be null
+	at io.matrix.cognitive.HypothesisFormationDurableReviewTest.theRetainedCommaSeparatedCommitmentIsRecovered(HypothesisFormationDurableReviewTest.java:163)
+</failure>
+  </testcase>
+  <testcase name="INSPECTION: what the durable record actually carries for one act of observing, and for a REPEATED act of the same case" classname="io.matrix.cognitive.HypothesisFormationDurableReviewTest" time="0.507"/>
+  <testcase name="ACT BINDING: the writer persists the exact occurrence identity on the adaptation row, and the reader binds an occurrence to its OWN act — a later act sharing the canonical case cannot make an earlier one count as fresh" classname="io.matrix.cognitive.HypothesisFormationDurableReviewTest" time="0.245">
+    <failure message="org.opentest4j.AssertionFailedError: [a post-commit act exists at every committed assignment: the admitted occurrence occ-evd-76fab7b at the committed assignment alpha=0,beta=1,gamma=0 cannot be bound to its own act of observing: no ledger row carries its identifier (occ-evd-76fab7b, evd-76fab7b, obs-cf3fbade), and the canonical case case-4745f9ed is shared by every act of observing the same fact. The reader will not infer a position from a shared case, so it cannot certify that this act postdates the commitment wa-hf-model.hf-fam-exc-v1-hfcm-ep-act] &#10;Expecting value to be true but was false" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: [a post-commit act exists at every committed assignment: the admitted occurrence occ-evd-76fab7b at the committed assignment alpha=0,beta=1,gamma=0 cannot be bound to its own act of observing: no ledger row carries its identifier (occ-evd-76fab7b, evd-76fab7b, obs-cf3fbade), and the canonical case case-4745f9ed is shared by every act of observing the same fact. The reader will not infer a position from a shared case, so it cannot certify that this act postdates the commitment wa-hf-model.hf-fam-exc-v1-hfcm-ep-act] 
+Expecting value to be true but was false
+	at io.matrix.cognitive.HypothesisFormationDurableReviewTest.postCommitOrderingIsBoundToTheExactAct(HypothesisFormationDurableReviewTest.java:312)
+</failure>
+  </testcase>
+  <testcase name="BITS: a promoted candidate whose prediction at a committed assignment differs from the COMMITTED bit is refused, even though it carries a committed candidate id and agrees with the validation observation" classname="io.matrix.cognitive.HypothesisFormationDurableReviewTest" time="0.262"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[=== OCCURRENCES (knowledge store) ===
+id=occ-evd-ed0aa2b7 case=case-d5dcc1cd episode=ep-sig-token-1 signal=sig-token-1 source=obs-a921bdcc evidence=evd-ed0aa2b7 at=2026-12-06T10:21:40.869173186Z standing=ADMITTED
+id=occ-evd-76fab7b case=case-4745f9ed episode=ep-sig-token-2 signal=sig-token-2 source=obs-cf3fbade evidence=evd-76fab7b at=2026-12-06T10:21:40.947187305Z standing=ADMITTED
+id=occ-evd-5d94f577 case=case-614ef800 episode=ep-sig-token-3 signal=sig-token-3 source=obs-53337f87 evidence=evd-5d94f577 at=2026-12-06T10:21:40.982195985Z standing=ADMITTED
+id=occ-evd-b87690e1 case=case-a6dc7f23 episode=ep-sig-token-4 signal=sig-token-4 source=obs-fe5c8c92 evidence=evd-b87690e1 at=2026-12-06T10:21:41.009293517Z standing=ADMITTED
+id=occ-evd-70eda4ac case=case-4745f9ed episode=ep-sig-token-5 signal=sig-token-5 source=obs-bcb5246b evidence=evd-70eda4ac at=2026-12-06T10:21:41.039719882Z standing=ADMITTED
+=== LEDGER OBSERVATION EVENTS (cognitive store) ===
+id=wa-hf-model.hf-fam-exc-v1-8 seq=8 assignment=alpha=0,beta=0,gamma=1 observationId=obs-1 caseId=case-d5dcc1cd boundary=7 at=2026-12-06T10:21:40.746542692Z
+id=wa-hf-model.hf-fam-exc-v1-15 seq=15 assignment=alpha=0,beta=1,gamma=0 observationId=obs-2 caseId=case-4745f9ed boundary=14 at=2026-12-06T10:21:40.929192075Z
+id=wa-hf-model.hf-fam-exc-v1-21 seq=21 assignment=alpha=0,beta=1,gamma=1 observationId=obs-3 caseId=case-614ef800 boundary=20 at=2026-12-06T10:21:40.969853006Z
+id=wa-hf-model.hf-fam-exc-v1-27 seq=27 assignment=alpha=1,beta=0,gamma=0 observationId=obs-4 caseId=case-a6dc7f23 boundary=26 at=2026-12-06T10:21:40.999023104Z
+id=wa-hf-model.hf-fam-exc-v1-35 seq=35 assignment=alpha=0,beta=1,gamma=0 observationId=obs-5 caseId=case-4745f9ed boundary=34 at=2026-12-06T10:21:41.028140873Z
+
+]]></system-err>
+</testsuite>
