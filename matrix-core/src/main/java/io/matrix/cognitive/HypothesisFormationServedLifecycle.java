@@ -94,12 +94,29 @@ public class HypothesisFormationServedLifecycle {
     public record Report(String code, String reason, String modelId, String grammarCode,
                          String scopeCode, String priorCode, String policySource,
                          List<String> rebuiltIds, String cycleCode, String cycleReason,
-                         String commitmentId, String successorVersion) {
+                         String commitmentId, String successorVersion,
+                         String confirmationAssignment, String confirmationCommitmentId,
+                         int acquisitionRequests, String acquisitionLog) {
 
         public Report {
             rebuiltIds = rebuiltIds == null ? List.of() : List.copyOf(rebuiltIds);
         }
+
+        public Report(String code, String reason, String modelId, String grammarCode,
+                      String scopeCode, String priorCode, String policySource,
+                      List<String> rebuiltIds, String cycleCode, String cycleReason,
+                      String commitmentId, String successorVersion) {
+            this(code, reason, modelId, grammarCode, scopeCode, priorCode, policySource,
+                    rebuiltIds, cycleCode, cycleReason, commitmentId, successorVersion, null, null,
+                    0, "");
+        }
     }
+
+    /** How many confirmation rounds one boot may run: each round is one committed prediction. */
+    private static final int MAX_CONFIRMATION_ROUNDS = 4;
+
+    /** How many served requests one confirmation round may spend on its assignment. */
+    private static final int MAX_ACQUISITION_ATTEMPTS = 6;
 
     /** The container's hook: the ordinary application start. */
     void onStart(@Observes StartupEvent event) {
@@ -187,6 +204,34 @@ public class HypothesisFormationServedLifecycle {
 
         HypothesisFormationServedCycle.Outcome outcome = HypothesisFormationServedCycle.run(store,
                 knowledge, workspaceId, modelId, episodeId, now);
+        // CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the remaining confirmation budget. The cycle
+        // commits the survivors' predictions for the assignment that still separates them; the
+        // evidence is then acquired through the EXISTING served route, under the existing
+        // authorization and the measurement channel the deployment already has. No authority is
+        // invented here: this is an ordinary request.
+        int requests = 0;
+        StringBuilder acquisition = new StringBuilder();
+        String confirmationAssignment = null;
+        String confirmationCommitmentId = null;
+        for (int round = 0; round < MAX_CONFIRMATION_ROUNDS; round++) {
+            if (!HypothesisFormationServedCycle.CODE_CONFIRMATION_REQUIRED.equals(outcome.code())) {
+                break;
+            }
+            String assignment = outcome.confirmationAssignment();
+            confirmationAssignment = assignment;
+            confirmationCommitmentId = outcome.confirmationCommitmentId();
+            for (int attempt = 0; attempt < MAX_ACQUISITION_ATTEMPTS; attempt++) {
+                CognitiveOutcome acquired = service.observe(assignment);
+                requests++;
+                acquisition.append(assignment).append('#').append(attempt).append(':')
+                        .append(acquired.status()).append(' ');
+                if (observedAt(knowledge, workspaceId, grammar.grammar(), assignment)) {
+                    break;
+                }
+            }
+            outcome = HypothesisFormationServedCycle.run(store, knowledge, workspaceId, modelId,
+                    episodeId, now);
+        }
         // The record may have moved under the cycle: a commitment RELEASES the validation hold and
         // a promotion puts a successor in force. The serving policy is therefore rebuilt from the
         // record AFTER the cycle, exactly as a cold start rebuilds it, so this process answers from
@@ -201,7 +246,26 @@ public class HypothesisFormationServedLifecycle {
                 after == null ? List.of() : after.space.candidates().stream()
                         .map(RuleHypothesis::id).toList(),
                 outcome.code(), outcome.reason(), outcome.commitmentId(),
-                outcome.revision() == null ? null : outcome.revision().version());
+                outcome.revision() == null ? null : outcome.revision().version(),
+                confirmationAssignment, confirmationCommitmentId, requests,
+                acquisition.toString().trim());
+    }
+
+    /** Whether the durable record carries an observation at one assignment. */
+    private static boolean observedAt(KnowledgeStore knowledge, String workspaceId,
+                                      DeclaredGrammar grammar, String key) {
+        java.util.Set<String> variables = new java.util.LinkedHashSet<>(grammar.variables());
+        for (io.matrix.knowledge.Case recorded : knowledge.cases(workspaceId)) {
+            try {
+                if (MicroWorldCodec.parseAssignment(recorded.conditions(), variables).key()
+                        .equals(key)) {
+                    return true;
+                }
+            } catch (IllegalArgumentException e) {
+                // not an observation of this domain
+            }
+        }
+        return false;
     }
 
     /** Puts a policy rebuilt from the record in force as this process's serving policy. */

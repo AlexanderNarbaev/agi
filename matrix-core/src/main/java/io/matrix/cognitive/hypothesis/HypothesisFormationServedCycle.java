@@ -71,6 +71,21 @@ public final class HypothesisFormationServedCycle {
     /** The durable state the cycle needs exists and cannot be read back. */
     public static final String CODE_DEFECTIVE = "SERVED_CYCLE_DURABLE_STATE_DEFECTIVE";
 
+    /** A confirmation commitment was written and its evidence has not been acquired yet. */
+    public static final String CODE_CONFIRMATION_REQUIRED = "SERVED_CYCLE_CONFIRMATION_REQUIRED";
+
+    /** The acquired confirmation act contradicts the survivors: nothing is promoted. */
+    public static final String CODE_CONFIRMATION_CONTRADICTED =
+            "SERVED_CYCLE_CONFIRMATION_CONTRADICTED";
+
+    /** The confirmation evidence cannot be bound to the commitment: nothing is promoted. */
+    public static final String CODE_CONFIRMATION_INCONCLUSIVE =
+            "SERVED_CYCLE_CONFIRMATION_INCONCLUSIVE";
+
+    /** The authorised budget is spent and an unobserved assignment still separates the survivors. */
+    public static final String CODE_CONFIRMATION_BUDGET_EXHAUSTED =
+            "SERVED_CYCLE_CONFIRMATION_BUDGET_EXHAUSTED";
+
     /**
      * The outcome of one served cycle.
      *
@@ -83,11 +98,17 @@ public final class HypothesisFormationServedCycle {
      */
     public record Outcome(String code, String reason, List<String> candidateIds,
                           List<String> survivors, WorldModelRevision revision,
-                          String commitmentId) {
+                          String commitmentId, String confirmationAssignment,
+                          String confirmationCommitmentId) {
 
         public Outcome {
             candidateIds = candidateIds == null ? List.of() : List.copyOf(candidateIds);
             survivors = survivors == null ? List.of() : List.copyOf(survivors);
+        }
+
+        public Outcome(String code, String reason, List<String> candidateIds,
+                       List<String> survivors, WorldModelRevision revision, String commitmentId) {
+            this(code, reason, candidateIds, survivors, revision, commitmentId, null, null);
         }
     }
 
@@ -246,8 +267,14 @@ public final class HypothesisFormationServedCycle {
     }
 
     /**
-     * Validates a prepared chain and promotes it, when the durable record carries the committed
-     * validation evidence.
+     * Validates a prepared chain, applies the confirmation evidence when one exists, and promotes.
+     *
+     * <p>The remaining permitted budget is a MEASUREMENT and not a refusal: when the promotion
+     * would settle a model that a permissible unobserved assignment could still separate, the
+     * cycle commits the survivors' predictions for that assignment FIRST and reports that the
+     * evidence must be acquired. A confirmation act that contradicts the survivors promotes
+     * nothing; one that cannot be bound to the commitment promotes nothing either; and a budget
+     * that is already spent settles nothing.</p>
      *
      * @param prepared the prepared chain
      * @return the outcome
@@ -260,19 +287,82 @@ public final class HypothesisFormationServedCycle {
                     + validation.code() + " — " + validation.reason(), prepared.candidateIds(),
                     List.of(), null, prepared.commitment().id());
         }
-        List<String> survivors = new ArrayList<>();
-        for (RuleHypothesis survivor : validation.survivors()) {
-            survivors.add(survivor.id());
+        HypothesisFormationChain.Request request = prepared.request();
+        List<RuleHypothesis> survivors = new ArrayList<>(validation.survivors());
+
+        // ── an outstanding confirmation, and what its evidence says ───────────
+        if (HypothesisConfirmation.durable(request.store(), request.workspaceId(),
+                request.modelId()) != null) {
+            HypothesisConfirmation.Reading reading = HypothesisConfirmation.evaluate(
+                    request.store(), request.knowledge(), request.workspaceId(), request.modelId(),
+                    request.grammar(), survivors);
+            if (reading.code().equals(HypothesisConfirmation.CODE_AWAITING)) {
+                return new Outcome(CODE_CONFIRMATION_REQUIRED, reading.reason(),
+                        prepared.candidateIds(), ids(survivors), null,
+                        prepared.commitment().id(), reading.assignmentKey(),
+                        reading.commitmentId());
+            }
+            if (!reading.usable()) {
+                String code = reading.code().equals(HypothesisConfirmation.CODE_CONTRADICTED)
+                        ? CODE_CONFIRMATION_CONTRADICTED : CODE_CONFIRMATION_INCONCLUSIVE;
+                return new Outcome(code, reading.reason(), prepared.candidateIds(), ids(survivors),
+                        null, prepared.commitment().id(), reading.assignmentKey(),
+                        reading.commitmentId());
+            }
+            survivors = new ArrayList<>(reading.survivors());
         }
+
+        if (survivors.isEmpty()) {
+            return new Outcome(CODE_CONFIRMATION_CONTRADICTED, "the confirmation evidence leaves "
+                    + "no survivor: nothing is promoted and the mechanism abstains",
+                    prepared.candidateIds(), List.of(), null, prepared.commitment().id());
+        }
+
+        // ── the remaining budget is a MEASUREMENT, and it comes BEFORE the promotion ──────
+        // A survivor set that would otherwise be promoted while a permissible assignment is still
+        // unobserved has not been tested: the predictions for that assignment are committed first
+        // and the evidence is acquired through the existing authorization and witness path. Only
+        // when nothing permitted is left unobserved does the cycle promote.
+        HypothesisConfirmation.Plan plan = HypothesisConfirmation.plan(request.store(),
+                request.knowledge(), request.workspaceId(), request.modelId(), request.grammar(),
+                survivors, request.reservedAssignments(), request.probeBudget(),
+                request.episodeId(), request.now());
+        if (plan.required()) {
+            return new Outcome(CODE_CONFIRMATION_REQUIRED, plan.reason(), prepared.candidateIds(),
+                    ids(survivors), null, prepared.commitment().id(), plan.assignmentKey(),
+                    plan.commitmentId());
+        }
+        if (plan.code().equals(HypothesisConfirmation.CODE_BUDGET_EXHAUSTED)) {
+            return new Outcome(CODE_CONFIRMATION_BUDGET_EXHAUSTED, plan.reason(),
+                    prepared.candidateIds(), ids(survivors), null, prepared.commitment().id(),
+                    plan.assignmentKey(), plan.commitmentId());
+        }
+        if (plan.code().equals(HypothesisConfirmation.CODE_DEFECTIVE)) {
+            return new Outcome(CODE_DEFECTIVE, plan.reason(), prepared.candidateIds(),
+                    ids(survivors), null, prepared.commitment().id());
+        }
+
+        HypothesisFormationChain.Validation applied = new HypothesisFormationChain.Validation(true,
+                "VALIDATED", validation.reason() + "; the confirmation evidence left "
+                        + survivors.size() + " survivor(s)", survivors, validation.occurrenceIds(),
+                validation.caseIds());
         HypothesisSuccessorActivation.Decision decision =
-                HypothesisFormationChain.promote(prepared, validation);
-        if (!decision.activated()) {
-            return new Outcome(CODE_WAITING, "the promotion was refused: " + decision.code()
-                    + " — " + decision.reason(), prepared.candidateIds(), survivors, null,
-                    prepared.commitment().id());
+                HypothesisFormationChain.promote(prepared, applied);
+        if (decision.activated()) {
+            return new Outcome(CODE_PROMOTED, decision.reason(), prepared.candidateIds(),
+                    ids(survivors), decision.revision(), prepared.commitment().id());
         }
-        return new Outcome(CODE_PROMOTED, decision.reason(), prepared.candidateIds(), survivors,
-                decision.revision(), prepared.commitment().id());
+        return new Outcome(CODE_WAITING, "the promotion was refused: " + decision.code() + " — "
+                + decision.reason(), prepared.candidateIds(), ids(survivors), null,
+                prepared.commitment().id());
+    }
+
+    private static List<String> ids(List<RuleHypothesis> candidates) {
+        List<String> out = new ArrayList<>();
+        for (RuleHypothesis candidate : candidates) {
+            out.add(candidate.id());
+        }
+        return out;
     }
 
     /** The version of the successor family: the family in force and the count of generated ones. */
