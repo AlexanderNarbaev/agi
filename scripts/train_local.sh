@@ -10,6 +10,7 @@
 #   ./scripts/train_local.sh --all           # Train all cached models
 #   ./scripts/train_local.sh --model SmolLM2-135M  # Train specific model
 set -euo pipefail
+readonly SUMMARY_LIMIT=20
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -114,7 +115,7 @@ main() {
     esac
 
     log "Summary:"
-    find "$OUTPUT_DIR" -mindepth 1 -maxdepth 2 -ls 2>/dev/null | sed -n '1,20p'
+    find "$OUTPUT_DIR" -mindepth 1 -maxdepth 2 -ls 2>/dev/null | sed -n "1,${SUMMARY_LIMIT}p"
 }
 
 main "$@"
