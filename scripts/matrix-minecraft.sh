@@ -2,16 +2,18 @@
 echo "=== MATRIX Minecraft ==="
 
 # Start auth mock
-kill $(lsof -ti:25567) 2>/dev/null
+while IFS= read -r pid; do
+    kill "$pid" 2>/dev/null || true
+done < <(lsof -ti:25567)
 python3 ~/.local/share/matrix-auth/yggdrasil-mock.py 25567 &
 sleep 1
 
 # Start Paper server
 if ! lsof -i:25565 &>/dev/null; then
     echo "[1/2] Starting Paper server..."
-    cd ~/Projects/agi/minecraft-server
+    cd ~/Projects/agi/minecraft-server || exit 1
     java -Xmx2G -Xms1G -jar paper.jar --nogui > /dev/null 2>&1 &
-    for i in $(seq 1 30); do
+    for _ in $(seq 1 30); do
         lsof -i:25565 &>/dev/null && break
         sleep 1
     done

@@ -102,10 +102,14 @@ live_mtime() {
     fi
 }
 
-readonly LIVE_DB_DIGEST_BEFORE="$(live_digest "$LIVE_DB")"
-readonly LIVE_DB_MTIME_BEFORE="$(live_mtime "$LIVE_DB")"
-readonly LIVE_MIND_DIGEST_BEFORE="$(live_digest "$LIVE_MIND_DB")"
-readonly LIVE_MIND_MTIME_BEFORE="$(live_mtime "$LIVE_MIND_DB")"
+LIVE_DB_DIGEST_BEFORE="$(live_digest "$LIVE_DB")"
+readonly LIVE_DB_DIGEST_BEFORE
+LIVE_DB_MTIME_BEFORE="$(live_mtime "$LIVE_DB")"
+readonly LIVE_DB_MTIME_BEFORE
+LIVE_MIND_DIGEST_BEFORE="$(live_digest "$LIVE_MIND_DB")"
+readonly LIVE_MIND_DIGEST_BEFORE
+LIVE_MIND_MTIME_BEFORE="$(live_mtime "$LIVE_MIND_DB")"
+readonly LIVE_MIND_MTIME_BEFORE
 # How long the check waits for the startup GUARD to fire.
 readonly GUARD_WAIT_SECONDS=45
 # The timeout of a single HTTP request to the application.

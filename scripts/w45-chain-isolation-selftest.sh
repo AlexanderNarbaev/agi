@@ -74,6 +74,7 @@ note() { printf '  ..    %s\n' "$1"; }
 head1() { printf '\n===== %s =====\n' "$1"; }
 
 # shellcheck disable=SC2317  # the function is invoked by the EXIT trap below
+# shellcheck disable=SC2329  # Invoked indirectly by trap cleanup EXIT.
 cleanup() {
   if [ -n "$PRIV" ] && [ -d "$PRIV" ]; then
     rm -rf "$PRIV"
@@ -98,7 +99,7 @@ mkdir -p "$BROKEN"
 module=""
 for module in $MODULES; do
   mkdir -p "$BROKEN/$module/build/classes/java/main"
-  cp -r "$ROOT/$module/build/classes/java/main/." \
+  cp -R "$ROOT/$module/build/classes/java/main/." \
     "$BROKEN/$module/build/classes/java/main/" 2>/dev/null
 done
 note "the copy of the compiled classes: $BROKEN"

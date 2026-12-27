@@ -75,10 +75,10 @@ fi
 if [ "${actual_url}${actual_baseurl}" != "${EXPECTED_SITE_URL}" ]; then
     fail "url + baseurl is '${actual_url}${actual_baseurl}', the deployed site is '${EXPECTED_SITE_URL}'"
 fi
-if [ -n "${actual_title}" ] && printf '%s' "${actual_title}" | grep -qF "${STALE_TITLE}"; then
+if [ -n "${actual_title}" ] && printf '%s' "${actual_title}" | grep -F "${STALE_TITLE}" >/dev/null; then
     fail "the title still carries the withdrawn positioning: ${actual_title}"
 fi
-if [ -n "${actual_description}" ] && printf '%s' "${actual_description}" | grep -qF "${STALE_DESCRIPTION}"; then
+if [ -n "${actual_description}" ] && printf '%s' "${actual_description}" | grep -F "${STALE_DESCRIPTION}" >/dev/null; then
     fail "the description still carries the withdrawn positioning: ${actual_description}"
 fi
 if grep -qF "${STALE_FOOTER}" "${CONFIG_FILE}"; then

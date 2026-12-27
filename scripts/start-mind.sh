@@ -98,7 +98,7 @@ fi
 # fails; the same command with '\n' translated to ':' starts. The project classes
 # are also prepended explicitly so freshly compiled code always wins over a jar.
 CP="$CP:$(tr '\n' ':' < "$CP_FILE")"
-echo "  classpath entries: $(echo $CP | tr ':' '\n' | wc -l) (project classes + $CP_FILE, newlines normalised to ':')"
+echo "  classpath entries: $(echo "$CP" | tr ':' '\n' | wc -l) (project classes + $CP_FILE, newlines normalised to ':')"
 
 # Start gateway in production mode
 echo "[5/5] Starting gateway (MATRIX_MODE=production)..."

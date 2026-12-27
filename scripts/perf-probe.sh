@@ -90,13 +90,15 @@ LOG="${BENCH_DIR}/w30-perf-${STAMP}.txt"
 
 echo "environment block -> $LOG"
 echo "building jmh jar (this dominates the wall clock; the jar is fat by design)..."
-./gradlew :matrix-core:jmhJar --no-daemon --console=plain > /dev/null 2>&1
-if [ $? -ne 0 ]; then
+if ! ./gradlew :matrix-core:jmhJar --no-daemon --console=plain > /dev/null 2>&1; then
     echo "jmhJar build FAILED" | tee -a "$LOG"
     exit 1
 fi
 
-JAR="$(ls matrix-core/build/libs/matrix-core-*-jmh.jar 2>/dev/null | head -1)"
+JAR=
+for candidate in matrix-core/build/libs/matrix-core-*-jmh.jar; do
+    if [[ -f "$candidate" ]]; then JAR=$candidate; break; fi
+done
 if [ -z "$JAR" ]; then
     echo "no jmh jar produced" | tee -a "$LOG"
     exit 1

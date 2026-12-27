@@ -24,7 +24,7 @@ OUTPUT="$(cd "$(dirname "$OUTPUT")" && pwd)/$(basename "$OUTPUT")"
 
 # Stage the snapshot contents in a temp dir
 WORKDIR=$(mktemp -d)
-trap "rm -rf $WORKDIR" EXIT
+trap 'rm -rf -- "$WORKDIR"' EXIT
 STAGE="$WORKDIR/snapshot"
 mkdir -p "$STAGE/data"
 
@@ -45,7 +45,7 @@ fi
 
 # 4) conversation history
 if [[ -d data/conversations ]]; then
-  cp -r data/conversations "$STAGE/data/"
+  cp -R data/conversations "$STAGE/data/"
 fi
 
 # 5) Build manifest

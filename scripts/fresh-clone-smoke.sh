@@ -36,7 +36,7 @@ prune_old_smokes() {
   [ -d "$SMOKE_ROOT" ] || return 0
   # Newest-first by mtime; keep the first $KEEP, remove the rest.
   local keep=0 victim
-  for victim in $(ls -1dt "$SMOKE_ROOT"/*/ 2>/dev/null); do
+  while IFS= read -r -d '' victim; do
     keep=$((keep + 1))
     if [ "$keep" -gt "$KEEP" ]; then
       echo "  pruning old smoke dir: $victim"
@@ -44,7 +44,7 @@ prune_old_smokes() {
       # data/mind/*.ndjson, data/mind/benchmarks and .git at rsync time.
       rm -rf "$victim"
     fi
-  done
+  done < <(find "$SMOKE_ROOT" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -printf '%T@ %p\0' | sort -zrn | cut -z -d' ' -f2-)
 }
 
 if [ "$KEEP_ALL" -eq 0 ]; then
@@ -171,7 +171,7 @@ echo "Step 5: Query the mind..."
 echo "  Waiting for $SMOKE_PORT to accept requests..."
 READY=0
 for _ in $(seq 1 60); do
-  if curl -s -m 2 "http://localhost:$SMOKE_PORT/health/live" | grep -q '"status":"UP"'; then
+  if curl -s -m 2 "http://localhost:$SMOKE_PORT/health/live" | grep '"status":"UP"' >/dev/null; then
     READY=1; break
   fi
   sleep 1

@@ -19,7 +19,7 @@ echo ""
 
 # 3. Show the distillation ledger
 echo "3. Distillation ledger (most recent)"
-ls -la data/distill-ledger.ndjson 2>/dev/null | head -3
+ls -la data/distill-ledger.ndjson 2>/dev/null
 cat data/distill-ledger.ndjson 2>/dev/null | tail -3
 echo ""
 

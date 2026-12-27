@@ -45,10 +45,11 @@ download_model() {
   echo "=========================================="
   
   local model_dir="$MODELS_DIR/$name"
-  local output_dir="$PRETRAINED_DIR/$(echo "$name" | tr '[:upper:]' '[:lower:]')"
+  local output_dir
+  output_dir="$PRETRAINED_DIR/$(echo "$name" | tr '[:upper:]' '[:lower:]')"
   
   # Skip if already converted
-  if [ -d "$output_dir" ] && [ "$(ls -1 "$output_dir"/*_layer*_neurons.avro 2>/dev/null | wc -l)" -gt 0 ]; then
+  if [ -d "$output_dir" ] && [ "$(find "$output_dir" -maxdepth 1 -name '*_layer*_neurons.avro' -printf x 2>/dev/null | wc -c)" -gt 0 ]; then
     log_ok "$name already converted, skipping"
     return 0
   fi
@@ -87,7 +88,7 @@ print('Download complete')
     --output-dir "$output_dir" 2>&1 | tail -5
   
   local neuron_count
-  neuron_count=$(ls -1 "$output_dir"/*_layer*_neurons.avro 2>/dev/null | wc -l)
+  neuron_count=$(find "$output_dir" -maxdepth 1 -name '*_layer*_neurons.avro' -printf x 2>/dev/null | wc -c)
   log_ok "Converted $name: $neuron_count layer files"
 }
 
@@ -143,7 +144,7 @@ main() {
     local name
     name=$(basename "$dir")
     local count
-    count=$(ls -1 "$dir"/*_layer*_neurons.avro 2>/dev/null | wc -l)
+    count=$(find "$dir" -maxdepth 1 -name '*_layer*_neurons.avro' -printf x 2>/dev/null | wc -c)
     local size
     size=$(du -sh "$dir" 2>/dev/null | cut -f1)
     echo "  $name: $count layers, $size"

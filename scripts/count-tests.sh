@@ -29,7 +29,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$REPO"
+cd "$REPO" || exit 1
 
 python3 - "$@" <<'PY'
 import glob, re, sys, collections

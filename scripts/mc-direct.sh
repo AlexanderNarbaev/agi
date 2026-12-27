@@ -77,10 +77,10 @@ print(v['assetIndex']['id'])
 
 echo "=== MATRIX Direct Launch ==="
 echo "Starting Minecraft 1.20.4 with offline auth..."
-echo "Classpath entries: $(echo $CP | tr ':' '\n' | wc -l)"
+echo "Classpath entries: $(echo "$CP" | tr ':' '\n' | wc -l)"
 echo "Asset index: $ASSET_INDEX"
 
-cd "$MC_DIR"
+cd "$MC_DIR" || exit 1
 
 java \
     -Xmx2G \

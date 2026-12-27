@@ -250,7 +250,7 @@ BENCH_SYMBOLS=0
 
 CUDA_TOOLKIT="$(nvcc --version 2>/dev/null | awk -F'release ' '/release/{split($2,a,","); print a[1]; exit}')"
 [ -n "$CUDA_TOOLKIT" ] || CUDA_TOOLKIT="unavailable"
-CUDA_TOOLKIT_DIRS="$(ls -d /usr/local/cuda-* 2>/dev/null | sort -V | tr '\n' ' ' | sed 's/ $//')"
+CUDA_TOOLKIT_DIRS="$(find /usr/local -maxdepth 1 -name 'cuda-*' 2>/dev/null | sort -V | tr '\n' ' ' | sed 's/ $//')"
 [ -n "$CUDA_TOOLKIT_DIRS" ] || CUDA_TOOLKIT_DIRS="unavailable"
 # The toolkit the PATH compiles with is NOT the toolkit /usr/local/cuda points
 # at — the same trap the W46 hardware report recorded.
@@ -349,6 +349,7 @@ JVM_FLAGS=(
 )
 
 WORK_TMP="$(mktemp -d "${TMPDIR:-/tmp}/w48-gpu-bench.XXXXXX")"
+# shellcheck disable=SC2329  # Invoked indirectly by trap cleanup EXIT.
 cleanup() {
     if [ "$KEEP_TMP" -eq 0 ]; then
         rm -rf "$WORK_TMP"

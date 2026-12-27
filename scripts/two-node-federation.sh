@@ -17,7 +17,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$REPO"
+cd "$REPO" || exit 1
 export JAVA_HOME="${JAVA_HOME:-$HOME/.sdkman/candidates/java/25.0.2-graalce}"
 export PATH="$JAVA_HOME/bin:$PATH"
 
@@ -51,18 +51,18 @@ fail() {
 
 # expect_contains <label> <needle> <haystack>  — claim the payload mentions something
 expect_contains() {
-  if printf '%s' "$3" | grep -q -- "$2"; then pass "$1"; else fail "$1 (expected to contain '$2')"; fi
+  if printf '%s' "$3" | grep -- "$2" >/dev/null; then pass "$1"; else fail "$1 (expected to contain '$2')"; fi
 }
 # expect_not_contains <label> <needle> <haystack>
 expect_not_contains() {
-  if printf '%s' "$3" | grep -q -- "$2"; then fail "$1 (unexpectedly contains '$2')"; else pass "$1"; fi
+  if printf '%s' "$3" | grep -- "$2" >/dev/null; then fail "$1 (unexpectedly contains '$2')"; else pass "$1"; fi
 }
 
 # port_is_free <port> — refuse to bind over someone else's process
 port_is_free() {
   local port="$1"
   if command -v ss >/dev/null 2>&1; then
-    ! ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]$port\$"
+    ! ss -ltn 2>/dev/null | awk '{print $4}' | grep -E "[:.]$port\$" >/dev/null
   else
     return 0
   fi
@@ -212,7 +212,7 @@ say "$B_CONFLICTS" | head -c 400; say ""
 # echo the subject text, so the assertion is on that contract.
 expect_contains "the contradiction is QUARANTINED, not silently merged" \
   "conclusions differ" "$B_CONFLICTS"
-if printf '%s' "$B_CONFLICTS" | grep -q '"count":0'; then
+if printf '%s' "$B_CONFLICTS" | grep '"count":0' >/dev/null; then
   fail "quarantine list is empty — nothing was actually contradicted"
 else
   pass "quarantine list is non-empty (a real conflict was detected)"

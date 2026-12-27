@@ -44,7 +44,7 @@ case "$1" in
     server)
         PORT=${2:-9200}
         echo "Starting brain server on port $PORT..."
-        java -cp "$CP" io.matrix.brain.BrainHttpServer $PORT models/onnx/qwen05b
+        java -cp "$CP" io.matrix.brain.BrainHttpServer "$PORT" models/onnx/qwen05b
         ;;
     telemetry)
         echo "Starting telemetry server on port 9201..."

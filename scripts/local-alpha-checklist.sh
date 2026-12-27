@@ -52,7 +52,7 @@ say() { STEP=$((STEP + 1)); printf '\n===== %s. %s =====\n' "$STEP" "$1"; }
 # check <the condition's result> <what was expected>
 check() {
   # Python prints True/False; the comparison is on the lower-case form.
-  if [ "$(printf '%s' "$1" | tr 'A-Z' 'a-z')" = "true" ]; then
+  if [ "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" = "true" ]; then
     printf '  OK    %s\n' "$2"
   else
     printf '  FAIL  %s\n' "$2"

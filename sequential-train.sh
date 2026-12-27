@@ -14,7 +14,6 @@
 #   NEURONS_PER_LAYER / K — neuron extraction parameters.
 set -u
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MINIKUBE="minikube"
 PRETRAINED_DIR="/data/models/pretrained"
 CACHE_DIR="/data/models/cache"
@@ -66,7 +65,10 @@ download_one() {
         err "Local cache missing: $local_snap"
         return 1
     fi
-    local src=$(ls -1d "$local_snap"/*/ 2>/dev/null | head -1)
+    local src='' candidate
+    for candidate in "$local_snap"/*/; do
+        if [[ -d "$candidate" ]]; then src=$candidate; break; fi
+    done
     if [ -z "$src" ]; then
         err "No snapshot in $local_snap"
         return 1
@@ -81,14 +83,16 @@ download_one() {
 extract_neurons() {
     local model_id="$1"
     local cache="${CACHE_DIR}/${model_id//\//_}"
-    local model_name=$(echo "$model_id" | tr '/' '_' | tr '[:upper:]' '[:lower:]')
+    local model_name
+    model_name=$(echo "$model_id" | tr '/' '_' | tr '[:upper:]' '[:lower:]')
     local out_dir="${PRETRAINED_DIR}/${model_name}"
     log "Extracting neurons from ${cache} -> ${out_dir}"
 
     # Strategy: copy safetensors into the standard /app/models/pretrained/<name>/
     # path in the K8s pod via hostPath, then trigger Quarkus reload via rolling restart.
     # PretrainedLoader on startup will convert weights → Avro neurons automatically.
-    local pod_name=$(kubectl -n matrix get pods -l app=matrix-core -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+    local pod_name
+    pod_name=$(kubectl -n matrix get pods -l app=matrix-core -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
     if [ -z "$pod_name" ]; then
         err "No matrix-core pod found"
         return 1
@@ -114,10 +118,12 @@ extract_neurons() {
 
 verify_neurons() {
     local model_id="$1"
-    local model_name=$(echo "$model_id" | tr '/' '_' | tr '[:upper:]' '[:lower:]')
+    local model_name
+    model_name=$(echo "$model_id" | tr '/' '_' | tr '[:upper:]' '[:lower:]')
     local out_dir="${PRETRAINED_DIR}/${model_name}"
     if docker exec "$MINIKUBE" test -d "$out_dir"; then
-        local count=$(docker exec "$MINIKUBE" sh -c "ls -1 $out_dir/*.avro 2>/dev/null | wc -l")
+        local count
+        count=$(docker exec "$MINIKUBE" sh -c "ls -1 $out_dir/*.avro 2>/dev/null | wc -l")
         log "Verified $out_dir: $count avro files"
         return 0
     fi

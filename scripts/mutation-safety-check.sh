@@ -31,7 +31,7 @@ readonly GRADLE_TIMEOUT_SECONDS=1800
 readonly DEFAULT_JDK_VERSION="25.0.2-graalce"
 
 KILLED=0; SURVIVED=0; SKIPPED=0; BROKEN=0
-declare -a SURVIVORS=() NOTES=()
+declare -a SURVIVORS=()
 
 ORIG=""
 restore() {

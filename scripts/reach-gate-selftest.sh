@@ -19,18 +19,18 @@ trap 'rm -rf "${work}"' EXIT
 copy_tree() {
   mkdir -p "${work}/docs-v2/engineering/evidence" "${work}/docs-v2/engineering" \
            "${work}/matrix-core/src/test/resources"
-  cp -r "${root}/docs-v2/engineering/evidence/crj01-reach" \
+  cp -R "${root}/docs-v2/engineering/evidence/crj01-reach" \
         "${work}/docs-v2/engineering/evidence/crj01-reach"
   cp "${root}/docs-v2/engineering/CRJ-01-REACH-DEV-CASES.json" \
      "${work}/docs-v2/engineering/CRJ-01-REACH-DEV-CASES.json"
-  cp -r "${root}/matrix-core/src/test/resources/crj01-reach" \
+  cp -R "${root}/matrix-core/src/test/resources/crj01-reach" \
         "${work}/matrix-core/src/test/resources/crj01-reach"
 }
 
 # The gate must PASS the pristine copy.
 copy_tree
 out="$(REACH_GATE_ROOT="${work}" python3 "${here}/reach-gate.py" 2>&1)" || true
-if ! printf '%s' "${out}" | grep -q "failed 0"; then
+if ! printf '%s' "${out}" | grep "failed 0" >/dev/null; then
   echo "FAIL: the gate does not pass the pristine evidence"
   printf '%s\n' "${out}"
   exit 1
@@ -66,7 +66,7 @@ PY
   local out
   out="$(REACH_GATE_ROOT="${work}" python3 "${here}/reach-gate.py" 2>&1)" || true
   mutations=$((mutations + 1))
-  if printf '%s' "${out}" | grep -q "FAILED: ${expected}"; then
+  if printf '%s' "${out}" | grep "FAILED: ${expected}" >/dev/null; then
     caught=$((caught + 1))
     echo "ok   ${description} -> caught by '${expected}'"
   else

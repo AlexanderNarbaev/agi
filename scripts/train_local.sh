@@ -27,8 +27,10 @@ find_cached_models() {
     local models=()
     for dir in "$HF_CACHE"/models--*; do
         [ -d "$dir" ] || continue
-        local name=$(basename "$dir" | sed 's/models--//;s/--/\//')
-        local safetensors=$(find "$dir" -name "model.safetensors" 2>/dev/null | head -1)
+        local name
+        name=$(basename "$dir" | sed 's/models--//;s/--/\//')
+        local safetensors
+        safetensors=$(find "$dir" -name "model.safetensors" 2>/dev/null | head -1)
         if [ -n "$safetensors" ]; then
             models+=("$name|$safetensors")
         fi
@@ -40,13 +42,14 @@ find_cached_models() {
 train_model() {
     local model_id="$1"
     local model_path="$2"
-    local model_name=$(echo "$model_id" | tr '/' '_' | tr '[:upper:]' '[:lower:]')
+    local model_name
+    model_name=$(echo "$model_id" | tr '/' '_' | tr '[:upper:]' '[:lower:]')
 
     log "=== Training: $model_id ==="
     log "  Path: $model_path"
     log "  Output: $OUTPUT_DIR/$model_name/"
 
-    python3 "$PROJECT_ROOT/scripts/pretrain_neurons.py" \
+    if python3 "$PROJECT_ROOT/scripts/pretrain_neurons.py" \
         --model-path "$model_path" \
         --model-name "$model_name" \
         --source-model "$model_id" \
@@ -58,7 +61,7 @@ train_model() {
             log "  $line"
         done
 
-    if [ $? -eq 0 ]; then
+    then
         log "✅ $model_id → $OUTPUT_DIR/$model_name/"
     else
         err "❌ Failed: $model_id"
@@ -111,7 +114,7 @@ main() {
     esac
 
     log "Summary:"
-    ls -la "$OUTPUT_DIR"/*/  2>/dev/null | head -20
+    find "$OUTPUT_DIR" -mindepth 1 -maxdepth 2 -ls 2>/dev/null | sed -n '1,20p'
 }
 
 main "$@"

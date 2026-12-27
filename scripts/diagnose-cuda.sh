@@ -62,7 +62,7 @@ if command -v nvidia-smi >/dev/null 2>&1; then
   fi
 fi
 say "kernel module: $(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' /proc/driver/nvidia/version 2>/dev/null | head -1 || echo unknown)"
-say "toolkit dirs : $(ls -d /usr/local/cuda-* 2>/dev/null | tr '\n' ' ' || echo none)"
+say "toolkit dirs : $(find /usr/local -maxdepth 1 -name 'cuda-*' 2>/dev/null | tr '\n' ' ' || echo none)"
 
 echo "==> can CUDA initialise at all?"
 if python3 - <<'PY' 2>/dev/null
@@ -102,7 +102,6 @@ if [ "${1:-}" = "--repair" ] && [ "$masked" -gt 0 ]; then
   echo "==> repairing against the genuine nvidia pip CUDA 12 libraries"
   # One place names the CUDA major version these libraries are published under. Written out
   # in four separate literals before, which read as tunables and were flagged as such.
-  local CU_MAJOR
   CU_MAJOR=12
   declare -A SRC=(
     ["libcudart.so.$CU_MAJOR"]="$NV_PIP/cuda_runtime/lib/libcudart.so.$CU_MAJOR"
@@ -126,8 +125,13 @@ fi
 echo "==> verifying the ONNX CUDA provider resolves"
 # Must be the _gpu artefact: the plain onnxruntime jar carries no providers_cuda library,
 # so picking it first would report "0 unresolved" for a library that was never examined.
-PROV=$(ls "$HOME"/.gradle/caches/modules-2/files-2.1/com.microsoft.onnxruntime/onnxruntime_gpu/*/*/onnxruntime_gpu-*.jar 2>/dev/null | grep -v sources | head -1)
-[ -z "$PROV" ] && PROV=$(ls "$HOME"/.gradle/caches/modules-2/files-2.1/com.microsoft.onnxruntime/*/*/*/onnxruntime*.jar 2>/dev/null | grep -v sources | head -1)
+PROV=
+for candidate in "$HOME"/.gradle/caches/modules-2/files-2.1/com.microsoft.onnxruntime/onnxruntime_gpu/*/*/onnxruntime_gpu-*.jar; do
+  if [[ -f "$candidate" && "$candidate" != *sources* && "$candidate" != *javadoc* ]]; then
+    PROV=$candidate
+    break
+  fi
+done
 if [ -n "$PROV" ]; then
   tmp=$(mktemp -d)
   # The provider lives under ai/onnxruntime/native/<platform>/ inside the jar, not lib/.
@@ -137,7 +141,11 @@ if [ -n "$PROV" ]; then
   if [ -n "$SO" ]; then
     missing=$(LD_LIBRARY_PATH="$LIBS" ldd "$SO" 2>/dev/null | grep -c "not found")
     say "unresolved dependencies: $missing"
-    [ "$missing" -eq 0 ] && say "provider library should now LOAD." || say "provider will still fail to load."
+    if [ "$missing" -eq 0 ]; then
+      say "provider library should now LOAD."
+    else
+      say "provider will still fail to load."
+    fi
   fi
   rm -rf "$tmp"
 fi

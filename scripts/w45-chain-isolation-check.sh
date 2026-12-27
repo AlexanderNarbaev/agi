@@ -180,6 +180,7 @@ except Exception:
 # ── the private directory ────────────────────────────────────────────────────
 
 # shellcheck disable=SC2317  # the function is invoked by the EXIT trap below
+# shellcheck disable=SC2329  # Invoked indirectly by trap cleanup EXIT.
 cleanup() {
   if [ -n "$SERVER_PID" ] && kill -0 "$SERVER_PID" 2>/dev/null; then
     kill -9 "$SERVER_PID" 2>/dev/null
@@ -242,7 +243,7 @@ snapshot_classes() {
   local module
   for module in $MODULES; do
     mkdir -p "$PRIV/classes/$module/build/classes/java/main"
-    cp -r "$CLASSES_SOURCE/$module/build/classes/java/main/." \
+    cp -R "$CLASSES_SOURCE/$module/build/classes/java/main/." \
       "$PRIV/classes/$module/build/classes/java/main/" 2>/dev/null
   done
 }

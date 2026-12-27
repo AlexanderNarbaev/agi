@@ -3,7 +3,7 @@
 # Usage: ./native-full-test.sh
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "${SCRIPT_DIR}/../.."
+cd "${SCRIPT_DIR}/../.." || exit 1
 
 export JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.2-graalce"
 export PATH="$JAVA_HOME/bin:$PATH"

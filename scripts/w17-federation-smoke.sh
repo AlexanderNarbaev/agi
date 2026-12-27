@@ -15,7 +15,7 @@ TOKEN_A=$(curl -s -X POST http://localhost:8765/v1/auth/login -H "Content-Type: 
 TEACH=$(curl -s -X POST http://localhost:8765/v1/teach -H "Authorization: Bearer $TOKEN_A" -H "Content-Type: application/json" -d "{\"input\":\"Alice lives in Paris\",\"answer\":\"Yes — Alice lives in Paris.\"}")
 echo "TEACH-A: $TEACH" | head -c 300; echo
 DUMP=$(curl -s "http://localhost:8765/v1/federate?action=dump" -H "Authorization: Bearer $TOKEN_A")
-echo "DUMP-A: $(echo $DUMP | head -c 300)" | head -c 300
+echo "DUMP-A: $(echo "$DUMP" | head -c 300)" | head -c 300
 echo
 kill "$NODE_A_PID" 2>/dev/null; sleep 2
 NODE_B_MIND="$PWD/data/mind-B"
@@ -25,7 +25,7 @@ NODE_B_PID=$!
 echo "Node B PID=$NODE_B_PID"; sleep 5
 TOKEN_B=$(curl -s -X POST http://localhost:8765/v1/auth/login -H "Content-Type: application/json" -d "{\"email\":\"pro@test.com\"}" | python3 -c "import sys,json; print(json.load(sys.stdin)[\"token\"])")
 FED=$(curl -s -X POST http://localhost:8765/v1/federate -H "Authorization: Bearer $TOKEN_B" -H "Content-Type: application/json" --data-raw "$DUMP")
-echo "FED-RESP: $(echo $FED | head -c 300)" | head -c 300
+echo "FED-RESP: $(echo "$FED" | head -c 300)" | head -c 300
 echo
 QUERY=$(curl -s -X POST http://localhost:8765/v1/analyze -H "Authorization: Bearer $TOKEN_B" -H "Content-Type: application/json" -d "{\"input\":\"Where does Alice live?\"}")
 echo "QUERY-B: $QUERY" | head -c 400

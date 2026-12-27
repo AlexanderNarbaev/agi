@@ -86,7 +86,6 @@ readonly HTTP_TIMEOUT_SECONDS=30
 readonly BLOCKED_TIMEOUT_SECONDS=180
 # The exit status a shell reports for a process killed by a signal: 128 + the signal
 # number. SIGINT is 2, SIGTERM is 15, and SIGKILL is 9.
-readonly EXIT_BY_SIGNAL=128
 readonly SIGINT_EXIT=130
 readonly SIGTERM_EXIT=143
 readonly SIGKILL_EXIT=137
@@ -129,6 +128,7 @@ make_private_dir() {
   mktemp -d "$PRIV/$1-XXXXXX"
 }
 
+# shellcheck disable=SC2329  # Invoked indirectly by trap cleanup EXIT.
 cleanup() {
   if [ -n "$APP_PID" ] && kill -0 "$APP_PID" 2>/dev/null; then
     kill -9 "$APP_PID" 2>/dev/null
@@ -151,8 +151,8 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-trap "exit $SIGINT_EXIT" INT
-trap "exit $SIGTERM_EXIT" TERM
+trap 'exit "$SIGINT_EXIT"' INT
+trap 'exit "$SIGTERM_EXIT"' TERM
 
 # Let the kernel assign a loopback port. Never fall back to a configured cache
 # if the requested double fails to start.

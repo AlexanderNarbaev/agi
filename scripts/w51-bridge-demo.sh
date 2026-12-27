@@ -58,6 +58,7 @@ note() { printf '  ..    %s\n' "$1"; }
 head1() { printf '\n===== %s =====\n' "$1"; }
 
 # shellcheck disable=SC2317  # the function is invoked by the EXIT trap below
+# shellcheck disable=SC2329  # Invoked indirectly by trap cleanup EXIT.
 cleanup() {
   if [ -n "$CHAIN_A_PID" ] && kill -0 "$CHAIN_A_PID" 2>/dev/null; then
     kill "$CHAIN_A_PID" 2>/dev/null
