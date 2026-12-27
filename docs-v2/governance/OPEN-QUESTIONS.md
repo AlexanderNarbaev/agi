@@ -591,6 +591,12 @@ U-06 and the R-01 source record). **Status:** OPEN — not answered by the wave.
 
 ### Q-AD-II-01 — the criterion separates but does not orient, and the forecast is over-confident
 
+**Local work, 2026-12-27.** [CDP-LOCAL](../engineering/CDP-LOCAL-STATUS.md)
+adds an offline comparison of coverage, support and challenge against information gain.
+The forecast control compares a committed prior with a rate fitted on separate requests.
+[Local checks](../engineering/CDP-VERIFY-STATUS.md) include the no-revision arm.
+The live criterion and its calibration status remain unchanged.
+
 **Question.** The expected information gain of a candidate is the entropy of its outcome
 distribution under the prior over the accounts. When the two competing accounts carry the
 **same** prior — which is exactly the corpus's case — a candidate that **supports** one
@@ -621,6 +627,10 @@ changes nothing.
 
 ### Q-AD-II-02 — the learning-episode route probes the world with no authorization decision
 
+**Local work, 2026-12-27.** [CDP-LOCAL](../engineering/CDP-LOCAL-STATUS.md)
+adds a scratch lamp alternative with plan-only and issued-authority modes. The default
+runner and this owner decision remain unchanged.
+
 **Question.** The micro-world episode runner asks the world a question and records nothing:
 it holds no store, so it records no authorization decision for any of its probes, and it
 consults no gate. The wave measured the bypass and disclosed it, and the disclosure is a
@@ -639,6 +649,10 @@ is an architectural boundary and it is the owner's to draw, not the wave's.
 **Status:** OPEN — measured and disclosed, not closed.
 
 ### Q-AD-II-03 — the global correction of the claim's SUBJECT moves two published baselines, and the owner decides whether to take it
+
+**Local work, 2026-12-27.** The [offline modal-pair diagnostic](../engineering/CDP-LOCAL-STATUS.md)
+is limited to the English can/cannot pair. Global subject extraction, concept identities
+and published baselines stay unchanged.
 
 **Question.** The CRJ-01 / INFORMATION-GUIDED ACQUISITION wave measured a **global** correction of
 the claim's **subject** in `io.matrix.knowledge.acquisition.ClaimExtractor.subjectOf` — a modal

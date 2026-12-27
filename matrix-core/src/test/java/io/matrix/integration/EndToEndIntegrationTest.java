@@ -111,7 +111,7 @@ class EndToEndIntegrationTest {
     @BeforeEach
     void setUp() {
         // Kafka
-        kafkaJournal = new KafkaEventJournal("e2e-events", KAFKA.getBootstrapServers());
+        kafkaJournal = new KafkaEventJournal("e2e-events-" + UUID.randomUUID(), KAFKA.getBootstrapServers());
 
         // Redis
         String redisUri = "redis://" + REDIS.getHost() + ":" + REDIS.getFirstMappedPort();
@@ -175,7 +175,7 @@ class EndToEndIntegrationTest {
         }
 
         // Verify Kafka delivery
-        int kafkaEventCount = consumeKafkaEvents("e2e-events");
+        int kafkaEventCount = consumeKafkaEvents(kafkaJournal.topic(), history.size());
         assertThat(kafkaEventCount).isEqualTo(history.size());
 
         // ─── Step 4: Cache brain state in Redis ───
@@ -221,9 +221,9 @@ class EndToEndIntegrationTest {
         }
 
         // Verify PostgreSQL persistence
-        RowSet<Row> rows = pgPool.query(
-                "SELECT COUNT(*) AS cnt FROM cluster_events")
-                .execute()
+        RowSet<Row> rows = pgPool.preparedQuery(
+                "SELECT COUNT(*) AS cnt FROM cluster_events WHERE instance_id = $1")
+                .execute(Tuple.of("e2e-instance"))
                 .await()
                 .indefinitely();
         assertThat(rows.iterator().next().getLong("cnt"))
@@ -254,7 +254,7 @@ class EndToEndIntegrationTest {
                     "tick=" + state.tick()));
         }
 
-        int received = consumeKafkaEvents("e2e-events");
+        int received = consumeKafkaEvents(kafkaJournal.topic(), history.size());
         assertThat(received).isEqualTo(history.size());
     }
 
@@ -431,7 +431,7 @@ class EndToEndIntegrationTest {
 
     // ─── helpers ───
 
-    private int consumeKafkaEvents(String topic) {
+    private int consumeKafkaEvents(String topic, int expected) {
         Properties props = new Properties();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers());
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "e2e-test-" + UUID.randomUUID());
@@ -444,7 +444,7 @@ class EndToEndIntegrationTest {
 
             int total = 0;
             long deadline = System.currentTimeMillis() + 15_000;
-            while (total < 1 && System.currentTimeMillis() < deadline) {
+            while (total < expected && System.currentTimeMillis() < deadline) {
                 ConsumerRecords<String, byte[]> records = consumer.poll(Duration.ofSeconds(2));
                 total += records.count();
             }

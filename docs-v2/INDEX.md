@@ -1,5 +1,11 @@
 # INDEX — MATRIX Docs v2
 
+[Level 2 integration and regression](engineering/CDP-LEVEL2-STATUS.md) covers
+the authorized Bridge and lineage changes, PostgreSQL and the separate control 2 recheck.
+The earlier [local verification and architecture review](engineering/CDP-VERIFY-STATUS.md)
+covers the [implementation handoff](engineering/CDP-LOCAL-STATUS.md), measured limits
+and outstanding program dependencies. No capability status has changed.
+
 **Статус:** `ACTIVE` · **Дата:** 2026-11-04 · **Волна:** W46.2 (задача T2)
 **Что это:** оглавление **разделов** дерева `docs-v2`, а не второй реестр документов. Перечисление
 всех 849 документов здесь было бы вторым реестром — и таким, который разойдётся с деревом.

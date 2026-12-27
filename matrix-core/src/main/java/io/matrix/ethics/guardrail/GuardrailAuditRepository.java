@@ -1,5 +1,6 @@
 package io.matrix.ethics.guardrail;
 
+import io.matrix.postgres.PostgresSchema;
 import io.smallrye.mutiny.Uni;
 import io.vertx.mutiny.pgclient.PgPool;
 import io.vertx.mutiny.sqlclient.Row;
@@ -10,7 +11,7 @@ import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,7 +25,7 @@ import java.util.List;
  */
 @ApplicationScoped
 @io.matrix.auditor.ArticleIPermitted(value = "audit repository; timestamps stored for the trail, no verdict depends on them")
-    public class GuardrailAuditRepository {
+public class GuardrailAuditRepository {
 
     private static final Logger log = LoggerFactory.getLogger(GuardrailAuditRepository.class);
 
@@ -52,20 +53,7 @@ import java.util.List;
     @Inject
     PgPool pgPool;
 
-    private volatile boolean initialized;
-
-    /**
-     * Ensure the audit table exists.
-     */
-    private Uni<Void> ensureInitialized() {
-        if (initialized) {
-            return Uni.createFrom().voidItem();
-        }
-        return pgPool.query(DDL + "; " + INDEX_DDL)
-                .execute()
-                .onItem().invoke(() -> initialized = true)
-                .replaceWithVoid();
-    }
+    private final PostgresSchema schema = new PostgresSchema(DDL + "; " + INDEX_DDL);
 
     /**
      * Persist a guardrail audit log entry.
@@ -74,14 +62,14 @@ import java.util.List;
      * @return Uni that completes when the entry is persisted
      */
     public Uni<Void> persist(GuardrailAuditLog log) {
-        return ensureInitialized()
+        return schema.ensure(pgPool)
                 .chain(() -> {
                     String patternsStr = log.patterns() != null
                             ? String.join(",", log.patterns())
                             : "";
 
-                    Tuple params = Tuple.tuple(List.of(
-                            log.timestamp(),
+                    Tuple params = Tuple.tuple(java.util.Arrays.asList(
+                            log.timestamp().atOffset(ZoneOffset.UTC),
                             log.userId(),
                             log.endpoint(),
                             log.inputText(),
@@ -113,7 +101,7 @@ import java.util.List;
      * @return list of audit log entries
      */
     public Uni<List<GuardrailAuditLog>> findRecent(int limit) {
-        return ensureInitialized()
+        return schema.ensure(pgPool)
                 .chain(() -> pgPool.preparedQuery("""
                         SELECT id, timestamp, user_id, endpoint, input_text, output_text,
                                guard_name, verdict, reason, confidence, patterns
@@ -133,7 +121,7 @@ import java.util.List;
      * @return list of audit log entries
      */
     public Uni<List<GuardrailAuditLog>> findByUser(String userId, int limit) {
-        return ensureInitialized()
+        return schema.ensure(pgPool)
                 .chain(() -> pgPool.preparedQuery("""
                         SELECT id, timestamp, user_id, endpoint, input_text, output_text,
                                guard_name, verdict, reason, confidence, patterns
@@ -154,7 +142,7 @@ import java.util.List;
      * @return list of audit log entries
      */
     public Uni<List<GuardrailAuditLog>> findByVerdict(GuardrailVerdict verdict, int limit) {
-        return ensureInitialized()
+        return schema.ensure(pgPool)
                 .chain(() -> pgPool.preparedQuery("""
                         SELECT id, timestamp, user_id, endpoint, input_text, output_text,
                                guard_name, verdict, reason, confidence, patterns
@@ -173,7 +161,7 @@ import java.util.List;
      * @return count of each verdict type
      */
     public Uni<Long> countByVerdict(GuardrailVerdict verdict) {
-        return ensureInitialized()
+        return schema.ensure(pgPool)
                 .chain(() -> pgPool.preparedQuery("""
                         SELECT COUNT(*) AS cnt FROM guardrail_audit_log WHERE verdict = $1
                         """)
@@ -191,7 +179,7 @@ import java.util.List;
      * @return number of deleted rows
      */
     public Uni<Integer> purgeOlderThan(int retentionDays) {
-        return ensureInitialized()
+        return schema.ensure(pgPool)
                 .chain(() -> pgPool.preparedQuery("""
                         DELETE FROM guardrail_audit_log
                         WHERE timestamp < NOW() - ($1 || ' days')::INTERVAL
@@ -209,10 +197,10 @@ import java.util.List;
                     ? List.of(patternsStr.split(","))
                     : List.of();
 
-            var ts = row.getLocalDateTime("timestamp");
+            var ts = row.getOffsetDateTime("timestamp");
             result.add(new GuardrailAuditLog(
                     row.getLong("id"),
-                    ts != null ? ts.toInstant(java.time.ZoneOffset.UTC) : Instant.now(),
+                    ts.toInstant(),
                     row.getString("user_id"),
                     row.getString("endpoint"),
                     row.getString("input_text"),

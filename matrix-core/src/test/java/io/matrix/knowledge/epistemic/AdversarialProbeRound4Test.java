@@ -8,6 +8,7 @@ import io.matrix.knowledge.KnowledgeWorkbench;
 import io.matrix.knowledge.acquisition.AcquisitionCycle;
 import io.matrix.knowledge.acquisition.ClasspathCorpus;
 import io.matrix.testsupport.RepositoryPaths;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,11 +40,18 @@ class AdversarialProbeRound4Test {
     private static String poolWorkspace;
 
     @TempDir
-    Path directory;
+    static Path directory;
+
+    @AfterAll
+    static void closeWorkbench() {
+        if (workbench != null) {
+            workbench.close();
+        }
+    }
 
     @BeforeAll
     static void prepare() throws Exception {
-        Path database = Files.createTempDirectory("adversarial-probe-r4-").resolve("knowledge.sqlite");
+        Path database = directory.resolve("knowledge.sqlite");
         workbench = KnowledgeWorkbench.at(database.toString());
         seedWorkspace = "r4-seed";
         poolWorkspace = "r4-pool";
@@ -155,9 +163,9 @@ class AdversarialProbeRound4Test {
                     }
                 }
             }
-            boolean saysAmbiguous = everything.toLowerCase().contains("ambig")
-                    || everything.toLowerCase().contains("more than one reading")
-                    || everything.toLowerCase().contains("several reading");
+            boolean saysAmbiguous = everything.toLowerCase(java.util.Locale.ROOT).contains("ambig")
+                    || everything.toLowerCase(java.util.Locale.ROOT).contains("more than one reading")
+                    || everything.toLowerCase(java.util.Locale.ROOT).contains("several reading");
             System.out.println("### R4-3 - " + id + ": status=" + statusOf(answer)
                     + " readings=" + (answer.premise() == null ? 0 : answer.premise().readings().size())
                     + " goldMatched=" + matched + "/" + named
@@ -165,6 +173,7 @@ class AdversarialProbeRound4Test {
             System.out.println("  reason=" + oneLine(reasonOf(answer)));
             assertEquals("AMBIGUOUS", statusOf(answer), "the ambiguity was not reported");
             assertTrue(saysAmbiguous, "the reason does not name the ambiguity");
+            AdversarialProbePremiseTest.assertAmbiguity(answer, workbench.workspace(seedWorkspace), heldOut);
             assertNoPath(answer);
         }
     }
@@ -197,6 +206,19 @@ class AdversarialProbeRound4Test {
         System.out.println("  (c) the Russian misconception: answered=" + russian.answered()
                 + " status=" + statusOf(russian));
         System.out.println("     reason=" + oneLine(reasonOf(russian)));
+        assertTrue(water.answered());
+        assertEquals("UNSUPPORTED", statusOf(water));
+        assertFalse(synonym.answered());
+        assertEquals("REFUTED", statusOf(synonym));
+        assertFalse(synonym.premise().evidence().isEmpty());
+        // Language variants are not interchangeable. The caller must see
+        // the disposition and any denial must be tied to its source.
+        assertFalse("SUPPORTED".equals(statusOf(russian)));
+        var snapshot = workbench.workspace("photosynthesis");
+        for (Answer answer : List.of(water, synonym, russian)) {
+            AdversarialProbePremiseTest.assertAttributable(answer, snapshot);
+            assertNoPath(answer);
+        }
     }
 
     @Test
@@ -225,6 +247,12 @@ class AdversarialProbeRound4Test {
                     + " answered=" + answer.answered());
             System.out.println("     reason=" + oneLine(reasonOf(answer)));
             assertNoPath(answer);
+            AdversarialProbePremiseTest.assertAttributable(answer, workbench.workspace(seedWorkspace));
+            if ("E-S02".equals(id)) {
+                assertFalse("REFUTED".equals(statusOf(answer)), "the seed states this premise");
+            } else {
+                assertFalse("SUPPORTED".equals(statusOf(answer)), "the seed denies this premise");
+            }
         }
     }
 

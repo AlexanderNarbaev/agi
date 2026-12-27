@@ -45,7 +45,7 @@ final class LeaseHolder {
                 "-cp", System.getProperty("java.class.path"),
                 LeaseHolder.class.getName(),
                 lockFile.toAbsolutePath().toString())
-                .redirectErrorStream(true)
+                .redirectError(ProcessBuilder.Redirect.INHERIT)
                 .start();
         BufferedReader output = new BufferedReader(
                 new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8));

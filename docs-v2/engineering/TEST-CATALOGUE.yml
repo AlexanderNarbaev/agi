@@ -54,8 +54,10 @@ refreshed:
       SCOPE-CRJ01-EA1-STANDING - and refreshed SCOPE-COGNITIVE-KNOWLEDGE, whose scope the
       wave touched. Every count was read from the JUnit XML that the run of 2026-12-03 left
       on disk under matrix-core/build/test-results/test/, not from the Gradle console
-      summary. The refreshed scope was executed on the tree of commit 7453d12, whose
-      production code is faf4773 and whose research harness is a7c0aa4. The full matrix-core
+      summary. CRJ-01-EA1-CHECKPOINT.md section 1 preserves the exact private worker
+      revisions for that run, its production code and its research harness. Those
+      unpublished identifiers are distinct from the review commit recorded for the
+      EA.1 scopes below. No historical run was reassigned. The full matrix-core
       suite was NOT run and is not in this catalogue: it needs the owner's approval (OD-041).
   - date: '2026-12-01'
     note: >-

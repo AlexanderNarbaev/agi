@@ -1,5 +1,15 @@
 package io.matrix.integration;
 
+import io.matrix.ethics.guardrail.GuardrailAuditLog;
+import io.matrix.ethics.guardrail.GuardrailAuditRepository;
+import io.matrix.ethics.guardrail.GuardrailVerdict;
+import io.matrix.events.ClusterEvent;
+import io.matrix.events.ClusterEventType;
+import io.matrix.events.R2dbcEventJournal;
+import io.matrix.explainability.AuditLogger;
+import io.matrix.explainability.DecisionProvenance;
+import io.matrix.postgres.PostgresSchema;
+import io.smallrye.mutiny.Uni;
 import io.vertx.mutiny.pgclient.PgPool;
 import io.vertx.mutiny.sqlclient.Row;
 import io.vertx.mutiny.sqlclient.RowSet;
@@ -7,15 +17,16 @@ import io.vertx.mutiny.sqlclient.Tuple;
 import io.vertx.pgclient.PgConnectOptions;
 import io.vertx.sqlclient.PoolOptions;
 
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -29,16 +40,36 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>Tests schema creation, CRUD operations, and connection recovery
  * against a real PostgreSQL instance.
  */
-@Testcontainers
 @Timeout(value = 120, unit = TimeUnit.SECONDS)
 class PostgreSQLIntegrationTest {
 
-    @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(
-            DockerImageName.parse("postgres:16-alpine"))
-            .withDatabaseName("matrix_test")
-            .withUsername("test")
-            .withPassword("test");
+    private static PostgreSQLContainer<?> container;
+    private static PgConnectOptions connection;
+    private String schema;
+
+    @BeforeAll
+    static void provision() {
+        // The packaged verification driver can lend this suite its disposable
+        // loopback server. No connection options come from the production profile.
+        String port = System.getenv("MATRIX_PG_TEST_PORT");
+        if (port != null) {
+            connection = new PgConnectOptions().setHost("127.0.0.1")
+                    .setPort(Integer.parseInt(port)).setUser("matrix").setDatabase("matrix")
+                    .setPassword(java.util.Objects.requireNonNull(System.getenv("MATRIX_PG_TEST_PASSWORD")));
+        } else {
+            container = new PostgreSQLContainer<>(DockerImageName.parse("postgres:16-alpine"))
+                    .withDatabaseName("matrix_test").withUsername("test").withPassword("test");
+            container.start();
+            connection = new PgConnectOptions().setHost(container.getHost())
+                    .setPort(container.getFirstMappedPort()).setDatabase(container.getDatabaseName())
+                    .setUser(container.getUsername()).setPassword(container.getPassword());
+        }
+    }
+
+    @AfterAll
+    static void dispose() {
+        if (container != null) container.stop();
+    }
 
     private PgPool pgPool;
 
@@ -61,22 +92,92 @@ class PostgreSQLIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        PgConnectOptions connectOptions = new PgConnectOptions()
-                .setHost(POSTGRES.getHost())
-                .setPort(POSTGRES.getFirstMappedPort())
-                .setDatabase(POSTGRES.getDatabaseName())
-                .setUser(POSTGRES.getUsername())
-                .setPassword(POSTGRES.getPassword());
+        // One namespace per method, including after the reconnect. Otherwise
+        // inserts in one case change the row counts and ordering in another.
+        String fresh = "matrix_test_" + UUID.randomUUID().toString().replace("-", "");
+        pgPool = connect(fresh);
+        pgPool.query("CREATE SCHEMA " + fresh).executeAndAwait();
+        schema = fresh;
+        assertThat(pgPool.query("SELECT current_schema()").executeAndAwait()
+                .iterator().next().getString(0)).isEqualTo(schema);
+    }
 
-        PoolOptions poolOptions = new PoolOptions().setMaxSize(5);
-        pgPool = PgPool.pool(connectOptions, poolOptions);
+    private PgPool connect(String name) {
+        return PgPool.pool(new PgConnectOptions(connection).addProperty("search_path", name),
+                new PoolOptions().setMaxSize(5));
     }
 
     @AfterEach
     void tearDown() {
-        if (pgPool != null) {
+        if (pgPool == null) return;
+        try {
+            if (schema != null) pgPool.query("DROP SCHEMA " + schema + " CASCADE").executeAndAwait();
+        } finally {
             pgPool.closeAndAwait();
         }
+    }
+
+    private <T> T inject(T repository) throws ReflectiveOperationException {
+        var field = repository.getClass().getDeclaredField("pgPool");
+        field.setAccessible(true);
+        field.set(repository, pgPool);
+        return repository;
+    }
+
+    @Test
+    void firstAccessIsSharedAndFailureCanBeRetried() {
+        PostgresSchema setup = new PostgresSchema("INSERT INTO startup VALUES (1)");
+        Uni<Void> attempt = setup.ensure(pgPool);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> attempt.await().indefinitely())
+                .hasMessageContaining("startup");
+        pgPool.query("CREATE TABLE startup (id INTEGER PRIMARY KEY)").executeAndAwait();
+        Uni.combine().all().unis(attempt, setup.ensure(pgPool), setup.ensure(pgPool))
+                .discardItems().await().indefinitely();
+        assertThat(pgPool.query("SELECT id FROM startup").executeAndAwait().rowCount()).isOne();
+    }
+
+    @Test
+    void eventJournalStartsEmptyAndPreservesAbsentFields() throws Exception {
+        var journal = inject(new R2dbcEventJournal());
+        assertThat(journal.size()).isZero();
+        var event = new ClusterEvent("checkpoint", ClusterEventType.SNAPSHOT_RESTORED,
+                "node", null, 25L, null);
+        assertThat(journal.append(event)).isZero();
+        assertThat(journal.replayFrom(0)).containsExactly(event);
+        assertThat(journal.replayFrom(1)).isEmpty();
+        var reopened = inject(new R2dbcEventJournal());
+        assertThat(reopened.findByInstanceId("node").await().indefinitely()).containsExactly(event);
+        assertThat(reopened.replayAll()).containsExactly(event);
+    }
+
+    @Test
+    void auditRangeAndIdentityUseTheSameInstant() throws Exception {
+        var logger = inject(new AuditLogger());
+        Instant at = Instant.parse("2026-01-01T00:00:00.123456Z");
+        var entry = new DecisionProvenance("sample", "node", at, new long[]{1}, 1, null,
+                null, 0L, null, null, false, 0.75, null, null);
+        logger.log(entry).await().indefinitely();
+        logger.log(entry).await().indefinitely();
+        assertThat(logger.count().await().indefinitely()).isOne();
+        assertThat(logger.findById("sample").await().indefinitely().timestamp()).isEqualTo(at);
+        assertThat(logger.findByTimeRange(at, at, 1).await().indefinitely())
+                .extracting(DecisionProvenance::decisionId).containsExactly("sample");
+        assertThat(logger.findByTimeRange(at.plusSeconds(1), at.plusSeconds(2), 1)
+                .await().indefinitely()).isEmpty();
+    }
+
+    @Test
+    void blockedRequestPersistsWithoutOutputAndPreservesItsTimestamp() throws Exception {
+        var repo = inject(new GuardrailAuditRepository());
+        Instant at = Instant.parse("2026-02-03T04:05:06.789Z");
+        var entry = new GuardrailAuditLog(null, at, "local", "/example", "request", null,
+                "fixture", GuardrailVerdict.BLOCK, "refused", 1.0, List.of("rule"));
+        repo.persist(entry).await().indefinitely();
+        var saved = repo.findByUser("local", 1).await().indefinitely();
+        assertThat(saved).hasSize(1);
+        assertThat(saved.getFirst().isBlocked()).isTrue();
+        assertThat(saved.getFirst().timestamp()).isEqualTo(at);
+        assertThat(saved.getFirst().outputText()).isNull();
     }
 
     // ─── Schema creation ───
@@ -90,7 +191,7 @@ class PostgreSQLIntegrationTest {
 
         // Verify table exists by querying pg_tables
         RowSet<Row> rows = pgPool.query(
-                "SELECT tablename FROM pg_tables WHERE tablename = 'cluster_events'")
+                "SELECT tablename FROM pg_tables WHERE schemaname = current_schema() AND tablename = 'cluster_events'")
                 .execute()
                 .await()
                 .indefinitely();
@@ -121,7 +222,7 @@ class PostgreSQLIntegrationTest {
                 .indefinitely();
 
         RowSet<Row> rows = pgPool.query(
-                "SELECT indexname FROM pg_indexes WHERE tablename = 'cluster_events'")
+                "SELECT indexname FROM pg_indexes WHERE schemaname = current_schema() AND tablename = 'cluster_events'")
                 .execute()
                 .await()
                 .indefinitely();
@@ -307,13 +408,7 @@ class PostgreSQLIntegrationTest {
         // Close and recreate pool (simulates reconnection)
         pgPool.closeAndAwait();
 
-        PgConnectOptions connectOptions = new PgConnectOptions()
-                .setHost(POSTGRES.getHost())
-                .setPort(POSTGRES.getFirstMappedPort())
-                .setDatabase(POSTGRES.getDatabaseName())
-                .setUser(POSTGRES.getUsername())
-                .setPassword(POSTGRES.getPassword());
-        pgPool = PgPool.pool(connectOptions, new PoolOptions().setMaxSize(5));
+        pgPool = connect(schema);
 
         // Should still be able to read existing data
         rows = pgPool.preparedQuery(

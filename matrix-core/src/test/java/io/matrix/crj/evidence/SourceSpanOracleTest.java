@@ -171,4 +171,20 @@ class SourceSpanOracleTest {
         Files.writeString(corpus.resolve("lamp.md"), DOCUMENT, StandardCharsets.UTF_8);
         return new SourceSpanOracle(corpus);
     }
+
+    @Test
+    void anExplicitWorkspaceNeverFallsBackToTheManifestOrAnotherClaim(@TempDir Path corpus) throws Exception {
+        var original = corpusWith(corpus);
+        var gold = new SourceSpanOracle.GoldCase("case", "lamp.md", original.sha256Of("lamp.md"),
+                List.of(GOLD, "The two inputs"), List.of("one", "two"), true,
+                SourceSpanOracle.Field.PREMISE, "", "");
+        var answer = new SourceSpanOracle.ServedAnswer("WRITTEN", "ANSWERED", "SUPPORTED",
+                List.of(new SourceSpanOracle.CitedClaim("two", GOLD, "SUPPORTED", "src")), List.of());
+        assertThat(original.score(gold, answer).grounded()).isFalse();
+        assertThat(new SourceSpanOracle(corpus, java.util.Map.of()).score(gold, answer).grounded()).isFalse();
+        assertThat(new SourceSpanOracle(corpus, java.util.Map.of(GOLD, "two"))
+                .score(gold, answer).grounded()).isTrue();
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> original.sha256Of("../another-corpus.md"));
+    }
 }

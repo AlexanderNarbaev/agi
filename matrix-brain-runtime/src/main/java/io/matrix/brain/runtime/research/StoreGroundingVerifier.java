@@ -77,9 +77,14 @@ public final class StoreGroundingVerifier {
      */
     public Verdict verify(String input, String reply, boolean refused) {
         long started = System.nanoTime();
-        if (refused || reply == null || reply.isBlank()) {
+        if (refused) {
             return new Verdict(OutcomeSignal.Outcome.REFUSED,
-                    "the production path refused the interaction",
+                    "a refusal was indicated for the reply",
+                    System.nanoTime() - started);
+        }
+        if (reply == null || reply.isBlank()) {
+            return new Verdict(OutcomeSignal.Outcome.UNKNOWN,
+                    "no reply to verify",
                     System.nanoTime() - started);
         }
         List<String> terms = OutcomeTerms.contentTerms(reply);

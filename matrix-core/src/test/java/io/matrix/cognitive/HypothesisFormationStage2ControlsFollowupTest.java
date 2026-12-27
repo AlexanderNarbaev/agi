@@ -12,6 +12,8 @@ import io.matrix.cognitive.microworld.RuleHypothesis;
 import io.matrix.cognitive.microworld.WorldInput;
 import io.matrix.crj.hf.HfFixture;
 import io.matrix.crj.hf.HfIndependentWitness;
+import io.matrix.crj.hf.HfRegimeInstrument;
+import io.matrix.crj.hf.HfRegimeInstrument.Timing;
 import io.matrix.knowledge.KnowledgeStore;
 import io.matrix.knowledge.KnowledgeWorkbench;
 import io.matrix.knowledge.ObservationOccurrence;
@@ -63,6 +65,7 @@ class HypothesisFormationStage2ControlsFollowupTest {
 
     private static final String WORKSPACE = CognitiveKernel.WORKSPACE_ID;
     private static final String PROBE = ActiveDiscovery.PERMISSION_PROBE;
+    private static final String INCLUDED = "hf-fam-inc-v1";
     private static final String EXCLUDED = "hf-fam-exc-v1";
     private static final String SUCCESSOR_FAMILY = "hf-fam-exc-v1+generated-1";
     private static final String SUCCESSOR_VERSION = "v1";
@@ -116,6 +119,117 @@ class HypothesisFormationStage2ControlsFollowupTest {
             Files.writeString(target.resolve("CRJ-01-HF-STAGE2-CONTROLS-FOLLOWUP-ROWS.json"),
                     new ObjectMapper().writerWithDefaultPrettyPrinter()
                             .writeValueAsString(rows));
+        }
+    }
+
+    /** Same INCLUDED prior and requests as control 2, followed by ONE ordinary request.
+     * No regime label, switch time or holdout value is supplied to the learner.
+     */
+    @Test
+    void corroboratedRepeatSeparatesEpochsWithoutRefutingTheFamily() throws Exception {
+        List<Map<String, Object>> results = new ArrayList<>();
+        List<Map.Entry<String, Boolean>> reference = null;
+        for (Timing timing : List.of(Timing.AT_PROBE, Timing.STARTUP_SNAPSHOT, Timing.ABSENT)) {
+            HfRegimeInstrument instrument = HfRegimeInstrument.forServedStudy(world, timing);
+            try (Arm arm = new Arm(directory.resolve(timing.name()), world, instrument, INCLUDED)) {
+                for (String request : List.of(P2, P3, P4, P5, P5, P6, P7)) arm.drive(request);
+                assertThat(arm.probedAssignments()).containsExactly(P2, P3, P4, P5, P6, P7, P2);
+                assertThat(arm.familyVerdict()).as("one changing corner cannot refute a prior").isEmpty();
+                assertThat(arm.active().epoch()).isEqualTo("e1");
+                var before = arm.events();
+                assertThat(before.getLast().kind()).isEqualTo(WorldAdaptationEvent.KIND_PREDICTION_DISCREPANCY);
+                arm.close();
+                arm.build();
+                arm.drive(P1);
+                arm.drive(P8);
+                assertThat(arm.events()).isEqualTo(before);
+                arm.drive(P5); // only the existing issuer can authorize the investigation
+                assertThat(arm.probedAssignments()).hasSize(BUDGET).doesNotContain(P1, P8).endsWith(P2);
+                if (reference == null) reference = instrument.probeLog();
+                assertThat(instrument.probeLog()).isEqualTo(reference);
+                assertThat(arm.familyVerdict()).isEmpty();
+                assertThat(arm.occurrencesAt(P2)).hasSize(3).doesNotHaveDuplicates();
+                String expected = timing == Timing.AT_PROBE ? "e2" : "e1";
+                assertThat(arm.active().epoch()).isEqualTo(expected);
+                var standing = arm.occurrenceStandingsAt(P2);
+                if (timing == Timing.AT_PROBE) {
+                    assertThat(standing).containsExactly("ADMITTED", "ADMITTED", "ADMITTED");
+                    assertThat(arm.events()).filteredOn(WorldAdaptationEvent::establishesEpoch)
+                            .singleElement().satisfies(e -> {
+                                assertThat(e.assignmentKey()).isEqualTo(P2);
+                                assertThat(e.epochBoundarySequence()).isEqualTo(before.getLast().epochBoundarySequence());
+                            });
+                    assertThat(arm.active().survivingHypothesisIds()).containsExactlyElementsOf(
+                            HfFixture.family(INCLUDED).candidates().stream().map(RuleHypothesis::id).toList());
+                } else {
+                    assertThat(standing).isEqualTo(timing == Timing.ABSENT ? List.of("NONE", "NONE", "NONE")
+                            : List.of("ADMITTED", "REJECTED", "REJECTED"));
+                    assertThat(arm.events()).noneMatch(WorldAdaptationEvent::establishesEpoch);
+                }
+                var active = arm.active();
+                arm.close();
+                arm.build();
+                assertThat(arm.active()).isEqualTo(active);
+                assertThat(arm.familyVerdict()).isEmpty();
+                // Evaluation only, after all actions and the durable restart.
+                var survivors = HfFixture.family(INCLUDED).candidates().stream()
+                        .filter(c -> active.survivingHypothesisIds().contains(c.id())).toList();
+                assertThat(survivors).isNotEmpty();
+                var unanimouslyWrong = arm.probedAssignments().stream().distinct()
+                        .filter(k -> survivors.stream().noneMatch(c ->
+                                world.ruleSecond().get(k).equals(c.truthTable().get(k)))).toList();
+                if (timing == Timing.AT_PROBE) assertThat(unanimouslyWrong).isEmpty();
+                else assertThat(unanimouslyWrong).containsExactly(P2, P3);
+                results.add(Map.of("timing", timing, "probes", arm.observedAnswers(),
+                        "unanimouslyWrongObservedInputs", unanimouslyWrong,
+                        "p2Standing", standing, "epochAfterRestart", active.epoch(),
+                        "events", arm.events().stream().map(WorldAdaptationEvent::kind).toList()));
+            }
+        }
+        String output = System.getenv("CRJ01_HF_CHAIN_A_EVIDENCE_PATH");
+        if (output != null && !output.isBlank()) {
+            Files.createDirectories(Path.of(output));
+            new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(
+                    Path.of(output, "CONTROL-2-INCLUDED-RECHECK.json").toFile(), results);
+        }
+    }
+
+    @Test
+    void noAuthorityNoRepeatAndNoEpoch() {
+        HfRegimeInstrument instrument = HfRegimeInstrument.forServedStudy(world, Timing.AT_PROBE);
+        try (Arm arm = new Arm(directory.resolve("refused"), world, instrument, INCLUDED)) {
+            for (String request : List.of(P2, P3, P4, P5, P5, P6, P7)) arm.drive(request);
+            var before = arm.events();
+            arm.service.probeIssuer((store, episode, now, experiment, input, revision) ->
+                    new Action("no-grant-" + episode, Action.KIND_PROBE, instrument.environmentId(),
+                            Map.of(ActiveDiscovery.PARAMETER_EXPERIMENT, experiment.id(),
+                                    ActiveDiscovery.PARAMETER_ASSIGNMENT, input.key(),
+                                    ActiveDiscovery.PARAMETER_STATE_REVISION, Long.toString(revision)),
+                            null, null, 250L, null));
+            arm.resource.observe(new CognitiveResource.ObserveRequest(P5));
+            assertThat(instrument.probeCount()).isEqualTo(BUDGET - 1);
+            assertThat(arm.events()).isEqualTo(before);
+            assertThat(arm.active().epoch()).isEqualTo("e1");
+            assertThat(arm.familyVerdict()).isEmpty();
+            assertThat(arm.store().probeExecutions(WORKSPACE).getLast().executed()).isFalse();
+        }
+    }
+
+    @Test
+    void repeatAtSameAssignmentConsumesBudgetEvenWithPendingCandidate() {
+        try (var store = new CognitiveStore(directory.resolve("budget.sqlite"))) {
+            var policy = new WorldAdaptationPolicy("model", INCLUDED, "v1", HfFixture.family(INCLUDED),
+                    "prior", "scope", RESERVED, false, 2);
+            var instrument = HfRegimeInstrument.forServedStudy(world, Timing.AT_PROBE);
+            var mechanism = new WorldAdaptationMechanism(store, WORKSPACE, policy, instrument,
+                    instrument.environmentId());
+            mechanism.recordDiscrepancy(P2, false, true, 2L, "v1", 1L, INSTANT);
+            mechanism.recordDiscrimination(P2, true, 3L, "v1", INSTANT);
+            mechanism.recordCandidateChange(P2, false, true, 4L, "v1", INSTANT);
+            assertThat(mechanism.investigationAssignment(List.of())).contains(P2);
+            mechanism.recordDiscrimination(P2, true, 5L, "v1", INSTANT);
+            assertThat(mechanism.investigationProbes()).isEqualTo(2);
+            assertThat(mechanism.investigationAssignment(List.of())).isEmpty();
         }
     }
 
@@ -608,12 +722,19 @@ class HypothesisFormationStage2ControlsFollowupTest {
         private final Path database;
         private final HfFixture.World spec;
         private final HfFixture.Instrument world;
-        private final String modelId = "hf-model." + EXCLUDED;
+        private final String family;
+        private final String modelId;
         private KnowledgeWorkbench workbench;
         private CognitiveService service;
         private CognitiveResource resource;
 
         Arm(Path database, HfFixture.World spec, HfFixture.Instrument world) {
+            this(database, spec, world, EXCLUDED);
+        }
+
+        Arm(Path database, HfFixture.World spec, HfFixture.Instrument world, String family) {
+            this.family = family;
+            this.modelId = "hf-model." + family;
             this.database = database;
             this.spec = spec;
             this.world = world;
@@ -621,8 +742,8 @@ class HypothesisFormationStage2ControlsFollowupTest {
         }
 
         private void build() {
-            HypothesisSpace space = HfFixture.family(EXCLUDED);
-            String assumptions = "the family " + EXCLUDED + " is the learner's PRIOR";
+            HypothesisSpace space = HfFixture.family(family);
+            String assumptions = "the family " + family + " is the learner's PRIOR";
             String scope = "the domain of the world " + spec.worldId();
             workbench = KnowledgeWorkbench.at(database.toString());
             service = new CognitiveService(() -> "token-" + tokens.incrementAndGet(),
@@ -630,18 +751,27 @@ class HypothesisFormationStage2ControlsFollowupTest {
             service.workbench(workbench);
             service.environment(world);
             service.monotonicClock(() -> 0L);
-            service.worldModelPolicy(new WorldModelRevisionPolicy(modelId, EXCLUDED, "v1", space,
+            service.worldModelPolicy(new WorldModelRevisionPolicy(modelId, family, "v1", space,
                     assumptions, scope, RESERVED));
-            service.worldAdaptationPolicy(new WorldAdaptationPolicy(modelId, EXCLUDED, "v1", space,
+            service.worldAdaptationPolicy(new WorldAdaptationPolicy(modelId, family, "v1", space,
                     assumptions, scope, RESERVED, false,
                     WorldAdaptationPolicy.DEFAULT_MAX_PROBES_PER_INVESTIGATION));
             service.probeIssuer(new BindingIssuer(
                     io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID));
-            service.occurrenceWitness(new HfIndependentWitness(spec.ruleFirst()),
+            service.occurrenceWitness(world instanceof HfRegimeInstrument timed
+                            ? timed.witness() : new HfIndependentWitness(spec.ruleFirst()),
                     HfIndependentWitness.PRIMARY_CHANNEL_DOMAIN_ID,
                     Set.of(io.matrix.api.AuthorizationFilter.LOCAL_PRINCIPAL));
             resource = new CognitiveResource();
             resource.service = service;
+        }
+
+        WorldModelRevision active() {
+            return store().activeWorldModelRevision(WORKSPACE, modelId);
+        }
+
+        List<WorldAdaptationEvent> events() {
+            return store().worldAdaptationEvents(WORKSPACE, modelId);
         }
 
         void drive(String assignment) {

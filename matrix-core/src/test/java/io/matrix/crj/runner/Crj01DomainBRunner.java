@@ -162,6 +162,10 @@ final class Crj01DomainBRunner {
      * @return the rows and the summary
      */
     Run run(int episodes) {
+        if (episodes <= 0 || episodes > DEV_EPISODES) {
+            throw new IllegalArgumentException("DEV runner cannot consume the reserved seeds");
+        }
+        Crj01FreezeRecord.checkLamp(new LampEnvironment()::probe);
         List<Row> rows = new ArrayList<>();
         for (int index = 0; index < episodes; index++) {
             long seed = PRECOMMITTED_SEEDS.get(index);

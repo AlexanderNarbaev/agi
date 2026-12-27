@@ -891,7 +891,7 @@ public class ArtifactReportResource {
         if (store == null || acquisitions == null || acquisitions.isEmpty()) {
             return;
         }
-        String now = java.time.Instant.now().toString();
+        String now = workbench.acquisitionRecordedAt();
         for (EvidenceAcquisitionRequest acquisition : acquisitions) {
             AcquisitionEpisode.Outcome outcome;
             try {

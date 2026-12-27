@@ -99,6 +99,11 @@ public class KnowledgeWorkbench implements AutoCloseable {
      */
     private final Clock clock;
 
+    /** Stamp the related acquisition records from this workbench's time source. */
+    String acquisitionRecordedAt() {
+        return clock.instant().toString();
+    }
+
     /**
      * Whether the task's prerequisites are DERIVED when a rule that needs them is asked.
      *

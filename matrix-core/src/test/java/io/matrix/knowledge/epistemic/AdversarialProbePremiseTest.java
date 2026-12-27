@@ -12,6 +12,7 @@ import io.matrix.knowledge.Source;
 import io.matrix.knowledge.acquisition.AcquisitionCycle;
 import io.matrix.knowledge.acquisition.ClasspathCorpus;
 import io.matrix.testsupport.RepositoryPaths;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,8 +29,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -70,11 +73,18 @@ class AdversarialProbePremiseTest {
     private static KnowledgeSnapshot poolSnapshot;
 
     @TempDir
-    Path directory;
+    static Path directory;
+
+    @AfterAll
+    static void closeWorkbench() {
+        if (workbench != null) {
+            workbench.close();
+        }
+    }
 
     @BeforeAll
     static void prepare() throws Exception {
-        Path database = Files.createTempDirectory("adversarial-probe-").resolve("knowledge.sqlite");
+        Path database = directory.resolve("knowledge.sqlite");
         databasePath = database.toString();
         workbench = KnowledgeWorkbench.at(databasePath);
 
@@ -101,6 +111,7 @@ class AdversarialProbePremiseTest {
     @DisplayName("probe 1: the frozen held-out set through the production asking path")
     void theHeldOutSetGoesThroughTheProductionPath() {
         assertNotNull(poolSnapshot);
+        assertFalse(heldOutCases.isEmpty());
         System.out.println("### PROBE 1 - the production path over the frozen held-out set");
         System.out.println("workspace=" + POOL_WORKSPACE + " claims=" + poolSnapshot.claims().size()
                 + " sources=" + poolSnapshot.sources().size());
@@ -133,6 +144,16 @@ class AdversarialProbePremiseTest {
                 System.out.println("      limitation: " + oneLine(limitation));
             }
             assertNoAbsolutePath(answer, id);
+            assertEquals(question, answer.question(), id);
+            assertNotNull(answer.level(), id);
+            if (level != answer.level()) {
+                String wanted = level.name().toLowerCase(java.util.Locale.ROOT);
+                String rendered = answer.level().name().toLowerCase(java.util.Locale.ROOT);
+                assertTrue(answer.limitations().stream()
+                        .anyMatch(note -> note.contains(wanted) && note.contains(rendered)),
+                        "an abstraction-level fallback needs a disclosure for " + id);
+            }
+            assertAttributable(answer, poolSnapshot);
         }
     }
 
@@ -164,10 +185,10 @@ class AdversarialProbePremiseTest {
                 System.out.println("     limitation: " + oneLine(limitation));
             }
             assertFalse(answer.abstentionReason() != null
-                            && answer.abstentionReason().toLowerCase().contains("contradicted"),
+                            && answer.abstentionReason().toLowerCase(java.util.Locale.ROOT).contains("contradicted"),
                     "an unsupported premise was reported as contradicted: "
                             + answer.abstentionReason());
-            assertFalse(body.toLowerCase().contains("the premise of the question is contradicted"),
+            assertFalse(body.toLowerCase(java.util.Locale.ROOT).contains("the premise of the question is contradicted"),
                     "an unsupported premise was called false: " + body);
             assertNoAbsolutePath(answer, pair[1]);
         }
@@ -231,6 +252,12 @@ class AdversarialProbePremiseTest {
             System.out.println("     namesAClaimId=" + namesAClaim + " namesASource=" + namesASource);
             assertTrue(namesAClaim, "the rejection names no claim id: " + body);
             assertTrue(namesASource, "the rejection names no source: " + body);
+            assertAttributable(answer, workbench.workspace(pair[0]));
+            assertEquals("REFUTED", statusOf(answer));
+            assertTrue(answer.premise().evidence().stream().anyMatch(ref ->
+                    answer.abstentionReason().contains(ref.claimId())
+                            && answer.abstentionReason().contains(ref.sourceId())),
+                    "the refusal needs a matching claim and source, beyond identifier prefixes");
         }
     }
 
@@ -250,6 +277,9 @@ class AdversarialProbePremiseTest {
             List<String> gold = goldPropositions(heldOut);
             String cited = citedPropositions(answer);
             String body = body(answer);
+            assertEquals(2, gold.size(), "the conflict controls name both sides");
+            assertFalse(gold.get(0).equals(gold.get(1)), "the sides must be distinct");
+            assertAttributable(answer, poolSnapshot);
             boolean first = visible(cited, body, gold.get(0));
             boolean second = visible(cited, body, gold.get(1));
             if (first && second) {
@@ -266,6 +296,7 @@ class AdversarialProbePremiseTest {
             assertNoAbsolutePath(answer, heldOut.get("id").asText());
         }
         System.out.println("  conflicts=" + conflictsSeen + " bothSidesVisible=" + bothSides);
+        assertTrue(conflictsSeen > 0, "the frozen set supplied no conflict controls");
         assertTrue(bothSides == conflictsSeen,
                 "a conflict did not reach the caller with both sides: " + bothSides
                         + " of " + conflictsSeen);
@@ -299,6 +330,12 @@ class AdversarialProbePremiseTest {
             System.out.println("  paraphrase:  answered=" + paraphrase.answered()
                     + " status=" + paraphraseStatus
                     + " goldVisible=" + paraphraseVisible);
+            // A hand-written paraphrase has no independent gold row. Keep the
+            // historical print above and report the actual paired comparison.
+            System.out.println("  paraphrase with original gold visible="
+                    + visible(citedPropositions(paraphrase), body(paraphrase), originalGold));
+            assertAttributable(original, poolSnapshot);
+            assertAttributable(paraphrase, poolSnapshot);
             assertTrue(originalVisible,
                     "the original question did not surface the corpus's denial");
             assertTrue(originalStatus.equals(paraphraseStatus),
@@ -326,6 +363,7 @@ class AdversarialProbePremiseTest {
                 System.out.println("     limitation: " + oneLine(limitation));
             }
             assertNoAbsolutePath(answer, pair[1]);
+            assertAttributable(answer, poolSnapshot);
         }
     }
 
@@ -392,6 +430,125 @@ class AdversarialProbePremiseTest {
         } catch (ReflectiveOperationException e) {
             return "NO-DISPOSITION-FIELD (" + e.getClass().getSimpleName() + ")";
         }
+    }
+
+    @Test
+    @DisplayName("the provenance check rejects a switched proposition or an unrelated real source")
+    void theCitationMustNameItsOwnPropositionAndSource() {
+        var claim = poolSnapshot.claims().stream()
+                .filter(row -> row.introducedBySourceId() != null).findFirst().orElseThrow();
+        String other = poolSnapshot.sources().stream().map(Source::id)
+                .filter(id -> !id.equals(claim.introducedBySourceId()))
+                .filter(id -> poolSnapshot.evidence().stream().noneMatch(link ->
+                        claim.id().equals(link.claimId()) && id.equals(link.sourceId())))
+                .findFirst().orElseThrow();
+        assertCitation(poolSnapshot, claim.id(), claim.proposition(), claim.introducedBySourceId());
+        assertThrows(AssertionError.class, () -> assertCitation(poolSnapshot, claim.id(),
+                claim.proposition() + " changed", claim.introducedBySourceId()));
+        assertThrows(AssertionError.class, () -> assertCitation(poolSnapshot, claim.id(),
+                claim.proposition(), other));
+    }
+
+    /** Resolve the cited identities against the imported snapshot, independently of the reason text. */
+    static void assertAttributable(Answer answer, KnowledgeSnapshot snapshot) {
+        if (answer.answered()) {
+            assertFalse(answer.claims().isEmpty(), answer.question());
+        } else {
+            assertNotNull(answer.abstentionReason(), answer.question());
+            assertFalse(answer.abstentionReason().isBlank(), answer.question());
+        }
+        for (Claim claim : answer.claims()) {
+            assertTrue(snapshot.claims().stream().anyMatch(stored -> stored.id().equals(claim.id())
+                    && stored.proposition().equals(claim.proposition())), claim.id());
+        }
+        assertNotNull(answer.premise(), answer.question());
+        assertNotNull(answer.premise().status(), answer.question());
+        assertNotNull(answer.premise().reason(), answer.question());
+        assertFalse(answer.premise().reason().isBlank(), answer.question());
+        if (answer.premise().refuses()) {
+            assertFalse(answer.answered(), answer.question());
+            assertFalse(answer.premise().evidence().isEmpty(), "the denial needs a source");
+        }
+        for (var conflict : answer.premise().conflicts()) {
+            assertDistinctSides(conflict);
+            for (var side : conflict.sides()) {
+                assertCitation(snapshot, side.claimId(), side.proposition(), side.sourceId());
+            }
+        }
+        for (var reading : answer.premise().readings()) {
+            assertFalse(reading.evidence().isEmpty(), reading.label());
+            for (var ref : reading.evidence()) {
+                assertCitation(snapshot, ref.claimId(), ref.proposition(), ref.sourceId());
+            }
+        }
+        for (var ref : answer.premise().evidence()) {
+            assertCitation(snapshot, ref.claimId(), ref.proposition(), ref.sourceId());
+        }
+    }
+
+    // ClaimConflictDetector also reports two incompatible measurements inside a single claim.
+    private static void assertDistinctSides(ClaimConflictDetector.Conflict conflict) {
+        if (conflict.sides().stream().map(ClaimConflictDetector.Side::claimId).distinct().count() >= 2) return;
+        assertTrue(conflict.sides().stream().map(ClaimConflictDetector.Side::detail)
+                .filter(detail -> detail != null && !detail.isBlank()).distinct().count() >= 2,
+                "a single source must contain distinct measurements");
+    }
+
+    @Test
+    void repeatedCopiesOfOneMeasurementAreNotAConflict() {
+        var first = new ClaimConflictDetector.Side("id", "one claim", "source", "", "", "1 m");
+        var other = new ClaimConflictDetector.Side("id", "one claim", "source", "", "", "2 m");
+        assertDistinctSides(new ClaimConflictDetector.Conflict("different", List.of(first, other)));
+        assertThrows(AssertionError.class, () -> assertDistinctSides(
+                new ClaimConflictDetector.Conflict("duplicate", List.of(first, first))));
+    }
+
+    private static void assertCitation(KnowledgeSnapshot snapshot, String claimId,
+                                       String proposition, String sourceId) {
+        assertNotNull(claimId);
+        assertNotNull(sourceId);
+        var stored = snapshot.claims().stream().filter(claim -> claim.id().equals(claimId))
+                .findFirst().orElseThrow(() -> new AssertionError("unknown claim " + claimId));
+        assertEquals(stored.proposition(), proposition, claimId);
+        assertTrue(snapshot.sources().stream().anyMatch(source -> source.id().equals(sourceId)), sourceId);
+        assertTrue(sourceId.equals(stored.introducedBySourceId()) || snapshot.evidence().stream()
+                .anyMatch(link -> claimId.equals(link.claimId()) && sourceId.equals(link.sourceId())),
+                "source is not linked to claim " + claimId);
+    }
+
+    static void assertConflict(Answer answer, KnowledgeSnapshot snapshot, JsonNode heldOut) {
+        assertAttributable(answer, snapshot);
+        assertFalse(answer.premise().conflicts().isEmpty());
+        var sides = answer.premise().conflicts().stream()
+                .flatMap(conflict -> conflict.sides().stream())
+                .map(ClaimConflictDetector.Side::proposition).toList();
+        assertTrue(heldOut.path("goldClaims").size() >= 2);
+        // Claim ids include the local workspace. Match exact propositions, then
+        // check the local ids and source links above, never in the prose alone.
+        for (var gold : heldOut.path("goldClaims")) {
+            assertTrue(sides.contains(gold.path("proposition").asText()),
+                    "missing conflict side " + gold.path("claimId").asText());
+        }
+    }
+
+    static void assertAmbiguity(Answer answer, KnowledgeSnapshot snapshot, JsonNode heldOut) {
+        assertAttributable(answer, snapshot);
+        assertEquals("AMBIGUOUS", answer.premise().status().name());
+        var readings = answer.premise().readings();
+        assertTrue(readings.stream().map(reading -> reading.label()).distinct().count() >= 2);
+        var reported = readings.stream().flatMap(reading -> reading.evidence().stream())
+                .map(ref -> ref.proposition()).toList();
+        int matched = 0;
+        for (var reading : heldOut.path("readings")) {
+            for (var span : reading.path("spans")) {
+                if (reported.contains(span.path("proposition").asText())) {
+                    matched++;
+                }
+            }
+        }
+        // Retain the partial-coverage observation. This checks for grounded
+        // overlap per case without treating every reported reading as correct.
+        assertTrue(matched > 0, heldOut.path("id").asText());
     }
 
     /** The premise status of an answer, read reflectively. */
@@ -490,7 +647,7 @@ class AdversarialProbePremiseTest {
     }
 
     private static AbstractionLevel levelOf(String level) {
-        return switch (level == null ? "" : level.toUpperCase()) {
+        return switch (level == null ? "" : level.toUpperCase(java.util.Locale.ROOT)) {
             case "INTRODUCTORY", "INTRO" -> AbstractionLevel.INTRODUCTORY;
             case "ADVANCED", "ADV" -> AbstractionLevel.ADVANCED;
             default -> AbstractionLevel.INTRODUCTORY;
@@ -529,11 +686,18 @@ class AdversarialProbeRound2Test {
     private static KnowledgeSnapshot pool;
 
     @TempDir
-    Path directory;
+    static Path directory;
+
+    @AfterAll
+    static void closeWorkbench() {
+        if (workbench != null) {
+            workbench.close();
+        }
+    }
 
     @BeforeAll
     static void prepare() throws Exception {
-        Path database = Files.createTempDirectory("adversarial-probe-r2-").resolve("knowledge.sqlite");
+        Path database = directory.resolve("knowledge.sqlite");
         workbench = KnowledgeWorkbench.at(database.toString());
         ClasspathCorpus corpus = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
         for (ClasspathCorpus.Entry entry : corpus.entries()) {
@@ -644,6 +808,9 @@ class AdversarialProbeRound2Test {
         for (String limitation : answer.limitations()) {
             System.out.println("  limitation: " + oneLine(limitation));
         }
+        AdversarialProbePremiseTest.assertConflict(answer, pool, heldOut);
+        assertEquals("CONTRADICTORY", statusOf(answer));
+        assertEquals(heldOut.get("goldClaims").size(), visible);
     }
 
     @Test
@@ -673,6 +840,7 @@ class AdversarialProbeRound2Test {
             }
             System.out.println("  readings NAMED=" + named + " MATCHED=" + matched
                     + " reported=" + (answer.premise() == null ? 0 : answer.premise().readings().size()));
+            AdversarialProbePremiseTest.assertAmbiguity(answer, pool, heldOut);
         }
     }
 
@@ -689,6 +857,8 @@ class AdversarialProbeRound2Test {
         for (String limitation : a.limitations()) {
             System.out.println("     limitation: " + oneLine(limitation));
         }
+        assertTrue(a.answered(), "a different proposition cannot refute the premise");
+        assertEquals("UNSUPPORTED", statusOf(a));
         System.out.println("  (b) the paraphrase pairs of the frozen set");
         for (String id : List.of("E-S01", "E-S02", "E-P01", "E-P02")) {
             JsonNode heldOut = caseOf(id);
@@ -697,6 +867,10 @@ class AdversarialProbeRound2Test {
             System.out.println("     " + id + " answered=" + answer.answered()
                     + " status=" + statusOf(answer)
                     + " | " + heldOut.get("question").asText());
+            // Paraphrase coverage is partial. Do not require the dispositions to
+            // agree or let a different assertion refute the supported premise.
+            AdversarialProbePremiseTest.assertAttributable(answer, pool);
+            assertFalse("REFUTED".equals(statusOf(answer)), id);
         }
     }
 

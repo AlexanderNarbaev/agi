@@ -1,5 +1,6 @@
 package io.matrix.events;
 
+import io.matrix.postgres.PostgresSchema;
 import io.smallrye.mutiny.Uni;
 import io.vertx.mutiny.pgclient.PgPool;
 import io.vertx.mutiny.sqlclient.Row;
@@ -26,7 +27,6 @@ public final class R2dbcEventJournal implements EventJournal {
     @Inject
     PgPool pgPool;
 
-    private volatile boolean initialized;
     private static final String DDL = """
         CREATE TABLE IF NOT EXISTS cluster_events (
             event_index BIGSERIAL PRIMARY KEY,
@@ -40,25 +40,13 @@ public final class R2dbcEventJournal implements EventJournal {
             created_at TIMESTAMPTZ DEFAULT NOW()
         )""";
 
-    private void ensureInitialized() {
-        if (!initialized) {
-            synchronized (this) {
-                if (!initialized) {
-                    pgPool.query(DDL + "; " +
-                        "CREATE INDEX IF NOT EXISTS idx_ce_instance ON cluster_events(instance_id); " +
-                        "CREATE INDEX IF NOT EXISTS idx_ce_type ON cluster_events(event_type)")
-                        .execute()
-                        .await()
-                        .indefinitely();
-                    initialized = true;
-                }
-            }
-        }
-    }
+    private final PostgresSchema schema = new PostgresSchema(DDL + "; " +
+            "CREATE INDEX IF NOT EXISTS idx_ce_instance ON cluster_events(instance_id); " +
+            "CREATE INDEX IF NOT EXISTS idx_ce_type ON cluster_events(event_type)");
 
     @Override
     public long append(ClusterEvent event) {
-        Tuple params = Tuple.tuple(java.util.List.of(
+        Tuple params = Tuple.tuple(java.util.Arrays.asList(
                 event.eventId(),
                 event.type().name(),
                 event.instanceId(),
@@ -68,7 +56,7 @@ public final class R2dbcEventJournal implements EventJournal {
                 event.payload()
         ));
 
-        RowSet<Row> rows = pgPool.preparedQuery("""
+        RowSet<Row> rows = schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
             INSERT INTO cluster_events
                 (event_id, event_type, instance_id,
                  neuron_id_uuid, neuron_generation,
@@ -76,7 +64,7 @@ public final class R2dbcEventJournal implements EventJournal {
             VALUES ($1, $2, $3, $4, $5, $6, $7)
             RETURNING event_index
             """)
-            .execute(params)
+            .execute(params))
             .await()
             .indefinitely();
 
@@ -85,7 +73,7 @@ public final class R2dbcEventJournal implements EventJournal {
 
     @Override
     public List<ClusterEvent> replayFrom(long fromIndex) {
-        RowSet<Row> rows = pgPool.preparedQuery("""
+        RowSet<Row> rows = schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
             SELECT event_id, event_type, instance_id,
                    neuron_id_uuid, neuron_generation,
                    event_timestamp, payload
@@ -93,7 +81,7 @@ public final class R2dbcEventJournal implements EventJournal {
             WHERE event_index > $1
             ORDER BY event_index ASC
             """)
-            .execute(Tuple.of(fromIndex))
+            .execute(Tuple.of(fromIndex)))
             .await()
             .indefinitely();
 
@@ -102,14 +90,14 @@ public final class R2dbcEventJournal implements EventJournal {
 
     @Override
     public List<ClusterEvent> replayAll() {
-        RowSet<Row> rows = pgPool.preparedQuery("""
+        RowSet<Row> rows = schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
             SELECT event_id, event_type, instance_id,
                    neuron_id_uuid, neuron_generation,
                    event_timestamp, payload
             FROM cluster_events
             ORDER BY event_index ASC
             """)
-            .execute()
+            .execute())
             .await()
             .indefinitely();
 
@@ -118,21 +106,21 @@ public final class R2dbcEventJournal implements EventJournal {
 
     @Override
     public long size() {
-        RowSet<Row> rows = pgPool.query("SELECT COUNT(*) AS cnt FROM cluster_events")
-                .execute()
+        RowSet<Row> rows = schema.ensure(pgPool).chain(() -> pgPool.query("SELECT COUNT(*) AS cnt FROM cluster_events")
+                .execute())
                 .await()
                 .indefinitely();
         return rows.iterator().next().getLong("cnt");
     }
 
     public Uni<Void> truncate() {
-        return pgPool.query("TRUNCATE TABLE cluster_events")
-                .execute()
+        return schema.ensure(pgPool).chain(() -> pgPool.query("TRUNCATE TABLE cluster_events")
+                .execute())
                 .replaceWithVoid();
     }
 
     public Uni<List<ClusterEvent>> findByInstanceId(String instanceId) {
-        return pgPool.preparedQuery("""
+        return schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
             SELECT event_id, event_type, instance_id,
                    neuron_id_uuid, neuron_generation,
                    event_timestamp, payload
@@ -140,12 +128,12 @@ public final class R2dbcEventJournal implements EventJournal {
             WHERE instance_id = $1
             ORDER BY event_index ASC
             """)
-            .execute(Tuple.of(instanceId))
+            .execute(Tuple.of(instanceId)))
             .map(this::toEventList);
     }
 
     public Uni<List<ClusterEvent>> findByType(String eventType, int limit) {
-        return pgPool.preparedQuery("""
+        return schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
             SELECT event_id, event_type, instance_id,
                    neuron_id_uuid, neuron_generation,
                    event_timestamp, payload
@@ -154,7 +142,7 @@ public final class R2dbcEventJournal implements EventJournal {
             ORDER BY event_index DESC
             LIMIT $2
             """)
-            .execute(Tuple.of(eventType, limit))
+            .execute(Tuple.of(eventType, limit)))
             .map(this::toEventList);
     }
 

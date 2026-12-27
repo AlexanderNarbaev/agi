@@ -2,6 +2,9 @@ package io.matrix.crj.runner;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import io.matrix.cognitive.microworld.LampEnvironment;
+import io.matrix.cognitive.microworld.Observation;
+import io.matrix.cognitive.microworld.WorldInput;
 import io.matrix.crj.evidence.SourceSpanOracle;
 import io.matrix.crj.microworld.LampTruthOracle;
 
@@ -67,8 +70,14 @@ final class Crj01FreezeRecord {
     /** The record, as the map the artefact carries. */
     record Record(Map<String, Object> fields) {
         Record {
-            fields = Map.copyOf(fields == null ? Map.of() : fields);
+            fields = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(fields));
         }
+    }
+
+    /** Preserve previous DEV runs. Directory names never enter a score or a decision. */
+    static Path draft(Path root, String filename) throws IOException {
+        Path dir = Files.createDirectories(root.resolve("matrix-core/build/crj01/dev"));
+        return Files.createTempDirectory(dir, "run-").resolve(filename);
     }
 
     private Crj01FreezeRecord() {
@@ -91,7 +100,7 @@ final class Crj01FreezeRecord {
             throw new IllegalStateException("a freeze record names its roles: the case author "
                     + "and the freezing reviewer. A record without them is not a freeze record");
         }
-        if (author.equals(reviewer)) {
+        if (author.strip().equalsIgnoreCase(reviewer.strip())) {
             throw new IllegalStateException("the case author and the freezing reviewer must be "
                     + "different people, and neither may have written a solver");
         }
@@ -99,7 +108,13 @@ final class Crj01FreezeRecord {
         byte[] splitBytes = Files.readAllBytes(split);
 
         ObjectMapper json = JsonMapper.builder().build();
-        Map<?, ?> parsed = json.readValue(splitBytes, Map.class);
+        Map<?, ?> parsed = json.readerFor(Map.class)
+                .with(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+                .with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .readValue(splitBytes);
+        if (parsed == null || !(parsed.get("cases") instanceof List<?> cases) || cases.isEmpty()) {
+            throw new IllegalArgumentException("missing cases");
+        }
 
         // the dataset's digest: the COMPACT JSON of the cases array, plus one line feed
         String compactCases = json.writeValueAsString(parsed.get("cases")) + "\n";
@@ -116,9 +131,10 @@ final class Crj01FreezeRecord {
         fields.put("generator.source", GENERATOR_SOURCE);
         fields.put("generator.seed", generatorSeed);
 
-        fields.put("oracle.sourceSha256", Map.of(
-                "domainA", digestOf(repositoryRoot.resolve(DOMAIN_A_ORACLE_SOURCE)),
-                "domainB", digestOf(repositoryRoot.resolve(DOMAIN_B_ORACLE_SOURCE))));
+        Map<String, String> oracles = new LinkedHashMap<>();
+        oracles.put("domainA", digestOf(repositoryRoot.resolve(DOMAIN_A_ORACLE_SOURCE)));
+        oracles.put("domainB", digestOf(repositoryRoot.resolve(DOMAIN_B_ORACLE_SOURCE)));
+        fields.put("oracle.sourceSha256", oracles);
 
         Map<String, Object> seeds = new LinkedHashMap<>();
         seeds.put("generatorSeed", generatorSeed);
@@ -128,9 +144,7 @@ final class Crj01FreezeRecord {
         Map<String, String> manifests = new LinkedHashMap<>();
         for (String manifest : CORPUS_MANIFESTS) {
             Path path = repositoryRoot.resolve(manifest);
-            if (Files.exists(path)) {
-                manifests.put(manifest, digestOf(path));
-            }
+            manifests.put(manifest, digestOf(path));
         }
         fields.put("corpusManifestSha256", manifests);
 
@@ -143,12 +157,7 @@ final class Crj01FreezeRecord {
 
         // the INSTRUMENT'S OWN CROSS-CHECK: the domain-B truth table against the world, on
         // all four assignments. A disagreement would make the run VOID.
-        LampTruthOracle oracle = new LampTruthOracle();
-        Map<String, Boolean> world = new LinkedHashMap<>();
-        for (LampTruthOracle.Row row : oracle.rows()) {
-            world.put(row.assignment(), row.lamp());
-        }
-        LampTruthOracle.Crosscheck crosscheck = oracle.crosscheck(world);
+        LampTruthOracle.Crosscheck crosscheck = checkLamp(new LampEnvironment()::probe);
         Map<String, Object> instrument = new LinkedHashMap<>();
         instrument.put("instrument", "the domain-B truth table");
         instrument.put("assignments", crosscheck.assignments());
@@ -162,10 +171,29 @@ final class Crj01FreezeRecord {
         Map<String, Object> roles = new LinkedHashMap<>();
         roles.put("caseAuthor", author);
         roles.put("freezingReviewer", reviewer);
-        roles.put("statement", "the case author and the freezing reviewer are different people, "
-                + "and neither wrote a solver");
+        roles.put("statement", "UNVERIFIED. The reviewer must attest that the case author and "
+                + "the freezing reviewer are different people and neither wrote a solver");
         fields.put("roles", roles);
         return new Record(fields);
+    }
+
+    /** Probe an isolated lamp outside every scored episode. Only the inputs come from the oracle. */
+    static LampTruthOracle.Crosscheck checkLamp(java.util.function.Function<WorldInput, Observation> probe) {
+        LampTruthOracle oracle = new LampTruthOracle();
+        Map<String, Boolean> measured = new LinkedHashMap<>();
+        for (LampTruthOracle.Row row : oracle.rows()) {
+            WorldInput input = WorldInput.of("1".equals(row.power()), "1".equals(row.toggle()));
+            Observation act = probe.apply(input);
+            if (act == null || !input.equals(act.input()) || !act.constrainsModel()
+                    || act.lamp() != oracle.lit(input.get(LampTruthOracle.POWER_VARIABLE),
+                            input.get(LampTruthOracle.SWITCH_VARIABLE))
+                    || act.adversarial() || measured.putIfAbsent(input.key(), act.lamp()) != null) {
+                throw new IllegalStateException(LampTruthOracle.INSTRUMENT_MISMATCH);
+            }
+        }
+        var crosscheck = oracle.crosscheck(measured);
+        if (!crosscheck.agrees()) throw new IllegalStateException(crosscheck.voidReason());
+        return crosscheck;
     }
 
     /**
@@ -267,7 +295,7 @@ final class Crj01FreezeRecord {
         String text = Files.readString(dotGit, StandardCharsets.UTF_8).trim();
         final String marker = "gitdir:";
         if (text.startsWith(marker)) {
-            return Path.of(text.substring(marker.length()).trim());
+            return repositoryRoot.resolve(text.substring(marker.length()).trim()).normalize();
         }
         return dotGit;
     }

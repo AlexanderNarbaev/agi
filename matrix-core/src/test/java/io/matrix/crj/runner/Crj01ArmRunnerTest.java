@@ -148,13 +148,43 @@ class Crj01ArmRunnerTest {
 
         String json = com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
                 .writerWithDefaultPrettyPrinter().writeValueAsString(evidence);
-        Path artefact = RepositoryPaths.root().resolve("docs-v2/engineering")
-                .resolve("CRJ-01-EVIDENCE.json");
+        Path artefact = Crj01FreezeRecord.draft(RepositoryPaths.root(), "CRJ-01-EVIDENCE.json");
+        Files.createDirectories(artefact.getParent());
         Files.writeString(artefact, json, StandardCharsets.UTF_8);
         assertThat(Files.readString(artefact, StandardCharsets.UTF_8)).isEqualTo(json);
         System.out.println("[CRJ-01] the evidence " + artefact + " (" + rows.size() + " rows)");
         for (Map.Entry<String, Map<String, Object>> entry : run.summary().entrySet()) {
             System.out.println("[CRJ-01] " + entry.getKey() + " " + entry.getValue());
         }
+    }
+
+    @Test
+    void theInProcessRunnerRejectsOtherSplitsAndReusedCases() throws Exception {
+        var dev = Crj01ArmRunner.readSplit(RepositoryPaths.root().resolve(DATASET));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> Crj01ArmRunner.requireDev(new Crj01ArmRunner.Split("sealed", dev.version(), dev.cases())));
+        var first = dev.cases().get(0);
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> Crj01ArmRunner.requireDev(new Crj01ArmRunner.Split(dev.name(), dev.version(),
+                        List.of(first, first))));
+    }
+
+    @Test
+    void anUnboundImportVoidsAllAffectedObservationsWithoutDiscardingTheSchedule(@TempDir Path dir)
+            throws Exception {
+        var dev = Crj01ArmRunner.readSplit(RepositoryPaths.root().resolve(DATASET));
+        var c = dev.cases().stream().filter(Crj01ArmRunner.Case::positive).findFirst().orElseThrow();
+        var changed = new Crj01ArmRunner.Case(c.id(), c.caseClass(), c.level(), c.question(),
+                c.expectedDisposition(), c.corpusFile(), "0".repeat(64), c.goldPropositions(),
+                c.goldClaimIds(), c.idempotencyKey(), true, c.expectedField(), c.expectedProvenance());
+        var split = new Crj01ArmRunner.Split(dev.name(), dev.version(), List.of(changed));
+        var run = new Crj01ArmRunner(dir.resolve("corpus")).run(split, dir.resolve("trial"), BUDGET);
+        assertThat(run.rows()).hasSize(4).allSatisfy(row -> {
+            assertThat(row.oracleOutcome()).isEqualTo("CORPUS_CHANGED");
+            assertThat(row.effectVerified()).isFalse();
+            assertThat(row.error()).isNotBlank();
+        });
+        assertThat(Crj01PairedReview.review(split, run.rows(), 17L).status())
+                .isEqualTo(Crj01PairedReview.Status.INVALID_EVIDENCE);
     }
 }

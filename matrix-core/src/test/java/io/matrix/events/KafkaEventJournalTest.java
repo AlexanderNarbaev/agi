@@ -11,6 +11,32 @@ import static org.assertj.core.api.Assertions.assertThat;
 class KafkaEventJournalTest {
 
     @Test
+    void concurrentOffsetsIdentifyTheActualReplayedEvent() throws Exception {
+        try (var journal = KafkaEventJournal.forTesting("order");
+             var pool = java.util.concurrent.Executors.newFixedThreadPool(4)) {
+            var start = new java.util.concurrent.CyclicBarrier(4);
+            var results = new java.util.ArrayList<java.util.concurrent.Future<java.util.Map<Long, String>>>();
+            for (int worker = 0; worker < 4; worker++) {
+                results.add(pool.submit(() -> {
+                    var neuron = NeuronId.create();
+                    var offsets = new java.util.HashMap<Long, String>();
+                    start.await(10, java.util.concurrent.TimeUnit.SECONDS);
+                    for (int i = 0; i < 100; i++) {
+                        var event = ClusterEvent.of(ClusterEventType.SIGNAL_EMITTED, "writer", neuron, "test");
+                        offsets.put(journal.append(event), event.eventId());
+                    }
+                    return offsets;
+                }));
+            }
+            var byOffset = new java.util.TreeMap<Long, String>();
+            for (var result : results) byOffset.putAll(result.get(30, java.util.concurrent.TimeUnit.SECONDS));
+            assertThat(byOffset).hasSize(400);
+            assertThat(journal.replayAll()).extracting(ClusterEvent::eventId)
+                    .containsExactlyElementsOf(byOffset.values());
+        }
+    }
+
+    @Test
     void shouldBeEmptyInitially() {
         KafkaEventJournal journal = KafkaEventJournal.forTesting("test-topic");
 

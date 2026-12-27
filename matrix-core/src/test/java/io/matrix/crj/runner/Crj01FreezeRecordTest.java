@@ -45,6 +45,19 @@ class Crj01FreezeRecordTest {
     private static final Path ROOT = RepositoryPaths.root();
 
     @Test
+    void aWrongOrMisboundLampMeasurementVoidsTheInstrument() {
+        var lamp = new io.matrix.cognitive.microworld.LampEnvironment();
+        assertThatThrownBy(() -> Crj01FreezeRecord.checkLamp(input -> {
+            var act = lamp.probe(input);
+            return new io.matrix.cognitive.microworld.Observation(act.id(), input, !act.lamp(),
+                    false, act.observedAt());
+        })).isInstanceOf(IllegalStateException.class).hasMessage("INSTRUMENT_MISMATCH");
+        assertThatThrownBy(() -> Crj01FreezeRecord.checkLamp(input ->
+                lamp.probe(io.matrix.cognitive.microworld.WorldInput.of(true, true))))
+                .isInstanceOf(IllegalStateException.class).hasMessage("INSTRUMENT_MISMATCH");
+    }
+
+    @Test
     @DisplayName("the freeze record carries every field of §5.5, and the digests are re-derivable")
     void theFreezeRecordIsCompleteAndReDerivable() throws Exception {
         Crj01FreezeRecord.Record record = Crj01FreezeRecord.compute(ROOT, SPLIT, 20261121L,

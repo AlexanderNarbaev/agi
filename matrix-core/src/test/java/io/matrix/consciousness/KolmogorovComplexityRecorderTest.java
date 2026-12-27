@@ -119,8 +119,6 @@ class KolmogorovComplexityRecorderTest {
         assertThat(r.latest()).isNull();
     }
 
-    @Test
-
     private static org.assertj.core.data.Offset<Double> within(double tol) {
         return org.assertj.core.data.Offset.offset(tol);
     }

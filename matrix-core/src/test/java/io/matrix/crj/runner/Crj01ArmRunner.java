@@ -156,7 +156,8 @@ final class Crj01ArmRunner {
     }
 
     /** The runner's own result: the rows and the summary. */
-    record Run(List<Row> rows, Map<String, Map<String, Object>> summary) {
+    record Run(List<Row> rows, Map<String, Map<String, Object>> summary,
+               Crj01ObservedLearning.Mode mode, Crj01ObservedLearning.Result learning) {
         Run {
             rows = List.copyOf(rows == null ? List.of() : rows);
         }
@@ -187,8 +188,6 @@ final class Crj01ArmRunner {
     /** The corpus files on disk, where the oracle reads them. */
     private final Path corpusDirectory;
 
-    /** The oracle that grounds an answer in the document's own text. */
-    private final SourceSpanOracle oracle;
 
     /**
      * Creates the runner over the research pool.
@@ -203,7 +202,6 @@ final class Crj01ArmRunner {
         for (ClasspathCorpus.Entry entry : corpus.entries()) {
             Files.copy(entry.path(), corpusDirectory.resolve(entry.file()));
         }
-        this.oracle = new SourceSpanOracle(corpusDirectory);
     }
 
     /**
@@ -220,9 +218,24 @@ final class Crj01ArmRunner {
      */
     Run run(Split split, Path root, io.matrix.cognitive.algorithms.ComputeBudget budget)
             throws Exception {
+        return run(split, root, budget, Crj01ObservedLearning.Mode.LEGACY_DEBUG);
+    }
+
+    Run run(Split split, Path root, io.matrix.cognitive.algorithms.ComputeBudget budget,
+            Crj01ObservedLearning.Mode mode) throws Exception {
+        requireDev(split);
+        java.util.Objects.requireNonNull(mode);
+        java.util.Objects.requireNonNull(budget);
+        boolean observed = mode != Crj01ObservedLearning.Mode.LEGACY_DEBUG;
+        Crj01ObservedLearning.Result training = null;
+        // Lock these slices before any report is requested. A refusal never changes the split.
+        List<String> demonstrations = CANDIDATE_QUESTIONS.subList(0, 2);
+        List<String> validation = CANDIDATE_QUESTIONS.subList(2, CANDIDATE_QUESTIONS.size());
+        if (observed) Crj01ObservedLearning.checkPartitions(demonstrations, validation, split);
+        Files.createDirectories(root);
         List<Row> rows = new ArrayList<>();
         for (Arm arm : Arm.values()) {
-            Path armRoot = Files.createDirectories(root.resolve(arm.name().toLowerCase()));
+            Path armRoot = Files.createDirectory(root.resolve(arm.name().toLowerCase(java.util.Locale.ROOT)));
             Path database = armRoot.resolve("workbench.sqlite");
             Path outputRoot = Files.createDirectories(armRoot.resolve("output"));
             // the writer's own rule: the output root must not be writable by other users.
@@ -238,7 +251,7 @@ final class Crj01ArmRunner {
                 Map<String, SourceRecord> importedSources = new LinkedHashMap<>();
                 for (ClasspathCorpus.Entry entry : corpus.entries()) {
                     SourceRecord source = bench.importDocument(
-                            "crj01-arm-" + arm.name().toLowerCase(), entry.path(),
+                            "crj01-arm-" + arm.name().toLowerCase(Locale.ROOT), entry.path(),
                             entry.file(), entry.language()).source();
                     if (!entry.sha256().equals(source.contentHash())
                             || importedSources.putIfAbsent(entry.file(), source) != null) {
@@ -247,41 +260,80 @@ final class Crj01ArmRunner {
                 }
                 // the kernel's service is the route's own: the arm's OWN store holds the
                 // arm's OWN procedures and the arm's OWN trace, so no arm can see another's
+                if (arm == Arm.C && observed) {
+                    var session = new CognitiveService();
+                    session.workbench(bench);
+                    try (var scratch = session.store()) {
+                        var preparation = routeFor(bench, session, outputRoot, budget);
+                        preparation.planner = new Crj01StudyPlanner();
+                        training = Crj01ObservedLearning.prepare(mode, bench, scratch, preparation,
+                                demonstrations, validation, split);
+                    }
+                }
                 CognitiveService cognitive = new CognitiveService();
                 cognitive.workbench(bench);
-                ArtifactReportResource route = routeFor(bench, cognitive, outputRoot, budget);
-                String methodId = methodOf(arm, route, bench, cognitive);
-                // the oracle resolves the gold's claim ids in THIS arm's workspace: the
-                // production claim id embeds the workspace id, and the protocol requires
-                // each arm to have its own
-                var snapshot = bench.workspace("crj01-arm-" + arm.name().toLowerCase());
-                Map<String, String> idsByProposition = new LinkedHashMap<>();
-                for (var claim : snapshot.claims()) {
-                    idsByProposition.put(claim.proposition(), claim.id());
-                }
-                SourceSpanOracle armOracle = new SourceSpanOracle(corpusDirectory, idsByProposition);
-
-                for (Case testCase : split.cases()) {
-                    if (arm == Arm.B) {
-                        // arm B is measured twice: once on a NOVEL task, where the replay
-                        // method's precondition cannot hold, and once on an exact REPEAT,
-                        // where it can. The two readings are kept in separate variants, and
-                        // the contract requires the replay advantage to be reported
-                        // separately from the genuinely-new-task subset.
-                        rows.add(measure(arm, "novel", route, testCase, methodId, false,
-                                armOracle, importedSources));
-                        rows.add(measure(arm, "repeat", route, testCase, methodId, true,
-                                armOracle, importedSources));
-                    } else {
-                        rows.add(measure(arm, "measured", route, testCase, methodId, false,
-                                armOracle, importedSources));
+                try (var store = cognitive.store()) {
+                    ArtifactReportResource route = routeFor(bench, cognitive, outputRoot, budget);
+                    if (observed) route.planner = new Crj01StudyPlanner();
+                    String methodId = arm == Arm.C && observed
+                            ? training.methodAfterRestart(store) : methodOf(arm, route, bench, cognitive);
+                    if (methodId == null) {
+                        String reason = training.refusal() == null ? "RESTART_MISMATCH" : training.refusal();
+                        for (Case item : split.cases()) {
+                            rows.add(new Row(item.id(), "C", "measured", "", "REFUSED", "", "",
+                                    false, "NOT_EXECUTED", reason, List.of(), 0, 0, -1, -1, true,
+                                    false, "", "", 0, reason, "TRAINING_OR_RESTART_REFUSED"));
+                        }
+                        continue;
+                    }
+                    // the oracle resolves the gold's claim ids in THIS arm's workspace: the
+                    // production claim id embeds the workspace id, and the protocol requires
+                    // each arm to have its own
+                    var snapshot = bench.workspace("crj01-arm-" + arm.name().toLowerCase(Locale.ROOT));
+                    Map<String, Map<String, String>> bySource = new LinkedHashMap<>();
+                    for (var claim : snapshot.claims()) {
+                        var ids = bySource.computeIfAbsent(claim.introducedBySourceId(), k -> new LinkedHashMap<>());
+                        String old = ids.putIfAbsent(claim.proposition(), claim.id());
+                        if (old != null && !old.equals(claim.id())) {
+                            throw new IllegalStateException("ambiguous claim in source " + claim.introducedBySourceId());
+                        }
+                    }
+                    for (Case testCase : split.cases()) {
+                        SourceRecord source = importedSources.get(testCase.corpusFile());
+                        if (source == null || !source.contentHash().equals(testCase.corpusSha256())
+                                || !testCase.corpusFile().equals(source.filename())) {
+                            // An instrument fault voids this comparison, but its schedule still matters.
+                            for (String variant : arm == Arm.B ? List.of("novel", "repeat") : List.of("measured")) {
+                                rows.add(new Row(testCase.id(), arm.name(), variant, methodId, "", "", "",
+                                        false, "CORPUS_CHANGED", "unbound source", List.of(), 0, 0,
+                                        -1, -1, true, false, "", "", 0, "case lacks its pinned source",
+                                        "UNBOUND_IMPORT"));
+                            }
+                            continue;
+                        }
+                        SourceSpanOracle armOracle = new SourceSpanOracle(corpusDirectory,
+                                bySource.getOrDefault(source.sourceId(), Map.of()));
+                        if (arm == Arm.B) {
+                            // arm B is measured twice: once on a NOVEL task, where the replay
+                            // method's precondition cannot hold, and once on an exact REPEAT,
+                            // where it can. The two readings are kept in separate variants, and
+                            // the contract requires the replay advantage to be reported
+                            // separately from the genuinely-new-task subset.
+                            rows.add(measure(arm, "novel", route, testCase, methodId, false,
+                                    armOracle, importedSources));
+                            rows.add(measure(arm, "repeat", route, testCase, methodId, true,
+                                    armOracle, importedSources));
+                        } else {
+                            rows.add(measure(arm, "measured", route, testCase, methodId, false,
+                                    armOracle, importedSources));
+                        }
                     }
                 }
             } finally {
                 bench.close();
             }
         }
-        return new Run(rows, summarise(rows));
+        return new Run(rows, summarise(rows), mode, training);
     }
 
     /**
@@ -416,7 +468,7 @@ final class Crj01ArmRunner {
     private Row measure(Arm arm, String variant, ArtifactReportResource route, Case testCase,
                         String methodId, boolean prime, SourceSpanOracle armOracle,
                         Map<String, SourceRecord> importedSources) {
-        String workspaceId = "crj01-arm-" + arm.name().toLowerCase();
+        String workspaceId = "crj01-arm-" + arm.name().toLowerCase(Locale.ROOT);
         // the report name is NOT the case's id: a name binds to ONE action identity, and
         // every case carries a FRESH idempotency key, so a shared name would make every
         // case after the first be refused with "the report name is already bound to
@@ -434,23 +486,38 @@ final class Crj01ArmRunner {
             // method cannot prime itself, because its own precondition is that the identity
             // was ALREADY retained — a replay that primed itself would refuse every time
             // and the arm would measure nothing but its own refusal.
-            route.journey(workspaceId, request, "report.journey.reference.v1");
+            try {
+                var prior = route.journey(workspaceId, request, "report.journey.reference.v1").outcome();
+                if (!"WRITTEN".equals(prior.disposition()) || !prior.effectVerified()
+                        || prior.sha256() == null || prior.sha256().isBlank()
+                        || !prior.sha256().equals(prior.bytesSha256())) {
+                    String why = "unverified reference before replay: " + prior.disposition()
+                            + " " + prior.reason() + " " + String.join(", ", prior.refusalReasons());
+                    return new Row(testCase.id(), arm.name(), variant, methodId, "", "", "", false,
+                            "NOT_EXECUTED", why, List.of(), 0, 0, -1, -1, true, false, "", "",
+                            0, why, "PRIMING_NOT_VERIFIED");
+                }
+            } catch (RuntimeException failure) {
+                return new Row(testCase.id(), arm.name(), variant, methodId, "", "", "", false,
+                        "CRASHED", failure.toString(), List.of(), 0, 0, -1, -1, true, false,
+                        "", "", 0, "priming failed before measurement", failure.toString());
+            }
         }
-        long cpuBefore = CPU.getCurrentThreadCpuTime();
+        long cpuBefore = cpuReading();
         long wallStart = System.nanoTime();
         ArtifactReportResource.JourneyResult result;
         try {
             result = route.journey(workspaceId, request, methodId);
         } catch (RuntimeException failure) {
             long wall = System.nanoTime() - wallStart;
-            long cpu = CPU.getCurrentThreadCpuTime() - cpuBefore;
+            long cpu = elapsedCpu(cpuBefore);
             // a CRASH is a ROW, not a missing row: the protocol retains it with its error
             return new Row(testCase.id(), arm.name(), variant, methodId, "", "", "", false,
                     "CRASHED", failure.getMessage(), List.of(), 0, 0, wall, cpu, true, false,
                     "", "", 0, "the arm threw", failure.toString());
         }
         long wall = System.nanoTime() - wallStart;
-        long cpu = CPU.getCurrentThreadCpuTime() - cpuBefore;
+        long cpu = elapsedCpu(cpuBefore);
 
         var outcome = result.outcome();
         List<SourceSpanOracle.CitedClaim> cited = new ArrayList<>();
@@ -467,6 +534,10 @@ final class Crj01ArmRunner {
         // and the REFUSAL's (why it could not run). A row that carries only one of them
         // cannot be read.
         String reason = outcome.reason();
+        if (arm == Arm.B && !prime && route.planner instanceof Crj01StudyPlanner study
+                && study.missingReplay() && "REFUSED".equals(outcome.disposition())) {
+            reason = "MISSING_RETAINED_REPLAY";
+        }
         if (outcome.refusalReasons() != null && !outcome.refusalReasons().isEmpty()) {
             reason = (reason == null ? "" : reason + " | ")
                     + "refused: " + String.join("; ", outcome.refusalReasons());
@@ -508,6 +579,14 @@ final class Crj01ArmRunner {
                                           List<SourceSpanOracle.CitedClaim> cited,
                                           SourceSpanOracle armOracle,
                                           Map<String, SourceRecord> importedSources) {
+        if (testCase.positive()) {
+            var source = importedSources.get(testCase.corpusFile());
+            if (source == null || !testCase.corpusFile().equals(source.filename())
+                    || !testCase.corpusSha256().equals(source.contentHash())) {
+                throw new IllegalArgumentException("unbound positive source");
+            }
+            cited = cited.stream().filter(c -> source.sourceId().equals(c.sourceId())).toList();
+        }
         String expectedSource = null;
         if (testCase.expectedProvenance() != null && !testCase.expectedProvenance().isBlank()) {
             // CRJ-01 v1 pins the refuting document through the case's corpus file and digest.
@@ -627,10 +706,23 @@ final class Crj01ArmRunner {
             if ("CRASHED".equals(row.oracleOutcome())) {
                 line.put("crashed", (int) line.get("crashed") + 1);
             }
-            line.put("wallNanos", (long) line.get("wallNanos") + row.wallNanos());
-            line.put("cpuNanos", (long) line.get("cpuNanos") + row.cpuNanos());
+            for (String field : List.of("wallNanos", "cpuNanos")) {
+                long duration = field.equals("wallNanos") ? row.wallNanos() : row.cpuNanos();
+                Long total = (Long) line.get(field);
+                line.put(field, duration < 0 || total == null ? null : Math.addExact(total, duration));
+            }
         }
         return summary;
+    }
+
+    private static long cpuReading() {
+        return CPU.isCurrentThreadCpuTimeSupported() && CPU.isThreadCpuTimeEnabled()
+                ? CPU.getCurrentThreadCpuTime() : -1;
+    }
+
+    private static long elapsedCpu(long start) {
+        long end = cpuReading();
+        return start < 0 || end < start ? -1 : end - start;
     }
 
     /**
@@ -643,15 +735,15 @@ final class Crj01ArmRunner {
     static Split readSplit(Path path) throws Exception {
         com.fasterxml.jackson.databind.ObjectMapper json =
                 com.fasterxml.jackson.databind.json.JsonMapper.builder().build();
-        Map<?, ?> parsed = json.readValue(Files.readString(path, StandardCharsets.UTF_8),
-                Map.class);
+        Map<?, ?> parsed = json.readerFor(Map.class)
+                .with(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+                .with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .readValue(Files.readAllBytes(path));
         List<Case> cases = new ArrayList<>();
         Object raw = parsed.get("cases");
         if (raw instanceof List<?> entries) {
             for (Object entry : entries) {
-                if (!(entry instanceof Map<?, ?> map)) {
-                    continue;
-                }
+                if (!(entry instanceof Map<?, ?> map)) throw new IllegalArgumentException("missing DEV case");
                 List<String> propositions = new ArrayList<>();
                 List<String> claimIds = new ArrayList<>();
                 if (map.get("goldClaims") instanceof List<?> golds) {
@@ -662,7 +754,9 @@ final class Crj01ArmRunner {
                         }
                     }
                 }
-                boolean positive = !Boolean.FALSE.equals(map.get("positive"));
+                if (!(map.get("positive") instanceof Boolean positive)) {
+                    throw new IllegalArgumentException("DEV case lacks its expected polarity");
+                }
                 cases.add(new Case(String.valueOf(map.get("id")),
                         String.valueOf(map.get("class")), String.valueOf(map.get("level")),
                         String.valueOf(map.get("question")),
@@ -675,7 +769,25 @@ final class Crj01ArmRunner {
                                 : String.valueOf(map.get("expectedProvenance"))));
             }
         }
-        return new Split(String.valueOf(parsed.get("split")), String.valueOf(parsed.get("version")),
-                cases);
+        return requireDev(new Split(String.valueOf(parsed.get("split")),
+                String.valueOf(parsed.get("version")), cases));
+    }
+
+    /** This in-process instrument has already seen the DEV answers. */
+    static Split requireDev(Split split) {
+        if (!"crj-01-dev-split".equals(split.name()) || !"1.0".equals(split.version())
+                || split.cases().isEmpty()) throw new IllegalArgumentException("only CRJ-01 DEV v1.0");
+        Set<String> ids = new LinkedHashSet<>();
+        Set<String> keys = new LinkedHashSet<>();
+        for (Case row : split.cases()) {
+            if (row.id() == null || !row.id().startsWith("D-A") || !ids.add(row.id())
+                    || row.idempotencyKey() == null || !keys.add(row.idempotencyKey())
+                    || !row.idempotencyKey().startsWith("crj01-dev-")
+                    || row.question() == null || row.question().isBlank() || "null".equals(row.question())
+                    || (row.positive() && row.goldPropositions().isEmpty())) {
+                throw new IllegalArgumentException("invalid DEV case " + row.id());
+            }
+        }
+        return split;
     }
 }

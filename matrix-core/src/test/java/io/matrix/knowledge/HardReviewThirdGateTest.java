@@ -7,11 +7,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * HARD REVIEW — the THIRD gate of the definition rule (P1): the definitional predicate.
@@ -29,25 +30,31 @@ class HardReviewThirdGateTest {
     @DisplayName("the definitions of the third-gate rule on the seed corpus")
     void theDefinitionsOfTheThirdGate() throws Exception {
         Path database = directory.resolve("knowledge.sqlite");
-        KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString());
-        ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
-        for (ClasspathCorpus.Entry entry : seed.entries()) {
-            bench.importDocument(WORKSPACE, entry.path(), entry.file(), entry.language());
-        }
-        Map<String, String> names = new HashMap<>();
-        for (Concept concept : bench.store().concepts(WORKSPACE)) {
-            names.put(concept.id(), concept.name());
-        }
-        List<ConceptDefinition> definitions = bench.store().conceptDefinitions(WORKSPACE);
-        System.out.println("### the third gate - the seed corpus");
-        System.out.println("  concepts=" + bench.store().concepts(WORKSPACE).size()
-                + " definitions=" + definitions.size());
-        int index = 0;
-        for (ConceptDefinition definition : definitions) {
-            index++;
-            System.out.println("  [" + index + "] " + names.getOrDefault(definition.conceptId(),
-                    definition.conceptId()));
-            System.out.println("       -> " + definition.definition());
+        try (KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString())) {
+            ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
+            for (ClasspathCorpus.Entry entry : seed.entries()) {
+                bench.importDocument(WORKSPACE, entry.path(), entry.file(), entry.language());
+            }
+            Map<String, String> names = new HashMap<>();
+            for (Concept concept : bench.store().concepts(WORKSPACE)) {
+                names.put(concept.id(), concept.name());
+            }
+            List<ConceptDefinition> definitions = bench.store().conceptDefinitions(WORKSPACE);
+            System.out.println("### the third gate - the seed corpus");
+            System.out.println("  concepts=" + bench.store().concepts(WORKSPACE).size()
+                    + " definitions=" + definitions.size());
+            // Positive controls from the independent census. The known discourse
+            // false positive is retained in the observations, outside the controls.
+            var subjects = definitions.stream().map(d -> names.get(d.conceptId())).toList();
+            assertTrue(subjects.containsAll(List.of("Trenches", "The San Andreas", "Subduction zones")),
+                    subjects.toString());
+            int index = 0;
+            for (ConceptDefinition definition : definitions) {
+                index++;
+                System.out.println("  [" + index + "] " + names.getOrDefault(definition.conceptId(),
+                        definition.conceptId()));
+                System.out.println("       -> " + definition.definition());
+            }
         }
     }
 
@@ -77,8 +84,24 @@ class HardReviewThirdGateTest {
                 {"a definition with 'each'", "A trench is each narrow depression at a boundary."},
         };
         for (String[] probe : probes) {
-            System.out.println("  " + (SourceSpanDefinitions.statesDefinition(probe[1], NAME)
-                    ? "ACCEPTED" : "rejected") + " :: " + probe[0] + " :: " + probe[1]);
+            boolean accepted = SourceSpanDefinitions.statesDefinition(probe[1], NAME);
+            System.out.println("  " + (accepted ? "ACCEPTED" : "rejected") + " :: " + probe[0]
+                    + " :: " + probe[1]);
+            switch (probe[0]) {
+                case "a definition (genus)", "a definition (identity)",
+                        "a definition (classification)", "a definition (naming)",
+                        "a definition (composition)", "a definition with 'each'" ->
+                        assertTrue(accepted, probe[1]);
+                case "a discourse", "a definition with 'any'" -> {
+                    // Known precision and recall limits. Neither is a success criterion.
+                }
+                case "a discourse (the corpus's own fourth case)" -> {
+                    assertFalse(accepted, "a different subject cannot define " + NAME);
+                    System.out.println("  with the actual corpus subject: "
+                            + SourceSpanDefinitions.statesDefinition(probe[1], "The trenches"));
+                }
+                default -> assertFalse(accepted, probe[1]);
+            }
         }
     }
 
@@ -102,8 +125,15 @@ class HardReviewThirdGateTest {
                 {"a definition", "A trench is a long narrow depression."},
         };
         for (String[] probe : probes) {
-            System.out.println("  " + (SourceSpanDefinitions.statesDefinition(probe[1], NAME)
-                    ? "ACCEPTED" : "rejected") + " :: " + probe[0] + " :: " + probe[1]);
+            boolean accepted = SourceSpanDefinitions.statesDefinition(probe[1], NAME);
+            System.out.println("  " + (accepted ? "ACCEPTED" : "rejected") + " :: " + probe[0]
+                    + " :: " + probe[1]);
+            // Denying a subordinate predicate need not deny the head definition.
+            boolean affirmative = switch (probe[0]) {
+                case "a definition", "the negation in the complement", "the negation far away" -> true;
+                default -> false;
+            };
+            assertEquals(affirmative, accepted, probe[1]);
         }
     }
 }

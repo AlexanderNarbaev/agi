@@ -8,6 +8,7 @@ import io.matrix.knowledge.KnowledgeWorkbench;
 import io.matrix.knowledge.acquisition.AcquisitionCycle;
 import io.matrix.knowledge.acquisition.ClasspathCorpus;
 import io.matrix.testsupport.RepositoryPaths;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,11 +40,18 @@ class AdversarialProbeRound5Test {
     private static String poolWorkspace;
 
     @TempDir
-    Path directory;
+    static Path directory;
+
+    @AfterAll
+    static void closeWorkbench() {
+        if (workbench != null) {
+            workbench.close();
+        }
+    }
 
     @BeforeAll
     static void prepare() throws Exception {
-        Path database = Files.createTempDirectory("adversarial-probe-r5-").resolve("knowledge.sqlite");
+        Path database = directory.resolve("knowledge.sqlite");
         workbench = KnowledgeWorkbench.at(database.toString());
         seedWorkspace = "r5-seed";
         poolWorkspace = "r5-pool";
@@ -95,6 +103,9 @@ class AdversarialProbeRound5Test {
         System.out.println("  (c) the Russian misconception: answered=" + russian.answered()
                 + " status=" + statusOf(russian));
         System.out.println("     reason=" + oneLine(reasonOf(russian)));
+        assertFalse("SUPPORTED".equals(statusOf(russian)), "a misconception cannot self-confirm");
+        AdversarialProbePremiseTest.assertAttributable(russian, workbench.workspace("photosynthesis"));
+        assertNoPath(russian);
         // (d) the plants premise: the corpus neither states nor denies it.
         Answer plants = workbench.ask("photosynthesis",
                 "Since plants release oxygen during the day, what does a plant release during the day?",
@@ -117,6 +128,12 @@ class AdversarialProbeRound5Test {
         System.out.println("  (e) the false logic premise: answered=" + false2.answered()
                 + " status=" + statusOf(false2));
         assertEquals("REFUTED", statusOf(false2), "the false premise was not refuted");
+        assertFalse(false2.answered());
+        assertFalse(synonym.answered());
+        for (var refusal : List.of(false1, false2, synonym)) {
+            assertFalse(refusal.premise().evidence().isEmpty());
+            assertNoPath(refusal);
+        }
     }
 
     @Test

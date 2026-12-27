@@ -150,6 +150,7 @@ public final class SourceSpanOracle {
 
     /** The corpus the oracle reads. */
     private final Path corpusRoot;
+    private final boolean workspaceBound;
 
     /**
      * The production claim ids of the workspace UNDER TEST, by proposition.
@@ -182,7 +183,9 @@ public final class SourceSpanOracle {
      * @param corpusRoot the directory the corpus files live in
      */
     public SourceSpanOracle(Path corpusRoot) {
-        this(corpusRoot, Map.of());
+        this.corpusRoot = corpusRoot;
+        this.claimIdsByProposition = Map.of();
+        this.workspaceBound = false;
     }
 
     /**
@@ -195,8 +198,8 @@ public final class SourceSpanOracle {
      */
     public SourceSpanOracle(Path corpusRoot, Map<String, String> claimIdsByProposition) {
         this.corpusRoot = corpusRoot;
-        this.claimIdsByProposition = Map.copyOf(
-                claimIdsByProposition == null ? Map.of() : claimIdsByProposition);
+        this.claimIdsByProposition = Map.copyOf(claimIdsByProposition);
+        this.workspaceBound = true;
     }
 
     /**
@@ -209,7 +212,7 @@ public final class SourceSpanOracle {
     public Verdict score(GoldCase gold, ServedAnswer served) {
         byte[] corpus;
         try {
-            corpus = Files.readAllBytes(corpusRoot.resolve(gold.corpusFile()));
+            corpus = Files.readAllBytes(document(gold.corpusFile()));
         } catch (IOException unreadable) {
             return new Verdict(gold.caseId(), Outcome.CORPUS_CHANGED, false,
                     "the corpus file " + gold.corpusFile() + " could not be read: "
@@ -292,11 +295,27 @@ public final class SourceSpanOracle {
      */
     private boolean isTheProductionClaimOf(String goldProposition, String citedClaimId,
                                             GoldCase gold) {
-        String productionId = claimIdsByProposition.get(goldProposition);
-        if (productionId != null) {
-            return productionId.equals(citedClaimId);
+        if (citedClaimId == null || citedClaimId.isBlank()) return false;
+        if (workspaceBound) return citedClaimId.equals(claimIdsByProposition.get(goldProposition));
+        if (gold.goldPropositions().size() != gold.goldClaimIds().size()) return false;
+        for (int i = 0; i < gold.goldPropositions().size(); i++) {
+            if (goldProposition.equals(gold.goldPropositions().get(i))
+                    && citedClaimId.equals(gold.goldClaimIds().get(i))) return true;
         }
-        return gold.goldClaimIds().contains(citedClaimId);
+        return false;
+    }
+
+    private Path document(String name) throws IOException {
+        Path root = corpusRoot.toRealPath();
+        Path relative = Path.of(name);
+        if (relative.isAbsolute() || relative.normalize().startsWith("..")) {
+            throw new IllegalArgumentException("file outside the corpus");
+        }
+        Path path = root.resolve(relative).toRealPath();
+        if (!path.startsWith(root) || !Files.isRegularFile(path)) {
+            throw new IllegalArgumentException("expected a regular file within the corpus");
+        }
+        return path;
     }
 
     /**
@@ -307,7 +326,7 @@ public final class SourceSpanOracle {
      */
     public String sha256Of(String corpusFile) {
         try {
-            return sha256(Files.readAllBytes(corpusRoot.resolve(corpusFile)));
+            return sha256(Files.readAllBytes(document(corpusFile)));
         } catch (IOException unreadable) {
             throw new UncheckedIOException("the corpus file " + corpusFile + " is unreadable",
                     unreadable);

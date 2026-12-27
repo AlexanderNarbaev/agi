@@ -130,11 +130,14 @@ class InformationGuidedAcquisitionServedTest {
     private ArtifactReportResource route;
     private Path outputRoot;
 
+    private static final java.time.Instant ACQUISITION_AT = java.time.Instant.parse("2026-11-29T09:00:00Z");
+
     @BeforeEach
     void setUp() throws Exception {
         NetworkExposure.configure(NetworkExposure.Mode.LOCAL_ONLY, null);
         bench = KnowledgeWorkbench.at(Files.createDirectories(directory.resolve("db"))
-                .resolve("workbench.sqlite").toString());
+                .resolve("workbench.sqlite").toString(),
+                java.time.Clock.fixed(ACQUISITION_AT, java.time.ZoneOffset.UTC));
         outputRoot = Files.createDirectories(directory.resolve("output"));
         Files.setPosixFilePermissions(outputRoot, java.nio.file.attribute.PosixFilePermissions
                 .fromString("rwx------"));
@@ -311,6 +314,9 @@ class InformationGuidedAcquisitionServedTest {
         assertThat(proposals).as("the proposal is in the durable record").isNotEmpty();
         assertThat(authorizations).as("the authorization is in the durable record").isNotEmpty();
         assertThat(executions).as("the execution is in the durable record").isNotEmpty();
+        assertThat(proposals.getFirst().recordedAt()).isEqualTo(ACQUISITION_AT.toString());
+        assertThat(authorizations.getFirst().recordedAt()).isEqualTo(ACQUISITION_AT.toString());
+        assertThat(executions.getFirst().recordedAt()).isEqualTo(ACQUISITION_AT.toString());
         long proposal = proposals.get(0).sequence();
         long authorization = authorizations.get(0).sequence();
         long execution = executions.get(0).sequence();

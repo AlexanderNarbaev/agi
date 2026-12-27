@@ -11,9 +11,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.DoubleSummaryStatistics;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -140,7 +142,7 @@ class LearningLabelExperimentTest {
         printRows("fresh: cross-task (leave one family out)", report.crossTaskRows());
 
         // the seed spread: a single seed is not a measurement
-        Map<String, double[]> spread = new LinkedHashMap<>();
+        Map<String, DoubleSummaryStatistics> spread = new LinkedHashMap<>();
         for (long seed : new long[] {42L, 43L, 44L}) {
             LearningLabelExperiment.Report seedReport =
                     LearningLabelExperiment.report(verified, seed, verifier.factCount());
@@ -148,23 +150,20 @@ class LearningLabelExperimentTest {
             // classes has no balanced accuracy to report
             Map<String, Double> perSeed = new LinkedHashMap<>();
             for (RepresentationComparison.Result row : seedReport.validatedRows()) {
-                if (row.testSize() == 0) continue;
-                perSeed.merge(row.representation().name(), row.balancedAccuracy(),
-                        Math::max);
+                row.balancedAccuracy().ifPresent(score ->
+                        perSeed.merge(row.representation().name(), score, Math::max));
             }
             for (Map.Entry<String, Double> entry : perSeed.entrySet()) {
-                double[] bounds = spread.computeIfAbsent(entry.getKey(),
-                        key -> new double[] {1.0, -1.0, 0.0});
-                bounds[0] = Math.min(bounds[0], entry.getValue());
-                bounds[1] = Math.max(bounds[1], entry.getValue());
-                bounds[2] += entry.getValue();
+                spread.computeIfAbsent(entry.getKey(), key -> new DoubleSummaryStatistics())
+                        .accept(entry.getValue());
             }
         }
         System.out.println("[P3] fresh: balanced accuracy over seeds 42/43/44");
-        for (Map.Entry<String, double[]> entry : spread.entrySet()) {
+        for (var entry : spread.entrySet()) {
+            var stats = entry.getValue();
             System.out.println(String.format(java.util.Locale.ROOT,
-                "[P3] %s | min %.3f | mean %.3f | max %.3f", entry.getKey(),
-                entry.getValue()[0], entry.getValue()[2] / 3.0, entry.getValue()[1]));
+                "[P3] %s | seeds %d | min %.3f | mean %.3f | max %.3f", entry.getKey(),
+                stats.getCount(), stats.getMin(), stats.getAverage(), stats.getMax()));
         }
         System.out.println("[P3] fresh acquisition cost total nanos "
                 + report.facts().get("acquisitionNanosTotal")
@@ -238,13 +237,7 @@ class LearningLabelExperimentTest {
      */
     private static double balancedOf(List<RepresentationComparison.Result> rows,
                                       RepresentationComparison.Representation representation) {
-        double best = 0.0;
-        for (RepresentationComparison.Result row : rows) {
-            if (row.representation() == representation && row.testSize() > 0) {
-                best = Math.max(best, row.balancedAccuracy());
-            }
-        }
-        return best;
+        return bestBalanced(rows.stream().filter(row -> row.representation() == representation).toList());
     }
 
     // ── the workload ─────────────────────────────────────────────────────────
@@ -401,11 +394,12 @@ class LearningLabelExperimentTest {
 
     /** The best balanced accuracy of a set of rows. */
     private static double bestBalanced(List<RepresentationComparison.Result> rows) {
-        double best = 0.0;
-        for (RepresentationComparison.Result row : rows) {
-            best = Math.max(best, row.balancedAccuracy());
-        }
-        return best;
+        return rows.stream().flatMapToDouble(row -> row.balancedAccuracy().stream()).max()
+                .orElseThrow(() -> new AssertionError("No partition scored both classes"));
+    }
+
+    private static String metric(OptionalDouble value) {
+        return value.isPresent() ? String.format(java.util.Locale.ROOT, "%.3f", value.getAsDouble()) : "N/A";
     }
 
     /** Prints the comparison rows. */
@@ -415,11 +409,12 @@ class LearningLabelExperimentTest {
                 + "accuracy | balanced | pos-recall | neg-recall | train ms | infer us | bytes");
         for (RepresentationComparison.Result row : rows) {
             System.out.println(String.format(java.util.Locale.ROOT,
-                "[P3] %s | %d | %d | %d/%d | %d | %d | %.3f | %.3f | %.3f | %.3f | %d | %.1f | %d",
+                "[P3] %s | %d | %d | %d/%d | %d | %d | %s | %s | %s | %s | %d | %.1f | %d",
                 row.representation(), row.trainSize(), row.testSize(),
                 row.testPositives(), row.testNegatives(), row.distinctTrainValues(),
-                row.crossLabelCollisions(), row.accuracy(), row.balancedAccuracy(),
-                row.positiveRecall(), row.negativeRecall(), row.trainMillis(),
+                row.crossLabelCollisions(), row.trainSize() == 0 || row.testSize() == 0
+                        ? "N/A" : metric(OptionalDouble.of(row.accuracy())), metric(row.balancedAccuracy()),
+                metric(row.positiveRecall()), metric(row.negativeRecall()), row.trainMillis(),
                 row.inferenceMicrosPerEpisode(), row.bytesPerEpisode()));
         }
     }

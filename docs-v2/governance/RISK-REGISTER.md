@@ -833,6 +833,12 @@ evidence is a suspicion, and it is marked as such.
 
 ### R-EPIS-11 — the wave's own probe family reports a measurement and asserts nothing
 
+- **Local mitigation, 2026-12-27.** [CDP-LOCAL](../engineering/CDP-LOCAL-STATUS.md)
+  adds assertions to the DEV review and adversarial probes while retaining diagnostic
+  output. The [local rerun](../engineering/CDP-VERIFY-STATUS.md) includes a negative
+  control for mixed measurements. One owner-store probe was skipped. The historical
+  counts below predate this work. Full discriminating coverage remains open.
+
 - **the finding**: the `HardReview*` and `AdversarialProbe*` classes of this wave (41 methods in 24
   files) **print** their measurement and assert nothing. That is a legitimate **instrument** — a
   probe that reports what it sees — but it is **not a gate**, and a reader who takes "the printed

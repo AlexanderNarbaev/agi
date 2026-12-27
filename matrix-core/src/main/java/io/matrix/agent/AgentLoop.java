@@ -341,6 +341,18 @@ public final class AgentLoop {
 
     // ── Action selection ──
 
+    /** Both loop modes snapshot the configured drivers in array order.
+     * Subsets and permutations need not match the enum declaration order. */
+    public static boolean highSafetyLevel(DriverState[] drivers, double[] levels) {
+        if (drivers.length != levels.length) {
+            throw new IllegalArgumentException("each configured driver needs a snapshot level");
+        }
+        for (int i = 0; i < drivers.length; i++) {
+            if (drivers[i].type() == DriverType.SAFETY && levels[i] > 0.7) return true;
+        }
+        return false;
+    }
+
     /**
      * Selects an action based on thought vector, driver levels, and current task.
      *
@@ -352,9 +364,7 @@ public final class AgentLoop {
      * </ol>
      */
     AgentAction selectAction(boolean[] thought, double[] driverLevels) {
-        // Safety check: if safety driver is high, prefer WAIT
-        if (driverLevels.length > DriverType.SAFETY.ordinal()
-                && driverLevels[DriverType.SAFETY.ordinal()] > 0.7) {
+        if (AgentLoop.highSafetyLevel(drivers, driverLevels)) {
             return new AgentAction(AgentAction.ActionType.WAIT,
                     Map.of("reason", "safety_driver_high"));
         }

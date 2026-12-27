@@ -1,5 +1,6 @@
 package io.matrix.cognitive;
 
+import io.matrix.cognitive.hypothesis.TemporalEvidenceReview;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.matrix.contract.Action;
@@ -12,6 +13,7 @@ import io.matrix.cognitive.hypothesis.HypothesisValidationScope;
 import io.matrix.cognitive.microworld.HypothesisSpace;
 import io.matrix.cognitive.microworld.WorldInput;
 import io.matrix.crj.hf.HfFixture;
+import io.matrix.crj.hf.HfRegimeInstrument;
 import io.matrix.crj.hf.HfIndependentWitness;
 import io.matrix.knowledge.KnowledgeStore;
 import io.matrix.knowledge.KnowledgeWorkbench;
@@ -48,6 +50,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * here modifies, re-labels or re-grades the frozen Stage 2 component run or the retained Chain A
  * expectations.</p>
  */
+@org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
 class HypothesisFormationServedCycleTest {
 
     private static final String WORKSPACE = CognitiveKernel.WORKSPACE_ID;
@@ -80,8 +83,16 @@ class HypothesisFormationServedCycleTest {
     private final List<Arm> arms = new ArrayList<>();
     private HfFixture.World world;
 
+    private final Map<String, String> previousProperties = new LinkedHashMap<>();
+
     @BeforeEach
     void setUp() {
+        for (String key : List.of(HypothesisFormationEnablement.PROPERTY,
+                HypothesisFormationServedLifecycle.MODEL_PROPERTY,
+                HypothesisFormationGrammarDeclaration.PROPERTY,
+                HypothesisFormationServedScope.PROPERTY, HypothesisFormationServedPrior.PROPERTY)) {
+            previousProperties.put(key, System.getProperty(key));
+        }
         world = HfFixture.world();
         System.setProperty(HypothesisFormationEnablement.PROPERTY, "true");
         System.setProperty(HypothesisFormationServedLifecycle.MODEL_PROPERTY, MODEL);
@@ -92,15 +103,15 @@ class HypothesisFormationServedCycleTest {
 
     @AfterEach
     void tearDown() {
-        for (Arm arm : arms) {
-            arm.close();
+        try {
+            for (Arm arm : arms) arm.close();
+        } finally {
+            arms.clear();
+            previousProperties.forEach((key, original) -> {
+                if (original == null) System.clearProperty(key);
+                else System.setProperty(key, original);
+            });
         }
-        arms.clear();
-        System.clearProperty(HypothesisFormationEnablement.PROPERTY);
-        System.clearProperty(HypothesisFormationServedLifecycle.MODEL_PROPERTY);
-        System.clearProperty(HypothesisFormationGrammarDeclaration.PROPERTY);
-        System.clearProperty(HypothesisFormationServedScope.PROPERTY);
-        System.clearProperty(HypothesisFormationServedPrior.PROPERTY);
     }
 
     /** The prior family, as the SERVER declares it: identifiers and nothing else. */
@@ -114,6 +125,57 @@ class HypothesisFormationServedCycleTest {
     }
 
     // ── 1. THE ENABLEMENT ────────────────────────────────────────────────────
+
+    @Test
+    void timedWitnessIsPairedWithTheActualProbeOnTheResearchRoute() {
+        for (var timing : HfRegimeInstrument.Timing.values()) {
+            var sensor = HfRegimeInstrument.forServedStudy(world, timing);
+            var arm = new Arm(directory.resolve("timing-" + timing + ".sqlite"), sensor, sensor.witness());
+            arms.add(arm);
+            assertThat(HypothesisFormationServedLifecycle.boot(arm.service(), arm.workbench()).code())
+                    .isEqualTo(HypothesisFormationServedLifecycle.CODE_BOOTED);
+            arm.drive(List.of(P5, P2));
+            var actual = sensor.probeLog();
+            assertThat(actual).hasSize(2);
+            assertThat(arm.probedAssignments()).doesNotContainAnyElementsOf(RESERVED);
+            if (timing == HfRegimeInstrument.Timing.ABSENT) {
+                assertThat(sensor.measurements()).isEmpty();
+                continue;
+            }
+            assertThat(sensor.measurements()).hasSize(actual.size());
+            boolean successor = false;
+            for (int i = 0; i < actual.size(); i++) {
+                String key = actual.get(i).getKey();
+                assertThat(sensor.measurements().get(i).assignmentKey()).isEqualTo(key);
+                boolean atTransition = key.equals(world.trigger());
+                boolean second = timing != HfRegimeInstrument.Timing.STARTUP_SNAPSHOT
+                        && (successor || atTransition && timing == HfRegimeInstrument.Timing.AFTER_TRANSITION);
+                var state = second ? world.ruleSecond() : world.ruleFirst();
+                assertThat(sensor.measurements().get(i).measuredValue()).isEqualTo(state.get(key).toString());
+                successor |= atTransition;
+            }
+        }
+    }
+
+    @Test
+    void reviewReadsTheLedgerWithoutSpendingAuthorityOrTouchingEvaluation() {
+        Arm arm = arm("hf-temporal-review");
+        HypothesisFormationServedLifecycle.boot(arm.service(), arm.workbench());
+        arm.drive(LEARNING);
+        var before = arm.probedAssignments();
+        var events = arm.store().worldAdaptationEvents(WORKSPACE, MODEL);
+        var review = TemporalEvidenceReview.read(arm.store(), arm.knowledge(), WORKSPACE,
+                MODEL, TemporalEvidenceReview.Mode.RECHECK_COVERAGE);
+        assertThat(review.status()).as(review.reason()).isIn(TemporalEvidenceReview.Status.NO_CONTRAST,
+                TemporalEvidenceReview.Status.UNRESOLVED);
+        assertThat(review.suggestedAssignment()).isIn(LEARNING);
+        assertThat(arm.probedAssignments()).isEqualTo(before);
+        assertThat(arm.store().worldAdaptationEvents(WORKSPACE, MODEL)).isEqualTo(events);
+        var unknown = TemporalEvidenceReview.read(arm.store(), arm.knowledge(), WORKSPACE,
+                "undeclared", TemporalEvidenceReview.Mode.RECHECK_COVERAGE);
+        assertThat(unknown.status()).isEqualTo(TemporalEvidenceReview.Status.INCOMPLETE);
+        assertThat(unknown.suggestedAssignment()).isNull();
+    }
 
     @Test
     @DisplayName("the served lifecycle does nothing at all without the explicit research "
@@ -384,14 +446,20 @@ class HypothesisFormationServedCycleTest {
     private final class Arm implements AutoCloseable {
 
         private final Path database;
-        private final HfFixture.World2 world;
+        private final HfFixture.Instrument world;
         private KnowledgeWorkbench workbench;
         private CognitiveService service;
         private CognitiveResource resource;
 
         Arm(Path database) {
+            this(database, new HfFixture.World2(HypothesisFormationServedCycleTest.this.world),
+                    new HfIndependentWitness(HypothesisFormationServedCycleTest.this.world.ruleFirst()));
+        }
+
+        Arm(Path database, HfFixture.Instrument instrument,
+            io.matrix.knowledge.standing.OccurrenceWitness witness) {
             this.database = database;
-            this.world = new HfFixture.World2(HypothesisFormationServedCycleTest.this.world);
+            this.world = instrument;
             workbench = KnowledgeWorkbench.at(database.toString());
             service = new CognitiveService(() -> "token-" + tokens.incrementAndGet(),
                     () -> "2026-12-06T00:00:0" + (tokens.incrementAndGet() % 10) + "Z");
@@ -400,8 +468,7 @@ class HypothesisFormationServedCycleTest {
             service.monotonicClock(() -> 0L);
             service.probeIssuer(new BindingIssuer(
                     io.matrix.cognitive.worldstate.MicroWorldStateAdapter.ENVIRONMENT_ID));
-            service.occurrenceWitness(new HfIndependentWitness(
-                            HypothesisFormationServedCycleTest.this.world.ruleFirst()),
+            service.occurrenceWitness(witness,
                     HfIndependentWitness.PRIMARY_CHANNEL_DOMAIN_ID,
                     Set.of(io.matrix.api.AuthorizationFilter.LOCAL_PRINCIPAL));
             resource = new CognitiveResource();

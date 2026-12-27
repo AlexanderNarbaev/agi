@@ -2613,6 +2613,28 @@ public final class CognitiveKernel {
                 return null;
             }
             if (Boolean.toString(value).equals(firstSeen)) {
+                // In the enabled research path the discrepant corner itself can
+                // supply the contrast. Require all three exact acts, including
+                // the authorized repeat. Never infer independence from repetition.
+                if (io.matrix.cognitive.hypothesis.HypothesisFormationEnablement.enabled()) {
+                    List<WorldAdaptationEvent> contrast = adaptation.repeatedContrast(discrepancy);
+                    if (parent != null && !contrast.isEmpty()
+                            && corroborated(contrast, admittedActs(revisionKey(parent)))) {
+                        String reason = "TEMPORAL CONTRAST at " + probed.key()
+                                + " independently confirmed before, at the discrepancy and on "
+                                + "the authorized repeat, occurrences "
+                                + contrast.stream().map(WorldAdaptationEvent::observationId).toList()
+                                + ". The boundary is the first confirmed discrepancy";
+                        trace.step("WORLD-MODEL", "WorldAdaptation", reason);
+                        return establishEpochVersion(adaptation, parent, adaptation.nextEpoch(),
+                                parseLong(discrepancy.epochBoundarySequence()), "", probed.key(),
+                                reason, List.of(), episodeId, now, trace);
+                    }
+                    adaptation.recordInsufficientEvidence(probed.key(),
+                            store.nextSequence(PROBE_SEQUENCE), version,
+                            "the three occurrences do not independently establish a contrast", now);
+                    return null;
+                }
                 Boolean prior = adaptation.priorObservation(remembered, probed.key());
                 if (prior != null && prior != value) {
                     // The learner saw this assignment BEFORE, and the world gave a different
@@ -3265,6 +3287,14 @@ public final class CognitiveKernel {
         return out;
     }
 
+    private static boolean corroborated(List<WorldAdaptationEvent> observations,
+                                        List<AdmittedAct> admitted) {
+        return observations.stream().allMatch(row -> admitted.stream().anyMatch(act ->
+                act.occurrenceId().equals(row.observationId()) && act.caseId().equals(row.caseId())
+                        && act.input().key().equals(row.assignmentKey())
+                        && Boolean.toString(act.lamp()).equals(row.observedValue())));
+    }
+
     /**
      * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the EXACT acts the family exclusion rests on.
      *
@@ -3282,6 +3312,14 @@ public final class CognitiveKernel {
         io.matrix.cognitive.microworld.HypothesisSpace space = familySpace();
         if (space == null || acts.isEmpty()) {
             return java.util.List.of();
+        }
+        // Opposite admitted answers at one assignment are a temporal
+        // ambiguity. Combining them would exclude every deterministic family
+        // by construction and prevent the next authorized investigation.
+        java.util.Map<String, Boolean> values = new java.util.HashMap<>();
+        for (AdmittedAct act : acts) {
+            Boolean previous = values.putIfAbsent(act.input().key(), act.lamp());
+            if (previous != null && previous != act.lamp()) return List.of();
         }
         java.util.List<RuleHypothesis> candidates = space.candidates();
         if (candidates.isEmpty()) {

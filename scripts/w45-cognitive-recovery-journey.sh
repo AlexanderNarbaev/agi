@@ -50,6 +50,8 @@
 # Environment:
 #   W45_SKIP_BUILD=1   do not build the application (the jar must exist)
 #   W45_KEEP=1         keep the private temporary directory and print its path
+#   W45_REDIS_STUB=1   start the loopback-only acceptance double for eager cache
+#                      initialization. This measures SQLite recovery only.
 #
 # Exit status: 0 when every assertion holds, 1 when any does not.
 set -u
@@ -65,6 +67,7 @@ cd "$ROOT" || exit 1
 
 readonly JAR="$ROOT/matrix-core/build/quarkus-app/quarkus-run.jar"
 readonly HELPER="$ROOT/scripts/w45-cognitive-recovery-db.py"
+readonly LOOPBACK_HOST="127.0.0.1"
 readonly GRADLE="./gradlew"
 readonly GRADLE_TASK=":matrix-core:quarkusBuild"
 
@@ -106,6 +109,7 @@ APP_LOG=""
 # of THIS shell, and a command substitution runs in a subshell.
 KILL_EVIDENCE=""
 REQUEST_PID=""
+STUB_PID=""
 
 # ── output ───────────────────────────────────────────────────────────────────
 
@@ -131,6 +135,11 @@ cleanup() {
     wait "$APP_PID" 2>/dev/null
   fi
   APP_PID=""
+  if [ -n "$STUB_PID" ]; then
+    kill "$STUB_PID" 2>/dev/null
+    wait "$STUB_PID" 2>/dev/null
+    STUB_PID=""
+  fi
   if [ -n "$PRIV" ] && [ -d "$PRIV" ]; then
     if [ "${W45_KEEP:-0}" = "1" ]; then
       printf '\nthe private directory is KEPT: %s\n' "$PRIV"
@@ -144,6 +153,26 @@ cleanup() {
 trap cleanup EXIT
 trap "exit $SIGINT_EXIT" INT
 trap "exit $SIGTERM_EXIT" TERM
+
+# Let the kernel assign a loopback port. Never fall back to a configured cache
+# if the requested double fails to start.
+start_cache_double() {
+  local port waited=0
+  python3 "$ROOT/scripts/redis-acceptance-stub.py" --port 0 --port-file "$PRIV/cache.port" \
+    >"$PRIV/cache.log" 2>&1 &
+  STUB_PID=$!
+  while [ "$waited" -lt "$STARTUP_WAIT_SECONDS" ] && kill -0 "$STUB_PID" 2>/dev/null; do
+    if [ -s "$PRIV/cache.port" ] && read -r port <"$PRIV/cache.port" && [[ $port =~ ^[1-9][0-9]*$ ]]; then
+      export REDIS_URI="redis://$LOOPBACK_HOST:$port"
+      note "Using the Redis test double on loopback. SQLite recovery only."
+      return 0
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+  fail "the requested Redis double did not start (see $PRIV/cache.log)"
+  return 1
+}
 
 # ── the store reader ─────────────────────────────────────────────────────────
 
@@ -219,7 +248,7 @@ start_app() {
     # optional PostgreSQL datasource, and this journey does not use it: its
     # data is in SQLite. The answer of the liveness endpoint is the honest
     # signal that the application is up.
-    if curl -sf -o /dev/null -m 2 "http://127.0.0.1:$port/q/health/live" 2>/dev/null; then
+    if curl -sf -o /dev/null -m 2 "http://$LOOPBACK_HOST:$port/q/health/live" 2>/dev/null; then
       note "the application answers on port $port (pid $APP_PID)"
       return 0
     fi
@@ -295,7 +324,7 @@ observe() {
   curl -s -m "$timeout" -o "$dir/$tag.body" -w "%{http_code}" \
     -X POST -H "Content-Type: application/json" \
     -d "{\"assignment\":\"$ASSIGNMENT\",\"idempotencyKey\":\"$key\"}" \
-    "http://127.0.0.1:$port/v1/cognitive/observe" >"$dir/$tag.status" 2>"$dir/$tag.err"
+    "http://$LOOPBACK_HOST:$port/v1/cognitive/observe" >"$dir/$tag.status" 2>"$dir/$tag.err"
 }
 
 json_field() {
@@ -664,6 +693,9 @@ fi
 
 PRIV="$(mktemp -d "${TMPDIR:-/tmp}/w45-cognitive-recovery-XXXXXX")" || exit 1
 note "the private directory: $PRIV"
+if [ "${W45_REDIS_STUB:-0}" = "1" ]; then
+  start_cache_double || exit 1
+fi
 
 # ── scenario A ───────────────────────────────────────────────────────────────
 run_scenario "A" "killed after the observation was committed" \

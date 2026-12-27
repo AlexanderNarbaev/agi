@@ -119,10 +119,15 @@ class Server(socketserver.ThreadingTCPServer):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=6379)
+    parser.add_argument("--port-file", help="Create this new file with the bound port after listen")
     arguments = parser.parse_args()
     server = Server(("127.0.0.1", arguments.port), Handler)
-    print("the Redis test double listens on 127.0.0.1:%d" % arguments.port, flush=True)
     try:
+        port = server.server_address[1]
+        if arguments.port_file:
+            with open(arguments.port_file, "x", encoding="ascii") as output:
+                print(port, file=output)
+        print("the Redis test double listens on 127.0.0.1:%d" % port, flush=True)
         server.serve_forever()
     except KeyboardInterrupt:
         pass

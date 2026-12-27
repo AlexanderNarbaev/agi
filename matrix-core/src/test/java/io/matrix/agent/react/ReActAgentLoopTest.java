@@ -49,6 +49,32 @@ class ReActAgentLoopTest {
     // ── Construction ──
 
     @Test
+    void safetyUsesTheConfiguredDriverOrderAndSnapshot() {
+        var safety = DriverState.withDefaults(DriverType.SAFETY);
+        var other = DriverState.withDefaults(DriverType.CURIOSITY);
+        var loop = new ReActAgentLoop(brain, sensor, effector, new DriverState[]{safety, other},
+                scheduler, reflexionMemory);
+        boolean[] thought = {true, true, true, true, true};
+        assertThat(loop.selectAction(thought, new double[]{0.9, 0.1}).parameters())
+                .containsEntry("reason", "safety_driver_high");
+        assertThat(loop.selectAction(thought, new double[]{0.7, 0.9}).parameters())
+                .doesNotContainEntry("reason", "safety_driver_high");
+        var single = new ReActAgentLoop(brain, sensor, effector, new DriverState[]{safety},
+                scheduler, reflexionMemory);
+        assertThat(single.selectAction(thought, new double[]{0.9}).type())
+                .isEqualTo(AgentAction.ActionType.WAIT);
+    }
+
+    @Test
+    void sparseDriverHasTheSameIdentityInTheTraceAndAction() {
+        var high = new DriverState(DriverType.SAFETY, 0.9, 0.05, 0.05, 0.01, 0.7, 0.1);
+        var loop = new ReActAgentLoop(brain, sensor, effector, new DriverState[]{high},
+                scheduler, reflexionMemory);
+        assertThat(loop.tick().actionType()).isEqualTo(AgentAction.ActionType.WAIT);
+        assertThat(loop.currentTrace().thought()).contains("SAFETY=0.90").doesNotContain("ENERGY=");
+    }
+
+    @Test
     void shouldCreateWithValidDependencies() {
         var loop = new ReActAgentLoop(brain, sensor, effector, drivers, scheduler, reflexionMemory);
 

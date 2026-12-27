@@ -10,12 +10,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * HARD REVIEW — P1, the precision of the definition rule.
@@ -36,46 +37,53 @@ class HardReviewDefinitionPrecisionTest {
     @DisplayName("the definitions the rule produced, against the wave's own hand-labelling")
     void theDefinitionsAgainstTheHandLabelling() throws Exception {
         Path database = directory.resolve("knowledge.sqlite");
-        KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString());
-        ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
-        for (ClasspathCorpus.Entry entry : seed.entries()) {
-            bench.importDocument(WORKSPACE, entry.path(), entry.file(), entry.language());
-        }
-        KnowledgeStore store = new KnowledgeStore(database);
-        List<Concept> concepts = store.concepts(WORKSPACE);
-        List<ConceptDefinition> definitions = store.conceptDefinitions(WORKSPACE);
-        Map<String, String> names = new HashMap<>();
-        for (Concept concept : concepts) {
-            names.put(concept.id(), concept.name());
-        }
-        Map<String, Boolean> labels = new HashMap<>();
-        for (HandLabelledSpans.HandLabel label : HandLabelledSpans.LABELS) {
-            labels.put(label.span(), label.concept());
-        }
-        System.out.println("### P1-precision - the seed corpus");
-        System.out.println("  concepts=" + concepts.size() + " definitions=" + definitions.size());
-        int labelled = 0;
-        int notAConcept = 0;
-        List<String> offenders = new ArrayList<>();
-        for (ConceptDefinition definition : definitions) {
-            String name = names.getOrDefault(definition.conceptId(), definition.conceptId());
-            Boolean isConcept = labels.get(name);
-            if (isConcept == null) {
-                continue;
+        try (KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString())) {
+            ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
+            for (ClasspathCorpus.Entry entry : seed.entries()) {
+                bench.importDocument(WORKSPACE, entry.path(), entry.file(), entry.language());
             }
-            labelled++;
-            if (!isConcept) {
-                notAConcept++;
-                offenders.add("  NOT A CONCEPT per the frozen hand-labelling :: " + name
-                        + "\n      definition: " + definition.definition());
+            KnowledgeStore store = bench.storeForValidation();
+            List<Concept> concepts = store.concepts(WORKSPACE);
+            List<ConceptDefinition> definitions = store.conceptDefinitions(WORKSPACE);
+            Map<String, String> names = new HashMap<>();
+            for (Concept concept : concepts) {
+                names.put(concept.id(), concept.name());
             }
-        }
-        System.out.println("  definitions whose concept name the frozen hand-labelling also labels: "
-                + labelled);
-        System.out.println("  of those, attached to a span the labelling calls NOT a concept: "
-                + notAConcept + " (of " + definitions.size() + " definitions)");
-        for (String offender : offenders) {
-            System.out.println(offender);
+            Map<String, Boolean> labels = new HashMap<>();
+            for (HandLabelledSpans.HandLabel label : HandLabelledSpans.LABELS) {
+                labels.put(label.span(), label.concept());
+            }
+            System.out.println("### P1-precision - the seed corpus");
+            System.out.println("  concepts=" + concepts.size() + " definitions=" + definitions.size());
+            int labelled = 0;
+            int notAConcept = 0;
+            List<String> offenders = new ArrayList<>();
+            for (ConceptDefinition definition : definitions) {
+                String name = names.get(definition.conceptId());
+                assertNotNull(name, definition.conceptId());
+                Boolean isConcept = labels.get(name);
+                if (isConcept == null) {
+                    continue;
+                }
+                labelled++;
+                if (!isConcept) {
+                    notAConcept++;
+                    offenders.add("  NOT A CONCEPT per the frozen hand-labelling :: " + name
+                            + "\n      definition: " + definition.definition());
+                }
+            }
+            System.out.println("  definitions whose concept name the frozen hand-labelling also labels: "
+                    + labelled);
+            System.out.println("  of those, attached to a span the labelling calls NOT a concept: "
+                    + notAConcept + " (of " + definitions.size() + " definitions)");
+            for (String offender : offenders) {
+                System.out.println(offender);
+            }
+            // The label concerns the name. No conclusion about definition quality follows.
+            assertTrue(labelled > 0, "no overlap with the independent span labels");
+            assertTrue(names.values().stream().anyMatch(name -> Boolean.FALSE.equals(labels.get(name))),
+                    "the seed needs labelled negative controls");
+            assertEquals(0, notAConcept, offenders.toString());
         }
     }
 
@@ -83,48 +91,55 @@ class HardReviewDefinitionPrecisionTest {
     @DisplayName("the true referents that lost their definition")
     void theLostTrueReferents() throws Exception {
         Path database = directory.resolve("knowledge.sqlite");
-        KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString());
-        ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
-        for (ClasspathCorpus.Entry entry : seed.entries()) {
-            bench.importDocument(WORKSPACE, entry.path(), entry.file(), entry.language());
-        }
-        KnowledgeStore store = new KnowledgeStore(database);
-        Map<String, String> names = new HashMap<>();
-        for (Concept concept : store.concepts(WORKSPACE)) {
-            names.put(concept.id(), concept.name());
-        }
-        Map<String, Boolean> labels = new HashMap<>();
-        for (HandLabelledSpans.HandLabel label : HandLabelledSpans.LABELS) {
-            labels.put(label.span(), label.concept());
-        }
-        Map<String, String> defined = new HashMap<>();
-        for (ConceptDefinition definition : store.conceptDefinitions(WORKSPACE)) {
-            defined.put(definition.conceptId(), definition.definition());
-        }
-        int lostTrue = 0;
-        int keptTrue = 0;
-        List<String> examples = new ArrayList<>();
-        for (Concept concept : store.concepts(WORKSPACE)) {
-            Boolean isConcept = labels.get(concept.name());
-            if (isConcept == null || !isConcept) {
-                continue;
+        try (KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString())) {
+            ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
+            for (ClasspathCorpus.Entry entry : seed.entries()) {
+                bench.importDocument(WORKSPACE, entry.path(), entry.file(), entry.language());
             }
-            if (defined.containsKey(concept.id())) {
-                keptTrue++;
-                continue;
+            KnowledgeStore store = bench.storeForValidation();
+            Map<String, String> names = new HashMap<>();
+            for (Concept concept : store.concepts(WORKSPACE)) {
+                names.put(concept.id(), concept.name());
             }
-            lostTrue++;
-            if (examples.size() < 10) {
-                examples.add("  LOST: " + concept.name());
+            Map<String, Boolean> labels = new HashMap<>();
+            for (HandLabelledSpans.HandLabel label : HandLabelledSpans.LABELS) {
+                labels.put(label.span(), label.concept());
             }
-        }
-        System.out.println("### the true referents and their definitions");
-        System.out.println("  the concepts the hand-labelling calls referents AND that got a"
-                + " definition: " + keptTrue);
-        System.out.println("  the concepts the hand-labelling calls referents AND that LOST"
-                + " theirs: " + lostTrue);
-        for (String example : examples) {
-            System.out.println(example);
+            Map<String, String> defined = new HashMap<>();
+            for (ConceptDefinition definition : store.conceptDefinitions(WORKSPACE)) {
+                defined.put(definition.conceptId(), definition.definition());
+            }
+            int lostTrue = 0;
+            int keptTrue = 0;
+            List<String> examples = new ArrayList<>();
+            for (Concept concept : store.concepts(WORKSPACE)) {
+                Boolean isConcept = labels.get(concept.name());
+                if (isConcept == null || !isConcept) {
+                    continue;
+                }
+                if (defined.containsKey(concept.id())) {
+                    keptTrue++;
+                    continue;
+                }
+                lostTrue++;
+                if (examples.size() < 10) {
+                    examples.add("  LOST: " + concept.name());
+                }
+            }
+            System.out.println("### the true referents and their definitions");
+            System.out.println("  the concepts the hand-labelling calls referents AND that got a"
+                    + " definition: " + keptTrue);
+            System.out.println("  the concepts the hand-labelling calls referents AND that LOST"
+                    + " theirs: " + lostTrue);
+            for (String example : examples) {
+                System.out.println(example);
+            }
+            assertTrue(keptTrue > 0, "no labelled referent has a stored definition");
+            assertTrue(lostTrue > 0, "the seed also contains referents without definitions");
+            assertEquals(names.values().stream().filter(name -> Boolean.TRUE.equals(labels.get(name))).count(),
+                    keptTrue + lostTrue);
+            assertTrue(defined.keySet().stream().anyMatch(id -> "The San Andreas".equals(names.get(id))),
+                    "the independently reviewed identity definition must survive");
         }
     }
 
@@ -132,27 +147,33 @@ class HardReviewDefinitionPrecisionTest {
     @DisplayName("a first qualifying sentence that is not about the concept")
     void aFirstQualifyingSentenceThatIsNotAboutTheConcept() throws Exception {
         Path database = directory.resolve("knowledge.sqlite");
-        KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString());
-        ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
-        for (ClasspathCorpus.Entry entry : seed.entries()) {
-            bench.importDocument(WORKSPACE, entry.path(), entry.file(), entry.language());
-        }
-        KnowledgeStore store = new KnowledgeStore(database);
-        Map<String, String> names = new HashMap<>();
-        for (Concept concept : store.concepts(WORKSPACE)) {
-            names.put(concept.id(), concept.name());
-        }
-        System.out.println("### P1-first - the sentences the rule took first");
-        for (ConceptDefinition definition : store.conceptDefinitions(WORKSPACE)) {
-            String name = names.getOrDefault(definition.conceptId(), definition.conceptId());
-            String text = definition.definition();
-            // the name is the subject of the sentence?  (a discourse marker may precede it)
-            List<String> sentence = words(text);
-            List<String> subject = words(name);
-            int at = indexOfSubject(sentence, subject);
-            if (at < 0 || at > 12) {
-                System.out.println("  the name is NOT the subject :: " + name + "\n      "
-                        + text);
+        try (KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString())) {
+            ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
+            for (ClasspathCorpus.Entry entry : seed.entries()) {
+                bench.importDocument(WORKSPACE, entry.path(), entry.file(), entry.language());
+            }
+            KnowledgeStore store = bench.storeForValidation();
+            Map<String, String> names = new HashMap<>();
+            for (Concept concept : store.concepts(WORKSPACE)) {
+                names.put(concept.id(), concept.name());
+            }
+            System.out.println("### P1-first - the sentences the rule took first");
+            assertFalse(store.conceptDefinitions(WORKSPACE).isEmpty());
+            assertEquals(-1, indexOfSubject(words("A canyon is deeper than a trench."), words("a trench")));
+            for (ConceptDefinition definition : store.conceptDefinitions(WORKSPACE)) {
+                String name = names.get(definition.conceptId());
+                assertNotNull(name, definition.conceptId());
+                String text = definition.definition();
+                // the name is the subject of the sentence?  (a discourse marker may precede it)
+                List<String> sentence = words(text);
+                List<String> subject = words(name);
+                int at = indexOfSubject(sentence, subject);
+                if (at < 0 || at > 12) {
+                    System.out.println("  the name is NOT the subject :: " + name + "\n      "
+                            + text);
+                }
+                assertTrue(at >= 0 && at <= 12, name + " :: " + text);
+                assertTrue(at + subject.size() < sentence.size(), text);
             }
         }
     }

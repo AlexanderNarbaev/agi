@@ -541,7 +541,7 @@ public final class AcquisitionEpisode {
      * @param request the request
      * @return the candidates, in the canonical order
      */
-    private static List<InformationGuidedAcquisition.Candidate> requirementCandidates(
+    static List<InformationGuidedAcquisition.Candidate> requirementCandidates(
             KnowledgeSnapshot view, EvidenceAcquisitionRequest request) {
         List<InformationGuidedAcquisition.Candidate> candidates = new ArrayList<>();
         if (view == null) {
