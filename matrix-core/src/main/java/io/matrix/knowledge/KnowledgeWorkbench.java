@@ -2823,6 +2823,13 @@ public class KnowledgeWorkbench implements AutoCloseable {
         KnowledgeSnapshot snapshot = SourceRevisionView.project(workspace(workspaceId), null);
         ReasoningEngine.Result result = new ReasoningEngine().reason(snapshot, question, level);
 
+        // A selected revision can narrow OR(A, B) to OR(B). The projected
+        // verdict belongs to this answer only. Reusing its id in the store
+        // would replace the original rule and erase historical premises.
+        if (!snapshot.sourceRevisionSelections().isEmpty()) {
+            return result;
+        }
+
         // WHAT WAS CHECKED IS NOW RECORDED.
         //
         // RECON-W41 built the contradiction detector and the entailment

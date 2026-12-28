@@ -327,6 +327,39 @@ This result covers explicit derivations. It cannot recover missing links,
 prove independence of real-world sources or authorize a fresh validation.
 The direct hold on repeated text remains in force.
 
+### What crosses a workspace boundary?
+
+A question about a selected revision can reduce `A OR B` to `B`. The
+answer may cite B, but writing that result back over the rule removed A
+even from earlier views. We reproduced the loss after reopening SQLite.
+The verdict now belongs to the response in a versioned workspace. The
+original rule, timestamp and premises remain available. Workspaces without
+source selections retain their existing verdict recording.
+
+The assessment endpoint used to return `SUPPORTED` for a dependent claim
+after its only premise was removed or repeated without revalidation. A
+separate case found a stale citation even with an independent proof.
+Both assessment entry points now use the selected sources. A held claim
+returns an explanation without a citation. A complete alternative remains
+usable with current support.
+
+The owner chose to keep every source version and the complete proof graph
+when transferring knowledge. The recipient gets new identifiers for sources,
+selection events, claims, evidence, derivations and conflicts. The name of a
+logical rule stays the same. Ordered premises and references to earlier
+events follow their new identifiers. The transfer checks the graph, the
+destination and global keys before inserting rows in one SQLite transaction.
+An ambiguous reference or occupied destination causes refusal. An assessment,
+learner goal or external authorization never travels with this graph.
+
+[JUnit scope and digests](evidence/cdp-native/revision-boundaries.json)
+record six initial failures. Two of those probes asked for a blanket refusal
+of a versioned transfer. The owner chose lossless transfer instead. The
+updated suite checks the historical answer and current hold after transfer,
+an independent proof, collisions, unresolved links and two competing writers.
+All 37 checks passed in a local Jupiter run with disposable databases.
+This establishes a local store contract. Cross-node authority remains open.
+
 ### Source identity and scoring in DEV
 
 The [CRJ-01 protocol](CRJ-01-PROTOCOL.md) §4.1 requires the document's own

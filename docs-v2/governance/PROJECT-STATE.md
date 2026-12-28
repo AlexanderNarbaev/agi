@@ -1,5 +1,9 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 · 2026-12-28.** [Local workspace transfer](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary)
+> keeps the proof graph and source history. Assessments use the selected
+> sources. The recipient acquires no new external authority.
+
 > **Weight import · 2026-12-28.** New projections retain their [source tensor](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-tensor-did-the-projection-come-from).
 > A duplicate name invalidates the import. Historical records remain unchanged.
 

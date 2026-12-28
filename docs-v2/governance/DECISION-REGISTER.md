@@ -259,6 +259,13 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 These are the decisions whose effect is visible in the running system. Each row names the
 contract, not the reasoning.
 
+### COG-02 · preserving knowledge on transfer · 2026-12-28
+
+The owner chose to keep source versions and complete proof chains with new
+identifiers. Refuse before writing if links would be lost. A question about
+a selected revision cannot overwrite historical premises.
+[Transfer and assessment controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary).
+
 ### Weight import · tensor identity · 2026-12-28
 
 The owner requires the original tensor name in new imports. Reject a repeated

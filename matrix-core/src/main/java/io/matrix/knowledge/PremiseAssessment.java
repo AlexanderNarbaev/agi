@@ -323,7 +323,7 @@ public final class PremiseAssessment {
             return new Assessment(workspace, text, List.of(),
                     "There is no assertion to assess.", false, NO_CHANGE);
         }
-        KnowledgeSnapshot snapshot = workbench.workspace(workspace);
+        KnowledgeSnapshot snapshot = SourceRevisionView.project(workbench.workspace(workspace), null);
         List<String> premises = premisesOf(text);
         if (premises.isEmpty()) {
             return new Assessment(workspace, text, List.of(),
@@ -358,7 +358,7 @@ public final class PremiseAssessment {
             throw new IllegalArgumentException("a workbench is required to assess a premise");
         }
         String workspace = workspaceId == null ? "" : workspaceId.strip();
-        return assessPremise(workbench.workspace(workspace), premise);
+        return assessPremise(SourceRevisionView.project(workbench.workspace(workspace), null), premise);
     }
 
     /**
@@ -422,7 +422,11 @@ public final class PremiseAssessment {
      */
     static Finding assessPremise(String premise, KnowledgeRetriever retriever,
             KnowledgeSnapshot snapshot) {
-        return assessPremise(premise, retriever.answer(premise).claims(), snapshot);
+        var answer = retriever.answer(premise);
+        if (!answer.answered() && SourceRevisionView.isReviewReason(answer.abstentionReason())) {
+            return new Finding(premise, Verdict.UNSUPPORTED, answer.abstentionReason(), List.of(), null);
+        }
+        return assessPremise(premise, answer.claims(), snapshot);
     }
 
     /**

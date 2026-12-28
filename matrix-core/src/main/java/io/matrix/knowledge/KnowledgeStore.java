@@ -1696,6 +1696,81 @@ public final class KnowledgeStore implements AutoCloseable {
         replaceWorkspace(snapshot, WorkspaceSnapshot.Kind.LOAD, now());
     }
 
+    /**
+     * A transfer only creates a new learner. Take the SQLite write lock before
+     * reading the graph and checking ownership. A second connection cannot
+     * occupy a destination key between these checks and the insert.
+     */
+    synchronized KnowledgeSnapshot transferWorkspace(String from, String to) {
+        try {
+            // sqliteConfiguration selects BEGIN IMMEDIATE. The reservation
+            // covers the read and preflight without touching a recipient row.
+            connection.setAutoCommit(false);
+            try {
+                KnowledgeSnapshot source = readWorkspace(from);
+                if (source.concepts().isEmpty()) {
+                    throw new IllegalArgumentException("the workspace " + from + " holds no knowledge to transfer");
+                }
+                if (queryOne("SELECT id FROM workspace WHERE id = ?", to, rs -> rs.getString(1)) != null
+                        || !isWorkspaceEmpty(to)) {
+                    throw new IllegalArgumentException("transfer requires an empty destination workspace");
+                }
+                KnowledgeSnapshot moved = KnowledgeTransfer.rekey(source, to);
+                validate(moved);
+                // Several tables have global primary keys and the shared
+                // restore path uses INSERT OR REPLACE. Refuse every collision
+                // before inserting even the workspace row.
+                requireUnused("SELECT 1 FROM concept WHERE id = ?", moved.concepts(), Concept::id);
+                requireUnused("SELECT 1 FROM source WHERE id = ?", moved.sources(), Source::id);
+                requireUnused("SELECT 1 FROM claim WHERE id = ?", moved.claims(), Claim::id);
+                requireUnused("SELECT 1 FROM evidence WHERE id = ?", moved.evidence(), Evidence::id);
+                requireUnused("SELECT 1 FROM representation WHERE id = ?", moved.representations(), Representation::id);
+                requireUnused("SELECT 1 FROM revision WHERE id = ?", moved.revisions(), KnowledgeRevision::id);
+                requireUnused("SELECT 1 FROM derivation WHERE id = ?", moved.derivations(), Derivation::id);
+                requireUnused("SELECT 1 FROM derivation_premise WHERE derivation_id = ?",
+                        moved.derivations(), Derivation::id);
+                requireUnused("SELECT 1 FROM contradiction WHERE id = ?", moved.contradictions(), Contradiction::id);
+                insertWorkspace(moved);
+                // The shared snapshot writer predates source language and format.
+                try (PreparedStatement ps = connection.prepareStatement(
+                        "UPDATE source SET language = ?, format = ? WHERE workspace_id = ? AND id = ?")) {
+                    for (Source row : moved.sources()) {
+                        if (row.language() == null && row.format() == null) continue;
+                        ps.setString(1, row.language());
+                        ps.setString(2, row.format());
+                        ps.setString(3, to);
+                        ps.setString(4, row.id());
+                        if (ps.executeUpdate() != 1) throw new SQLException("missing transferred source");
+                    }
+                }
+                connection.commit();
+                return moved;
+            } catch (SQLException | RuntimeException failure) {
+                connection.rollback();
+                throw failure;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        } catch (SQLException failure) {
+            throw new IllegalStateException("failed to transfer knowledge", failure);
+        }
+    }
+
+    private <T> void requireUnused(String query, List<T> rows, java.util.function.Function<T, String> key)
+            throws SQLException {
+        if (rows.isEmpty()) return;
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            for (T row : rows) {
+                ps.setString(1, key.apply(row));
+                try (ResultSet result = ps.executeQuery()) {
+                    if (result.next()) {
+                        throw new IllegalArgumentException("transfer destination identifier is already in use");
+                    }
+                }
+            }
+        }
+    }
+
     // ── the recoverable snapshot ─────────────────────────────────────────────────
 
     /**
