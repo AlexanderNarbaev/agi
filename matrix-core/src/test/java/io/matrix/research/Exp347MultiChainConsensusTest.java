@@ -98,7 +98,7 @@ class Exp347MultiChainConsensusTest {
             Path ext = p.resolve("models/external");
             if (!Files.exists(ext)) continue;
             try (var s = Files.list(ext)) {
-                s.filter(Files::isDirectory).forEach(d -> {
+                s.filter(Files::isDirectory).sorted().forEach(d -> {
                     Path st = d.resolve("model.safetensors");
                     if (Files.exists(st)) models.add(st);
                 });
@@ -112,10 +112,12 @@ class Exp347MultiChainConsensusTest {
 
         // Distill 3 models into chains
         List<BooleanChainRunner> runners = new ArrayList<>();
-        for (int i = 0; i < 3; i++) {
-            BooleanChainRunner r = BooleanChainRunner.loadFromSafetensors(
-                    models.get(i), "model", 1 << 12);  // small budget
+        // Directory order and a single tensor prefix used to decide whether this ran.
+        // Use the same candidates as the multi-model distillation test.
+        for (Path model : models) {
+            BooleanChainRunner r = Exp344MultiModelDistillationTest.loadSupportedModel(model);
             if (r != null && r.layerCount() > 0) runners.add(r);
+            if (runners.size() == 3) break;
         }
         if (runners.size() < 3) {
             assumeTrue(false, "3 models didn't all distill");

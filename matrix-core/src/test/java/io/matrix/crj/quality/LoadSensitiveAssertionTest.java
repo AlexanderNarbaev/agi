@@ -176,11 +176,25 @@ class LoadSensitiveAssertionTest {
                     ? "package:" + candidate : "class:" + candidate;
             ProcessBuilder builder = new ProcessBuilder(forkedCommand(selector));
             builder.redirectErrorStream(true);
-            Process process = builder.start();
-            String output = new String(process.getInputStream().readAllBytes(),
-                    java.nio.charset.StandardCharsets.UTF_8);
-            process.waitFor();
-            return parse(output);
+            // Reading a pipe to EOF before waitFor would defeat a timeout when
+            // a candidate leaves a non-daemon executor alive after JUnit returns.
+            Path transcript = java.nio.file.Files.createTempFile("matrix-load-", ".log");
+            try {
+                Process process = builder.redirectOutput(transcript.toFile()).start();
+                try {
+                    if (!process.waitFor(15, java.util.concurrent.TimeUnit.MINUTES)) {
+                        throw new AssertionError("Worker did not terminate: " + candidate);
+                    }
+                    if (process.exitValue() != 0) {
+                        throw new AssertionError(candidate + " exited with " + process.exitValue());
+                    }
+                    return parse(java.nio.file.Files.readString(transcript));
+                } finally {
+                    if (process.isAlive()) process.destroyForcibly().waitFor();
+                }
+            } finally {
+                java.nio.file.Files.deleteIfExists(transcript);
+            }
         } finally {
             stop.set(true);
             for (Thread hog : hogs) {
@@ -269,7 +283,7 @@ class LoadSensitiveAssertionTest {
                 return new Result(seconds, failures, cause);
             }
         }
-        return new Result(0.0, -1, "the runner printed no result: " + output.strip());
+        throw new AssertionError("Load-sensitive worker printed no result");
     }
 
     /**

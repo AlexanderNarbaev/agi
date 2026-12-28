@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Exercise a packaged JVM against fresh, loopback-only PostgreSQL and Redis.
+"""Exercise a packaged JVM or a Quarkus native runner against fresh, loopback-only PostgreSQL and Redis.
 
 Uses cached Docker images only. No mounts from the host. Run from a checkout
-with matrix-core/build/quarkus-app available. Never point this at a live DB.
+with matrix-core/build/quarkus-app available or pass --native-runner PATH. Never point this at a live DB.
 """
 import argparse
 import contextlib
@@ -66,8 +66,11 @@ def services():
         yield pg, pgport, rport, password
 
 
-def check(output):
-    if not JAR.is_file():
+def check(output, native_runner=None):
+    if native_runner is not None:
+        if not native_runner.is_file() or not os.access(native_runner, os.X_OK):
+            raise SystemExit("Missing executable Quarkus native runner")
+    elif not JAR.is_file():
         raise SystemExit("Build :matrix-core:quarkusBuild first")
     output.mkdir(parents=True, exist_ok=False)
     rows = []
@@ -105,9 +108,13 @@ def check(output):
             print(json.dumps(row, sort_keys=True), flush=True)
 
         with (output / "app.log").open("w") as log:
-            proc = subprocess.Popen(["java", "-XX:ActiveProcessorCount=2", "-Xmx1g",
-                                     f"-Duser.home={work}", "-jar", str(JAR)],
-                                    env=env, cwd=work, stdout=log, stderr=subprocess.STDOUT)
+            if native_runner:
+                command = [str(native_runner.resolve()), f"-Duser.home={work}"]
+            else:
+                command = ["java", "-XX:ActiveProcessorCount=2", "-Xmx1g",
+                           f"-Duser.home={work}", "-jar", str(JAR)]
+            proc = subprocess.Popen(command, env=env, cwd=work, stdout=log,
+                                    stderr=subprocess.STDOUT)
             try:
                 for _ in range(90):
                     if proc.poll() is not None:
@@ -129,6 +136,22 @@ def check(output):
                 record("/api/v1/explain/audit", 200, lambda b: b == [])
                 record("/api/v1/explain/audit?neuronId=missing", 200, lambda b: b == [])
                 record("/api/v1/explain/missing", 404)
+                if native_runner:
+                    # Disrupt only this fixture. The control connection stays on
+                    # postgres so it can reopen matrix without restarting the app.
+                    def execute(sql):
+                        docker("exec", pg, "psql", "-U", "matrix", "-d", "postgres",
+                               "-v", "ON_ERROR_STOP=1", "-c", sql)
+                    execute("ALTER DATABASE matrix ALLOW_CONNECTIONS false")
+                    try:
+                        execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                                "WHERE datname='matrix'")
+                        record("/q/health/ready", 503, lambda b: postgres(b, "DOWN"))
+                        record("/q/health/live", 200)
+                    finally:
+                        execute("ALTER DATABASE matrix ALLOW_CONNECTIONS true")
+                    record("/q/health/ready", 200, lambda b: postgres(b, "UP"))
+                    record("/api/v1/explain/audit", 200, lambda b: b == [])
                 docker("stop", "-t", "4", pg)
                 record("/q/health/ready", 503, lambda b: postgres(b, "DOWN"))
                 record("/q/health/live", 200)
@@ -147,4 +170,6 @@ def check(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="New directory for the log and results")
-    check(parser.parse_args().output.resolve())
+    parser.add_argument("--native-runner", type=Path, help="Executable Quarkus image")
+    args = parser.parse_args()
+    check(args.output.resolve(), args.native_runner)

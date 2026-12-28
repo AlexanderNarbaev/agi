@@ -1,6 +1,13 @@
 package io.matrix;
 
-import io.quarkus.test.junit.QuarkusIntegrationTest;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.io.TempDir;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.*;
 
 import java.net.URI;
@@ -11,19 +18,53 @@ import java.net.http.HttpRequest.BodyPublishers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@QuarkusIntegrationTest
-@Disabled("Integration test — run with: ./gradlew :matrix-core:quarkusIntTest")
+@EnabledIfEnvironmentVariable(named = "MATRIX_TEST_NATIVE_RUNNER", matches = ".+")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class MatrixIT {
 
     private static final HttpClient http = HttpClient.newHttpClient();
-    private static final String BASE = "http://localhost:9091/api/v1";
+    private static String base;
+    private static Path snapshots;
+    private static Process service;
+
+    @BeforeAll
+    static void launch(@TempDir Path work) throws Exception {
+        int port;
+        try (var socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            port = socket.getLocalPort();
+        }
+        String origin = "http://127.0.0.1:" + port;
+        base = origin + "/api/v1";
+        snapshots = work.resolve("snapshots");
+        service = NativeSmokeTest.runner(work, port).start();
+        var live = HttpRequest.newBuilder(URI.create(origin + "/q/health/live"))
+                .timeout(Duration.ofSeconds(2)).GET().build();
+        for (int attempt = 0; attempt < 100 && service.isAlive(); attempt++) {
+            if (Files.readString(work.resolve("runner.log")).contains("HTTP server mode")) {
+                try {
+                    if (http.send(live, HttpResponse.BodyHandlers.discarding()).statusCode() == 200) return;
+                } catch (java.net.ConnectException starting) {
+                    // The service has not bound the loopback socket yet.
+                }
+            }
+            Thread.sleep(200);
+        }
+        throw new AssertionError("Native service did not start: " + Files.readString(work.resolve("runner.log")));
+    }
+
+    @AfterAll
+    static void stop() throws InterruptedException {
+        if (service != null) {
+            service.destroy();
+            if (!service.waitFor(10, TimeUnit.SECONDS)) service.destroyForcibly().waitFor();
+        }
+    }
 
     @Test
     @Order(1)
     @DisplayName("Health endpoint")
     void healthEndpoint() throws Exception {
-        var req = HttpRequest.newBuilder(URI.create(BASE + "/health")).GET().build();
+        var req = HttpRequest.newBuilder(URI.create(base + "/health")).timeout(Duration.ofSeconds(30)).GET().build();
         var resp = http.send(req, HttpResponse.BodyHandlers.ofString());
 
         assertThat(resp.statusCode()).isEqualTo(200);
@@ -35,8 +76,8 @@ class MatrixIT {
     @DisplayName("Simulate endpoint — run GA")
     void simulateEndpoint() throws Exception {
         String json = "{\"generations\":5,\"population\":10,\"k\":4}";
-        var req = HttpRequest.newBuilder(URI.create(BASE + "/simulate"))
-                .header("Content-Type", "application/json")
+        var req = HttpRequest.newBuilder(URI.create(base + "/simulate"))
+                .timeout(Duration.ofSeconds(30)).header("Content-Type", "application/json")
                 .POST(BodyPublishers.ofString(json)).build();
         var resp = http.send(req, HttpResponse.BodyHandlers.ofString());
 
@@ -49,8 +90,8 @@ class MatrixIT {
     @DisplayName("Cauldron endpoint — generate FNL")
     void cauldronEndpoint() throws Exception {
         String json = "{\"task\":\"navigation\"}";
-        var req = HttpRequest.newBuilder(URI.create(BASE + "/cauldron"))
-                .header("Content-Type", "application/json")
+        var req = HttpRequest.newBuilder(URI.create(base + "/cauldron"))
+                .timeout(Duration.ofSeconds(30)).header("Content-Type", "application/json")
                 .POST(BodyPublishers.ofString(json)).build();
         var resp = http.send(req, HttpResponse.BodyHandlers.ofString());
 
@@ -63,8 +104,8 @@ class MatrixIT {
     @DisplayName("TruthTable endpoint")
     void truthTableEndpoint() throws Exception {
         String json = "{\"k\":4,\"input\":5}";
-        var req = HttpRequest.newBuilder(URI.create(BASE + "/truth-table"))
-                .header("Content-Type", "application/json")
+        var req = HttpRequest.newBuilder(URI.create(base + "/truth-table"))
+                .timeout(Duration.ofSeconds(30)).header("Content-Type", "application/json")
                 .POST(BodyPublishers.ofString(json)).build();
         var resp = http.send(req, HttpResponse.BodyHandlers.ofString());
 
@@ -76,18 +117,26 @@ class MatrixIT {
     @Order(5)
     @DisplayName("Snapshot — create and retrieve")
     void snapshotFlow() throws Exception {
-        var postReq = HttpRequest.newBuilder(URI.create(BASE + "/snapshot"))
-                .header("Content-Type", "application/json")
+        var postReq = HttpRequest.newBuilder(URI.create(base + "/snapshot"))
+                .timeout(Duration.ofSeconds(30)).header("Content-Type", "application/json")
                 .POST(BodyPublishers.noBody()).build();
         var postResp = http.send(postReq, HttpResponse.BodyHandlers.ofString());
         assertThat(postResp.statusCode()).isEqualTo(200);
-        assertThat(postResp.body()).contains("snapshotId");
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var created = mapper.readTree(postResp.body());
+        String id = created.path("snapshotId").asText();
+        assertThat(id).isNotBlank();
+        Path saved = Path.of(created.path("path").asText());
+        assertThat(saved).isRegularFile();
+        assertThat(saved.getParent().toRealPath()).isEqualTo(snapshots.toRealPath());
 
-        var getReq = HttpRequest.newBuilder(URI.create(BASE + "/snapshot/latest"))
-                .GET().build();
+        var getReq = HttpRequest.newBuilder(URI.create(base + "/snapshot/latest"))
+                .timeout(Duration.ofSeconds(30)).GET().build();
         var getResp = http.send(getReq, HttpResponse.BodyHandlers.ofString());
         assertThat(getResp.statusCode()).isEqualTo(200);
-        assertThat(getResp.body()).contains("snapshotId").contains("neuronCount");
+        var latest = mapper.readTree(getResp.body());
+        assertThat(latest.path("snapshotId").asText()).isEqualTo(id);
+        assertThat(latest.has("neuronCount")).isTrue();
     }
 
     @Test
@@ -95,8 +144,8 @@ class MatrixIT {
     @DisplayName("Evolve — start and check status")
     void evolveFlow() throws Exception {
         String json = "{\"generations\":3,\"population\":10,\"k\":4}";
-        var postReq = HttpRequest.newBuilder(URI.create(BASE + "/evolve"))
-                .header("Content-Type", "application/json")
+        var postReq = HttpRequest.newBuilder(URI.create(base + "/evolve"))
+                .timeout(Duration.ofSeconds(30)).header("Content-Type", "application/json")
                 .POST(BodyPublishers.ofString(json)).build();
         var postResp = http.send(postReq, HttpResponse.BodyHandlers.ofString());
 
@@ -108,7 +157,7 @@ class MatrixIT {
     @Order(7)
     @DisplayName("Health — check active loops count")
     void healthShowsActiveLoops() throws Exception {
-        var req = HttpRequest.newBuilder(URI.create(BASE + "/health")).GET().build();
+        var req = HttpRequest.newBuilder(URI.create(base + "/health")).timeout(Duration.ofSeconds(30)).GET().build();
         var resp = http.send(req, HttpResponse.BodyHandlers.ofString());
 
         assertThat(resp.statusCode()).isEqualTo(200);

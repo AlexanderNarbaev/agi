@@ -164,8 +164,7 @@ class Exp344MultiModelDistillationTest {
         return result;
     }
 
-    private static int distillIntoPool(FnlRegistry registry, Path safetensors,
-                                       String provenance) {
+    static BooleanChainRunner loadSupportedModel(Path safetensors) {
         // Try multiple common prefixes (model, transformer, bert, gpt2)
         int budgetEntries = 1 << 12;
         BooleanChainRunner runner = null;
@@ -177,6 +176,12 @@ class Exp344MultiModelDistillationTest {
                 break;
             }
         }
+        return runner;
+    }
+
+    private static int distillIntoPool(FnlRegistry registry, Path safetensors,
+                                       String provenance) {
+        BooleanChainRunner runner = loadSupportedModel(safetensors);
         if (runner == null || runner.layerCount() == 0) {
             return 0;
         }

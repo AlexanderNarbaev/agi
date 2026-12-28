@@ -2,7 +2,6 @@ package io.matrix.nativebin;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
-import java.io.InputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,13 +20,15 @@ class NativeBinaryCLITest {
         java.util.List<String> cmd = new java.util.ArrayList<>();
         cmd.add(BINARY.toString());
         for (String arg : args) cmd.add(arg);
-        Process p = new ProcessBuilder(cmd).start();
-        InputStream is = p.getInputStream();
-        String output = new String(is.readAllBytes());
-        is.close();
-        p.waitFor(5, java.util.concurrent.TimeUnit.SECONDS);
-        p.destroyForcibly();
-        return output;
+        Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+        try {
+            assertThat(p.waitFor(5, java.util.concurrent.TimeUnit.SECONDS)).as("CLI deadline").isTrue();
+            String output = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertThat(p.exitValue()).as("CLI output %s", output).isZero();
+            return output;
+        } finally {
+            if (p.isAlive()) p.destroyForcibly().waitFor();
+        }
     }
 
     @Test

@@ -101,11 +101,10 @@ class Exp009bCpuVsOnnxTest {
     /** Проба CUDA Execution Provider: печатает причину недоступности (статус GPU-инференса). */
     @Test
     void cudaProviderProbe() {
-        try {
-            var so = new ai.onnxruntime.OrtSession.SessionOptions();
+        try (var so = new ai.onnxruntime.OrtSession.SessionOptions()) {
             so.addCUDA();
             System.out.println("EXP009B cudaEP=available");
-        } catch (Throwable t) {
+        } catch (ai.onnxruntime.OrtException t) {
             System.out.println("EXP009B cudaEP=unavailable reason=" + t.getMessage());
         }
     }

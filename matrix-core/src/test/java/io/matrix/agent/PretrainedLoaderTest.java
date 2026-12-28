@@ -9,6 +9,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -24,7 +25,7 @@ class PretrainedLoaderTest {
      * {@code matrix.research.enabled} system property to be set.
      */
     private static final boolean RESEARCH_ENABLED =
-            System.getProperty("matrix.research.enabled") != null;
+            Boolean.getBoolean("matrix.research.enabled");
 
     @BeforeAll
     static void checkResearchMode() {
@@ -46,75 +47,42 @@ class PretrainedLoaderTest {
         }
     }
 
-    @Test
-    void testLoadTruthTablesFromDemoOutput() throws Exception {
-        assumeTrue(RESEARCH_ENABLED,
-                "CONSTITUTION VII.1: requires -Dmatrix.research.enabled=true");
-        Path dir = Files.createTempDirectory("pretrain-test");
+    private static void runDemo(Path dir, int layers) throws Exception {
+        assumeTrue(RESEARCH_ENABLED, "CONSTITUTION VII.1: requires -Dmatrix.research.enabled=true");
+        Path script = Path.of("scripts/pretrain_neurons.py");
+        if (!Files.isRegularFile(script)) script = Path.of("..").resolve(script);
+        Path log = dir.resolve("pretrain.log");
+        Process process = new ProcessBuilder("python3", script.toString(), "--demo",
+                "--k", "8", "--neurons-per-layer", "10", "--layers", Integer.toString(layers),
+                "--output-dir", dir.toString(), "--seed", "42")
+                .redirectErrorStream(true).redirectOutput(log.toFile()).start();
         try {
-            ProcessBuilder pb = new ProcessBuilder(
-                    "python3", "scripts/pretrain_neurons.py",
-                    "--demo", "--k", "8", "--neurons-per-layer", "10",
-                    "--layers", "2", "--output-dir", dir.toString(),
-                    "--seed", "42"
-            );
-            pb.directory(Path.of("").toAbsolutePath().toFile());
-            Process p = pb.start();
-            int exit = p.waitFor();
-
-            if (exit != 0) {
-                String err = new String(p.getErrorStream().readAllBytes());
-                System.err.println("Python script error: " + err);
-                return;
-            }
-
-            List<TruthTable> tables0 = loader.loadLayer(dir,
-                    "SmolLM2-135M-synth", 0);
-            List<TruthTable> tables1 = loader.loadLayer(dir,
-                    "SmolLM2-135M-synth", 1);
-
-            assertThat(tables0).hasSize(10);
-            assertThat(tables1).hasSize(10);
-            assertThat(tables0.get(0).k()).isEqualTo(8);
+            assertThat(process.waitFor(120, TimeUnit.SECONDS)).as("pretraining deadline").isTrue();
+            assertThat(process.exitValue()).as("pretraining: %s", Files.readString(log)).isZero();
         } finally {
-            Files.walk(dir)
-                    .sorted(java.util.Comparator.reverseOrder())
-                    .forEach(p -> { try { Files.delete(p); } catch (Exception ignored) {} });
+            if (process.isAlive()) process.destroyForcibly().waitFor();
         }
     }
 
     @Test
-    void testLoadPretrainedBrain() throws Exception {
-        assumeTrue(RESEARCH_ENABLED,
-                "CONSTITUTION VII.1: requires -Dmatrix.research.enabled=true");
-        Path dir = Files.createTempDirectory("pretrain-brain");
-        try {
-            ProcessBuilder pb = new ProcessBuilder(
-                    "python3", "scripts/pretrain_neurons.py",
-                    "--demo", "--k", "8", "--neurons-per-layer", "10",
-                    "--layers", "1", "--output-dir", dir.toString(),
-                    "--seed", "42"
-            );
-            pb.directory(Path.of("").toAbsolutePath().toFile());
-            Process p = pb.start();
-            int exit = p.waitFor();
-            if (exit != 0) {
-                System.err.println("Python stderr: " + new String(p.getErrorStream().readAllBytes()));
-                return;
-            }
+    void testLoadTruthTablesFromDemoOutput(@TempDir Path dir) throws Exception {
+        runDemo(dir, 2);
+        List<TruthTable> tables0 = loader.loadLayer(dir, "SmolLM2-135M-synth", 0);
+        List<TruthTable> tables1 = loader.loadLayer(dir, "SmolLM2-135M-synth", 1);
+        assertThat(tables0).hasSize(10);
+        assertThat(tables1).hasSize(10);
+        assertThat(tables0.get(0).k()).isEqualTo(8);
+    }
 
-            AgentBrain brain = loader.loadPretrainedBrain(dir.toString(), 0);
-
-            assertThat(brain).isNotNull();
-            assertThat(brain.nNeuron()).isNotNull();
-            assertThat(brain.sNeuron()).isNotNull();
-            assertThat(brain.wNeuron()).isNotNull();
-            assertThat(brain.eNeuron()).isNotNull();
-        } finally {
-            Files.walk(dir)
-                    .sorted(java.util.Comparator.reverseOrder())
-                    .forEach(p -> { try { Files.delete(p); } catch (Exception ignored) {} });
-        }
+    @Test
+    void testLoadPretrainedBrain(@TempDir Path dir) throws Exception {
+        runDemo(dir, 1);
+        AgentBrain brain = loader.loadPretrainedBrain(dir.toString(), 0);
+        assertThat(brain).isNotNull();
+        assertThat(brain.nNeuron()).isNotNull();
+        assertThat(brain.sNeuron()).isNotNull();
+        assertThat(brain.wNeuron()).isNotNull();
+        assertThat(brain.eNeuron()).isNotNull();
     }
 
     @Test

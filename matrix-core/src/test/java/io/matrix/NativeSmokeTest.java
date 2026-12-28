@@ -1,42 +1,74 @@
 package io.matrix;
 
-import io.quarkus.test.junit.main.QuarkusMainTest;
-import io.quarkus.test.junit.main.Launch;
-import io.quarkus.test.junit.main.LaunchResult;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * CLI smoke tests for GraalVM native image verification.
- *
- * <p>Requires {@code -Dquarkus.native.enabled=true} and full infrastructure
- * (Kafka, Redis, PostgreSQL). Run as part of CI native-image pipeline.
- */
-@QuarkusMainTest
-@Tag("native")
-@Disabled("Requires GraalVM native image or full infrastructure. Run with: ./gradlew build -Dquarkus.native.enabled=true")
+/** Exercise the actual Quarkus image, with test-only Redis and PostgreSQL. */
+@EnabledIfEnvironmentVariable(named = "MATRIX_TEST_NATIVE_RUNNER", matches = ".+")
 class NativeSmokeTest {
 
-    @Test
-    @Launch({"--help"})
-    void shouldPrintHelp(LaunchResult result) {
-        assertThat(result.getOutput())
-                .contains("matrix")
-                .contains("MATRIX");
+    @TempDir Path work;
+
+    static ProcessBuilder runner(Path work, int port, String... args) {
+        Path image = Path.of(System.getenv("MATRIX_TEST_NATIVE_RUNNER")).toAbsolutePath();
+        assertThat(Files.isExecutable(image)).as("native runner %s", image).isTrue();
+        var command = new ArrayList<>(List.of(image.toString(), "-Duser.home=" + work,
+                "-Dmatrix.snapshot.dir=" + work.resolve("snapshots")));
+        command.addAll(List.of(args));
+        var process = new ProcessBuilder(command).directory(work.toFile())
+                .redirectErrorStream(true).redirectOutput(work.resolve("runner.log").toFile());
+        var env = process.environment();
+        var inherited = new java.util.HashMap<>(env);
+        env.clear();
+        for (String key : List.of("PATH", "LANG", "DB_HOST", "DB_USER", "DB_PASS", "DB_PORT",
+                "MATRIX_TEST_REDIS_URI")) {
+            if (inherited.containsKey(key)) env.put(key, inherited.get(key));
+        }
+        assertThat(env).containsKeys("MATRIX_TEST_REDIS_URI", "DB_HOST", "DB_PORT", "DB_PASS");
+        env.put("REDIS_URI", env.remove("MATRIX_TEST_REDIS_URI"));
+        env.put("HOME", work.toString());
+        env.put("QUARKUS_HTTP_HOST", "127.0.0.1");
+        env.put("QUARKUS_HTTP_PORT", Integer.toString(port));
+        env.put("MATRIX_SECURITY_MODE", "LOCAL_ONLY");
+        env.put("MATRIX_KNOWLEDGE_PATH", work.resolve("knowledge.sqlite").toString());
+        env.put("MATRIX_AUTO_TRAIN_ENABLED", "false");
+        env.put("QUARKUS_OTEL_SDK_DISABLED", "true");
+        return process;
+    }
+
+    private String invoke(String... args) throws Exception {
+        Process p = runner(work, 0, args).start();
+        try {
+            assertThat(p.waitFor(45, TimeUnit.SECONDS)).as("native CLI deadline").isTrue();
+            String output = Files.readString(work.resolve("runner.log"));
+            assertThat(p.exitValue()).as("CLI output %s", output).isZero();
+            return output;
+        } finally {
+            if (p.isAlive()) p.destroyForcibly().waitFor();
+        }
     }
 
     @Test
-    @Launch({"simulate", "-g", "1", "-p", "2"})
-    void shouldRunSimulate(LaunchResult result) {
-        assertThat(result.exitCode()).isEqualTo(0);
+    void shouldPrintHelp() throws Exception {
+        assertThat(invoke("--help")).contains("Usage: matrix").contains("MATRIX");
     }
 
     @Test
-    @Launch({"evolution", "-g", "1", "-p", "2"})
-    void shouldRunEvolution(LaunchResult result) {
-        assertThat(result.exitCode()).isEqualTo(0);
+    void shouldRunSimulate() throws Exception {
+        assertThat(invoke("simulate", "-g", "1", "-p", "2")).contains("GridWorld simulation complete");
+    }
+
+    @Test
+    void shouldRunEvolution() throws Exception {
+        assertThat(invoke("evolution", "-g", "1", "-p", "2")).contains("Evolution complete");
     }
 }

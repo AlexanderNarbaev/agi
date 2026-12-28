@@ -70,10 +70,14 @@ dependencies {
     // matrix-audit/build.gradle), so this is the project's own choice, not
     // a new one.
     implementation 'org.apache.pdfbox:pdfbox:3.0.3'
+    // Native Image resolves PDFBox's optional public-key handler during analysis (W49).
+    runtimeOnly 'org.bouncycastle:bcpkix-jdk18on' // Quarkus BOM
 
     implementation 'org.apache.avro:avro:1.12.2'
     implementation 'io.lettuce:lettuce-core:6.5.0.RELEASE'
     implementation 'org.apache.kafka:kafka-clients:4.3.1'
+    // Native Image inspects the signatures of Kafka's default JWT config classes.
+    runtimeOnly 'org.bitbucket.b_c:jose4j' // Quarkus BOM
     implementation 'com.microsoft.onnxruntime:onnxruntime_gpu:1.29.0'
     implementation 'com.microsoft.onnxruntime:onnxruntime:1.29.0'
 
@@ -108,6 +112,13 @@ tasks.withType(Test) {
     // ordinary suite should pay for. It runs when the property is set:
     //   ./gradlew :matrix-core:test --tests "io.matrix.crj.quality.*" -Dcrj01.loadSensitive=true
     systemProperty 'crj01.loadSensitive', System.getProperty('crj01.loadSensitive', '')
+    // Initialising the native ONNX provider on the research host can exhaust
+    // the default worker stack. Reserve extra stack only on opted-in JVMs.
+    if (Boolean.getBoolean('matrix.research.enabled')) {
+        // Keep the property absent otherwise. Some bridges test only its presence.
+        systemProperty 'matrix.research.enabled', 'true'
+        jvmArgs '-Xss32m'
+    }
     // RECON-W43: the ONNX runtime extracts a native library of about 583 MB
     // into a fresh directory under java.io.tmpdir for EVERY session load and
     // never removes it. A test run therefore left as many directories as it
@@ -372,7 +383,7 @@ tasks.register('runMinecraftExperiment', JavaExec) {
 }
 
 // ─── GraalVM Native Image ───
-// Container build (recommended): ./gradlew :matrix-core:buildNative
+// Container build (recommended): ./gradlew :matrix-core:buildNativeContainer
 // Local build:                    ./gradlew :matrix-core:build -Dquarkus.package.type=native
 // Requires: GraalVM 25+ or Mandrel 24.x (container), native-image installed
 // Note:    Native build args set via application.properties + native-image.properties
@@ -381,7 +392,9 @@ graalvmNative {
     binaries {
         main {
             imageName = 'matrix-core'
-            mainClass = 'io.matrix.MatrixApplication'
+            // The standalone diagnostic CLI has no CDI container. Quarkus generates
+            // its own ApplicationImpl for the HTTP and simulation runner.
+            mainClass = 'io.quarkus.runner.ApplicationImpl'
             javaLauncher = javaToolchains.launcherFor {
                 languageVersion = JavaLanguageVersion.of(25)
             }
@@ -390,6 +403,7 @@ graalvmNative {
                 '--enable-url-protocols=http,https',
                 '-H:+AddAllCharsets',
                 '-J-Xmx8g',
+                '--parallelism=4',
                 '--no-fallback',
                 '-H:+RemoveSaturatedTypeFlows',
                 // W284: image size optimization
@@ -516,7 +530,7 @@ tasks.register('buildNativeLocal', Exec) {
 
 // Run native binary
 tasks.register('runNative', Exec) {
-    dependsOn 'buildNative'
+    dependsOn 'buildNativeLocal'
     group = 'native'
     description = 'Run the native binary'
     workingDir = rootDir
@@ -545,8 +559,8 @@ tasks.register('runNative', Exec) {
 //                                  executable, so they run on any host.
 //
 // The exclusion is reported in docs-v2/engineering/TEST-CATALOGUE.yml and in
-// docs-v2/engineering/W48-TEST-RECONCILIATION.md, and the native capability
-// stays BLOCKED in CAPABILITY-REGISTRY.yml until an executable exists.
+// docs-v2/engineering/W48-TEST-RECONCILIATION.md, and the native verification
+// report distinguishes this CLI from the augmented Quarkus service.
 tasks.named('test') {
     useJUnitPlatform {
         excludeTags 'native-binary', 'native-build-config'
@@ -562,11 +576,13 @@ tasks.register('nativeBinaryTest', Test) {
         includeTags 'native-binary'
     }
     def nativeBinary = file("${project.layout.buildDirectory.get()}/native/nativeCompile/matrix-core")
+    // The external executable may change or disappear between invocations.
+    outputs.upToDateWhen { false }
     doFirst {
-        if (!nativeBinary.exists()) {
+        if (!nativeBinary.isFile() || !nativeBinary.canExecute()) {
             throw new GradleException(
-                "The native executable ${nativeBinary} does not exist, so the native-binary " +
-                "test scope cannot run. Build it with ./gradlew :matrix-core:buildNative " +
+                "The native executable ${nativeBinary} is missing or not executable, so the native-binary " +
+                "test scope cannot run. Build it with ./gradlew :matrix-core:nativeCompile " +
                 "(GraalVM 25+ or Mandrel 24.x) and run this task again. This scope is " +
                 "BLOCKED - it is not a pass, and the default JVM task does not cover it.")
         }
@@ -592,17 +608,23 @@ tasks.register('nativeReflectionTest', Test) {
     include 'io/matrix/nativeimage/**'
 }
 
-// Native image smoke test (requires native binary)
+// These checks launch the augmented Quarkus image, not the standalone CLI.
 tasks.register('nativeSmokeTest', Test) {
     group = 'native'
-    description = 'Run native image smoke tests'
-    dependsOn 'buildNative'
-    useJUnitPlatform {
-        includeTags 'native'
+    description = 'Exercise the Quarkus CLI and HTTP service with disposable Redis and PostgreSQL'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    include 'io/matrix/NativeSmokeTest.class', 'io/matrix/MatrixIT.class'
+    def runner = providers.environmentVariable('MATRIX_TEST_NATIVE_RUNNER')
+        .orElse(layout.buildDirectory.file("matrix-core-${project.version}-runner").map { it.asFile.absolutePath })
+    outputs.upToDateWhen { false }
+    doFirst {
+        def executable = file(runner.get())
+        if (!executable.canExecute() || !executable.isFile()) {
+            throw new GradleException("Missing Quarkus native runner: $executable. Run scripts/build-native.sh --build")
+        }
+        environment 'MATRIX_TEST_NATIVE_RUNNER', executable.absolutePath
     }
-    include 'io/matrix/NativeSmokeTest*'
-    // Disable JVM tests — these run against the native binary
-    enabled = false
 }
 
 // Native image compilation test (JVM mode, validates config)

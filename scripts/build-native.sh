@@ -102,8 +102,7 @@ test_native() {
     : "${DB_HOST:?provide a disposable PostgreSQL host}"
     : "${DB_PORT:?provide its port}"
     : "${DB_PASS:?provide its password}"
-    MATRIX_TEST_NATIVE_RUNNER="$binary_path" ./gradlew ":$MODULE:test" --rerun \
-        --tests 'io.matrix.NativeSmokeTest' --tests 'io.matrix.MatrixIT' \
+    MATRIX_TEST_NATIVE_RUNNER="$binary_path" ./gradlew ":$MODULE:nativeSmokeTest" ":$MODULE:test" --rerun \
         --tests 'io.matrix.nativeimage.*' --no-daemon --max-workers=1
 
     local elapsed=$((SECONDS - start_time))

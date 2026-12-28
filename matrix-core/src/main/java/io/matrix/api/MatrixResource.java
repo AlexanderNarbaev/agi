@@ -176,11 +176,15 @@ public class MatrixResource {
         );
     }
 
+    private static SnapshotStore snapshotStore() {
+        String directory = System.getProperty("matrix.snapshot.dir", "/tmp/matrix-snapshots");
+        return new SnapshotStore(java.nio.file.Path.of(directory), "api-instance");
+    }
+
     @POST
     @Path("/snapshot")
     public Map<String, Object> createSnapshot() throws Exception {
-        java.nio.file.Path storePath = java.nio.file.Path.of("/tmp/matrix-snapshots");
-        SnapshotStore store = new SnapshotStore(storePath, "api-instance");
+        SnapshotStore store = snapshotStore();
 
         // Create snapshot with brain configuration metadata
         // Real neuron snapshots require NeuronInstance which needs full cluster state
@@ -207,8 +211,7 @@ public class MatrixResource {
     @GET
     @Path("/snapshot/latest")
     public Map<String, Object> latestSnapshot() throws Exception {
-        java.nio.file.Path storePath = java.nio.file.Path.of("/tmp/matrix-snapshots");
-        SnapshotStore store = new SnapshotStore(storePath, "api-instance");
+        SnapshotStore store = snapshotStore();
         ClusterSnapshot latest = store.loadLatest();
 
         if (latest == null) {
