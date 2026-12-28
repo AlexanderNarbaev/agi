@@ -45,6 +45,22 @@ class WeightIdentityTest {
     }
 
     @Test
+    void anEmptyTensorStillHasItsOwnName() throws IOException {
+        byte[] json = """
+                {"empty":{"dtype":"F32","shape":[0],"data_offsets":[0,0]}}
+                """.getBytes(StandardCharsets.UTF_8);
+        var data = ByteBuffer.allocate(Long.BYTES + json.length).order(ByteOrder.LITTLE_ENDIAN);
+        Path file = Files.write(dir.resolve("empty.safetensors"), data.putLong(json.length).put(json).array());
+        var report = importer(file).ingestAll();
+        assertThat(report.byModel().values()).isNotEmpty().allSatisfy(model -> {
+            assertThat(model.tensorCount()).isEqualTo(1);
+            assertThat(model.projections()).containsOnlyKeys("empty");
+            assertThat(model.neuronCount()).isZero();
+        });
+        assertThatThrownBy(importer(file, file)::ingestAll).isInstanceOf(SafetensorsReader.DuplicateTensorName.class);
+    }
+
+    @Test
     void equalDtypesDoNotCollapseNamesOrCitations() throws IOException {
         Path file = shard("mixed", "block.a", "block.b");
         var reader = new SafetensorsReader();

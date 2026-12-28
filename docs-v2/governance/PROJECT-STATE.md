@@ -5,7 +5,10 @@
 > sources. The recipient acquires no new external authority.
 
 > **Weight import · 2026-12-28.** New projections retain their [source tensor](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-tensor-did-the-projection-come-from).
-> A duplicate name invalidates the import. Historical records remain unchanged.
+> A duplicate name invalidates the import and disables the affected
+> chain during loading. Historical records remain unchanged. The
+> [application command](../engineering/CDP-NATIVE-STATUS.md#what-train-all-can-do)
+> checks two permissions before starting either operation.
 
 > **COG-04 follow-up · 2026-12-28.** [Admission to learning](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-did-each-episode-contribute)
 > changed the route on the open H2 cases. The reference tied the procedure.

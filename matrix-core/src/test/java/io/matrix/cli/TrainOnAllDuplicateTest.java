@@ -31,6 +31,8 @@ class TrainOnAllDuplicateTest {
         };
         command.modelDir = dir.toString();
         command.budgetMb = 8192;
+        command.allowDownload = true;
+        command.allowWritePairs = true;
         assertThat(command.call()).isEqualTo(2);
         assertThat(downloads.get()).isOne();
         assertThat(probes.get()).isZero();

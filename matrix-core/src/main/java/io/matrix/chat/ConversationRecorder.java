@@ -187,39 +187,55 @@ public class ConversationRecorder {
      * @return immutable list of records
      */
     public List<ConversationRecord> readAll(int maxRecords) {
-        if (!enabled) {
-            return List.of();
-        }
-        Path root = Path.of(storageDir);
-        if (!Files.exists(root)) {
-            return List.of();
-        }
         try {
-            List<Path> files = new ArrayList<>();
-            try (var stream = Files.list(root)) {
-                stream.filter(p -> p.toString().endsWith(".ndjson"))
-                        .forEach(files::add);
-            }
-            Collections.sort(files); // lexical order == chronological for ISO date prefixes
-            List<ConversationRecord> all = new ArrayList<>();
-            for (Path file : files) {
-                List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-                for (String line : lines) {
-                    if (line.isBlank()) continue;
-                    try {
-                        all.add(JSON.readValue(line, ConversationRecord.class));
-                    } catch (IOException parseErr) {
-                        log.warn("Skipping malformed conversation line in {}: {}",
-                                file, parseErr.getMessage());
-                    }
-                }
-            }
-            int from = Math.max(0, all.size() - maxRecords);
-            return List.copyOf(all.subList(from, all.size()));
+            return readHistory(maxRecords, false);
         } catch (IOException e) {
             log.error("readAll failed: {}", e.getMessage());
             return List.of();
         }
+    }
+
+    /** Reject incomplete inputs before the command appends any pairs. */
+    public List<ConversationRecord> readAllChecked(int maxRecords) throws IOException {
+        return readHistory(maxRecords, true);
+    }
+
+    private List<ConversationRecord> readHistory(int maxRecords, boolean strict) throws IOException {
+        if (!enabled) return List.of();
+        Path root = Path.of(storageDir);
+        if (strict ? Files.notExists(root) : !Files.exists(root)) return List.of();
+        List<Path> files = new ArrayList<>();
+        try (var stream = Files.list(root)) {
+            stream.filter(p -> p.toString().endsWith(".ndjson"))
+                    .forEach(files::add);
+        }
+        Collections.sort(files); // lexical order == chronological for ISO date prefixes
+        List<ConversationRecord> all = new ArrayList<>();
+        for (Path file : files) {
+            List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+            for (String line : lines) {
+                if (line.isBlank()) continue;
+                try {
+                    var record = JSON.readValue(line, ConversationRecord.class);
+                    if (strict && (record == null || record.timestamp() == null
+                            || record.conversationId() == null || record.conversationId().isBlank()
+                            || record.role() == null)) {
+                        throw new IOException("Incomplete conversation record");
+                    }
+                    all.add(record);
+                } catch (IOException parseErr) {
+                    if (strict) throw new IOException("Unreadable conversation record");
+                    log.warn("Skipping malformed conversation line in {}: {}",
+                            file, parseErr.getMessage());
+                }
+            }
+        }
+        // Shifting the window would renumber the user turns in a partial conversation.
+        if (strict && all.size() > maxRecords) {
+            throw new IOException("Training pairs require a complete history within the record limit");
+        }
+        int from = Math.max(0, all.size() - maxRecords);
+        return List.copyOf(all.subList(from, all.size()));
     }
 
     /** Filesystem path to today's NDJSON log (may not exist yet). */

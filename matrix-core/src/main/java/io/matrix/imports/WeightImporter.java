@@ -133,10 +133,8 @@ public final class WeightImporter {
                         try {
                             SafetensorsReader.Tensor t = safetensors.loadTensor(ch, header, tensorName);
                             TensorProjector.Projection p = projector.project(t);
-                            if (p.neuronCount() > 0) {
-                                perTensor.put(t.name(), p);
-                                neurons += p.neuronCount();
-                            }
+                            perTensor.put(t.name(), p);
+                            neurons += p.neuronCount();
                             tensors++;
                         } catch (IOException ioe) {
                             log.warn("Tensor load failed: {} / {} — {}",

@@ -46,15 +46,37 @@ class NativeSmokeTest {
     }
 
     private String invoke(String... args) throws Exception {
+        return invokeWithExit(0, args);
+    }
+
+    private String invokeWithExit(int expected, String... args) throws Exception {
         Process p = runner(work, 0, args).start();
         try {
             assertThat(p.waitFor(45, TimeUnit.SECONDS)).as("native CLI deadline").isTrue();
             String output = Files.readString(work.resolve("runner.log"));
-            assertThat(p.exitValue()).as("CLI output %s", output).isZero();
+            assertThat(p.exitValue()).as("CLI output %s", output).isEqualTo(expected);
             return output;
         } finally {
             if (p.isAlive()) p.destroyForcibly().waitFor();
         }
+    }
+
+    @Test
+    void trainingPermissionsAreEnforcedByTheAugmentedCli() throws Exception {
+        Path history = Files.createDirectories(work.resolve("data/conversations")).resolve("sample.ndjson");
+        Files.writeString(history, """
+                {"conversationId":"sample","role":"user","content":"What is two plus two?","timestamp":"2026-01-01T00:00:00Z"}
+                {"conversationId":"sample","role":"assistant","content":"The answer is four.","timestamp":"2026-01-01T00:00:01Z","ethicalVerdict":"APPROVED"}
+                """);
+        Path pairs = work.resolve("models/training_data/auto_generated.jsonl");
+        assertThat(invoke("train-all", "--help")).contains("--allow-download", "--allow-write-pairs");
+        assertThat(invokeWithExit(2, "train-all", "--weights-only")).contains("requires --allow-download");
+        assertThat(invokeWithExit(2, "train-all", "--pairs-only")).contains("requires --allow-write-pairs");
+        assertThat(pairs).doesNotExist();
+        invoke("train-all", "--pairs-only", "--allow-write-pairs");
+        assertThat(Files.readAllLines(pairs)).singleElement().asString().contains("The answer is four.");
+        invoke("train-all", "--pairs-only", "--allow-write-pairs");
+        assertThat(Files.readAllLines(pairs)).hasSize(1);
     }
 
     @Test

@@ -1,7 +1,6 @@
 package io.matrix.imports;
 
 import io.matrix.api.QwenModelAdapter;
-import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Inject;
@@ -54,16 +53,22 @@ public class BooleanChainProducer {
     /** RUN 58 — Qwen model adapter (metadata for the chain). */
     private QwenModelAdapter qwenAdapter;
 
+    // Direct calls from diagnostics and the state store bypass CDI's producer
+    // scope. They must observe the same active runner as the serving path.
+    private BooleanChainRunner active;
+
     @Produces
     @ApplicationScoped
-    public BooleanChainRunner runner() {
-        BooleanChainRunner r = build();
-        log.info("[DEBUG] BooleanChainProducer.runner() — layers={} neurons={}",
-                r.layerCount(), r.totalNeurons());
-        return r;
+    public synchronized BooleanChainRunner runner() {
+        if (active == null) {
+            active = build();
+            log.info("Boolean chain initialized with {} layers and {} neurons",
+                    active.layerCount(), active.totalNeurons());
+        }
+        return active;
     }
 
-    /** Build the runner (called by CDI and by tests). */
+    /** Read the current files for startup or explicit reload. The caller publishes the result. */
     public BooleanChainRunner build() {
         // RUN 58: log Qwen model metadata at build time.
         if (qwenAdapter == null) {
@@ -75,16 +80,20 @@ public class BooleanChainProducer {
                         qwenModelPath);
             }
         }
-        if (configuredPath.isEmpty()) {
-            return autoDetect();
+        try {
+            if (configuredPath.isEmpty()) return autoDetect();
+            Path p = Path.of(configuredPath.get());
+            if (!Files.isRegularFile(p)) {
+                log.warn("matrix.chain.path does not exist: {} — runner empty", p);
+                return BooleanChainRunner.empty();
+            }
+            return FullChainLoader.loadAll(p, budget, prefix);
+        } catch (SafetensorsReader.DuplicateTensorName duplicate) {
+            // Stop discovery at the conflicting set. Trying another root here
+            // could silently activate a different model. Keep keys out of logs.
+            log.warn("Boolean chain disabled (duplicate_tensor_name). Correct the weights and reload.");
+            return BooleanChainRunner.duplicateRejected();
         }
-        Path p = Path.of(configuredPath.get());
-        if (!Files.isRegularFile(p)) {
-            log.warn("matrix.chain.path does not exist: {} — runner empty", p);
-            return BooleanChainRunner.empty();
-        }
-        // Wave I: load ALL transformer blocks via FullChainLoader
-        return FullChainLoader.loadAll(p, budget, prefix);
     }
 
     /** RUN 58 — get the Qwen model adapter (for diagnostics). */
@@ -95,17 +104,15 @@ public class BooleanChainProducer {
         return qwenAdapter;
     }
 
-    private BooleanChainRunner autoDetect() {
-        // Wave I + Phase 1: scan the canonical safetensors roots and
-        // combine ALL models into ONE matrix instance. Layer count is
-        // auto-discovered from the loaded models' tensor names — not
-        // hardcoded "24".
-        Path[] candidates = {
+    List<Path> modelRoots() {
+        return List.of(
                 Path.of("/tmp/opencode/matrix-import"),
                 Path.of("models/external"),
-                Path.of("models/external/qwen2.5-0.5b"),
-        };
-        for (Path root : candidates) {
+                Path.of("models/external/qwen2.5-0.5b"));
+    }
+
+    private BooleanChainRunner autoDetect() {
+        for (Path root : modelRoots()) {
             if (!Files.isDirectory(root)) continue;
             MultiModelLoader.LoadResult result = MultiModelLoader.loadFromDirectory(root);
             if (result.isEmpty()) continue;
@@ -117,13 +124,7 @@ public class BooleanChainProducer {
                 if (panamaBridge != null && panamaBridge.isLoaded()) {
                     java.util.List<long[]> tables = new java.util.ArrayList<>();
                     int k = 0;
-                    // Read layers via reflection (same pattern as MultiModelLoader)
-                    var f = BooleanChainRunner.class.getDeclaredField("layers");
-                    f.setAccessible(true);
-                    @SuppressWarnings("unchecked")
-                    java.util.List<TruthTableLayer> layers =
-                            (java.util.List<TruthTableLayer>) f.get(chain);
-                    for (TruthTableLayer layer : layers) {
+                    for (TruthTableLayer layer : chain.layers()) {
                         k = layer.k();
                         for (io.matrix.neuron.TruthTable neuron : layer.neurons()) {
                             java.util.BitSet bs = neuron.table();
@@ -153,11 +154,4 @@ public class BooleanChainProducer {
         return BooleanChainRunner.empty();
     }
 
-    private static BooleanChainRunner loadSafetensors(Path safetensors, String prefix, int budget) {
-        // delegate to FullChainLoader for the actual loading (Wave I)
-        BooleanChainRunner r = FullChainLoader.loadAll(safetensors, budget, prefix);
-        log.info("loaded BooleanChainRunner: model={} layers={} neurons={} src={}",
-                r.modelName(), r.layerCount(), r.totalNeurons(), r.sourcePath());
-        return r;
-    }
 }

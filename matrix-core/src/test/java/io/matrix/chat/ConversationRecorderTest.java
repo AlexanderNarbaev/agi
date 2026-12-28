@@ -10,8 +10,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ConversationRecorderTest {
+
+    @Test
+    void commandRejectsPartialHistoryBeforeGeneratingPairs(@TempDir Path dir) throws Exception {
+        var recorder = new ConversationRecorder();
+        recorder.storageDir = dir.toString();
+        Path log = dir.resolve("turns.ndjson");
+        String turn = """
+                {"conversationId":"a","role":"user","content":"Input","timestamp":"2026-01-01T00:00:00Z"}
+                """;
+        Files.writeString(log, turn + "broken\n");
+        assertThatThrownBy(() -> recorder.readAllChecked(4)).isInstanceOf(java.io.IOException.class);
+        assertThat(recorder.readAll(4)).hasSize(1);
+        Files.writeString(log, turn + turn);
+        assertThatThrownBy(() -> recorder.readAllChecked(1)).isInstanceOf(java.io.IOException.class);
+        assertThat(recorder.readAllChecked(2)).hasSize(2);
+    }
 
     @Test
     void recordAndFlushWritesNdjson(@TempDir Path tmp) throws Exception {

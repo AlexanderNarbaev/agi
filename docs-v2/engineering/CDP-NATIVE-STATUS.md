@@ -7,6 +7,57 @@ The owner authorized commit, push, PR, CI and corrective work. Approval for
 the wizard template was limited to the unused `RED` binding. This PR leaves owner
 configuration, release permissions and evaluation rules unchanged.
 
+## What train-all can do
+
+The Quarkus application now registers `train-all` in its Picocli command tree.
+It prepares training inputs. The weight stage imports and counts projections
+in memory. The pair stage appends eligible examples to the configured JSONL
+corpus. Completing either stage says nothing about fitting a model, promoting
+its output or improving predictions. The standalone diagnostics binary has
+a separate command set.
+
+| Requested operations | Arguments after the application executable |
+|---|---|
+| Inspect the available options | `train-all --help` |
+| Download and project catalog weights | `train-all --weights-only --allow-download` |
+| Append eligible pairs from recorded chats | `train-all --pairs-only --allow-write-pairs` |
+| Run both stages in order | `train-all --allow-download --allow-write-pairs` |
+
+The owner selected separate explicit permissions. A missing grant or two
+conflicting stage selectors returns 2 before either operation. Automatic
+training and the periodic chat trainer sit out this invocation. Downloads
+use a fresh directory under `--model-dir`. The MiB selection budget uses
+catalog estimates. It cannot guarantee a disk limit. A failed model or
+duplicate name stops the command before the pair stage. Existing downloads
+are left in place. A zero-element tensor retains its name and contributes
+zero neurons.
+
+The checked pair writer requires the recorded assistant verdict
+`APPROVED` and applies the existing length and feedback filters. It keeps
+prior approved context only. An unreadable input or history beyond the
+10,000-record limit causes refusal before appending. Truncating a conversation
+would change the learner's turn indexes. The command checks existing
+keys while holding the output file lock. A retry can skip previously
+completed pairs. Earlier records are read as stored. The command cannot
+independently reconstruct how their original verdicts were assigned.
+
+### Conflicting model sets
+
+A repeated tensor name in one model invalidates the entire candidate set
+for that chain. A diagnostic identifies `duplicate_tensor_name` without
+echoing the key. No layer from the previous or partial candidate may
+answer. A repaired file requires an explicit reload or restart. Different
+models may still use the same name. The active runner holds one snapshot
+of layers, source, model and native settings. A reload reads the input
+even if the path, size and modification time stayed the same.
+
+[Source and JUnit digests](evidence/cdp-native/chain-and-cli.json)
+record six original chain failures and four failures to find the command.
+Nine chain cases then passed. Three other model-dependent cases skipped
+in this fixture-free run. The command and pair suite passed all 24 checks.
+The tests used a local weight source, synthetic exchanges and temporary
+storage. No real owner conversations or network downloads were needed.
+
 ## When a model is missing
 
 [Case identities, source digests and XML manifest digests](evidence/cdp-native/imports.json)

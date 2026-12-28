@@ -3,8 +3,6 @@ package io.matrix.imports;
 import io.matrix.neuron.TruthTable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -26,28 +24,30 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class BooleanChainRunner {
 
-    // RUN 9.7: layers field is volatile so /v1/chain/reload can replace
-    // them at runtime. The list reference itself is reassigned atomically
-    // (volatile), but the old list is left for GC.
-    private volatile List<TruthTableLayer> layers;
-    private final String modelName;
-    private final String sourcePath;
+    // A reader pins one version for the full evaluation, including any
+    // fallback from the native evaluator. Reload publishes one reference.
+    private record Snapshot(String modelName, String sourcePath, List<TruthTableLayer> layers,
+                            List<long[]> tables, int k, boolean useNative, PanamaNativeBridge bridge,
+                            String disabledReason) {
+        Snapshot {
+            Objects.requireNonNull(modelName, "modelName");
+            Objects.requireNonNull(sourcePath, "sourcePath");
+            layers = List.copyOf(layers);
+            tables = tables == null ? null : List.copyOf(tables);
+        }
+
+        Snapshot withNative(List<long[]> tables, int k, boolean enabled, PanamaNativeBridge bridge) {
+            return new Snapshot(modelName, sourcePath, layers, tables, k, enabled, bridge, disabledReason);
+        }
+    }
+
+    private volatile Snapshot current;
     private final AtomicLong evalCount = new AtomicLong();
     private final AtomicLong totalNanos = new AtomicLong();
-    private volatile java.util.List<long[]> tablesForNative;
-    private volatile int kForNative;
-    private volatile boolean useNative;
-    private volatile io.matrix.imports.PanamaNativeBridge panamaBridge;
 
     public BooleanChainRunner(String modelName, String sourcePath,
                               List<TruthTableLayer> layers) {
-        this.modelName = Objects.requireNonNull(modelName, "modelName");
-        this.sourcePath = Objects.requireNonNull(sourcePath, "sourcePath");
-        this.layers = List.copyOf(layers);
-        this.tablesForNative = null;
-        this.kForNative = 0;
-        this.useNative = false;
-        this.panamaBridge = null;
+        this(modelName, sourcePath, layers, null, 0, false);
     }
 
     /** Internal: construct a runner that has pre-computed native tables for
@@ -56,56 +56,58 @@ public final class BooleanChainRunner {
                               List<TruthTableLayer> layers,
                               List<long[]> tablesForNative, int kForNative,
                               boolean useNative) {
-        this.modelName = Objects.requireNonNull(modelName, "modelName");
-        this.sourcePath = Objects.requireNonNull(sourcePath, "sourcePath");
-        this.layers = List.copyOf(layers);
-        this.tablesForNative = tablesForNative;
-        this.kForNative = kForNative;
-        this.useNative = useNative;
-        this.panamaBridge = null;  // inject via BooleanChainProducer or set later
+        this(new Snapshot(modelName, sourcePath, layers, tablesForNative, kForNative, useNative, null, null));
+    }
+
+    private BooleanChainRunner(Snapshot snapshot) {
+        current = snapshot;
     }
 
     /** Inject the Panama native bridge for fast C-level evaluation. */
-    public void setPanamaBridge(io.matrix.imports.PanamaNativeBridge bridge) {
-        this.panamaBridge = bridge;
+    public synchronized void setPanamaBridge(PanamaNativeBridge bridge) {
+        current = current.withNative(current.tables, current.k, current.useNative, bridge);
     }
     /** Set pre-computed native tables and k value for fast evaluation. */
-    public void setNativeTables(java.util.List<long[]> tables, int k) {
-        this.tablesForNative = tables;
-        this.kForNative = k;
+    public synchronized void setNativeTables(List<long[]> tables, int k) {
+        current = current.withNative(tables, k, current.useNative, current.bridge);
     }
     /** Enable or disable the native evaluation fast path. */
-    public void setUseNative(boolean use) {
-        this.useNative = use;
+    public synchronized void setUseNative(boolean use) {
+        current = current.withNative(current.tables, current.k, use, current.bridge);
+    }
+
+    /** Swap a freshly built model, including its source and any refusal. Keep runtime counters. */
+    public synchronized void replaceWith(BooleanChainRunner fresh) {
+        current = fresh.current;
     }
 
     /**
-     * Atomically replace the layer list (RUN 9.7 — chain reload).
-     * Used by /v1/chain/reload to rebuild from safetensors without
-     * restarting the JVM. Also recomputes native tables for fast eval.
+     * Atomically replace layers within the same model. Loading a different
+     * source or recovering from a conflicting header requires {@link #replaceWith}.
      *
      * @param newLayers the new layers (defensively copied to immutable)
      */
     public synchronized void replaceLayers(List<TruthTableLayer> newLayers) {
-        Objects.requireNonNull(newLayers, "newLayers");
-        this.layers = List.copyOf(newLayers);
+        if (current.disabledReason != null) throw new IllegalStateException(current.disabledReason);
+        newLayers = List.copyOf(newLayers);
         // Recompute native tables for the new chain
         java.util.List<long[]> tables = new java.util.ArrayList<>(newLayers.size());
         int k = newLayers.isEmpty() ? 0 : newLayers.get(0).k();
         for (TruthTableLayer l : newLayers) {
             tables.addAll(l.exportTablesForNative());
         }
-        this.tablesForNative = tables;
-        this.kForNative = k;
+        current = new Snapshot(current.modelName, current.sourcePath, newLayers,
+                tables, k, current.useNative, current.bridge, null);
     }
 
-    public String modelName() { return modelName; }
-    public String sourcePath() { return sourcePath; }
-    public int layerCount() { return layers.size(); }
+    public String modelName() { return current.modelName; }
+    public String sourcePath() { return current.sourcePath; }
+    public int layerCount() { return current.layers.size(); }
+    public String disabledReason() { return current.disabledReason; }
     /** Public read-only access to the underlying layer list (used by Panama wire-up). */
-    public List<TruthTableLayer> layers() { return layers; }
+    public List<TruthTableLayer> layers() { return current.layers; }
     public long totalNeurons() {
-        return layers.stream().mapToLong(TruthTableLayer::neuronCount).sum();
+        return current.layers.stream().mapToLong(TruthTableLayer::neuronCount).sum();
     }
 
     /**
@@ -123,10 +125,11 @@ public final class BooleanChainRunner {
      * (preserving length, including trailing zeros).
      */
     public boolean[] evaluate(boolean[] input) {
-        if (useNative && tablesForNative != null) {
-            return evaluateNative(input);
+        Snapshot snapshot = current;
+        if (snapshot.useNative && snapshot.tables != null && !snapshot.layers.isEmpty()) {
+            return evaluateNative(input, snapshot);
         }
-        return evaluateWithScore(input).bits();
+        return evaluateWithScore(input, snapshot.layers).bits();
     }
 
     /**
@@ -136,6 +139,10 @@ public final class BooleanChainRunner {
      * matches the projected pattern.
      */
     public ChainResult evaluateWithScore(boolean[] input) {
+        return evaluateWithScore(input, current.layers);
+    }
+
+    private ChainResult evaluateWithScore(boolean[] input, List<TruthTableLayer> layers) {
         evalCount.incrementAndGet();
         long t0 = System.nanoTime();
         try {
@@ -145,7 +152,7 @@ public final class BooleanChainRunner {
                 return new ChainResult(out, 0.0, 0);
             }
             return new ChainResult(
-                    boolArrFrom(evaluateForward(bitSetFrom(input)), 256),
+                    boolArrFrom(evaluateForward(bitSetFrom(input), layers), 256),
                     0.0,  // weighted score (computed by evaluateWithMagnitude; backward compat)
                     0);
         } finally {
@@ -184,6 +191,10 @@ public final class BooleanChainRunner {
      * most neurons to never fire.
      */
     public java.util.BitSet evaluateForward(java.util.BitSet inputState) {
+        return evaluateForward(inputState, current.layers);
+    }
+
+    private static java.util.BitSet evaluateForward(java.util.BitSet inputState, List<TruthTableLayer> layers) {
         if (layers.isEmpty()) {
             // No layers — return input as-is
             java.util.BitSet out = new java.util.BitSet(inputState.length());
@@ -252,6 +263,7 @@ public final class BooleanChainRunner {
      * activation (sum of set-bits weighted by per-neuron density).
      */
     public ChainResult evaluateWithMagnitude(boolean[] input) {
+        List<TruthTableLayer> layers = current.layers;
         evalCount.incrementAndGet();
         long t0 = System.nanoTime();
         try {
@@ -314,8 +326,11 @@ public final class BooleanChainRunner {
      * pure-Java BitSet loop entirely. Returns the layer's output
      * bits directly. Caller is responsible for wiring this to a
      * constructed runner with the {@code useNative} flag. */
-    private boolean[] evaluateNative(boolean[] input) {
-        if (tablesForNative == null) return evaluateWithScore(input).bits();
+    private boolean[] evaluateNative(boolean[] input, Snapshot snapshot) {
+        List<TruthTableLayer> layers = snapshot.layers;
+        List<long[]> tablesForNative = snapshot.tables;
+        int kForNative = snapshot.k;
+        PanamaNativeBridge panamaBridge = snapshot.bridge;
         // encode input bits as bytes (0/1 per bit)
         byte[] inBytes = new byte[input.length];
         for (int i = 0; i < input.length; i++) inBytes[i] = (byte) (input[i] ? 1 : 0);
@@ -346,11 +361,11 @@ public final class BooleanChainRunner {
                 }
             } else {
                 // Bridge not loaded; just return the same path as Java.
-                return evaluateWithScore(input).bits();
+                return evaluateWithScore(input, layers).bits();
             }
         } catch (Throwable t) {
             // on any native failure, fall back to Java path
-            return evaluateWithScore(input).bits();
+            return evaluateWithScore(input, layers).bits();
         }
         boolean[] result2 = new boolean[outBytes.length];
         for (int i3 = 0; i3 < outBytes.length; i3++) result2[i3] = outBytes[i3] != 0;
@@ -366,6 +381,13 @@ public final class BooleanChainRunner {
     /** Empty runner — used when no model is loaded. */
     public static BooleanChainRunner empty() {
         return new BooleanChainRunner("empty", "(none)", List.of());
+    }
+
+    /** A rejected model is distinguishable from ordinary absence even in the existing status view. */
+    static BooleanChainRunner duplicateRejected() {
+        String reason = "duplicate_tensor_name";
+        return new BooleanChainRunner(new Snapshot("disabled:" + reason, "(none)", List.of(),
+                null, 0, false, null, reason));
     }
 
     /**
@@ -418,6 +440,8 @@ public final class BooleanChainRunner {
                 layers.add(new TruthTableLayer(neurons, maxK));
             }
             return new BooleanChainRunner(modelName, path.toString(), layers);
+        } catch (SafetensorsReader.DuplicateTensorName duplicate) {
+            throw duplicate;
         } catch (Exception ex) {
             return empty();
         }

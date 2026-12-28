@@ -3,6 +3,7 @@ package io.matrix.imports;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.matrix.api.ChainTrainerEndpoint;
 import io.quarkus.runtime.StartupEvent;
+import io.quarkus.runtime.annotations.CommandLineArguments;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
@@ -53,7 +54,9 @@ public class AutoTrainer {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
-    void onStart(@Observes StartupEvent ev) {
+    void onStart(@Observes StartupEvent event, @CommandLineArguments String[] args) {
+        // Command permissions must be checked before any background training or pair writes.
+        if (args.length > 0 && "train-all".equals(args[0])) return;
         if (!enabled) return;
         if (trainer == null || trainer.isEmpty()) {
             log.info("AutoTrainer: chain not loaded; skipping");

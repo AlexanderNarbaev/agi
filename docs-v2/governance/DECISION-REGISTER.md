@@ -266,6 +266,13 @@ identifiers. Refuse before writing if links would be lost. A question about
 a selected revision cannot overwrite historical premises.
 [Transfer and assessment controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary).
 
+### Model loading and command permissions · 2026-12-28
+
+The owner chose to disable only the affected chain on a tensor name
+conflict, with a visible diagnostic and no partial model set. In the
+application CLI, downloading weights and appending approved pairs require
+independent explicit grants. [Checks and invocation](../engineering/CDP-NATIVE-STATUS.md#what-train-all-can-do).
+
 ### Weight import · tensor identity · 2026-12-28
 
 The owner requires the original tensor name in new imports. Reject a repeated

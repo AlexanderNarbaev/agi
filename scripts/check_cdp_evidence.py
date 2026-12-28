@@ -200,7 +200,6 @@ def check_imports(data):
     sources = data["sources"]
     require(len(sources) == 20 and any(f.endswith("/SafetensorsReader.java") for f in sources)
             and any(f.endswith("/BitLinearProjector.java") for f in sources), "incomplete import sources")
-    check_sources(sources)
     runs = data["runs"]
     # The first reproduction failed all four cases. Only later runs can supply passes.
     counts = {
@@ -228,6 +227,36 @@ def check_imports(data):
     require(data["cuda"] == "registered", "unsupported GPU claim")
 
 
+def check_boundaries(imports, chain, transfer):
+    # A later change replaced four files. Bind both versions to their own run.
+    before = imports["sources"]
+    current = chain["sources"]
+    require(chain["importReview"] == transfer["base"] and len(current) == 20, "missing follow-up sources")
+    changed = before.keys() & current.keys()
+    require(len(changed) == 4 and chain["prior"] == {path: before[path] for path in changed},
+            "original import evidence changed")
+    check_sources({**before, **current})
+    runs = chain["runs"]
+    for name, failures in (("chainRed", 6), ("cliRed", 4), ("chainFinal", 0), ("cliFinal", 0)):
+        run = runs[name]
+        results = Counter()
+        for counts in run["classes"].values():
+            results.update(counts)
+        expected = {"failure": failures} if failures else (
+            {"pass": 11, "skipped": 3} if name == "chainFinal" else {"pass": 24})
+        require(run["exit"] == int(failures > 0) and results == expected, f"unexpected result for {name}")
+    require(runs["chainFinal"]["classes"]["ChainIdentityTest"] == {"pass": 9}
+            and runs["cliFinal"]["classes"]["TrainOnAllPermissionsTest"] == {"pass": 4},
+            "missing chain or permission controls")
+    require(transfer["before"]["failures"] == 6 and transfer["before"]["exit"] != 0,
+            "missing revision controls")
+    after = transfer["after"]
+    require(after["tests"] == sum(after["classes"].values()) == 37
+            and all(after[key] == 0 for key in ("failures", "errors", "skipped", "exit")),
+            "incomplete workspace transfer run")
+    check_sources(after["sources"])
+
+
 def review():
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -239,7 +268,9 @@ def review():
     abort = journey["lateAppendAbort"]
     require(abort["status"] == 201 and abort["warning"] is True and abort["digestMatched"] is True,
             "history failure did not preserve a verified result with warning")
-    check_imports(read("cdp-native/imports.json"))
+    imports = read("cdp-native/imports.json")
+    check_imports(imports)
+    check_boundaries(imports, read("cdp-native/chain-and-cli.json"), read("cdp-native/revision-boundaries.json"))
     check_revision(read("cdp-native/revision.json"))
     check_proof_reports(read("cdp-native/native-report.json"))
     check_admission(read("cdp-native/admission.json"))
@@ -263,6 +294,7 @@ def review():
         "Original control 2 remains FAIL. Separate P3 follow-up reached e2 only with three admissions.",
         f"EXP-009B — {matches}/{unseen} on unseen keys, tied with always predicting false.",
         "Native PostgreSQL — readiness tracked loss and recovery, liveness stayed up.",
+        "Local transfer kept historical proofs. The application CLI checked separate permissions.",
         "Models — 14 cases skipped without fixtures and passed in separate provisioned runs.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
