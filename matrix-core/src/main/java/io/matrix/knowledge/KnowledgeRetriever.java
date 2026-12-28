@@ -324,6 +324,21 @@ public final class KnowledgeRetriever {
         List<Claim> withdrawn = scoring.withdrawn();
         Map<String, Double> representationCoverages = scoring.representationCoverages();
 
+        // A weaker lexical hit or concept bridge must not substitute an
+        // answer when the best matching statement awaits a revision review.
+        if (!snapshot.sourceRevisionSelections().isEmpty()) {
+            double best = scored.stream().mapToDouble(ScoredClaim::coverage).max().orElse(0.0);
+            for (ScoredClaim match : scored) {
+                if (match.coverage() >= minimumCoverage && match.coverage() == best
+                        && SourceRevisionView.awaitingRevalidation(match.claim())) {
+                    String reason = match.claim().validationMethod();
+                    return new Answer(question, wanted, false, reason, "", 0.0, SupportScore.none(),
+                            List.of(), List.of(), List.of(), List.of(reason),
+                            List.copyOf(unmatched), List.copyOf(unmatched));
+                }
+            }
+        }
+
         // The concepts that the representations reach, and that the
         // claims alone did not.
         Set<String> claimsAlready = new LinkedHashSet<>();

@@ -370,11 +370,11 @@ class CRJ01H2ServedTransferTest {
     }
 
     @Test
-    @DisplayName("a superseded source revision is not answered from, and the provenance names the "
-            + "current revision")
+    @DisplayName("a carried statement needs separate validation of the current document revision")
     void aSupersededRevisionIsNotAnsweredFrom() throws Exception {
         Case transfer = subset("NOVEL").get(0);
-        route.journey(WORKSPACE, request(transfer, "revision"), null);
+        var before = route.journey(WORKSPACE, request(transfer, "revision"), null);
+        assertThat(planOf(body(before.response()).taskId())).startsWith(procedureMethodId + ":");
 
         // ── the revision: a NEW version of an in-support document ─────────────
         //
@@ -385,6 +385,9 @@ class CRJ01H2ServedTransferTest {
         String file = CORPUS_FILES.get(0);
         io.matrix.knowledge.Source superseded = sourceOf(file);
         String documentKey = "h2-document-" + file;
+        var initial = bench.workspace(WORKSPACE).claims().stream()
+                .filter(c -> superseded.id().equals(c.introducedBySourceId())).toList();
+        assertThat(initial).isNotEmpty();
         bench.selectSourceRevision(new SourceRevisionSelection(
                 "h2-revision-1", WORKSPACE, documentKey,
                 superseded.id(), superseded.contentHash(), null));
@@ -415,6 +418,45 @@ class CRJ01H2ServedTransferTest {
         assertThat(result.outcome().effectVerified())
                 .as("the journey after the revision was still served and its effect verified")
                 .isTrue();
+
+        // Reopen both stores. The procedure must still exist so a missing
+        // procedure cannot masquerade as a correct applicability check.
+        cognitive.store().close();
+        bench.close();
+        bench = KnowledgeWorkbench.at(directory.resolve("db/workbench.sqlite").toString());
+        cognitive = new CognitiveService();
+        cognitive.workbench(bench);
+        route = route(bench, cognitive, outputRoot, new ReportJourneyPlanner());
+        assertThat(cognitive.store().procedures(WORKSPACE))
+                .anyMatch(p -> p.active() && p.id().equals(procedure.id()));
+        var restarted = route.journey(WORKSPACE, request(transfer, "revision-restart"), null);
+        assertThat(restarted.response().getStatus()).isEqualTo(201);
+        var answer = body(restarted.response());
+        assertThat(planOf(answer.taskId())).startsWith(ReportJourneyMethod.REFERENCE_ID + ":");
+        for (var report : List.of(served, answer)) {
+            assertThat(report.epistemicDisposition()).isEqualTo("ABSTAINED");
+            assertThat(report.evidence()).isEmpty();
+            assertThat(report.limitations()).anyMatch(note -> note.contains("separate revalidation"));
+            assertThat(Files.readString(outputRoot.resolve(report.artifactName())))
+                    .contains("separate revalidation");
+        }
+        var original = SourceRevisionView.project(bench.workspace(WORKSPACE), "h2-revision-1");
+        assertThat(original.sources()).extracting(Source::id)
+                .contains(superseded.id()).doesNotContain(imported.sourceId());
+        assertThat(original.claims()).containsAll(initial);
+        var old = bench.ask(WORKSPACE, transfer.question(), AbstractionLevel.INTRODUCTORY,
+                Set.of(), "h2-revision-1");
+        assertThat(old.answered()).isTrue();
+        assertThat(old.claims()).anyMatch(c -> superseded.id().equals(c.introducedBySourceId()));
+        var unaffected = route.journey(WORKSPACE, request(subset("NOVEL").get(1), "other-document"), null);
+        var other = body(unaffected.response());
+        assertThat(other.epistemicDisposition()).isEqualTo("ANSWERED");
+        assertThat(other.evidence()).isNotEmpty()
+                .noneMatch(ref -> superseded.id().equals(ref.sourceId()));
+        assertThat(other.limitations()).noneMatch(note -> note.contains("separate revalidation"));
+        assertThat(restarted.outcome().effectVerified()).isTrue();
+        var forced = route.journey(WORKSPACE, request(transfer, "revision-forced"), procedureMethodId);
+        assertThat(forced.response().getStatus()).isEqualTo(422);
     }
 
     @Test

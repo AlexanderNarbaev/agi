@@ -134,7 +134,8 @@ public final class LearnedClaims {
                 continue;
             }
             for (Claim workspaceClaim : snapshot.claims()) {
-                if (workspaceClaim.id().equals(claim.claimId())) {
+                if (workspaceClaim.id().equals(claim.claimId())
+                        && !io.matrix.knowledge.SourceRevisionView.awaitingRevalidation(workspaceClaim)) {
                     additions.add(workspaceClaim);
                     break;
                 }

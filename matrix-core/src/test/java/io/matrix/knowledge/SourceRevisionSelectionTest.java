@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -82,5 +83,30 @@ class SourceRevisionSelectionTest {
                     reopened.exportWorkspace("workspace-b"), first.eventId()))
                     .isInstanceOf(IllegalArgumentException.class);
         }
+    }
+
+    @Test
+    void anAutomaticMergeCannotCertifyARepeatedPassageOrRewriteHistory() {
+        String sentence = "The station has two temperature monitors.";
+        var old = new Source("s1", "w", SourceKind.PUBLICATION, "v1", "v1", 1, 1, sentence,
+                null, "hash1", null, "en", "text");
+        var next = new Source("s2", "w", SourceKind.PUBLICATION, "v2", "v2", 1, 1, sentence,
+                null, "hash2", null, "en", "text");
+        var first = new SourceRevisionSelection("e1", "w", "station", "s1", "hash1", null);
+        var second = new SourceRevisionSelection("e2", "w", "station", "s2", "hash2", "e1");
+        var original = new Claim("c1", "w", "station", sentence, null, null, ClaimStatus.VERIFIED,
+                0.0, 1, "s1", null, "import", null, null, null, null);
+        var copy = new Claim("c2", "w", "station", sentence, null, null, ClaimStatus.SUPPORTED,
+                0.0, 1, "s2", null, "import", null, null, null, null);
+        var merged = new Evidence("m", "w", "c1", "s2", EvidenceRelation.SUPPORTS, sentence, 1, null);
+        var archive = new KnowledgeSnapshot("w", "station", List.of(), List.of(old, next),
+                List.of(original, copy), List.of(merged), List.of(), List.of(), List.of(),
+                List.of(), List.of(), List.of(), List.of(first, second), null);
+
+        var current = SourceRevisionView.project(archive, null);
+        assertThat(current.claims()).hasSize(2).allMatch(SourceRevisionView::awaitingRevalidation)
+                .noneMatch(claim -> EpistemicPolicy.isCitable(claim.status()));
+        assertThat(SourceRevisionView.project(archive, "e1").claims()).containsExactly(original);
+        assertThat(archive.claims()).containsExactly(original, copy);
     }
 }

@@ -479,6 +479,34 @@ class ClosedLoopReportJourneyTest {
     }
 
     @Test
+    void replayAfterRenameWithoutCommitWarnsAndCannotTrain() throws Exception {
+        var bench = workbench("rename");
+        var request = request(QUESTION, true, "rename-key", "renamed.md");
+        Path source = root("original");
+        var initial = route(bench, new ArtifactActionService(true, source.toString()),
+                new ReportJourneyPlanner(), null);
+        var original = success(initial.report(WORKSPACE, request));
+
+        // Simulate the durable state between rename and final append on a
+        // separate root. Keep the original log intact.
+        Path recovered = root("interrupted");
+        String index = io.matrix.actions.ArtifactWriter.INDEX_FILE;
+        String stage = Files.readAllLines(source.resolve(index)).get(0);
+        assertThat(stage).contains("STAGED");
+        Files.write(recovered.resolve(index), List.of(stage));
+        Files.copy(source.resolve(original.artifactName()), recovered.resolve(original.artifactName()));
+        var restarted = route(bench, new ArtifactActionService(true, recovered.toString()),
+                new ReportJourneyPlanner(), new CognitiveService());
+        var result = restarted.report(WORKSPACE, request);
+        assertThat(result.getStatus()).isEqualTo(200);
+        var replay = success(result);
+        assertThat(replay.sha256()).isEqualTo(original.sha256());
+        assertThat(replay.limitations()).anyMatch(note -> note.contains("excluded from learning"));
+        String id = ReportJourneyTrace.episodeId(replay.taskId());
+        assertThat(ReportJourneyTrace.retained(restarted.cognitive.store(), id)).isNull();
+    }
+
+    @Test
     void aCommitForTheSameIdDoesNotAttestAnotherFile() throws Exception {
         Path root = root("wrong-file");
         var actions = new ArtifactActionService(true, root.toString());
