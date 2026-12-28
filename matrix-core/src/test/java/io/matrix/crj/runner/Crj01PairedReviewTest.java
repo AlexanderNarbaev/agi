@@ -1,9 +1,12 @@
 package io.matrix.crj.runner;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import io.matrix.crj.evidence.SourceSpanOracle.ServedAnswer;
 import io.matrix.crj.runner.Crj01ArmRunner.Case;
 import io.matrix.crj.runner.Crj01ArmRunner.Row;
 import io.matrix.crj.runner.Crj01ArmRunner.Split;
+import io.matrix.knowledge.acquisition.DocumentImporter;
 import io.matrix.testsupport.RepositoryPaths;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -14,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static io.matrix.crj.runner.Crj01PairedReview.*;
@@ -50,11 +54,18 @@ class Crj01PairedReviewTest {
                 ? item.expectedDisposition() : "";
         String outcome = item.positive() ? (correct ? "GROUNDED" : "UNGROUNDED")
                 : (correct ? "DISPOSITION_MATCHED" : "DISPOSITION_MISMATCHED");
+        String citation = correct && item.positive()
+                ? DocumentImporter.claimId("crj01-arm-" + series.arm.toLowerCase(Locale.ROOT),
+                        item.corpusSha256(), item.goldPropositions().getFirst())
+                : "other";
+        var source = DocumentImporter.sourceId("crj01-arm-" + series.arm.toLowerCase(Locale.ROOT), item.corpusSha256());
+        var served = item.positive() ? null : new ServedAnswer(action, epistemic, premise,
+                List.of(), correct ? List.of(source) : List.of());
         return new Row(item.id(), series.arm, series.variant, novel ? "" : method, action,
-                epistemic, premise, correct, outcome, "adjudication", novel ? List.of() : List.of("id"),
-                novel ? 0 : 1, correct && item.positive() ? 1 : 0, 12, 9, novel, !novel,
+                epistemic, premise, correct, outcome, "adjudication", novel || !item.positive() ? List.of() : List.of(citation),
+                novel || !item.positive() ? 0 : 1, correct && item.positive() ? 1 : 0, 12, 9, novel, !novel,
                 novel ? "" : DIGEST, novel ? "" : "VERIFY", 2,
-                novel ? "MISSING_RETAINED_REPLAY | refused: {error=no_method_for_request, detail=no replay}" : "measured", null);
+                novel ? "MISSING_RETAINED_REPLAY | refused: {error=no_method_for_request, detail=no replay}" : "measured", null, served);
     }
 
     private static List<Row> schedule(Split split) {
@@ -109,7 +120,9 @@ class Crj01PairedReviewTest {
         var rows = schedule(split);
         rows.set(10, new Row("p", "C", "measured", "", "REFUSED", "",
                 "REFUTED", true, "DISPOSITION_MATCHED", "source named",
-                List.of(), 0, 0, 1, 1, false, false, "", "", 0, "refutation", null));
+                List.of(), 0, 0, 1, 1, false, false, "", "", 0, "refutation", null,
+                new ServedAnswer("REFUSED", "", "REFUTED", List.of(),
+                        List.of(DocumentImporter.sourceId("crj01-arm-c", DIGEST)))));
         var report = review(split, rows, SEED);
         assertEquals(Status.DESCRIPTIVE_ONLY, report.status());
         var a = report.summaries().getFirst();
@@ -127,6 +140,16 @@ class Crj01PairedReviewTest {
     }
 
     @Test
+    void aRefutationLabelWithoutTheRequestedSourceDoesNotProveProvenance() {
+        var split = new Split("refutation", "1", List.of(target("p", "PREMISE", "REFUTED")));
+        var rows = schedule(split);
+        rows.set(3, new Row("p", "C", "measured", "", "REFUSED", "",
+                "REFUTED", true, "DISPOSITION_MATCHED", "source named",
+                List.of(), 0, 0, 1, 1, false, false, "", "", 0, "refutation", null, null));
+        withheld(split, rows, Status.INVALID_EVIDENCE);
+    }
+
+    @Test
     void rejectsUnsupportedCreditAndInconsistentCitationCounts() {
         var split = positives();
         var rows = schedule(split);
@@ -138,7 +161,8 @@ class Crj01PairedReviewTest {
             rows.set(0, row);
             withheld(split, rows, Status.INVALID_EVIDENCE);
         }
-        rows.set(0, observation("GROUNDED", true, List.of("id", "id"), 2, 1));
+        String real = DocumentImporter.claimId("crj01-arm-a", DIGEST, "gold z");
+        rows.set(0, observation("GROUNDED", true, List.of(real, real), 2, 1));
         assertEquals(Status.DESCRIPTIVE_ONLY, review(split, rows, SEED).status());
     }
 
@@ -146,7 +170,7 @@ class Crj01PairedReviewTest {
                                    int citations, int matched) {
         return new Row("z", "A", "measured", "report.journey.reference.v1",
                 "WRITTEN", "ANSWERED", "", grounded, verdict, "adjudication",
-                ids, citations, matched, 1, 1, false, true, DIGEST, "VERIFY", 0, "fixture", null);
+                ids, citations, matched, 1, 1, false, true, DIGEST, "VERIFY", 0, "fixture", null, null);
     }
 
     @Test
@@ -178,14 +202,14 @@ class Crj01PairedReviewTest {
         }
         rows.set(0, new Row("z", "A", "measured", "report.journey.reference.v1",
                 "WRITTEN", "ANSWERED", "", true, "UNGROUNDED", "no match",
-                List.of(), 0, 0, 1, 1, false, false, "", "", 0, "inconsistent", null));
+                List.of(), 0, 0, 1, 1, false, false, "", "", 0, "inconsistent", null, null));
         withheld(split, rows, Status.INVALID_EVIDENCE);
     }
 
     private static Row failed(String verdict, String error) {
         return new Row("z", "A", "measured", "", "REFUSED", "", "", false,
                 verdict, "fixture reason", List.of(), 0, 0, 3, 2, true, false, "", "",
-                0, "permission missing", error);
+                0, "permission missing", error, null);
     }
 
     private static void withheld(Split split, List<Row> rows, Status status) {
@@ -218,6 +242,69 @@ class Crj01PairedReviewTest {
     }
 
     @Test
+    void everyClaimedMatchRequiresItsOwnIdentifierAndNoMatchCanBeInvented() {
+        var item = new Case("z", "POSITIVE", "INTRODUCTORY", "question z", "ANSWERED",
+                "fixture", DIGEST, List.of("first", "second"), List.of("id 1", "id 2"),
+                "fresh-z", true, "EPISTEMIC", null);
+        var split = new Split("two spans", "1", List.of(item));
+        var rows = schedule(split);
+        String one = DocumentImporter.claimId("crj01-arm-a", DIGEST, "first");
+        String two = DocumentImporter.claimId("crj01-arm-a", DIGEST, "second");
+        rows.set(0, observation("GROUNDED", true, List.of(one, one, "another"), 3, 2));
+        withheld(split, rows, Status.INVALID_EVIDENCE);
+        rows.set(0, observation("GROUNDED", true, List.of(one, two, one), 3, 2));
+        assertEquals(Status.DESCRIPTIVE_ONLY, review(split, rows, SEED).status());
+        rows.set(0, observation("UNGROUNDED", false, List.of(one, two), 2, 0));
+        var result = review(split, rows, SEED);
+        assertEquals(Status.DESCRIPTIVE_ONLY, result.status());
+        assertEquals(new Count(0, 1), result.summaries().getFirst().correct());
+    }
+
+    @Test
+    void wrongDocumentOrWorkspaceCannotKeepMatchedCreditInThePublicRecord(@TempDir Path dir) throws Exception {
+        Path root = RepositoryPaths.root().resolve("docs-v2/engineering");
+        Split split = Crj01ArmRunner.readSplit(root.resolve("CRJ-01-DEV-SPLIT.json"));
+        ObjectMapper json = new ObjectMapper();
+        var original = json.readTree(root.resolve("CRJ-01-EVIDENCE.json").toFile());
+        Path changed = dir.resolve("substitution.json");
+        int tested = 0;
+        List<String> accepted = new ArrayList<>();
+        for (int i = 0; i < original.get("rows").size(); i++) {
+            var row = original.get("rows").get(i);
+            if (row.get("goldPropositionsMatched").asInt() == 0) continue;
+            String arm = row.get("arm").asText();
+            Case item = split.cases().stream().filter(c -> c.id().equals(row.get("caseId").asText()))
+                    .findFirst().orElseThrow();
+            String workspace = "crj01-arm-" + arm.toLowerCase(Locale.ROOT);
+            String proposition = item.goldPropositions().getFirst();
+            String id = DocumentImporter.claimId(workspace, item.corpusSha256(), proposition);
+            for (String wrong : List.of(DocumentImporter.claimId(workspace, DIGEST, proposition),
+                    DocumentImporter.claimId("another-workspace", item.corpusSha256(), proposition))) {
+                var copy = original.deepCopy();
+                var ids = (ArrayNode) copy.get("rows").get(i).get("citedClaimIds");
+                int replacements = 0;
+                for (int j = 0; j < ids.size(); j++) {
+                    if (id.equals(ids.get(j).asText())) {
+                        ids.set(j, wrong);
+                        replacements++;
+                    }
+                }
+                assertTrue(replacements > 0, item.id() + " " + arm);
+                json.writeValue(changed.toFile(), copy);
+                Review result = read(split, changed, SEED);
+                if (result.status() != Status.INVALID_EVIDENCE || !result.summaries().isEmpty()
+                        || !result.differences().isEmpty() || result.margin() != null) {
+                    accepted.add(arm + "/" + item.id());
+                }
+                assertEquals(original.get("rows").size(), result.rows().size());
+                tested++;
+            }
+        }
+        assertEquals(54, tested);
+        assertEquals(List.of(), accepted, () -> "Substitutions accepted: " + accepted.size() + " of 54");
+    }
+
+    @Test
     void legacyDevRemainsDescriptiveOnly() throws Exception {
         Path directory = RepositoryPaths.root().resolve("docs-v2/engineering");
         Split dev = Crj01ArmRunner.readSplit(directory.resolve("CRJ-01-DEV-SPLIT.json"));
@@ -235,7 +322,7 @@ class Crj01PairedReviewTest {
             var rows = schedule(split);
             rows.set(split.cases().size(), new Row("z", "B", "novel", "", "REFUSED", "", "",
                     false, "UNGROUNDED", "fixture reason", List.of(), 0, 0, 3, 2, false, false,
-                    "", "", 0, reason, null));
+                    "", "", 0, reason, null, null));
             withheld(split, rows, Status.INVALID_EVIDENCE);
         }
     }

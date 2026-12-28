@@ -1,5 +1,6 @@
 package io.matrix.crj.runner;
 
+import io.matrix.knowledge.EvidenceRelation;
 import io.matrix.knowledge.KnowledgeSnapshot;
 import io.matrix.knowledge.acquisition.DocumentImporter;
 
@@ -61,13 +62,17 @@ final class Crj01PartitionReview {
         Set<Kind> classes = EnumSet.noneOf(Kind.class);
         for (var group : Previous.values()) {
             var source = exclusions.get(group);
-            if (source == null || source.texts().isEmpty() || source.texts().stream().anyMatch(String::isBlank)
-                    || source.propositions().isEmpty() || source.propositions().stream().anyMatch(String::isBlank)
-                    || source.documentDigests().isEmpty() || source.documentDigests().stream().anyMatch(String::isBlank)
-                    || source.actionKeys().stream().anyMatch(String::isBlank)
-                    || group == Previous.JOURNEY_DEV && source.actionKeys().isEmpty()) {
+            if (source == null) {
                 issues.add(Issue.MISSING_HISTORY);
                 continue;
+            }
+            if (source.texts().isEmpty() || source.texts().stream().anyMatch(s -> normalize(s).isEmpty())
+                    || source.propositions().isEmpty() || source.propositions().stream().anyMatch(String::isBlank)
+                    || source.documentDigests().isEmpty() || source.documentDigests().stream().anyMatch(d -> !d.matches("[0-9a-f]{64}"))
+                    || source.actionKeys().stream().anyMatch(String::isBlank)
+                    || group == Previous.JOURNEY_DEV && source.actionKeys().isEmpty()) {
+                // Even a partial inventory can still establish overlap.
+                issues.add(Issue.MISSING_HISTORY);
             }
             for (String text : source.texts()) {
                 questions.add(normalize(text));
@@ -81,6 +86,16 @@ final class Crj01PartitionReview {
         if (pilot.size() != Crj01EvaluationReview.pilotSeeds().size()) issues.add(Issue.INVALID_SIZE);
         String workspace = imported.workspaceId();
         if (workspace == null || workspace.isBlank()) throw new IllegalArgumentException("workspace required");
+        // Compare both directions. An undeclared source can change what the
+        // solver reads even if every submitted gold span is bound correctly.
+        for (var source : imported.sources()) {
+            String digest = source.contentHash();
+            if (oldDocuments.contains(digest)) issues.add(Issue.REUSED_DOCUMENT);
+            if (digest == null || !documents.containsKey(digest) || !workspace.equals(source.workspaceId())
+                    || !DocumentImporter.sourceId(workspace, digest).equals(source.id())) {
+                issues.add(Issue.UNBOUND_DOCUMENT);
+            }
+        }
         for (var entry : documents.entrySet()) {
             String digest = entry.getKey();
             if (oldDocuments.contains(digest)) issues.add(Issue.REUSED_DOCUMENT);
@@ -120,7 +135,12 @@ final class Crj01PartitionReview {
                         || !DocumentImporter.claimId(workspace, span.digest(), span.proposition()).equals(span.claimId())
                         || imported.claims().stream().filter(c -> workspace.equals(c.workspaceId())
                         && c.id().equals(span.claimId()) && span.sourceId().equals(c.introducedBySourceId())
-                        && span.proposition().equals(c.proposition())).count() != 1) {
+                        && span.proposition().equals(c.proposition())).count() != 1
+                        || imported.evidence().stream().noneMatch(link ->
+                        workspace.equals(link.workspaceId()) && span.claimId().equals(link.claimId())
+                                && span.sourceId().equals(link.sourceId())
+                                && link.relation() == EvidenceRelation.SUPPORTS
+                                && span.proposition().equals(link.excerpt()))) {
                     issues.add(Issue.UNBOUND_CLAIM);
                 }
             }

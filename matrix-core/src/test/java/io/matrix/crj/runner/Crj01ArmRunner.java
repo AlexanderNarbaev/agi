@@ -97,6 +97,7 @@ final class Crj01ArmRunner {
      * @param inapplicable        whether the arm could not run the case
      * @param reason              the route's own reason
      * @param error               the error text, when the call failed
+     * @param served              the exact input to scoring, absent for failed calls and older captures
      */
     record Row(String caseId,
                String arm,
@@ -119,7 +120,8 @@ final class Crj01ArmRunner {
                String traceRef,
                int conflictCount,
                String reason,
-               String error) {
+               String error,
+               SourceSpanOracle.ServedAnswer served) {
         Row {
             citedClaimIds = List.copyOf(citedClaimIds == null ? List.of() : citedClaimIds);
         }
@@ -279,7 +281,7 @@ final class Crj01ArmRunner {
                         for (Case item : split.cases()) {
                             rows.add(new Row(item.id(), "C", "measured", "", "REFUSED", "", "",
                                     false, "NOT_EXECUTED", reason, List.of(), 0, 0, -1, -1, true,
-                                    false, "", "", 0, reason, "TRAINING_OR_RESTART_REFUSED"));
+                                    false, "", "", 0, reason, "TRAINING_OR_RESTART_REFUSED", null));
                         }
                         continue;
                     }
@@ -297,7 +299,7 @@ final class Crj01ArmRunner {
                                 rows.add(new Row(testCase.id(), arm.name(), variant, methodId, "", "", "",
                                         false, "CORPUS_CHANGED", "unbound source", List.of(), 0, 0,
                                         -1, -1, true, false, "", "", 0, "case lacks its pinned source",
-                                        "UNBOUND_IMPORT"));
+                                        "UNBOUND_IMPORT", null));
                             }
                             continue;
                         }
@@ -485,12 +487,12 @@ final class Crj01ArmRunner {
                             + " " + prior.reason() + " " + String.join(", ", prior.refusalReasons());
                     return new Row(testCase.id(), arm.name(), variant, methodId, "", "", "", false,
                             "NOT_EXECUTED", why, List.of(), 0, 0, -1, -1, true, false, "", "",
-                            0, why, "PRIMING_NOT_VERIFIED");
+                            0, why, "PRIMING_NOT_VERIFIED", null);
                 }
             } catch (RuntimeException failure) {
                 return new Row(testCase.id(), arm.name(), variant, methodId, "", "", "", false,
                         "CRASHED", failure.toString(), List.of(), 0, 0, -1, -1, true, false,
-                        "", "", 0, "priming failed before measurement", failure.toString());
+                        "", "", 0, "priming failed before measurement", failure.toString(), null);
             }
         }
         long cpuBefore = cpuReading();
@@ -504,7 +506,7 @@ final class Crj01ArmRunner {
             // a CRASH is a ROW, not a missing row: the protocol retains it with its error
             return new Row(testCase.id(), arm.name(), variant, methodId, "", "", "", false,
                     "CRASHED", failure.getMessage(), List.of(), 0, 0, wall, cpu, true, false,
-                    "", "", 0, "the arm threw", failure.toString());
+                    "", "", 0, "the arm threw", failure.toString(), null);
         }
         long wall = System.nanoTime() - wallStart;
         long cpu = elapsedCpu(cpuBefore);
@@ -515,7 +517,8 @@ final class Crj01ArmRunner {
             cited.add(new SourceSpanOracle.CitedClaim(evidence.claimId(), evidence.proposition(),
                     evidence.status(), evidence.sourceId()));
         }
-        var assessment = score(testCase, result, cited, documents);
+        var served = observed(result, cited);
+        var assessment = score(testCase, served, documents);
         var verdict = assessment.verdict();
         boolean inapplicable = "REFUSED".equals(outcome.disposition())
                 && !verdict.grounded();
@@ -538,7 +541,7 @@ final class Crj01ArmRunner {
                 verdict.grounded(), verdict.outcome().name(), verdict.reason(),
                 outcome.evidenceClaimIds(), assessment.citations(), assessment.matched(),
                 wall, cpu, inapplicable, outcome.effectVerified(), outcome.sha256(),
-                String.join(",", outcome.tracePhases()), outcome.conflictCount(), reason, null);
+                String.join(",", outcome.tracePhases()), outcome.conflictCount(), reason, null, served);
     }
 
     /**
@@ -567,10 +570,20 @@ final class Crj01ArmRunner {
      */
     static DocumentEvidence.Assessment score(Case testCase, ArtifactReportResource.JourneyResult result,
             List<SourceSpanOracle.CitedClaim> cited, DocumentEvidence documents) {
+        return score(testCase, observed(result, cited), documents);
+    }
+
+    private static DocumentEvidence.Assessment score(Case testCase, SourceSpanOracle.ServedAnswer served,
+                                                       DocumentEvidence documents) {
         SourceSpanOracle.GoldCase gold = new SourceSpanOracle.GoldCase(testCase.id(),
                 testCase.corpusFile(), testCase.corpusSha256(), testCase.goldPropositions(),
                 testCase.goldClaimIds(), testCase.positive(), fieldOf(testCase.expectedField()),
                 testCase.expectedDisposition(), testCase.expectedProvenance());
+        return documents.score(gold, served);
+    }
+
+    private static SourceSpanOracle.ServedAnswer observed(ArtifactReportResource.JourneyResult result,
+                                                           List<SourceSpanOracle.CitedClaim> cited) {
         Object entity = result.response() == null ? null : result.response().getEntity();
         List<String> refutingSources = List.of();
         if (entity instanceof ArtifactReportResource.ReportResponse response
@@ -578,8 +591,8 @@ final class Crj01ArmRunner {
             refutingSources = response.premise().refutingSourceIds();
         }
         var outcome = result.outcome();
-        return documents.score(gold, new SourceSpanOracle.ServedAnswer(outcome.disposition(),
-                outcome.epistemicDisposition(), outcome.premiseStatus(), cited, refutingSources));
+        return new SourceSpanOracle.ServedAnswer(outcome.disposition(), outcome.epistemicDisposition(),
+                outcome.premiseStatus(), cited, refutingSources);
     }
 
     /**

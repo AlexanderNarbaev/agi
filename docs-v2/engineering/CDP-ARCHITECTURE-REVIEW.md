@@ -553,6 +553,13 @@ This establishes a local store contract. Cross-node authority remains open.
 
 ### Source identity and scoring in DEV
 
+The [follow-up on saved observations](CDP-EVALUATION-STATUS.md) found a
+second gap after live scoring. The reader accepted all 54 substituted
+citation IDs in copies of the public evidence. It now rejects each one.
+New DEV drafts preserve the oracle input. The separate evaluator command
+checks the input bundle and the imported workspace on synthetic fixtures.
+The independent two-domain evaluation still needs an isolated evaluator.
+
 The [CRJ-01 protocol](CRJ-01-PROTOCOL.md) §4.1 requires the document's own
 claim ID. Two controls failed at `e82f391b`. A second document with the same
 sentence earned one match even though the verdict rejected it. H2 accepted a

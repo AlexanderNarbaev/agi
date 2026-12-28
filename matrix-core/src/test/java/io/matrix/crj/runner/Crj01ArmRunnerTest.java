@@ -1,5 +1,7 @@
 package io.matrix.crj.runner;
 
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.matrix.cognitive.algorithms.ComputeBudget;
 import io.matrix.knowledge.Answer;
 import io.matrix.knowledge.KnowledgeWorkbench;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * CRJ-01 — the arm runner, exercised on the dev split.
@@ -111,6 +114,7 @@ class Crj01ArmRunnerTest {
         evidence.put("dataset", cases.name());
         evidence.put("datasetVersion", cases.version());
         evidence.put("domain", "A");
+        evidence.put("evidenceFormat", Crj01PairedReview.OBSERVED);
         evidence.put("instrument", Crj01FreezeRecord.domainAInstrumentRecord(RepositoryPaths.root()));
         evidence.put("arms", List.of("A", "B", "C"));
         evidence.put("budget", Map.of("maxWallClockMillis", BUDGET.maxWallClockMillis(),
@@ -131,6 +135,7 @@ class Crj01ArmRunnerTest {
             entry.put("oracleOutcome", row.oracleOutcome());
             entry.put("oracleReason", row.oracleReason());
             entry.put("citedClaimIds", row.citedClaimIds());
+            entry.put("served", row.served());
             entry.put("citations", row.citations());
             entry.put("goldPropositionsMatched", row.goldPropositionsMatched());
             entry.put("wallNanos", row.wallNanos());
@@ -153,6 +158,35 @@ class Crj01ArmRunnerTest {
         Files.createDirectories(artefact.getParent());
         Files.writeString(artefact, json, StandardCharsets.UTF_8);
         assertThat(Files.readString(artefact, StandardCharsets.UTF_8)).isEqualTo(json);
+        var reviewed = Crj01PairedReview.read(cases, artefact, 17L);
+        assertThat(reviewed.rows()).containsExactlyElementsOf(run.rows());
+        assertThat(reviewed.issues()).isEmpty();
+        assertThat(reviewed.status()).isEqualTo(Crj01PairedReview.Status.DESCRIPTIVE_ONLY);
+        assertThat(reviewed.notInstrumented()).doesNotContain("opposed source provenance");
+        // Keep all summary fields and claim IDs unchanged, mutate only what the oracle saw.
+        var mapper = JsonMapper.builder().build();
+        Path altered = temporary.resolve("altered.json");
+        int index = 0;
+        while (run.rows().get(index).goldPropositionsMatched() == 0) index++;
+        for (String field : List.of("sourceId", "proposition")) {
+            var copy = mapper.readTree(json);
+            var cited = copy.path("rows").get(index).path("served").path("cited");
+            for (var citation : cited) ((ObjectNode) citation).put(field, "changed");
+            mapper.writeValue(altered.toFile(), copy);
+            var refused = Crj01PairedReview.read(cases, altered, 17L);
+            assertThat(refused.status()).isEqualTo(Crj01PairedReview.Status.INVALID_EVIDENCE);
+            assertThat(refused.summaries()).isEmpty();
+        }
+        var incomplete = mapper.readTree(json);
+        ((ObjectNode) incomplete.get("rows").get(index)).remove("served");
+        mapper.writeValue(altered.toFile(), incomplete);
+        assertThatThrownBy(() -> Crj01PairedReview.read(cases, altered, 17L))
+                .isInstanceOf(java.io.IOException.class).hasMessage("Missing served evidence");
+        var unknown = (ObjectNode) mapper.readTree(json);
+        unknown.put("evidenceFormat", "unknown");
+        mapper.writeValue(altered.toFile(), unknown);
+        assertThatThrownBy(() -> Crj01PairedReview.read(cases, altered, 17L))
+                .isInstanceOf(java.io.IOException.class).hasMessage("Unknown evidence format");
         System.out.println("[CRJ-01] the evidence " + artefact + " (" + rows.size() + " rows)");
         for (Map.Entry<String, Map<String, Object>> entry : run.summary().entrySet()) {
             System.out.println("[CRJ-01] " + entry.getKey() + " " + entry.getValue());

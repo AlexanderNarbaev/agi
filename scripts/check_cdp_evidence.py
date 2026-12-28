@@ -1111,6 +1111,60 @@ def check_withdrawal(data, previous, retained=None):
             "changed baseline or unexpected added tests")
 
 
+def check_evaluator(data, previous, retained=None):
+    """The old comparison is a DEV fixture. Only new rows retain the oracle inputs."""
+    require(data["base"] == "23bcc0c54c82b0468c4c8e79e9735eecec07b6b3"
+            and data["productionTree"] == previous["productionTree"]
+            and data["coreTree"] == "1157fa6fcc86506f172e31141d4154563a5260c2"
+            and data["sealed"] is False and data["independent"] is False,
+            "wrong evaluator scope or build")
+    runner = "matrix-core/src/test/java/io/matrix/crj/runner/Crj01"
+    prior = {runner + name + suffix + ".java"
+             for name in ("ArmRunner", "PairedReview", "PartitionReview", "EvaluationReview")
+             for suffix in ("", "Test")}
+    require(set(data["sourceSha256"]) == prior | {runner + "PilotReview.java"}
+            and set(data["priorSha256"]) == prior, "incomplete evaluator sources")
+    check_sources(data["sourceSha256"])
+    require(set(data["originals"]) == {"docs-v2/engineering/CRJ-01-" + key + ".json"
+                                       for key in ("EVIDENCE", "DEV-SPLIT")}, "wrong DEV records")
+    for name, digest in data["originals"].items():
+        require(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, "DEV data changed")
+    require(data["format"] == "served-evidence-v1" and data["rows"] == 36
+            and data["substitutions"] == {"trials": 54, "acceptedBefore": 54, "acceptedAfter": 0}
+            and data["pilot"] == {"scope": "synthetic", "pins": 12, "consistent": "INPUTS_CONSISTENT_ONLY",
+                                  "reuse": "UNREADABLE_OR_INVALID_INPUT", "modified": "MISMATCH_SCORER"},
+            "missing evaluator controls")
+    expected = {"pairsRed": (1, 1), "partitionRed": (6, 3), "refutationRed": (1, 1)}
+    require(set(data["focused"]) == set(expected), "missing evaluator reproduction")
+    for tag, (tests, failures) in expected.items():
+        probe = data["focused"][tag]
+        require(probe["tests"] == tests and len(set(probe["failed"])) == failures
+                and probe["passed"] == tests - failures and probe["exit"] == 1, "lost original failure")
+        if retained is not None:
+            folder = retained / "eval41" / tag
+            xml = (folder / "xml/TEST-junit-jupiter.xml").read_bytes()
+            cases = ET.fromstring(xml).findall("testcase")
+            require(hashlib.sha256(xml).hexdigest() == probe["xmlSha256"] and len(cases) == tests
+                    and sorted(c.attrib["name"] for c in cases if c.find("failure") is not None) == probe["failed"]
+                    and int((folder / "rc").read_text()) == 1, "evaluator reproduction changed")
+    run = data["run"]
+    require(run["files"] == 28 and run["pass"] == run["tests"] == 93
+            and run["errors"] == run["failures"] == run["exit"] == run["skips"] == 0,
+            "incomplete paired DEV verification")
+    if retained is not None:
+        cases = check_xml(retained / "xml/review41", run)
+        require(int((retained / "logs/review41.rc").read_text()) == 0, "failed evaluator run")
+        for probe in data["focused"].values():
+            for failed in probe["failed"]:
+                require([results for name, results in cases.items() if name.endswith("#" + failed)] == [["pass"]],
+                        "original failure was not rerun")
+        cli = retained / "eval41/cli41"
+        require((cli / "result").read_text().strip() == "PASS"
+                and data["pilot"]["consistent"] == (cli / "clean.out").read_text().strip()
+                and data["pilot"]["reuse"] in (cli / "used.err").read_text()
+                and data["pilot"]["modified"] in (cli / "changed.err").read_text(), "pilot smoke changed")
+
+
 def review(retained=None):
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -1160,6 +1214,7 @@ def review(retained=None):
     check_service(service, verified, retained)
     corrections = read("cdp-native/withdrawal.json")
     check_withdrawal(corrections, service, retained)
+    check_evaluator(read("cdp-native/evaluator.json"), corrections, retained)
     full = corrections["runs"]["confirm40"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
@@ -1175,7 +1230,8 @@ def review(retained=None):
         "Local transfer kept historical proofs. The application CLI checked separate permissions.",
         "Archived sentiment table — all 65,536 cells encode odd parity. Sentiment remains unknown.",
         "Models — 14 cases skipped without fixtures and passed in separate provisioned runs.",
-        f"Full core — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
+        "Evaluator — 93 DEV checks passed. No independent evaluation.",
+        f"Full core at 23bcc0c5 — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 

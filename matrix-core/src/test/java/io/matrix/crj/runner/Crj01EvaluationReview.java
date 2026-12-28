@@ -55,7 +55,7 @@ final class Crj01EvaluationReview {
         }
     }
 
-    private static ObjectMapper mapper() {
+    static ObjectMapper mapper() {
         return new ObjectMapper()
                 .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
                 .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)

@@ -370,6 +370,21 @@ class EvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed original"):
             evidence.check_report_key(data, observations)
 
+    def test_dev_replay_cannot_hide_a_substitution_or_claim_an_independent_result(self):
+        folder = evidence.EVIDENCE / "cdp-native"
+        previous = json.loads((folder / "withdrawal.json").read_text())
+        for key, value in (("independent", True), ("sealed", True), ("originals", {}),
+                           ("priorSha256", {}), ("rows", 35), ("focused", {}), ("format", "legacy")):
+            data = json.loads((folder / "evaluator.json").read_text())
+            data[key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                evidence.check_evaluator(data, previous)
+        for group, key in (("run", "skips"), ("substitutions", "acceptedAfter"), ("pilot", "pins")):
+            data = json.loads((folder / "evaluator.json").read_text())
+            data[group][key] = 1
+            with self.subTest(group=group), self.assertRaises(ValueError):
+                evidence.check_evaluator(data, previous)
+
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))
 

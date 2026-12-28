@@ -4,9 +4,12 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.matrix.crj.evidence.SourceSpanOracle.CitedClaim;
 import io.matrix.crj.runner.Crj01ArmRunner.Case;
 import io.matrix.crj.runner.Crj01ArmRunner.Row;
 import io.matrix.crj.runner.Crj01ArmRunner.Split;
+import io.matrix.knowledge.acquisition.DocumentImporter;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,6 +18,8 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -26,6 +31,7 @@ import java.util.Set;
  * independence, access isolation, equal budgets, held-out validation or transfer.
  */
 final class Crj01PairedReview {
+    static final String OBSERVED = "served-evidence-v1";
     private Crj01PairedReview() {}
 
     enum Status { DESCRIPTIVE_ONLY, INCOMPLETE_TRIAL, INVALID_EVIDENCE }
@@ -80,8 +86,12 @@ final class Crj01PairedReview {
         }
 
         List<String> notInstrumented() {
-            return List.of("permission decision", "calibration", "RAM", "CI cost",
-                    "retrieval misses", "cited gold IDs", "opposed source provenance");
+            List<String> missing = new ArrayList<>(List.of("permission decision", "calibration",
+                    "RAM", "CI cost", "retrieval misses"));
+            if (rows.isEmpty() || rows.stream().anyMatch(row -> row.served() == null)) {
+                missing.addAll(List.of("citation text and source", "opposed source provenance"));
+            }
+            return List.copyOf(missing);
         }
     }
 
@@ -98,10 +108,18 @@ final class Crj01PairedReview {
         if (artifact == null || !artifact.path("rows").isArray()) {
             throw new IOException("Missing CRJ-01 evidence rows");
         }
+        boolean observed = OBSERVED.equals(artifact.path("evidenceFormat").textValue());
+        if (artifact.has("evidenceFormat") && !observed) throw new IOException("Unknown evidence format");
         List<Row> rows = new ArrayList<>();
         for (var node : artifact.path("rows")) {
             if (!node.isObject() || !node.path("citedClaimIds").isArray()) {
                 throw new IOException("Malformed CRJ-01 evidence row");
+            }
+            if (!observed && !node.has("served")) ((ObjectNode) node).putNull("served");
+            if (observed && node.path("error").isNull() && (!node.path("served").isObject()
+                    || !node.path("served").path("cited").isArray()
+                    || !node.path("served").path("refutingSourceIds").isArray())) {
+                throw new IOException("Missing served evidence");
             }
             rows.add(json.treeToValue(node, Row.class));
         }
@@ -161,6 +179,8 @@ final class Crj01PairedReview {
                             invalid.add("INCONSISTENT_APPLICABILITY " + key);
                         } else if (row.inapplicable() && !expectedReplayRefusal(series, row)) {
                             interrupted.add("UNEXPLAINED_INAPPLICABILITY " + key);
+                        } else if (!supportedCount(item, row, series)) {
+                            invalid.add("UNBOUND_CITATION_COUNT " + key);
                         } else if (!consistent(item, row, series)) {
                             invalid.add("INCONSISTENT_OBSERVATION " + key);
                         }
@@ -207,7 +227,11 @@ final class Crj01PairedReview {
         if (blank(item.caseClass()) || blank(item.expectedDisposition()) || blank(item.expectedField())) {
             return false;
         }
-        if (item.positive()) return "ANSWERED".equals(item.expectedDisposition());
+        if (blank(item.corpusFile()) || blank(item.corpusSha256())
+                || !item.corpusSha256().matches("[0-9a-f]{64}")
+                || item.goldPropositions().stream().anyMatch(Crj01PairedReview::blank)) return false;
+        if (item.positive()) return "ANSWERED".equals(item.expectedDisposition())
+                && !item.goldPropositions().isEmpty();
         return switch (item.expectedField()) {
             case "PREMISE" -> Set.of("SUPPORTED", "UNSUPPORTED", "REFUTED", "AMBIGUOUS",
                     "CONTRADICTORY").contains(item.expectedDisposition());
@@ -225,13 +249,60 @@ final class Crj01PairedReview {
                 || row.reason().startsWith("MISSING_RETAINED_REPLAY | refused: {error=no_method_for_request,"));
     }
 
+    /**
+     * The split's claim IDs belong to its builder. Recompute the identifiers in the
+     * measured arm, just as DocumentEvidence does for a live import. New rows retain the
+     * original oracle input. Legacy rows have only the list of cited IDs. These IDs bound
+     * the match count from above and cannot grant credit the oracle withheld.
+     */
+    private static boolean supportedCount(Case item, Row row, Series series) {
+        String workspace = "crj01-arm-" + series.arm.toLowerCase(Locale.ROOT);
+        Set<String> eligible = new HashSet<>();
+        for (String proposition : item.goldPropositions()) {
+            eligible.add(DocumentImporter.claimId(workspace, item.corpusSha256(), proposition));
+        }
+        eligible.retainAll(new HashSet<>(row.citedClaimIds()));
+        if (row.goldPropositionsMatched() > eligible.size()) return false;
+
+        boolean needsSource = !item.positive() && !blank(item.expectedProvenance());
+        var served = row.served();
+        if (served == null) {
+            // Earlier rows cannot establish a refutation source through a label alone.
+            return !needsSource || !"DISPOSITION_MATCHED".equals(row.oracleOutcome());
+        }
+        if (!Objects.equals(row.disposition(), served.actionDisposition())
+                || !Objects.equals(row.epistemicDisposition(), served.epistemicDisposition())
+                || !Objects.equals(row.premiseStatus(), served.premiseStatus())
+                || !row.citedClaimIds().equals(served.cited().stream().map(CitedClaim::claimId).toList())) {
+            return false;
+        }
+        String source = DocumentImporter.sourceId(workspace, item.corpusSha256());
+        long matches = served.cited().stream()
+                .filter(c -> source.equals(c.sourceId()) && !blank(c.proposition()))
+                .filter(c -> item.goldPropositions().contains(c.proposition()))
+                .filter(c -> DocumentImporter.claimId(workspace, item.corpusSha256(), c.proposition())
+                        .equals(c.claimId()))
+                .map(CitedClaim::claimId).distinct().count();
+        if (matches != row.goldPropositionsMatched()) return false;
+        if (!needsSource) return true;
+        boolean expected = item.expectedDisposition().equals(observedDisposition(item, row))
+                && served.refutingSourceIds().contains(source);
+        return row.grounded() == expected;
+    }
+
+    private static String observedDisposition(Case item, Row row) {
+        return switch (item.expectedField()) {
+            case "ACTION" -> row.disposition();
+            case "EPISTEMIC" -> row.epistemicDisposition();
+            default -> row.premiseStatus();
+        };
+    }
+
     private static boolean consistent(Case item, Row row, Series series) {
         if (blank(row.oracleOutcome()) || blank(row.oracleReason()) || blank(row.disposition())
                 || row.wallNanos() < 0 || row.cpuNanos() < 0 || row.conflictCount() < 0
                 || row.citations() < 0 || row.goldPropositionsMatched() < 0
                 || row.citations() != row.citedClaimIds().size()
-                || row.goldPropositionsMatched() > row.citedClaimIds().stream().distinct().count()
-                || row.goldPropositionsMatched() > item.goldPropositions().stream().distinct().count()
                 || row.citedClaimIds().stream().anyMatch(Crj01PairedReview::blank)) return false;
         if ("REFUSED".equals(row.disposition())) {
             if ("ANSWERED".equals(row.epistemicDisposition()) || row.effectVerified()) return false;
@@ -262,11 +333,7 @@ final class Crj01PairedReview {
             };
         }
         // A matching label alone does not prove that the required source was cited.
-        String actual = switch (item.expectedField()) {
-            case "ACTION" -> row.disposition();
-            case "EPISTEMIC" -> row.epistemicDisposition();
-            default -> row.premiseStatus();
-        };
+        String actual = observedDisposition(item, row);
         return switch (row.oracleOutcome()) {
             case "DISPOSITION_MATCHED" -> row.grounded() && item.expectedDisposition().equals(actual);
             case "DISPOSITION_MISMATCHED" -> !row.grounded()
