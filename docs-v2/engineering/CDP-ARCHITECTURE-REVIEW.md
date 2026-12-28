@@ -23,6 +23,53 @@ authorization or evaluation freeze follows from this review.
 | H2 · development of competence | Learned procedure selected for a different question. Exact-key replay and forced-method controls are executable. | Source-bound scoring, two-domain preparation, separation of training and evaluation, and revision of a changing world. | Independent freeze and a blind gain on novel tasks against both reference and replay at a declared budget. No comparative win has been established. |
 | H3 · distributed cognition | Signed candidate exchange, local adjudication and bounded task handling. Release and cancellation have regression tests. | Evidence binding across nodes, recovery, revocation and controlled backend comparisons. | Named network authority, isolated peers, authenticated transport and evidence that a specific workload benefits end to end. |
 
+## From the first prototype to the current tests
+
+The [original vision](../vision/BRAIN-LIKE-SYSTEM.md) gives interpretation,
+deliberation and action separate jobs. The useful test is what happens on
+the **next** attempt. A system can remember the last answer, repeat a
+procedure, or improve at a skill. Those outcomes need different controls.
+
+| Starting point in Git | What survived | What remains to be demonstrated |
+|---|---|---|
+| Truth table and decision tree, `2289baf9`, then genetic operators, `5979a25b` | The [Boolean unit](../levels/L1-BirUnit-Legacy.md) supports several executable representations. [MPDT evolution](../algorithms/MPDT-GA.md) remains in `evolution/MpdtGaProducer.java`. | An executable form can reproduce stored labels. Transfer requires predictions on different inputs. |
+| A simulated agent in GridWorld, `ac9f46be` | A bounded report now has a real effect that another reader can check after a restart. A revision can invalidate its use. | Feed a verified failure into a later choice. Hold the task fixed, remove the feedback in the comparison arm and test whether the next choice improves. |
+| Layered designs, `ad430198`, reorganized in `111768a2` | The [mediator](../levels/L4-Mediator.md) and [local memory rules](../levels/L6-Memory.md) describe who may share information. The bridge can return a bounded proposal for local adjudication. | Show that a remote peer cannot obtain a local-only fact or restore revoked evidence through replay after a restart. |
+| Practice with decreasing assistance | [Machine development](../specifications/SPEC-000-developmental-loop.md) has scenario selection, feedback, competence estimates, hints and maturity criteria. The [learning program](../levels/L15-LearningProgram.md) also describes education for people. | Show unassisted transfer in the ordinary application. The program for people and the machine's curriculum have different participants and measures. |
+
+A numbering change can look like missing work. At `ad430198`, the file named L22.md
+carried heading L21 and the file named L23.md carried heading L22. The subjects
+survive as [academic partnerships](../levels/L22.md) and
+[corporate engagement](../levels/L23.md). Their presence documents plans.
+It supplies no evidence of actual partnerships.
+
+### Can practice look like progress?
+
+In [this executable control](../../matrix-core/src/test/java/io/matrix/devloop/DevLoopTest.java)
+a four-bit table rehearses odd parity. It reproduces all ten examples.
+The hints decrease and the curriculum selects the next exercise. On the
+six remaining inputs the table is correct three times, exactly as often
+as a constant false answer. The test applies a local criterion requiring
+a gain, records a counterexample, raises the support level and keeps the
+learner at MA-0. The test connects these components explicitly. A search
+of Java production sources at `7d679929` found no direct reference to
+`io.matrix.devloop` outside that package. There is also a separate class
+called `neuron.CurriculumEngine`.
+
+The same distinction matters for [teacher conversion](../specifications/SPEC-001-weight-conversion.md).
+In [EXP-009B](../research/reports/EXP-009-report.md) the earlier 99.90%
+measured repeated inputs. Across five DEV splits the table matched the
+teacher **1,528 times in 3,000 held-out trials**. It never predicted true.
+The new [ledger contract](../research/DISTILLATION-LEDGER.md) separates
+coordinates, withholds scores when evidence is missing and keeps older
+measurements readable. Fixing the measurement left the result unchanged.
+
+A useful next trial gives the learner a worked example, withdraws the hint,
+then changes one precondition. Record correct independent answers, supported
+refusals, mistakes, hints and cost separately. Compare with the same budget
+against reference inference and exact replay. Repeating a task with the
+same key tests recovery. It cannot settle this question.
+
 ## What runs where
 
 **Chain A** lives under `matrix-core/src/main/java/io/matrix/`. The route

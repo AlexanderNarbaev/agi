@@ -1,5 +1,6 @@
 package io.matrix.devloop;
 
+import io.matrix.distill.Distiller;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Unit tests for the SPEC-000 developmental-loop core
- * ({@code docs/spec/SPEC-000-developmental-loop.md#задачи}).
+ * ({@code docs-v2/specifications/SPEC-000-developmental-loop.md}).
  */
 class DevLoopTest {
 
@@ -155,5 +156,65 @@ class DevLoopTest {
         // Criteria satisfied again must not skip levels or regress.
         var again = keeper.advance(new GateCriteria(Map.of("competence", 0.9)));
         assertThat(keeper.current().level()).isGreaterThanOrEqualTo(MaturityLevel.MA_1_LOCAL.level());
+    }
+
+    /**
+     * DEV negative control. The harness, not an HTTP caller, connects the components.
+     * Ten correct rehearsals can remove hints while leaving a lookup table unable
+     * to beat a constant on the six remaining keys. The comparator is local to this test.
+     */
+    @Test
+    void successfulRehearsalCanReduceHintsWithoutEstablishingTransfer() {
+        var practice = new CompetenceAssessor();
+        var hints = new ScaffoldingManager();
+        String skill = "odd-parity";
+        var teacher = new Distiller(4, 0.5);
+        int training = 10;
+        for (int key = 0; key < training; key++) {
+            teacher.capture(new long[]{key}, new float[]{Integer.bitCount(key) % 2});
+        }
+        var table = teacher.synthesizeOutput("DEV rehearsal control", 0);
+        for (int key = 0; key < training; key++) {
+            long[] answer = new long[1];
+            table.eval(new long[]{key}, answer);
+            boolean correct = answer[0] == Integer.bitCount(key) % 2;
+            assertThat(correct).isTrue();
+            practice.record(new Outcome("practice-" + key, skill, correct, Set.of(), Set.of()));
+            hints.recordSuccess(skill);
+        }
+        int reduced = hints.level(skill);
+        assertThat(reduced).isLessThan(ScaffoldingManager.INITIAL_LEVEL);
+
+        var challenge = new ScenarioSpec("new-inputs", "logic", skill, new DifficultyBand(0.9, 1.0),
+                Set.of(), "beat a constant on new keys", Outcome::success);
+        var curriculum = new CurriculumEngine();
+        assertThat(curriculum.nextScenario(Map.of(), List.of(challenge))).isEmpty();
+        assertThat(curriculum.nextScenario(practice.competenceMap(), List.of(challenge))).contains(challenge);
+
+        int unseen = (1 << table.inputBits()) - training;
+        long[][] inputs = new long[unseen][1];
+        float[][] labels = new float[unseen][1];
+        int constantMatches = 0;
+        for (int i = 0; i < unseen; i++) {
+            inputs[i][0] = training + i;
+            labels[i][0] = Integer.bitCount(training + i) % 2;
+            if (labels[i][0] == 0) constantMatches++;
+        }
+        double agreement = teacher.fidelity(table, inputs, labels);
+        double baseline = (double) constantMatches / unseen;
+        assertThat(baseline).isEqualTo(0.5);
+        assertThat(agreement).isEqualTo(baseline);
+
+        var expected = Outcome.expected(challenge.id(), skill, Set.of("gain"));
+        var observed = new Outcome(challenge.id(), skill, agreement > baseline, Set.of(), Set.of("gain"));
+        var feedback = new FeedbackComposer().compose(expected, observed);
+        assertThat(feedback.type()).isEqualTo(Feedback.FeedbackType.COUNTEREXAMPLE);
+        assertThat(feedback.missingEffects()).containsExactly("gain");
+        if (!challenge.accepts(observed)) hints.recordFailure(skill);
+        assertThat(hints.level(skill)).isEqualTo(reduced + 1);
+
+        var gate = new MaturityGateKeeper(Map.of(MaturityLevel.MA_1_LOCAL, g -> g.metric("gain") > 0));
+        assertThat(gate.advance(new GateCriteria(Map.of("gain", agreement - baseline))).approved()).isFalse();
+        assertThat(gate.current()).isEqualTo(MaturityLevel.MA_0_SANDBOX);
     }
 }

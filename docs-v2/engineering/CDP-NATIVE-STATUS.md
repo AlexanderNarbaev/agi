@@ -7,6 +7,38 @@ The owner authorized commit, push, PR, CI and corrective work. Approval for
 the wizard template was limited to the unused `RED` binding. No other owner
 configuration, release, network permission or evaluation rule changed.
 
+## Recheck after the teacher change
+
+[XML digests and database responses](evidence/cdp-level2/teacher-verification.json)
+cover production sources at `7d679929` and the subsequent DEV control.
+All counts below are scoped. The two core JVM runs overlap.
+
+| Scope | Passed | Failures, errors or skips |
+|---|---:|---:|
+| Distillation and EXP-MATRIX.1, CPU teacher present | 57 | 0 |
+| Brain runtime including ledger, registry, ONNX and inference guard | 67 | 0 |
+| Core suite above plus developmental loop and promotion tests | 72 | 0 |
+| Rebuilt Quarkus image smoke and native configuration tests | 89 | 0 |
+| Rebuilt CLI binary | 25 | 0 |
+| CLI build configuration | 2 | 0 |
+
+The wider brain runtime package on [CI run 52231529047](https://github.com/AlexanderNarbaev/agi/actions/runs/52231529047)
+first exposed four failures outside the focused suites. The follow-up at
+`ba34842a` restored the three-field usage summary and partial-read warning,
+used the existing explicit organic-role predicate and put both teachers on
+a common ten-answer panel. The local package rerun recorded 1,018 cases,
+997 passed, zero failures or errors and 21 skipped. Those cases require
+an actual episodic log, machine state or opt-in collection. They belong
+to a different module from the 173 original core skips.
+
+The Quarkus image also passed 12 PostgreSQL checks with disposable services.
+Readiness returned 503 during loss of the reactive connection. Liveness
+remained 200. Readiness and the audit route returned 200 after recovery.
+The CPU teacher ran. Loading the CUDA provider failed on `cudaLibraryGetKernel`
+in the local CUDA runtime, so these results establish no GPU performance.
+The [architecture review](CDP-ARCHITECTURE-REVIEW.md#can-practice-look-like-progress)
+explains why a successful test can still record a failure to generalize.
+
 ## Accounting
 
 The denominator is the **173 distinct skipped XML cases in 67 classes** from
