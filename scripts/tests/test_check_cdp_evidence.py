@@ -644,6 +644,32 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 evidence.check_bundles(data, prior)
 
+    def test_comparison_needs_shared_measurements_and_equal_weight(self):
+        prior = self.read("cdp-native/retention.json")
+        for label, field, value, reason in (
+            ("logic-1", "mean", [0, 0], "shared retention"),
+            ("photosynthesis-3", "common", 0, "shared retention"),
+            ("photosynthesis-20", "mean", [0.8714, 1.0], "shared retention"),
+            ("photosynthesis-20", "coverage", [[1, 5, 2], [1, 5, 3]], "per-concept coverage"),
+        ):
+            data = self.read("cdp-native/retention-comparison.json")
+            data["comparison"]["summary"][label][field] = value
+            with self.subTest(label=label, field=field), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_shared_retention(data, prior)
+        for field, reason in (("parentCore", "sources"), ("runner", "executable")):
+            data = self.read("cdp-native/retention-comparison.json")
+            data[field] = prior["runner"]
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_shared_retention(data, prior)
+
+    def test_comparison_keeps_the_fixed_cohort_separate(self):
+        data = self.read("cdp-native/retention-comparison.json")
+        row = next(r for r in data["sensitivity"]["summary"]
+                   if r["workspace"] == "photosynthesis" and r["limit"] == 7)
+        row["fixed"] = row["means"]
+        with self.assertRaisesRegex(ValueError, "fixed cohort"):
+            evidence.check_retention_limits(data, None)
+
     def test_retention_uses_later_attempts_and_preserves_prior_measurements(self):
         early = self.read("cdp-native/teaching.json")
         for change, reason in (
@@ -704,7 +730,7 @@ class EvidenceTest(unittest.TestCase):
     def test_checked_in_evidence(self):
         result = "\n".join(evidence.review())
         self.assertIn("Original control 2 remains FAIL", result)
-        self.assertIn("Full core on 501c1566 — 10448 passed and 199 skipped", result)
+        self.assertIn("Full core on 13df0498 — 10451 passed and 199 skipped", result)
 
     def test_history_cannot_substitute_for_current_support(self):
         data = self.read("cdp-native/revision.json")

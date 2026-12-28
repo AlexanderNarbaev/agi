@@ -9,6 +9,50 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Shared concepts in the retention experiment
+
+The [OD-092 record](evidence/cdp-native/retention-comparison.json) covers
+two built-in workspaces and three session limits. Each row was replayed
+after restart. Counts and scores agreed with a separate grouping of SQLite
+outcomes from the [previous experiment](#retention-after-a-session-change).
+Coverage is measured concepts divided by available concepts. The paired
+columns list dataset order first and error-driven selection second.
+
+| Workspace | Session limit | Coverage | Later attempts | Common concepts | Mean scores |
+|---|---:|---|---|---:|---|
+| Photosynthesis | 1 | 0/5 and 0/5 | 0 and 0 | 0 | Insufficient data |
+| Photosynthesis | 3 | 1/5 and 2/5 | 9 and 9 | 1 | 0 and 0.429 |
+| Photosynthesis | 20 | 5/5 and 5/5 | 38 and 41 | 5 | 0.8714 and 0.7958 |
+| Logic | 1 | 0/6 and 0/6 | 0 and 0 | 0 | Insufficient data |
+| Logic | 3 | 2/6 and 3/6 | 4 and 5 | 2 | 0.5 and 1 |
+| Logic | 20 | 6/6 and 6/6 | 19 and 20 | 6 | 0.9285 and 0.873 |
+
+The 20-session limit allowed both policies to finish earlier. With a
+three-session limit, the intersection omits concepts measured under only
+one policy. Changing the limit changes both the observations and which
+concepts enter the mean. The scripted trials cannot identify a winner.
+
+A further check varied the limit by one session at a time through
+completion and included a limit of 20. All 18 responses matched in reverse
+order after restart. Independent counts and scores from the 72 temporary
+SQLite databases agreed with both arms. On photosynthesis at seven sessions
+the two common concepts scored 0.2955 and 0.75 on average. Restricting
+that same run to the single concept already shared at session three gave
+0.591 and 0.5. Including the second concept reverses the ranking. This
+fixed subset is a diagnostic, separate from the reported policy means.
+The runs reuse the same script and examples. They are dependent observations.
+
+Three targeted JVM checks and one interface check failed before the fix.
+The focused runs then passed 16 JVM and 12 interface checks. Separate native
+runs passed 22 application and 79 configuration checks. The nine HTTP results,
+twelve PostgreSQL checks and six later-attempt scenarios remained unchanged.
+
+The full integration run on module tree `13df0498` produced 1,498 JUnit
+XML files. Of 10,650 cases, 10,451 passed and 199 skipped. There were no
+failures or errors. Three comparison tests were added. The earlier test
+about the final concept now checks that more attempts can coexist with a
+lower average. The conditional tests and native runs remain separate.
+
 ### Retention after a session change
 
 The [OD-091 record](evidence/cdp-native/retention.json) compares two native
@@ -36,8 +80,8 @@ transitions. Each copy accepted one further incorrect attempt, preserved
 the existing history and reopened with the same scores and transitions.
 The experiment used generated examples. No owner database was upgraded.
 
-**Comparison limit.** The scripted experiment offered two policies up to
-20 sessions each. The summary fields at this revision describe the last
+**Before OD-092.** At `a4a2d984` the scripted experiment offered two policies
+up to 20 sessions each. The summary fields described the last
 measured concept in name order. They cannot establish an overall advantage.
 An independent recount grouped the SQLite outcomes by concept, excluded
 its first session and matched each stored score and count. Both policies
@@ -50,7 +94,7 @@ finished after ten sessions on photosynthesis and six on logic.
 | Logic | Dataset order | 30 | 19 | 6 | 5 | 2 |
 | Logic | Error-driven | 30 | 20 | 6 | 4 | 2 |
 
-A test named for higher retention checks the evidence count and differing
+A test named for higher retention checked the evidence count and differing
 stages of the final concept. More attempts do not establish higher scores.
 These observations use a scripted learner that fails the first attempt
 on each item. They support no conclusion about human learning.

@@ -747,12 +747,24 @@ public class LearningWorkbenchResource {
                 () -> KnowledgeWorkbench.at(directory.resolve(
                         "arm-" + java.util.UUID.randomUUID() + ".sqlite").toString()),
                 workspaceId, max);
+        return retentionResult(workspaceId, report);
+    }
 
+    static Map<String, Object> retentionResult(String workspaceId, RetentionExperiment.Report report) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("workspace", workspaceId);
         result.put("itemsInTheDataset", report.itemsInTheDataset());
         result.put("whatWasMeasured", report.whatWasMeasured());
         result.put("limits", report.limits());
+        var comparison = report.retentionComparison();
+        Map<String, Object> matched = new LinkedHashMap<>();
+        matched.put("conceptIds", comparison.conceptIds());
+        matched.put("baselineMean", comparison.baselineMean());
+        matched.put("consolidationMean", comparison.consolidationMean());
+        if (comparison.conceptIds().isEmpty()) {
+            matched.put("reason", "Insufficient data. No concept has a later attempt under both methods.");
+        }
+        result.put("retentionComparison", matched);
         result.put("baseline", arm(report.baseline()));
         result.put("consolidation", arm(report.consolidation()));
         result.put("theRetentionStageOfTheBaseline", report.baseline().retentionStage());
@@ -761,7 +773,7 @@ public class LearningWorkbenchResource {
     }
 
     /** The arm's result as a map. */
-    private Map<String, Object> arm(RetentionExperiment.ArmResult arm) {
+    private static Map<String, Object> arm(RetentionExperiment.ArmResult arm) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("policy", arm.policy().name());
         result.put("sessions", arm.sessions());
@@ -771,6 +783,9 @@ public class LearningWorkbenchResource {
         result.put("theWeakestStage", arm.weakestStage().name());
         result.put("theRetentionStage", arm.retentionStage());
         result.put("theRetentionEvidence", arm.retentionEvidence());
+        result.put("retentionByConcept", arm.retentionByConcept());
+        result.put("conceptsMeasured", arm.conceptsMeasured());
+        result.put("conceptsAvailable", arm.retentionByConcept().size());
         result.put("retentionMeasured", arm.retentionMeasured());
         if (!arm.retentionMeasured()) result.put("retentionPending", LearningState.RETENTION_PENDING);
         return result;

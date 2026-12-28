@@ -1,5 +1,10 @@
 # MATRIX — PROJECT STATE
 
+> **COG-04 · 2026-12-28.** [OD-092](../engineering/CDP-ARCHITECTURE-REVIEW.md#comparing-retention-across-concepts)
+> compares policies on the same measured concepts. The [native replay](../engineering/CDP-NATIVE-STATUS.md#shared-concepts-in-the-retention-experiment)
+> counted 38 and 41 later attempts across five concepts on photosynthesis.
+> The order of the means changed with the session limit. The learner is scripted.
+
 > **COG-04 · 2026-12-28.** [OD-091](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-a-later-attempt-measures)
 > measures retention on later attempts for the same concept. A later session
 > on another topic leaves the original concept unmeasured. [Native replay](../engineering/CDP-NATIVE-STATUS.md#retention-after-a-session-change)

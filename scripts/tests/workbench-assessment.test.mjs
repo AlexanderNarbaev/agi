@@ -205,3 +205,22 @@ test('progress explains missing retention without awarding zero and clears it af
   assert.match(view.innerHTML, /<td>RETENTION<\/td>/);
   assert.match(view.innerHTML, /<td>0<\/td>/);
 });
+
+test('comparison displays both coverages, measured zero and no mean when evidence is absent', () => {
+  const { context } = workbench();
+  const row = { conceptId: 'a', name: '<A>', attempts: 0, score: null, stage: 'UNKNOWN' };
+  const empty = { sessions: 1, conceptsAvailable: 1, conceptsMeasured: 0, theRetentionEvidence: 0,
+    retentionByConcept: [row] };
+  const retentionComparison = { conceptIds: [], baselineMean: null, consolidationMean: null,
+    reason: 'Insufficient data' };
+  const display = () => context.retentionTable({ baseline: empty, consolidation: empty, retentionComparison });
+  assert.match(display(), /Insufficient data/);
+  assert.doesNotMatch(display(), /null|undefined|NaN|<A>/);
+  Object.assign(row, { attempts: 3, score: 0, stage: 'EXPLORATION' });
+  Object.assign(empty, { conceptsMeasured: 1, theRetentionEvidence: 3 });
+  Object.assign(retentionComparison, { conceptIds: ['a'], baselineMean: 0, consolidationMean: 0 });
+  assert.match(display(), /&lt;A&gt;/);
+  assert.match(display(), /0\.0000/);
+  assert.match(display(), /1 \/ 1/);
+  assert.doesNotMatch(display(), /Insufficient data|winner/i);
+});

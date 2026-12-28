@@ -5,6 +5,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * The retention baseline experiment (RECON-W42.5).
@@ -47,6 +49,18 @@ public final class RetentionExperiment {
         CONSOLIDATION_SELECTED
     }
 
+    /** An unmeasured concept has a null score. A measured failure has a numeric zero. */
+    @io.quarkus.runtime.annotations.RegisterForReflection
+    public record ConceptScore(String conceptId, String name, LearningStage stage, int attempts, Double score) {
+        public ConceptScore {
+            if (conceptId == null || conceptId.isBlank() || attempts < 0
+                    || (attempts == 0) != (score == null)
+                    || (score != null && (!Double.isFinite(score) || score < 0 || score > 1))) {
+                throw new IllegalArgumentException("Inconsistent concept score");
+            }
+        }
+    }
+
     /** What one arm did. */
     public record ArmResult(
             Policy policy,
@@ -56,14 +70,48 @@ public final class RetentionExperiment {
             int itemsRight,
             LearningStage weakestStage,
             double meanScore,
-            String retentionStage,
-            int retentionEvidence,
-            boolean retentionMeasured) {
+            List<ConceptScore> retentionByConcept) {
 
         public ArmResult {
             policy = policy == null ? Policy.BASELINE_ORDER : policy;
             weakestStage = weakestStage == null ? LearningStage.UNKNOWN : weakestStage;
-            retentionStage = retentionStage == null ? LearningStage.UNKNOWN.name() : retentionStage;
+            retentionByConcept = List.copyOf(retentionByConcept);
+            if (retentionByConcept.stream().map(ConceptScore::conceptId).distinct().count() != retentionByConcept.size()) {
+                throw new IllegalArgumentException("Duplicate concept in retention experiment");
+            }
+        }
+
+        public int retentionEvidence() {
+            return retentionByConcept.stream().mapToInt(ConceptScore::attempts).sum();
+        }
+
+        public int conceptsMeasured() {
+            return (int) retentionByConcept.stream().filter(row -> row.attempts() > 0).count();
+        }
+
+        public boolean retentionMeasured() {
+            return conceptsMeasured() > 0;
+        }
+
+        /** The legacy field can describe a group only if every concept has the same stage. */
+        public String retentionStage() {
+            var stages = retentionByConcept.stream().map(ConceptScore::stage).distinct().toList();
+            return stages.size() == 1 ? stages.getFirst().name() : LearningStage.UNKNOWN.name();
+        }
+
+        private Map<String, Double> measuredScores() {
+            Map<String, Double> scores = new TreeMap<>();
+            for (var row : retentionByConcept) {
+                if (row.attempts() > 0) scores.put(row.conceptId(), row.score());
+            }
+            return scores;
+        }
+    }
+
+    /** The denominator is the same set of measured concept IDs for both methods. */
+    public record Comparison(List<String> conceptIds, Double baselineMean, Double consolidationMean) {
+        public Comparison {
+            conceptIds = List.copyOf(conceptIds);
         }
     }
 
@@ -78,6 +126,18 @@ public final class RetentionExperiment {
         public Report {
             whatWasMeasured = whatWasMeasured == null ? "" : whatWasMeasured;
             limits = List.copyOf(limits == null ? List.of() : limits);
+        }
+
+        /** OD-092. Use the same scores readers see, with equal weight per common concept. */
+        public Comparison retentionComparison() {
+            var left = baseline.measuredScores();
+            var right = consolidation.measuredScores();
+            var common = new TreeSet<>(left.keySet());
+            common.retainAll(right.keySet());
+            if (common.isEmpty()) return new Comparison(List.of(), null, null);
+            return new Comparison(List.copyOf(common),
+                    common.stream().mapToDouble(left::get).average().orElseThrow(),
+                    common.stream().mapToDouble(right::get).average().orElseThrow());
         }
 
         /** How many sessions the consolidation arm needed fewer than the baseline. */
@@ -231,26 +291,30 @@ public final class RetentionExperiment {
 
         LearningStage weakest = LearningStage.UNKNOWN;
         double weakestScore = Double.MAX_VALUE;
-        for (LearningState state : workbench.learningStates(workspaceId)) {
+        var states = workbench.learningStates(workspaceId);
+        for (LearningState state : states) {
             if (state.score() < weakestScore) {
                 weakestScore = state.score();
                 weakest = state.stage();
             }
         }
 
-        String retentionStage = LearningStage.UNKNOWN.name();
-        int retentionEvidence = 0;
-        boolean measured = false;
-        for (LearningState state : workbench.learningStates(workspaceId)) {
-            if (state.dimension() == LearningDimension.RETENTION) {
-                retentionStage = state.stage().name();
-                retentionEvidence = state.evidenceCount();
-                measured = state.stage() != LearningStage.UNKNOWN;
-            }
+        // Coverage includes eligible concepts with no attempts. Keep the original
+        // identifiers and use the display name only as a label.
+        var names = new TreeMap<String, String>();
+        for (var concept : workbench.workspace(workspaceId).concepts()) names.put(concept.id(), concept.name());
+        var byId = new TreeMap<String, LearningState>();
+        for (var state : states) {
+            if (state.dimension() == LearningDimension.RETENTION) byId.put(state.conceptId(), state);
         }
-
-        return new ArmResult(policy, sessions.size(), asked, wrong, right, weakest, mean,
-                retentionStage, retentionEvidence, measured);
+        var results = new ArrayList<ConceptScore>();
+        for (String id : items.stream().map(AssessmentItem::conceptId).distinct().sorted().toList()) {
+            var state = byId.get(id);
+            results.add(new ConceptScore(id, names.getOrDefault(id, id),
+                    state == null ? LearningStage.UNKNOWN : state.stage(),
+                    state == null ? 0 : state.evidenceCount(), state == null ? null : state.score()));
+        }
+        return new ArmResult(policy, sessions.size(), asked, wrong, right, weakest, mean, results);
     }
 
     /**

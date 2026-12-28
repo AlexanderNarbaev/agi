@@ -19,6 +19,9 @@ observations when evaluating future changes to import or report text.
 The [retention check](../engineering/CDP-NATIVE-STATUS.md#retention-after-a-session-change)
 counts new attempts on the same concept after its first eligible session.
 It provides a local measurement, with transfer to unseen tasks still open.
+The [policy comparison](../engineering/CDP-NATIVE-STATUS.md#shared-concepts-in-the-retention-experiment)
+reports coverage for both methods and weights each jointly measured concept
+equally. A separate test on unseen tasks is still needed to choose a policy.
 The [teaching check](../engineering/CDP-NATIVE-STATUS.md#lessons-and-measurements)
 separates eligibility for practice from evidence of improvement. Only two
 concepts in the bundled development sets have both measurements.

@@ -47,6 +47,15 @@ def transition(files, stage, replaced):
     return current
 
 
+def after_retention(files, replaced):
+    """Follow the two measurements separately so the first remains reproducible."""
+    current = transition(files, "retention", replaced)
+    shared = [path for path in replaced if path.endswith((
+        "/LearningWorkbenchResource.java", "/RetentionExperiment.java",
+        "/workbench/index.html", "/workbench-assessment.test.mjs"))]
+    return transition(current, "retention-comparison", shared) if shared else current
+
+
 def after_practice(files, *replaced):
     current = transition(files, "practice", replaced)
     if any(p.endswith("/KnowledgeWorkbench.java") for p in replaced):
@@ -118,7 +127,7 @@ def check_assessment(data):
                              main + "AssessmentDataset.java")
     current = transition(current, "document-transfer", [main + "acquisition/DocumentImporter.java"])
     current = transition(current, "definition-transfer", [main + "KnowledgeStore.java"])
-    check_sources(transition(current, "retention", [main + "KnowledgeStore.java", main + "LearningWorkbenchResource.java"]))
+    check_sources(after_retention(current, [main + "KnowledgeStore.java", main + "LearningWorkbenchResource.java"]))
     for tag, tests, failed, errors in (("nativeImportRed", 1, 1, 0), ("pairRed", 1, 0, 1),
                                        ("pairGreen3", 33, 0, 0), ("smoke27", 11, 0, 0)):
         require(data["runs"][tag] == dict(tests=tests, failures=failed, errors=errors,
@@ -666,8 +675,7 @@ def check_verification(data, original, reports):
                          [prefix + "KnowledgeTransfer.java", prefix + "KnowledgeStore.java"])
     page_path = "matrix-core/src/main/resources/META-INF/resources/workbench/index.html"
     current = transition(current, "teaching", [page_path])
-    current = transition(current, "retention",
-                         [page_path, prefix + "KnowledgeStore.java", prefix + "LearningWorkbenchResource.java"])
+    current = after_retention(current, [page_path, prefix + "KnowledgeStore.java", prefix + "LearningWorkbenchResource.java"])
     check_native({**data, "sourceSha256": after_practice(current, prefix + "AssessmentDataset.java")})
     require(data["nativeReports"] == reports, "native report outcomes changed")
     require(data["chain"] == [
@@ -2119,7 +2127,7 @@ def check_teaching(data, previous, retained=None):
             and data["coreTree"] == "7ecda2eb89f7f17b2c7c1e6614a77597d4933778"
             and data["productionTree"] == "a2b7b70f081e84fa2d02882cacec438ab851489d"
             and all(new[k] != old[k] for k in sources), "wrong teaching sources")
-    latest = transition(new, "retention", [ui, spec])
+    latest = after_retention(new, [ui, spec])
     check_sources({name: latest[name] for name in sources - {spec}})
     original, marker, _ = (ROOT / spec).read_bytes().partition(b"\ntest('progress explains missing retention")
     require(marker and hashlib.sha256(original).hexdigest() == new[spec]
@@ -2269,6 +2277,164 @@ def check_teaching_http(data, previous, retained):
                     require(grade["gainMeasured"] == (live and pos == 5), "wrong lesson gain status")
 
 
+def check_shared_retention(data, prior, retained=None):
+    main = "matrix-core/src/main/java/io/matrix/knowledge/"
+    test = "matrix-core/src/test/java/io/matrix/knowledge/"
+    spec = "scripts/tests/workbench-assessment.test.mjs"
+    ui = "matrix-core/src/main/resources/META-INF/resources/workbench/index.html"
+    paths = {main + "LearningWorkbenchResource.java", main + "RetentionExperiment.java",
+             test + "RetentionExperimentTest.java", spec, ui}
+    before, current = data["priorSha256"], data["sourceSha256"]
+    require(data["decision"] == "OD-092" and data["parentCore"] == prior["coreTree"]
+            and data["coreTree"] == "13df0498264fad8e635f77ddc3c312ffe272a94d"
+            and data["productionTree"] == "3c8eb5bc394927ca12a0c43ecf4d3bb8f5572789"
+            and set(before) == paths and set(current) == paths | {test + "RetentionComparisonTest.java"}
+            and all(current[k] != before[k] for k in paths)
+            and all(before[k] == prior["sourceSha256"][k] for k in paths if k != test + "RetentionExperimentTest.java"),
+            "wrong retention comparison sources")
+    check_sources({k: v for k, v in current.items() if k != spec})
+    prefix, marker, _ = (ROOT / spec).read_bytes().partition(b"\ntest('comparison displays both coverages")
+    require(marker and hashlib.sha256(prefix).hexdigest() == before[spec]
+            and hashlib.sha256((ROOT / spec).read_bytes()).hexdigest() == current[spec], "changed comparison UI")
+    require(data["runner"] != prior["runner"] and data["http"] == prior["http"]
+            and data["postgres"] == prior["postgres"], "wrong comparison executable")
+    summary = data["comparison"]["summary"]
+    expected = {"photosynthesis-1": (0, [None, None]), "photosynthesis-3": (1, [0.0, 0.429]),
+                "photosynthesis-20": (5, [0.8714, 0.7958]), "logic-1": (0, [None, None]),
+                "logic-3": (2, [0.5, 1.0]), "logic-20": (6, [0.9285, 0.873])}
+    require(summary.keys() == expected.keys(), "wrong comparison cohorts")
+    for label, (common, means) in expected.items():
+        arms = [prior["comparison"]["audit"]["cases"][label + "-" + tag] for tag in ("baseline", "consolidation")]
+        require(summary[label]["common"] == common and summary[label]["mean"] == means,
+                "changed shared retention scores")
+        require(summary[label]["coverage"] == [[r[2], 5 if label.startswith("photo") else 6, r[1]] for r in arms],
+                "wrong per-concept coverage")
+    for tag, count, errors in (("red", 3, 3), ("checked", 16, 0), ("ui-red", 12, 1), ("ui-green", 12, 0)):
+        record = data["focused"][tag]
+        web = tag.startswith("ui-")
+        require(record["tests"] == count and record["fail" if web else "failures"] == errors
+                and record["skipped" if web else "skips"] == 0
+                and (record["pass"] == count - errors if web else
+                     record["errors"] == 0 and record["exit"] == int(bool(errors))), "wrong comparison control")
+        if retained is not None:
+            path = retained / "compare59" / (tag + ".tap" if web else tag + "/xml/TEST-junit-jupiter.xml")
+            require(hashlib.sha256(path.read_bytes()).hexdigest() == record["sha256"], "changed comparison control")
+    if retained is not None:
+        check_shared_retention_native(data, prior, retained)
+    check_retention_limits(data, retained)
+    for task, added in (("smoke", 0), ("confirm", 3)):
+        baseline, result = prior[task + "58"], data[task + "59"]
+        require(result is not None, "incomplete comparison suite")
+        require(all(result[k] == baseline[k] + delta for k, delta in (
+            ("tests", added), ("pass", added), ("files", int(bool(added))), ("skips", 0)))
+            and result["exit"] == result["errors"] == result["failures"] == 0, "wrong comparison suite")
+        if retained is not None:
+            old = check_xml(retained / "xml" / (task + "58"), baseline)
+            new = check_xml(retained / "xml" / (task + "59"), result)
+            if added:
+                prefix = "io.matrix.knowledge.RetentionExperimentTest#"
+                old[prefix + "more delayed attempts need not yield a higher equal-concept score"] = old.pop(
+                    prefix + "the consolidation arm reaches a higher retention than the baseline")
+            require(all(new.get(k) == v for k, v in old.items()) and len(new.keys() - old.keys()) == added
+                    and all(k.startswith("io.matrix.knowledge.RetentionComparisonTest#") for k in new.keys() - old.keys()),
+                    "unexpected comparison cases")
+
+
+def check_retention_limits(data, retained):
+    """Separate the effect of more sessions from a changing intersection."""
+    sweep = data["sensitivity"]
+    rows = sweep["summary"]
+    expected = [(name, n) for name, end in (("photosynthesis", 10), ("logic", 6))
+                for n in (*range(1, end + 1), 20)]
+    require([(r["workspace"], r["limit"]) for r in rows] == expected, "wrong session limits")
+    fixed = {r["workspace"]: r["common"] for r in rows if r["limit"] == 3}
+    for r in rows:
+        label = r["workspace"] + "-" + str(r["limit"])
+        if label in data["comparison"]["summary"]:
+            fixture = data["comparison"]["summary"][label]
+            require(len(r["common"]) == fixture["common"] and r["means"] == fixture["mean"]
+                    and r["attempts"] == [a[2] for a in fixture["coverage"]]
+                    and r["covered"] == [a[0] for a in fixture["coverage"]], "changed reference comparison")
+    by_limit = dict(zip(expected, rows))
+    seventh = by_limit["photosynthesis", 7]
+    require(seventh["means"] == [0.2955, 0.75] and seventh["fixed"] == [0.591, 0.5]
+            and by_limit["logic", 6]["fixed"] == [0.7855, 0.7855], "wrong fixed cohort result")
+    if retained is None:
+        return
+    folder = retained / "compare59/variations"
+    trace = read_teaching_trace(folder, sweep["trace"], data["runner"])
+    require(len(trace["calls"]) == 2 * len(rows), "incomplete session sweep")
+    for i, row in enumerate(rows):
+        ws, n = row["workspace"], row["limit"]
+        calls = trace["calls"]
+        path = f"{ws}/retention-experiment?maxSessions={n}"
+        require(calls[i][1:3] == calls[-1-i][1:3] == [path, 200], "wrong sweep order")
+        packet = json.loads((folder / calls[i][0]).read_bytes())
+        require(packet == json.loads((folder / calls[-1-i][0]).read_bytes()), "changed sweep after restart")
+        scores = []
+        for j, policy in enumerate(("baseline", "consolidation")):
+            concepts = packet[policy]["retentionByConcept"]
+            measured = {c["conceptId"]: c["score"] for c in concepts if c["attempts"]}
+            require(len(measured) == row["covered"][j]
+                    and sum(c["attempts"] for c in concepts) == row["attempts"][j], "wrong sweep coverage")
+            scores.append(measured)
+        common = sorted(scores[0].keys() & scores[1].keys())
+        require(common == row["common"] == packet["retentionComparison"]["conceptIds"], "wrong swept concepts")
+        published = [packet["retentionComparison"].get(k) for k in ("baselineMean", "consolidationMean")]
+        require([round(x, 8) if x is not None else None for x in published] == row["means"],
+                "wrong reported means in sweep")
+        for key, selection in (("means", common), ("fixed", fixed[ws])):
+            if key == "fixed" and n < 3:
+                continue
+            require(set(selection) <= set(common), "unmeasured concept")
+            means = [round(sum(a[c] for c in selection) / len(selection), 8) if selection else None for a in scores]
+            require(means == row[key], "wrong swept means")
+
+
+def check_shared_retention_native(data, prior, retained):
+    base = retained / "compare59"
+    for key, path in (("runner", "bin/quarkus59"), ("http", "development28/http-native59/checked.json"),
+                      ("postgres", "development28/pg59/results.json")):
+        with (retained / path).open("rb") as source:
+            require(hashlib.file_digest(source, "sha256").hexdigest() == data[key], "changed comparison image")
+    require(data["followup"].keys() == prior["cases"].keys(), "missing follow-up")
+    for mode, earlier in prior["cases"].items():
+        old = read_teaching_trace(retained / "retention58/current" / mode, earlier["currentTrace"], prior["runner"])
+        new = read_teaching_trace(base / "current" / mode, data["followup"][mode], data["runner"])
+        require(old["trial"] == new["trial"] and old["result"] == new["result"], "later attempt regression")
+    trace = read_teaching_trace(base / "comparison", data["comparison"]["trace"], data["runner"])
+    reference = json.loads((retained / "retention58/independent.json").read_bytes())
+    require(len(trace["calls"]) == 12, "missing comparison restart")
+    for i, (name, route, status, _) in enumerate(trace["calls"]):
+        response = json.loads((base / "comparison" / name).read_bytes())
+        key = response["workspace"] + "-" + route.split("=")[-1]
+        require(status == 200 and response == json.loads((base / "comparison" / f"{i % 6:02}.json").read_bytes()),
+                "changed comparison after restart")
+        summary = data["comparison"]["summary"][key]
+        scores = []
+        for position, policy in enumerate(("baseline", "consolidation")):
+            arm = response[policy]
+            rows = arm["retentionByConcept"]
+            require([arm["conceptsMeasured"], arm["conceptsAvailable"], arm["theRetentionEvidence"]]
+                    == summary["coverage"][position] and len({r["conceptId"] for r in rows}) == len(rows)
+                    == arm["conceptsAvailable"], "wrong displayed coverage")
+            require(sorted([r["name"], r["stage"], r["score"], r["attempts"]] for r in rows if r["attempts"])
+                    == sorted(reference[key + "-" + policy]["rows"])
+                    and all(r.get("score") is None and r["stage"] == "UNKNOWN" for r in rows if not r["attempts"]),
+                    "per-concept score disagrees with recorded trials")
+            scores.append({r["conceptId"]: r["score"] for r in rows if r["attempts"]})
+        common = sorted(scores[0].keys() & scores[1].keys())
+        result = response["retentionComparison"]
+        require(common == result["conceptIds"] and len(common) == summary["common"], "wrong retention intersection")
+        for j, field in enumerate(("baselineMean", "consolidationMean")):
+            if common:
+                mean = sum(scores[j][k] for k in common) / len(common)
+                require(abs(mean - result[field]) < 1e-10 and round(mean, 6) == summary["mean"][j],
+                        "wrong equal-concept mean")
+            else:
+                require(result.get(field) is None and "Insufficient data" in result["reason"], "empty mean credited")
+
+
 def check_retention_comparison(data, previous, retained):
     # The endpoint in this version exposes the last measured concept. Count
     # the later attempts independently, without assigning a stage to an arm.
@@ -2342,7 +2508,10 @@ def check_retention(data, teaching, retained=None):
             and data["productionTree"] == "c8761550234dd59ed10128db23c7bf45066d0e91"
             and set(old) == expected and set(new) == expected | {test}
             and all(old[k] != new[k] for k in old), "wrong retention sources")
-    check_sources({k: v for k, v in new.items() if k != spec})
+    latest = transition(new, "retention-comparison", [
+        prod + "LearningWorkbenchResource.java", prod + "RetentionExperiment.java",
+        "matrix-core/src/main/resources/META-INF/resources/workbench/index.html"])
+    check_sources({k: v for k, v in latest.items() if k != spec})
     require(data["runner"] != teaching["runner"] and all(data[k] == teaching[k] for k in ("http", "postgres")),
             "wrong retention image or integration")
     if retained is not None:
@@ -2688,7 +2857,9 @@ def review(retained=None):
     check_proof_roots(read("cdp-native/proof-roots.json"), teaching, retained)
     retention = read("cdp-native/retention.json")
     check_retention(retention, teaching, retained)
-    full = retention["confirm58"]
+    comparison = read("cdp-native/retention-comparison.json")
+    check_shared_retention(comparison, retention, retained)
+    full = comparison["confirm59"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
@@ -2718,7 +2889,8 @@ def review(retained=None):
         "OD-090 — 13 concepts lacked probes and four had partial results. Only two had both measurements.",
         "Proof recovery — 41 passed. First read FAIL on both graph families. An unrooted cycle yielded a report.",
         "OD-091 — only later attempts on the same concept count. Six upgrades kept 19 outcomes and 27 transitions.",
-        f"Full core on {retention['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
+        "OD-092 — six policy comparisons use only shared measured concepts. Empty means stay absent.",
+        f"Full core on {comparison['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 

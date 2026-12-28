@@ -123,6 +123,28 @@ distinguish the current state from earlier historical verdicts. A previously
 recorded claim of competence remains inspectable. A new attempt can produce
 a regression with an explicit cause.
 
+### Comparing retention across concepts
+
+**OD-092.** The earlier summary kept overwriting its result while visiting
+concepts in name order. On photosynthesis, that left two and three later
+attempts on screen out of 38 and 41. The full outcomes were still present.
+
+Each policy now reports the stage, score and count of later attempts for
+every concept. Coverage counts concepts with at least one such attempt.
+The aggregate count sums all later attempts. The legacy stage describes
+the group only when all stages agree. A mixed group returns `UNKNOWN`.
+
+The experiment pairs concepts by identifier. It gives each concept measured
+under both policies one vote in each arithmetic mean, using the displayed
+three-decimal scores. A measured zero counts. A concept measured on one
+side remains visible but cannot affect either mean. With no intersection
+the two means are absent and the response explains why.
+
+In the [native replay](CDP-NATIVE-STATUS.md#shared-concepts-in-the-retention-experiment)
+a higher attempt count coexisted with a lower average. This is a comparison
+of two schedules for one scripted learner. It cannot establish which
+schedule helps a person learn, or which transfers to unseen topics.
+
 ### Can practice look like progress?
 
 In [this executable control](../../matrix-core/src/test/java/io/matrix/devloop/DevLoopTest.java)

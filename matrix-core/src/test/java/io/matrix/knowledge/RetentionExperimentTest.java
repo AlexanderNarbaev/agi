@@ -58,8 +58,8 @@ class RetentionExperimentTest {
     }
 
     @Test
-    @DisplayName("the consolidation arm reaches a higher retention than the baseline")
-    void theConsolidationArmReachesAHigherRetentionThanTheBaseline(@TempDir Path dir) {
+    @DisplayName("more delayed attempts need not yield a higher equal-concept score")
+    void moreAttemptsNeedNotYieldAHigherScore(@TempDir Path dir) {
         try (KnowledgeWorkbench workbench = KnowledgeWorkbench.at(dir.resolve("w.sqlite").toString())) {
             workbench.loadBundledPackage("photosynthesis");
 
@@ -68,16 +68,13 @@ class RetentionExperimentTest {
                             .toString()),
                     "photosynthesis", 20);
 
-            // MEASURED: the error-driven selection gathers MORE delayed
-            // evidence than the plain order, because it revisits the items
-            // the learner got wrong - and the retention's criteria are
-            // therefore better met.
-            assertThat(report.consolidation().retentionEvidence())
-                    .isGreaterThan(report.baseline().retentionEvidence());
-            assertThat(report.consolidation().retentionStage())
-                    .isNotEqualTo(report.baseline().retentionStage());
-            assertThat(report.consolidation().retentionStage())
-                    .isEqualTo(LearningStage.PRACTICE.name());
+            var comparison = report.retentionComparison();
+            assertThat(report.consolidation().retentionEvidence()).isGreaterThan(report.baseline().retentionEvidence());
+            assertThat(comparison.conceptIds()).hasSize(5);
+            assertThat(comparison.consolidationMean()).isLessThan(comparison.baselineMean());
+            assertThat(report.baseline().retentionByConcept()).extracting(RetentionExperiment.ConceptScore::stage)
+                    .contains(LearningStage.PRACTICE, LearningStage.COMPETENCE);
+            assertThat(report.baseline().retentionStage()).isEqualTo(LearningStage.UNKNOWN.name());
         }
     }
 
@@ -113,7 +110,9 @@ class RetentionExperimentTest {
 
             assertThat(arm.sessions()).isGreaterThanOrEqualTo(2);
             assertThat(arm.retentionMeasured()).isTrue();
-            assertThat(arm.retentionStage()).isNotEqualTo(LearningStage.UNKNOWN.name());
+            assertThat(arm.conceptsMeasured()).isEqualTo(2);
+            assertThat(arm.retentionEvidence()).isEqualTo(9);
+            assertThat(arm.retentionByConcept()).hasSize(5);
         }
     }
 }
