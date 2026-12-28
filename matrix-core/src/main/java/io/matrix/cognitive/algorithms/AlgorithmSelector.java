@@ -309,7 +309,7 @@ public final class AlgorithmSelector {
             status = AlgorithmDecision.Status.COMPLETED;
         }
 
-        String reason = buildReason(winner, scored.size(), status, resourceLimited, weight);
+        String reason = buildReason(winner, scored.size(), status, request.budget(), weight);
         return new AlgorithmDecision(request.family(), winnerCapability.id(), winnerCapability.version(),
                 reason, List.copyOf(candidates), request.budget(), status,
                 winnerCapability.fallbackAlgorithmId(),
@@ -493,12 +493,15 @@ public final class AlgorithmSelector {
         if (budget == null) {
             return true;
         }
-        long estimatedMillis = (candidate.costNanos() + NANOS_PER_MILLI - 1L) / NANOS_PER_MILLI;
-        return budget.permits(estimatedMillis, candidate.cost().nodes());
+        return budget.permits(estimatedMillis(candidate), candidate.cost().nodes());
+    }
+
+    private static long estimatedMillis(Scored candidate) {
+        return Math.ceilDiv(candidate.costNanos(), NANOS_PER_MILLI);
     }
 
     private String buildReason(Scored winner, int admittedCount, AlgorithmDecision.Status status,
-                               boolean resourceLimited, double weight) {
+                               ComputeBudget budget, double weight) {
         AlgorithmCapability capability = winner.method().capability();
         StringBuilder sb = new StringBuilder();
         sb.append("selected ").append(capability.id()).append('@').append(capability.version());
@@ -514,10 +517,13 @@ public final class AlgorithmSelector {
         sb.append("; the reliability was ").append(describe(winner.reliability()));
         sb.append("; the reliability evidence was ").append(winner.reliability().reason());
         if (status == AlgorithmDecision.Status.RESOURCE_LIMITED) {
-            sb.append("; the estimated cost did not fit the budget, so the fallback ")
-                    .append(capability.fallbackAlgorithmId() == null
-                            ? "is not available" : capability.fallbackAlgorithmId())
-                    .append(" should be considered");
+            sb.append(". The estimated cost did not fit the budget")
+                    .append(" (estimatedWallMillis=").append(estimatedMillis(winner))
+                    .append(", maxWallMillis=").append(budget.maxWallClockMillis())
+                    .append(", estimatedNodes=").append(winner.cost().nodes())
+                    .append(", maxNodes=").append(budget.maxSearchNodes()).append(")");
+            sb.append(capability.fallbackAlgorithmId() == null ? ". No fallback is available."
+                    : ". The fallback is " + capability.fallbackAlgorithmId() + ".");
         }
         return sb.toString();
     }

@@ -108,6 +108,7 @@ public final class CognitiveSolver {
             return new SolveOutcome(FAMILY_SHORTEST_PATH, null, decision,
                     "No computation was permitted for this request.", notes);
         }
+        notes.addAll(decision.launchNotes(chosen.method().capability().id()));
         ShortestPathProblem.Outcome outcome;
         try {
             outcome = ledger.measure(chosen.method().capability().id(),

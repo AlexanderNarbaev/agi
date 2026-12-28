@@ -9,6 +9,51 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Advisory selection and launch
+
+The [owner decision](CDP-ARCHITECTURE-REVIEW.md#when-no-estimate-fits)
+preserves the preference for a method within budget. The graph solver
+and report route each lacked a separate dispatch warning in the first
+test. The [record](evidence/cdp-native/launch.json) includes both failures,
+the corrected controls, the source digests and the XML manifests.
+
+Three separate JVMs ran the same graph with a new ledger per row.
+The numbers below describe synthetic prior costs. Each method had one
+recorded success before selection. The chosen method gained one call.
+
+| Estimate (ms) | Budget (ms) | Selection | Launch warnings | Answer |
+|---:|---:|---|---:|---:|
+| 1 | 250 | COMPLETED | 0 | 1.0 |
+| 250 | 250 | COMPLETED | 0 | 1.0 |
+| 1,000 | 250 | RESOURCE_LIMITED | 1 | 1.0 |
+
+Each run chose Bellman-Ford. The result was identical in all three JVMs.
+The tests also cover a large estimate whose conversion to milliseconds
+previously risked overflow, denied consent, a conflicting write and a replay
+with a new estimate. No elapsed-time threshold was measured.
+
+The following checks share application tree `59d72354171536f5959e7e88bdb427bc8647e2a4`.
+
+* A targeted Gradle run with integration enabled passed **313** cases in
+  **65** XML files with zero errors, failures or skips. These include the
+  [evaluator checks](CDP-EVALUATION-STATUS.md) and the four new controls.
+* A fresh Quarkus build using GraalVM 25 passed **17** server checks and
+  **79** native configuration checks. The HTTP comparison agreed with
+  all nine JVM records. All twelve PostgreSQL checks, including loss of
+  connectivity and recovery, matched the previous observations.
+* The finite report-budget tests inject a budget in the JVM. The native
+  service checks exercise the ordinary configuration. The earlier full
+  module run below belongs to `23bcc0c5`.
+
+To reproduce the JVM run, add the following filters to the evaluator
+command in a clean test checkout. Each line continues the same command.
+
+```sh
+--tests 'io.matrix.cognitive.algorithms.*' --tests 'io.matrix.cognitive.report.*' \
+--tests 'io.matrix.cognitive.CognitiveSolverTest' --tests 'io.matrix.knowledge.ArtifactReportResourceTest' \
+--tests 'io.matrix.knowledge.*ReportJourney*'
+```
+
 ### Corrections and joint validation
 
 The [comparison](evidence/cdp-native/withdrawal.json) starts at `4f414fb1`.

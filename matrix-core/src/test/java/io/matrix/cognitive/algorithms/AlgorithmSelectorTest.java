@@ -266,4 +266,19 @@ class AlgorithmSelectorTest {
         assertThat(decision.problemFamily()).isEqualTo(AlgorithmFamilies.EXACT_ARITHMETIC);
         assertThat(decision.selectedAlgorithmVersion()).isEqualTo(IntegerArithmeticMethod.VERSION);
     }
+
+    @Test
+    void roundingCannotTurnALargeEstimateIntoAnAffordableMethod() {
+        ledger.record(BellmanFordShortestPathMethod.ID, Long.MAX_VALUE, true);
+        var request = new ProblemRequest(AlgorithmFamilies.SHORTEST_PATH,
+                new ShortestPathProblem(2, List.of(new ShortestPathProblem.Edge(0, 1, -1.0)), 0),
+                Set.of(), ComputeBudget.millis(250));
+        var decision = selector.decide(request);
+        assertThat(decision.status()).isEqualTo(AlgorithmDecision.Status.RESOURCE_LIMITED);
+        assertThat(decision.reason()).contains("estimatedWallMillis=" + Math.ceilDiv(Long.MAX_VALUE, 1_000_000L))
+                .doesNotContain("STARTED_WITH_OVER_BUDGET_ESTIMATE");
+        assertThat(decision.launchNotes(DijkstraShortestPathMethod.ID)).isEmpty();
+        assertThat(decision.launchNotes(null)).isEmpty();
+        assertThat(ledger.callCount(BellmanFordShortestPathMethod.ID)).isOne();
+    }
 }

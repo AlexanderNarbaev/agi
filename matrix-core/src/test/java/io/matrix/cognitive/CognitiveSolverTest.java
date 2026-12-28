@@ -120,4 +120,28 @@ class CognitiveSolverTest {
                 .contains(DijkstraShortestPathMethod.ID);
         assertThat(solver.ledger().callCount(DijkstraShortestPathMethod.ID)).isPositive();
     }
+
+    @Test
+    void overBudgetForecastAllowsOneLaunchAndIsSeparateFromTheOutcome() {
+        for (long estimateMillis : List.of(250L, 1000L)) {
+            CostLedger ledger = new CostLedger();
+            for (String method : List.of(DijkstraShortestPathMethod.ID,
+                    BellmanFordShortestPathMethod.ID, BoundedUniformCostSearchMethod.ID)) {
+                ledger.record(method, estimateMillis * 1_000_000L, true);
+            }
+            var measured = new CognitiveSolver(new AlgorithmSelector(Portfolio.defaultRegistry(), ledger), ledger);
+            var result = measured.solveGraph(graph(), 1.0, false);
+            assertThat(result.answer()).contains("3.0");
+            assertThat(ledger.callCount(result.selectedAlgorithmId())).isEqualTo(2);
+            if (estimateMillis == CognitiveSolver.DEFAULT_SOLVE_BUDGET_MILLIS) {
+                assertThat(result.decision().status()).isEqualTo(AlgorithmDecision.Status.COMPLETED);
+                assertThat(result.notes()).isEmpty();
+            } else {
+                assertThat(result.decision().status()).isEqualTo(AlgorithmDecision.Status.RESOURCE_LIMITED);
+                assertThat(result.notes()).singleElement().asString()
+                        .contains("STARTED_WITH_OVER_BUDGET_ESTIMATE", result.selectedAlgorithmId());
+                assertThat(result.decision().reason()).contains("estimatedWallMillis=1000", "maxWallMillis=250");
+            }
+        }
+    }
 }

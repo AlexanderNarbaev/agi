@@ -4,6 +4,10 @@
 the three horizons and the next decisions. [Native and skipped-test verification](engineering/CDP-NATIVE-STATUS.md)
 records the follow-up for [PR #112](https://github.com/AlexanderNarbaev/agi/pull/112).
 
+[Checking saved citations](engineering/CDP-EVALUATION-STATUS.md) covers the public DEV
+record and synthetic evaluator inputs. [Cost forecasts](engineering/CDP-ARCHITECTURE-REVIEW.md#when-no-estimate-fits)
+explain how to distinguish an estimate from execution.
+
 [Practice and transfer](engineering/CDP-ARCHITECTURE-REVIEW.md#can-practice-look-like-progress)
 links the developmental loop to [teacher evaluation](research/DISTILLATION-LEDGER.md).
 Use the [offline evidence reader](../scripts/check_cdp_evidence.py) to check the recorded results.

@@ -272,6 +272,10 @@ def check_admission(data):
         b"\n    @Test\n    void aRelevantCorrectionReplacesTheExplanationEvenWhenTheDocumentSurvives()")
     require(marker and hashlib.sha256(old + b"}\n").hexdigest() == sources.pop(test, None),
             "original admission experiment changed")
+    selector = "matrix-core/src/main/java/io/matrix/cognitive/algorithms/AlgorithmSelector.java"
+    launch = json.loads((EVIDENCE / "cdp-native/launch.json").read_text(encoding="utf-8"))
+    require(sources[selector] == launch["priorSha256"][selector], "selector admission history changed")
+    sources[selector] = launch["sourceSha256"][selector]
     check_sources(after_withdrawal(sources, "matrix-core/src/main/java/io/matrix/cognitive/report/ReportProcedureMethod.java"))
     split = ROOT / "docs-v2/engineering/CRJ-01-H2-DEV-SPLIT.json"
     require(hashlib.sha256(split.read_bytes()).hexdigest() == data["splitSha256"], "split changed")
@@ -1165,6 +1169,79 @@ def check_evaluator(data, previous, retained=None):
                 and data["pilot"]["modified"] in (cli / "changed.err").read_text(), "pilot smoke changed")
 
 
+def check_launch(data, retained=None):
+    """OD-085 separates a selection forecast, a dispatch and the result."""
+    require(data["base"] == "1cad8f58cfaeab5a7d16067da9bf4ca7de4f74e5"
+            and data["coreTree"] == "1493b2068490bcfb431d520eb2c2165e92808b38"
+            and data["productionTree"] == "59d72354171536f5959e7e88bdb427bc8647e2a4",
+            "wrong advisory launch build")
+    main = "matrix-core/src/main/java/io/matrix/"
+    test = "matrix-core/src/test/java/io/matrix/"
+    sources = {main + name + ".java" for name in (
+        "cognitive/CognitiveSolver", "cognitive/algorithms/AlgorithmDecision",
+        "cognitive/algorithms/AlgorithmSelector", "cognitive/report/ReportJourneyPlanner",
+        "knowledge/ArtifactReportResource")}
+    sources.update(test + name + "Test.java" for name in (
+        "cognitive/CognitiveSolver", "cognitive/algorithms/AlgorithmSelector", "knowledge/ArtifactReportResource"))
+    require(set(data["sourceSha256"]) == set(data["priorSha256"]) == sources, "incomplete launch sources")
+    check_sources(data["sourceSha256"])
+    require(data["syntheticLedger"] is True and data["wallTimeOverrunMeasured"] is False
+            and data["repetitions"] == 3, "forecast presented as measured consumption")
+    method = "graph.shortest-path.bellman-ford"
+    answer = "the shortest distance from 0 to 1 is 1.0, along 0 → 1"
+    require(data["profiles"] == [[str(cost), "250", "RESOURCE_LIMITED" if cost > 250 else "COMPLETED",
+                                  method, "2", str(int(cost > 250)), answer] for cost in (1, 250, 1000)],
+            "forecast, dispatch or proof changed")
+    failed = ["advisoryLaunchIsLocalToTheCurrentAttemptIncludingReplay()",
+              "overBudgetForecastAllowsOneLaunchAndIsSeparateFromTheOutcome()"]
+    for tag, count, names in (("budgetRed", 2, failed), ("budgetAll", 40, [])):
+        probe = data["focused"][tag]
+        require(probe["tests"] == count and probe["passed"] == count - len(names)
+                and probe["failed"] == names and probe["exit"] == int(bool(names)), "lost launch control")
+        if retained is not None:
+            folder = retained / "eval41" / tag
+            xml = (folder / "xml/TEST-junit-jupiter.xml").read_bytes()
+            cases = ET.fromstring(xml).findall("testcase")
+            require(hashlib.sha256(xml).hexdigest() == probe["xmlSha256"] and len(cases) == count
+                    and sorted(c.attrib["name"] for c in cases if c.find("failure") is not None) == names
+                    and int((folder / "rc").read_text()) == probe["exit"], "changed launch controls")
+    for tag, files, total in (("review42", 65, 313), ("smoke42", 4, 96)):
+        run = data["runs"][tag]
+        require(run["files"] == files and run["pass"] == run["tests"] == total
+                and run["errors"] == run["failures"] == run["exit"] == run["skips"] == 0,
+                "incomplete launch regression")
+        if retained is not None:
+            cases = check_xml(retained / "xml" / tag, run)
+            require(int((retained / "logs" / (tag + ".rc")).read_text()) == 0, "failed launch regression")
+            if tag == "review42":
+                for name in failed + ["roundingCannotTurnALargeEstimateIntoAnAffordableMethod()",
+                                      "budgetEstimateCannotBypassConsentOrHideAFailedWrite()"]:
+                    require([v for k, v in cases.items() if k.endswith("#" + name)] == [["pass"]],
+                            "missing advisory launch regression")
+    if retained is None:
+        return
+    for i in range(1, 4):
+        rows = (retained / "eval41/budget" / f"repeat{i}").read_text(encoding="utf-8").splitlines()
+        require([row.split("\t") for row in rows] == data["profiles"], "independent JVM outcomes changed")
+    with (retained / "bin/quarkus42").open("rb") as runner:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: runner.read(1024 * 1024), b""):
+            digest.update(chunk)
+        require(digest.hexdigest() == data["image"], "changed native launcher")
+    for key, paths, count in (
+        ("http", ("http-native42/checked.json", "http-jvm/checked.json"), 9),
+        ("postgres", ("pg42/results.json", "pg39/results.json"), 12)
+    ):
+        for name in paths:
+            content = (retained / "development28" / name).read_bytes()
+            rows = json.loads(content)
+            require(len(rows) == count and hashlib.sha256(content).hexdigest() == data[key],
+                    "changed native comparison")
+            if key == "postgres":
+                require(all(row["passed"] is True and row["status"] == row["expected"] for row in rows),
+                        "incorrect PostgreSQL health status")
+
+
 def review(retained=None):
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -1215,6 +1292,7 @@ def review(retained=None):
     corrections = read("cdp-native/withdrawal.json")
     check_withdrawal(corrections, service, retained)
     check_evaluator(read("cdp-native/evaluator.json"), corrections, retained)
+    check_launch(read("cdp-native/launch.json"), retained)
     full = corrections["runs"]["confirm40"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
@@ -1230,6 +1308,7 @@ def review(retained=None):
         "Local transfer kept historical proofs. The application CLI checked separate permissions.",
         "Archived sentiment table — all 65,536 cells encode odd parity. Sentiment remains unknown.",
         "Models — 14 cases skipped without fixtures and passed in separate provisioned runs.",
+        "OD-085 — only the 1000 ms forecast triggered the launch warning at a 250 ms budget.",
         "Evaluator — 93 DEV checks passed. No independent evaluation.",
         f"Full core at 23bcc0c5 — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",

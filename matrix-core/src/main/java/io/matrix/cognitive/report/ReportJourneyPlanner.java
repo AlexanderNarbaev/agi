@@ -227,6 +227,11 @@ public class ReportJourneyPlanner {
             return forcedMethodId != null;
         }
 
+        /** Record at dispatch only. A plan by itself is no evidence that a method ran. */
+        public List<String> launchNotes() {
+            return refused() || decision == null ? List.of() : decision.launchNotes(method.capability().id());
+        }
+
         /** Why the method was chosen, or why none was. */
         public String reason() {
             if (decision == null) {

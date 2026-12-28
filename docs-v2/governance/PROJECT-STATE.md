@@ -1,5 +1,9 @@
 # MATRIX — PROJECT STATE
 
+> **Solver and reports · 2026-12-28.** [OD-085](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-no-estimate-fits)
+> preserves advisory cost estimates and records dispatch separately.
+> This decision leaves the evaluation budgets and permission checks in place.
+
 > **COG-01 · 2026-12-28.** [Rechecking saved observations](../engineering/CDP-EVALUATION-STATUS.md)
 > rejected 54 substitutions on copies of public evidence. The offline input check
 > used synthetic cases. No sealed comparison has run in this work.

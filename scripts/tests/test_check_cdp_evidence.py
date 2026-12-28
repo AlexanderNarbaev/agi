@@ -385,6 +385,24 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(group=group), self.assertRaises(ValueError):
                 evidence.check_evaluator(data, previous)
 
+    def test_launch_estimate_is_advisory_and_is_not_a_measurement(self):
+        for key, value in (("syntheticLedger", False), ("wallTimeOverrunMeasured", True),
+                           ("repetitions", 2), ("sourceSha256", {})):
+            data = self.read("cdp-native/launch.json")
+            data[key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                evidence.check_launch(data)
+        for row, col, replacement in [(1, 5, "1"), (2, 5, "0"), (2, 4, "1"), (2, 2, "COMPLETED")]:
+            data = self.read("cdp-native/launch.json")
+            data["profiles"][row][col] = replacement
+            with self.subTest(row=row, col=col), self.assertRaises(ValueError):
+                evidence.check_launch(data)
+        data = self.read("cdp-native/admission.json")
+        name = "matrix-core/src/main/java/io/matrix/cognitive/algorithms/AlgorithmSelector.java"
+        data["sourceSha256"][name] = self.read("cdp-native/launch.json")["sourceSha256"][name]
+        with self.assertRaisesRegex(ValueError, "selector admission history changed"):
+            evidence.check_admission(data)
+
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))
 

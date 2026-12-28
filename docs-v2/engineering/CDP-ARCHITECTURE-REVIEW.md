@@ -150,16 +150,9 @@ column names a concrete way a stronger assertion could fail.
   request forcing its use on the new view returned 422. This demonstrates
   inapplicability. The [follow-up](#when-a-premise-disappears) tests explicit proof chains.
   Releasing a direct hold still needs separate review.
-* **Budget enforcement.** In `cognitive/algorithms/AlgorithmSelector.java`
-  the case where no candidate fits still names a method and sets
-  `RESOURCE_LIMITED`. `CognitiveSolver.java` checks `REFUSED` before
-  execution. `ReportJourneyPlanner.planOver` also resolves the chosen
-  identifier to a method. In a [two-vertex DEV probe](evidence/cdp-native/budget.json),
-  a fresh ledger was seeded with one 1 ms or one 1,000 ms success per
-  method. The budget was 250 ms. The status changed from COMPLETED to
-  RESOURCE_LIMITED. Both profiles executed Bellman-Ford and returned 1.0
-  in each of three repetitions. This shows execution after an unfavorable
-  estimate. It does not show a 250 ms wall-time overrun.
+* **Cost estimates.** [OD-085](#when-no-estimate-fits) keeps an over-budget
+  forecast advisory. The solver and report path identify the actual launch
+  separately from the estimate. They retain preconditions and permissions.
 * **World change.** [Control 2](CDP-LEVEL2-STATUS.md) remains **FAIL**
   after seven probes. The final P2 is the only discriminating reading after
   the switch. The startup instrument rejects it. An eighth, authorized
@@ -550,6 +543,34 @@ updated suite checks the historical answer and current hold after transfer,
 an independent proof, collisions, unresolved links and two competing writers.
 All 37 checks passed in a local Jupiter run with disposable databases.
 This establishes a local store contract. Cross-node authority remains open.
+
+### When no estimate fits
+
+**Owner decision OD-085, 2026-12-28.** Prefer a method that fits the
+declared budget. If every admitted method exceeds it, keep the estimate
+advisory. Record a launch separately from the selection. The owner chose
+this behaviour over refusal and a separate bounded-only mode.
+
+The [original two-vertex probe](evidence/cdp-native/budget.json) used a
+250 ms budget. Each fresh ledger contained one successful call per method.
+With a 1 ms history the selector reported `COMPLETED`. With 1,000 ms it
+reported `RESOURCE_LIMITED`. Both cases ran Bellman-Ford and returned 1.0
+in three repetitions. The selector classified a forecast before dispatch.
+
+| Stage | What a reader can establish |
+|---|---|
+| Selection | `RESOURCE_LIMITED` here means no admitted estimate fit. The reason gives the selected estimate and limits in milliseconds and search nodes. Estimation alone leaves the ledger untouched. |
+| Dispatch | `STARTED_WITH_OVER_BUDGET_ESTIMATE` names the method actually started. The graph solver puts it in `notes`. A report puts it in the plan trace and response limitations, or in error notes on handled failures after dispatch. |
+| Outcome | The solver can return a complete result, a bounded result or a failure. A report still requires consent and verification. No elapsed time or proof of exhaustion follows from the launch marker. |
+| Replay | The saved answer excludes the per-attempt marker. A later replay has its own cost estimate and can receive its own warning. Earlier trace events remain visible. |
+
+The estimate uses the existing wall-time and node policy. Method-specific
+limits, storage quotas, probe budgets and evaluation stopping rules remain
+in force. The graph solver's budget is still 250 ms. The ordinary report
+route defaults to an unbounded compute budget. The report controls supply
+a finite budget directly to the route in a test workspace. A client gains
+no authority to set it or force a method. The [verification report](CDP-NATIVE-STATUS.md#advisory-selection-and-launch)
+separates the forecast controls from the native service regression.
 
 ### Source identity and scoring in DEV
 

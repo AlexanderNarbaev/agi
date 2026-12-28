@@ -287,9 +287,14 @@ public class ArtifactReportResource {
         }
 
         private ReportResponse withTraceWarning() {
+            return withWarnings(List.of("the report was written, but its trace could not be written completely"
+                    + " and this run is excluded from learning"));
+        }
+
+        private ReportResponse withWarnings(List<String> additional) {
+            if (additional.isEmpty()) return this;
             var warnings = new ArrayList<>(limitations);
-            warnings.add("the report was written, but its trace could not be written completely"
-                    + " and this run is excluded from learning");
+            warnings.addAll(additional);
             return new ReportResponse(taskId, actionName, actionVersion, disposition, artifactName,
                     artifactLocator, sha256, evidence, epistemicDisposition, traceReference,
                     warnings, refusalReasons, premise, conflicts, readings);
@@ -587,6 +592,7 @@ public class ArtifactReportResource {
         methodNotes.addAll(acquisitionNotes);
 
         // ── THE ACTION — the permissioned write, measured ───────────────────
+        List<String> launchNotes = plan.launchNotes();
         ReportJourney.Result result;
         try {
             result = planner.measure(plan.method().capability().id(),
@@ -595,13 +601,13 @@ public class ArtifactReportResource {
             // the method refused: its own preconditions do not hold for this request. A
             // forced method is refused exactly like a chosen one — forcing chooses what
             // runs, it does not make the run possible.
-            return refused(422, "method_refused", refused.getMessage());
+            return refused(launchNotes, 422, "method_refused", refused.getMessage());
         } catch (IllegalStateException unusable) {
-            return refused(503, "output_root_unavailable", unusable.getMessage());
+            return refused(launchNotes, 503, "output_root_unavailable", unusable.getMessage());
         }
         ArtifactWriter.Result written = result.write();
         if (!written.written()) {
-            return refused(statusFor(written.disposition()), written.disposition().name(),
+            return refused(launchNotes, statusFor(written.disposition()), written.disposition().name(),
                     refusalExplanation(written.disposition()));
         }
 
@@ -617,7 +623,7 @@ public class ArtifactReportResource {
             observation = ArtifactObserver.observe(actions.writer(), identity, written.fileName(),
                     written.sha256());
         } catch (IOException unreadable) {
-            return refused(503, "output_root_unavailable",
+            return refused(launchNotes, 503, "output_root_unavailable",
                     "the artifact could not be read back: " + unreadable.getMessage());
         }
 
@@ -638,6 +644,7 @@ public class ArtifactReportResource {
         }
         List<CognitiveStore.EventRecord> steps = new ArrayList<>();
         String planDetail = plan.method().capability().id() + ": " + plan.reason()
+                + (launchNotes.isEmpty() ? "" : ". " + String.join(". ", launchNotes))
                 + (methodNotes.isEmpty() ? "" : "; " + String.join("; ", methodNotes));
         steps.add(new CognitiveStore.EventRecord(ReportJourneyTrace.PHASE_PLAN,
                 ReportJourneyTrace.ACTOR_PLANNER, planDetail));
@@ -676,7 +683,7 @@ public class ArtifactReportResource {
                 && (written.disposition() == ArtifactWriter.Disposition.WRITTEN_TRACE_INCOMPLETE
                     || written.disposition() == ArtifactWriter.Disposition.REPLAYED);
         if (!observation.verified() && !incomplete) {
-            return refused(503, "artifact_verification_failed",
+            return refused(launchNotes, 503, "artifact_verification_failed",
                     "the file may have been written but its contents or index could not be verified");
         }
 
@@ -686,7 +693,7 @@ public class ArtifactReportResource {
                     ? replayedResponse(retained, written)
                     : response(snapshot, learnedClaims, result, written, methodNotes);
         } catch (IllegalStateException unreadable) {
-            return refused(503, "output_root_unavailable", unreadable.getMessage());
+            return refused(launchNotes, 503, "output_root_unavailable", unreadable.getMessage());
         }
         // Only a complete, independently verified journey may enter either
         // learner. Report a late append failure even though the response is immutable.
@@ -700,6 +707,9 @@ public class ArtifactReportResource {
                                     historical)));
             traced = trace(traceStore, episodeId, List.of(retainedStep));
         }
+        // A later replay has its own estimate. Keep this attempt's launch in
+        // the trace and HTTP response, outside the retained answer.
+        response = response.withWarnings(launchNotes);
         if (!traced || incomplete) {
             response = response.withTraceWarning();
         }
@@ -1438,11 +1448,16 @@ public class ArtifactReportResource {
 
     /** A refusal, in the shape the route's clients read. */
     private Response refused(int status, String code, String detail) {
+        return refused(List.of(), status, code, detail);
+    }
+
+    private Response refused(List<String> launchNotes, int status, String code, String detail) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("error", code);
         // the server's filesystem paths are the server's business: a refusal names the
         // file system it refused to write to, and that path does not leave the process
         body.put("detail", actions.redact(detail));
+        if (!launchNotes.isEmpty()) body.put("notes", launchNotes);
         return Response.status(status).entity(body).build();
     }
 
