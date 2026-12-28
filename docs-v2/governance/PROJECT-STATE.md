@@ -1,5 +1,10 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 · 2026-12-28.** [OD-087](../engineering/CDP-ARCHITECTURE-REVIEW.md#inference-without-a-rule)
+> preserves an inference in the archive while withholding it from active use
+> if it lacks a checked rule. The [controls](../engineering/CDP-NATIVE-STATUS.md#missing-inference-rules)
+> include a dependent conclusion and an independent alternative.
+
 > **COG-02 · 2026-12-28.** [OD-086](../engineering/CDP-ARCHITECTURE-REVIEW.md#practice-after-withdrawal)
 > extends withdrawal to practice and assessment. [Native checks](../engineering/CDP-NATIVE-STATUS.md#assessments-after-withdrawal)
 > distinguish a refused submission from a saved outcome followed by a serialization failure.

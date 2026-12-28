@@ -723,4 +723,99 @@ class RevisionDependencyTest {
                     .allMatch(item -> item.conceptId().equals("stable"));
         }
     }
+
+    @Test
+    void missingRuleSuspendsInferenceDespiteStoredVerdictAndSource(@TempDir Path dir) {
+        for (boolean selected : List.of(false, true)) {
+            Path db = dir.resolve("missing-" + selected + ".sqlite");
+            var original = beforeReplacement(selected, false);
+            var earlier = AssessmentGenerator.generate(original, Set.of()).items();
+            var key = earlier.stream().filter(i -> "target".equals(i.conceptId())).findFirst().orElseThrow();
+            try (var store = new KnowledgeStore(db)) {
+                store.importWorkspace(withRules(original, List.of()));
+                store.recordAssessmentItems("w", earlier);
+            }
+            for (boolean reopened : List.of(false, true)) {
+                try (var bench = KnowledgeWorkbench.at(db.toString())) {
+                    var archive = bench.workspace("w");
+                    assertThat(archive.claims()).anyMatch(c -> "target".equals(c.id())
+                            && c.derivationStatus() == DerivationStatus.DERIVED_VALID && c.isEstablished());
+                    assertThat(archive.evidence()).anyMatch(e -> "target".equals(e.claimId()));
+                    var answer = bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY);
+                    assertThat(answer.answered()).isFalse();
+                    assertThat(answer.abstentionReason()).contains("rule", "revalidation");
+                    if (selected) {
+                        assertThat(bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY,
+                                Set.of(), "first").answered()).isFalse();
+                    }
+                    var active = bench.dataset("w").items();
+                    assertThat(active).noneMatch(i -> i.conceptId().equals("target"))
+                            .anyMatch(i -> i.conceptId().equals("stable"));
+                    org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                            () -> bench.assess("w", key.id(), TARGET, 1, "missing"));
+                    assertThat(bench.outcomes("w")).isEmpty();
+                    assertThat(bench.generateAssessment("w").items())
+                            .noneMatch(i -> i.conceptId().equals("target"));
+                    if (!reopened) correctPremise(bench);
+                }
+            }
+        }
+    }
+
+    @Test
+    void aRuleWithNoRecordedPremiseCannotReplaceAMissingRule() {
+        var rule = link("middle", "target");
+        var empty = new Derivation(rule.id(), rule.workspaceId(), rule.ruleId(), rule.ruleName(),
+                rule.connective(), rule.conclusionClaimId(), List.of(), rule.status(), rule.recordedAt());
+        var archive = withRules(beforeReplacement(false, false), List.of(empty));
+        assertThat(citable(SourceRevisionView.project(archive, null), "target")).isFalse();
+    }
+
+    @Test
+    void missingIntermediateRuleHoldsDependentsButAnIndependentCompleteProofSurvives() {
+        for (boolean selected : List.of(false, true)) {
+            var base = beforeReplacement(selected, false);
+            var sole = link("middle", "target");
+            var blocked = SourceRevisionView.project(withRules(base, List.of(sole)), null);
+            assertThat(citable(blocked, "middle")).isFalse();
+            assertThat(citable(blocked, "target")).isFalse();
+            assertThat(citable(blocked, "stable")).isTrue();
+            var alternate = withRules(base, List.of(sole, link("stable", "target")));
+            var current = SourceRevisionView.project(alternate, null);
+            assertThat(citable(current, "middle")).isFalse();
+            assertThat(citable(current, "target")).isTrue();
+            assertThat(AssessmentGenerator.generate(alternate, Set.of()).items())
+                    .anyMatch(i -> i.conceptId().equals("target"))
+                    .noneMatch(i -> i.conceptId().equals("middle"));
+            assertThat(citable(SourceRevisionView.project(current, null), "target")).isTrue();
+        }
+    }
+
+    @Test
+    void theRuleNeedsAnAffirmativeCheckBeforePracticeCanResume(@TempDir Path dir) {
+        Path db = dir.resolve("rule.sqlite");
+        var original = beforeReplacement(false, false);
+        var earlier = AssessmentGenerator.generate(original, Set.of()).items();
+        var key = earlier.stream().filter(i -> "target".equals(i.conceptId())).findFirst().orElseThrow();
+        var proof = link("stable", "target");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(withRules(original, List.of()));
+            store.recordAssessmentItems("w", earlier);
+        }
+        for (var verdict : List.of(DerivationStatus.UNDECIDED, DerivationStatus.DERIVED_INVALID,
+                DerivationStatus.DERIVED_VALID)) {
+            try (var store = new KnowledgeStore(db)) {
+                store.recordDerivation(new Derivation(proof.id(), "w", proof.ruleId(), proof.ruleName(),
+                        proof.connective(), proof.conclusionClaimId(), proof.premiseClaimIds(), verdict, AT));
+            }
+            try (var bench = KnowledgeWorkbench.at(db.toString())) {
+                boolean checked = verdict == DerivationStatus.DERIVED_VALID;
+                assertThat(bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY).answered())
+                        .as("rule %s", verdict).isEqualTo(checked);
+                assertThat(bench.dataset("w").items().contains(key)).isEqualTo(checked);
+                assertThat(bench.workspace("w").claims()).anyMatch(c -> "target".equals(c.id())
+                        && c.derivationStatus() == DerivationStatus.DERIVED_VALID);
+            }
+        }
+    }
 }

@@ -539,6 +539,29 @@ also cover a previously cached package, reopening SQLite and changing the
 selected revision without importing a new file. These checks establish
 eligibility on the example. They do not measure learning gains.
 
+### Inference without a rule
+
+**Owner decision OD-087, 2026-12-28.** A saved inference can retain both a
+quotation and the verdict `DERIVED_VALID` after losing the record that
+names its premises. In the synthetic example, correcting an earlier
+observation then left the conclusion and six exercises available after
+restart. The missing dependency cannot be reconstructed from that quotation.
+
+The archive keeps the original claim, verdict and evidence. For active use
+the workbench checks claims marked `INFERRED` or `DERIVED_VALID` for a
+validated rule with recorded premises. When no such rule exists, answers
+explain the hold and the exercise filter excludes practice and evaluation.
+The check applies to current and named historical queries. A historical
+query computes an answer from that view. Reading the original archive
+still returns the recorded facts and verdicts.
+
+The existing proof traversal propagates the hold to dependent claims and
+retains an independent complete path. An undecided or rejected rule does
+not release the hold. The [restart and revalidation cases](../../matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java)
+exercise a positive check recorded through the store. No rule is invented
+at import. Dependencies that have neither a recorded link nor a marker
+of inference remain outside this check.
+
 ### What crosses a workspace boundary?
 
 A question about a selected revision can reduce `A OR B` to `B`. The
@@ -712,7 +735,7 @@ These permissions have no effect on the developmental scale.
 ## Dependency order for the next review
 
 1. **COG-00/02 · maintainers of Chain A.** Extend the [caller check](#which-requests-reach-the-cognitive-kernel)
-   to additional routes, including withdrawals that have no explicit derivation link.
+   to additional routes, including dependencies without a rule or an inference marker.
    Preserve a negative control for each failure.
 2. **COG-01 · evaluation owner.** Freeze independent domains, source spans,
    partitions, budgets, evaluator and an untouched additional corpus. Keep

@@ -385,6 +385,34 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(group=group), self.assertRaises(ValueError):
                 evidence.check_evaluator(data, previous)
 
+    def test_an_unsupported_inference_cannot_reappear_in_replay_or_practice(self):
+        for mode, section, key, value in ((0, 0, "claims", ["target"]), (1, 1, "explained", False),
+                                          (0, 2, "disposition", "ANSWERED"), (1, None, "writes", 1),
+                                          (2, None, "status", [400] * 6)):
+            data = self.read("cdp-native/inference.json")
+            row = data["quarkus47"]["observed"][mode]
+            if section is not None:
+                row = row["reports"][section]
+            row[key] = value
+            with self.subTest(mode=mode, section=section, key=key), self.assertRaises(ValueError):
+                evidence.check_inference_http(data)
+
+    def test_rule_controls_preserve_prior_failures_and_full_case_identity(self):
+        practice = self.read("cdp-native/practice.json")
+        launch = self.read("cdp-native/launch.json")
+        for change in ("new skip", "lost comparison", "missing failure", "wrong transition"):
+            data = self.read("cdp-native/inference.json")
+            if change == "new skip":
+                data["full"]["skips"] += 1
+            elif change == "lost comparison":
+                data["added"][0]["case"] = data["added"][1]["case"]
+            elif change == "wrong transition":
+                data["priorSha256"].clear()
+            else:
+                data["focused"]["revalidationRed"]["failed"].clear()
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                evidence.check_inference(data, practice, launch)
+
     def test_practice_rejects_stale_writes_and_requires_other_proofs_to_work(self):
         for row, key, value in ((0, "writes", 1), (1, "listTarget", 6), (2, "status", [400] * 6),
                                 (0, "stableStatus", 500), (1, "finalWrites", 2)):

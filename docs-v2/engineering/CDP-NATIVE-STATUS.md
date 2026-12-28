@@ -9,6 +9,56 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Missing inference rules
+
+The [owner decision](CDP-ARCHITECTURE-REVIEW.md#inference-without-a-rule)
+covers an imported conclusion that still has its quotation and verdict.
+In the synthetic archive, removing the rule for the conclusion left
+both the answer and six exercise keys available, even after correction
+and restart. Removing the evidence as well triggered the existing import
+rejection. These cases test different conditions.
+
+The first three [controls](evidence/cdp-native/inference.json) reproduced
+acceptance with no rule, an empty premise list and a missing intermediate
+rule. The next control recorded an undecided rule and found that this
+alone reopened practice. The revised check requires a positive verdict
+before the rule can restore access. All 135 targeted cases passed,
+including a rejected verdict and restoration through an alternative.
+
+At `54d0c285` a full module run yielded 10,392 passes and 195 skips in
+1,490 XML files. Relative to `acac56fd` it added eight passes and one
+skip. The new case
+`MatrixIT.nativeAssessmentReturnsTheRecordedOutcomeAndLearningState`
+requires `MATRIX_TEST_NATIVE_RUNNER`. It passed separately on the native
+build. The full comparison retains its skipped result.
+
+We then opened a separate SQLite workspace for each proof path on each
+native build. Every workspace contained the old questions. The client
+requested a report, a named historical view and a replay. It submitted
+all six saved keys directly and tried an unrelated item.
+
+| Path | Before | After | New outcomes from the six keys |
+|---|---|---|---|
+| Conclusion lacks a rule | Answered | Withheld with the missing-rule reason | 0 |
+| A premise lacks its own rule | Answered | Withheld with the lost-premise reason | 0 |
+| Another complete proof remains | Answered | Answered with a citation | 6 |
+
+On both builds the three views agreed within each path. Every file
+matched its declared digest. The corrected service rejected each held
+key with HTTP 400, acknowledged every eligible key with 200 and recorded
+one unrelated control per workspace. The [evidence](evidence/cdp-native/inference.json)
+also records the separate 97 native and configuration checks and the
+unchanged HTTP report and PostgreSQL comparisons.
+
+The full run with integration enabled on module tree
+`cdf26c44d3b0fae979706bac248762b82928271a` produced **10,396 passes and
+195 skips** in 1,490 JUnit XML files. No test failed or errored. Every
+case from `54d0c285` retained its outcome and multiplicity. The four
+additional cases in `RevisionDependencyTest` passed. The XML total is
+10,591. Gradle's suite journal omitted four skipped entries, so its
+total of 10,587 is not the evidence count. The separate native run
+passed the conditional assessment test again.
+
 ### Assessments after withdrawal
 
 At `acac56fd` the full core suite with integration enabled produced 1,490
