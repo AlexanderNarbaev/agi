@@ -3,13 +3,7 @@ package io.matrix.crj.quality;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
-import org.junit.platform.engine.discovery.DiscoverySelectors;
-import org.junit.platform.launcher.Launcher;
-import org.junit.platform.launcher.LauncherDiscoveryRequest;
-import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
-import org.junit.platform.launcher.core.LauncherFactory;
-import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
-import org.junit.platform.launcher.listeners.TestExecutionSummary;
+import io.matrix.crj.quality.LoadSensitiveRunner.Scope;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -93,6 +87,23 @@ class LoadSensitiveAssertionTest {
             "io.matrix.nativebin (the native-binary tag: needs a compiled native executable)");
 
     @Test
+    void researchWorkersCoverEachClassOnceAndKeepBothOutcomes() {
+        for (String name : List.of("ExpMatrix0BaselineBenchmarkTest", "ExpMatrix1DistillationTest",
+                "Exp065GpuVsCpuBenchmarkTest", "ExpMatrix1DistillationTest$Nested", "W31PerformanceBenchmarkTest")) {
+            String type = "io.matrix.research." + name;
+            boolean onnx = Scope.ONNX.filter().apply(type).included();
+            boolean research = Scope.RESEARCH.filter().apply(type).included();
+            org.junit.jupiter.api.Assertions.assertEquals(!name.startsWith("W31"), onnx);
+            org.junit.jupiter.api.Assertions.assertNotEquals(onnx, research);
+            org.junit.jupiter.api.Assertions.assertTrue(Scope.ALL.filter().apply(type).included());
+        }
+        Result first = new Result(1, 1, "first");
+        Result second = new Result(2, 2, "second");
+        org.junit.jupiter.api.Assertions.assertEquals(new Result(3, 3, "first"), first.plus(second));
+        org.junit.jupiter.api.Assertions.assertEquals(second, new Result(0, 0, "").plus(second));
+    }
+
+    @Test
     @EnabledIfSystemProperty(named = SWITCH, matches = "true")
     @DisplayName("the load-sensitive assertions are classified, and the load-sensitive ones named")
     void theLoadSensitiveAssertionsAreClassified() throws Exception {
@@ -137,8 +148,8 @@ class LoadSensitiveAssertionTest {
 
         System.out.println("[CRJ-01] the LOAD-SENSITIVE candidates: " + loadSensitive);
         System.out.println("[CRJ-01] the REAL DEFECTS: " + realDefects);
-        System.out.println("[CRJ-01] the scopes the ORDINARY SUITE does not run, and are "
-                + "therefore not measured: " + EXCLUDED_SCOPES);
+        System.out.println("[CRJ-01] the scopes the classifier excludes and does "
+                + "not measure: " + EXCLUDED_SCOPES);
     }
 
     /**
@@ -157,6 +168,15 @@ class LoadSensitiveAssertionTest {
      * @throws Exception when the forked JVM cannot be started
      */
     private Result run(String candidate, int load) throws Exception {
+        if (candidate.equals("io.matrix.research")) {
+            // Keep one reported candidate. Each part gets the same load,
+            // its own deadline, and a required clean process exit.
+            return runWorker(candidate, load, Scope.ONNX).plus(runWorker(candidate, load, Scope.RESEARCH));
+        }
+        return runWorker(candidate, load, Scope.ALL);
+    }
+
+    private Result runWorker(String candidate, int load, Scope scope) throws Exception {
         AtomicBoolean stop = new AtomicBoolean(false);
         List<Thread> hogs = new ArrayList<>();
         for (int index = 0; index < load; index++) {
@@ -174,7 +194,7 @@ class LoadSensitiveAssertionTest {
         try {
             String selector = candidate.contains(".") && isAPackage(candidate)
                     ? "package:" + candidate : "class:" + candidate;
-            ProcessBuilder builder = new ProcessBuilder(forkedCommand(selector));
+            ProcessBuilder builder = new ProcessBuilder(forkedCommand(selector, scope));
             builder.redirectErrorStream(true);
             // Reading a pipe to EOF before waitFor would defeat a timeout when
             // a candidate leaves a non-daemon executor alive after JUnit returns.
@@ -183,12 +203,15 @@ class LoadSensitiveAssertionTest {
                 Process process = builder.redirectOutput(transcript.toFile()).start();
                 try {
                     if (!process.waitFor(15, java.util.concurrent.TimeUnit.MINUTES)) {
-                        throw new AssertionError("Worker did not terminate: " + candidate);
+                        throw new AssertionError("Worker did not terminate: " + candidate + " " + scope);
                     }
                     if (process.exitValue() != 0) {
-                        throw new AssertionError(candidate + " exited with " + process.exitValue());
+                        throw new AssertionError(candidate + " " + scope + " exited with " + process.exitValue());
                     }
-                    return parse(java.nio.file.Files.readString(transcript));
+                    String output = java.nio.file.Files.readString(transcript);
+                    output.lines().filter(line -> line.startsWith("COVERAGE "))
+                            .forEach(line -> System.out.println(candidate + " load=" + load + " " + line));
+                    return parse(output);
                 } finally {
                     if (process.isAlive()) process.destroyForcibly().waitFor();
                 }
@@ -241,7 +264,7 @@ class LoadSensitiveAssertionTest {
      * @param selector the selector for the runner
      * @return the command
      */
-    private static List<String> forkedCommand(String selector) {
+    private static List<String> forkedCommand(String selector, Scope scope) {
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         for (String argument : java.lang.management.ManagementFactory.getRuntimeMXBean()
@@ -251,6 +274,9 @@ class LoadSensitiveAssertionTest {
                 continue;
             }
             command.add(argument);
+        }
+        if (scope == Scope.ONNX) {
+            command.add("-Xss32m");
         }
         command.add("-cp");
         command.add(System.getProperty("java.class.path"));
@@ -262,6 +288,7 @@ class LoadSensitiveAssertionTest {
         }
         command.add(LoadSensitiveRunner.class.getName());
         command.add(selector);
+        command.add(scope.name());
         return command;
     }
 
@@ -294,5 +321,9 @@ class LoadSensitiveAssertionTest {
      * @param firstFailure the first failure's cause, or the empty string
      */
     private record Result(double seconds, long failures, String firstFailure) {
+        Result plus(Result other) {
+            return new Result(seconds + other.seconds, failures + other.failures,
+                    failures > 0 ? firstFailure : other.firstFailure);
+        }
     }
 }

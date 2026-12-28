@@ -2,9 +2,7 @@ package io.matrix.imports;
 
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -13,28 +11,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * via {@link FullChainLoader}, run a forward pass, verify the chain.
  *
  * <p>Requires {@code models/external/qwen2.5-0.5b/model.safetensors}
- * — copied there by the session. Skipped if the file is missing.
+ * or a local Qwen snapshot. JUnit records an absent fixture as skipped.
  */
 class FullChainLoaderIT {
 
-    private static final List<Path> CANDIDATES = List.of(
-            Path.of("models/external/qwen2.5-0.5b/model.safetensors"),
-            Path.of("/tmp/opencode/matrix-import/models--Qwen--Qwen2.5-0.5B/snapshots/060db6499f32faf8b98477b0a26969ef7d8b9987/model.safetensors"));
-
-    private static Path findSafetensors() {
-        for (Path p : CANDIDATES) {
-            if (Files.isRegularFile(p)) return p;
-        }
-        return null;
-    }
-
     @Test
     void loadAllLayersFromQwenSafetensors() throws Exception {
-        Path safetensors = findSafetensors();
-        if (safetensors == null) {
-            System.out.println("[Wave I] no safetensors found — skipping");
-            return;
-        }
+        Path safetensors = ImportFixtures.qwen();
         System.out.println("[Wave I] loading ALL layers from " + safetensors);
         long t0 = System.currentTimeMillis();
         BooleanChainRunner runner = FullChainLoader.loadAll(safetensors, 1 << 14, "model");

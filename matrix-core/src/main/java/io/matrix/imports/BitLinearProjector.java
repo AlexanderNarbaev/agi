@@ -4,14 +4,13 @@ import io.matrix.neuron.TruthTable;
 import io.matrix.bir.TtForm;
 
 import java.nio.channels.FileChannel;
-import java.nio.file.Files;
+import java.util.AbstractList;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.BitSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.RandomAccess;
 import java.util.TreeMap;
 
 /**
@@ -45,6 +44,7 @@ public final class BitLinearProjector {
             int neuronCount) {
 
         public long packedBits() {
+            if (neurons instanceof SignSlices slices) return slices.prefixCount();
             long total = 0;
             for (TtForm t : neurons) {
                 int max = 1 << Math.min(t.k(), 12);
@@ -58,12 +58,65 @@ public final class BitLinearProjector {
         }
     }
 
-    private final int budgetEntries;
+    // Historical BitLinear neurons always use 14 weights. The constructor
+    // budget did not select this width. Changing it would change the output.
+    private static final int WIDTH = 14;
+    private static final int PREFIX_BITS = 12;
+
+    /**
+     * Every table is determined by its sign mask. Store that mask at import,
+     * then build the immutable table on first use. Never retain source floats.
+     */
+    private static final class SignSlices extends AbstractList<TtForm> implements RandomAccess {
+        private final String tensorName;
+        private final short[] signs;
+        private final TtForm[] tables;
+
+        SignSlices(String tensorName, short[] signs) {
+            this.tensorName = tensorName;
+            this.signs = signs;
+            this.tables = new TtForm[signs.length];
+        }
+
+        @Override public int size() { return signs.length; }
+
+        private static boolean matches(int cell, int mask) {
+            return WIDTH - Integer.bitCount(cell ^ mask) > WIDTH / 2;
+        }
+
+        @Override
+        public synchronized TtForm get(int index) {
+            Objects.checkIndex(index, signs.length);
+            if (tables[index] == null) {
+                long[] bits = new long[(1 << WIDTH) / Long.SIZE];
+                int mask = signs[index];
+                for (int cell = 0; cell < (1 << WIDTH); cell++) {
+                    if (matches(cell, mask)) bits[cell / Long.SIZE] |= 1L << (cell % Long.SIZE);
+                }
+                tables[index] = new TtForm(WIDTH, bits, "BitLinear/" + tensorName + "/" + index, 1.0);
+            }
+            return tables[index];
+        }
+
+        // packedBits visits only the first 4096 cells. XOR permutes the low
+        // twelve bits, so each high-bit prefix has the same count for every
+        // low-bit mask. Counting must not materialize every table.
+        long prefixCount() {
+            int[] counts = new int[1 << (WIDTH - PREFIX_BITS)];
+            for (int high = 0; high < counts.length; high++) {
+                for (int cell = 0; cell < (1 << PREFIX_BITS); cell++) {
+                    if (matches(cell, high << PREFIX_BITS)) counts[high]++;
+                }
+            }
+            long count = 0;
+            for (short sign : signs) count += counts[sign >>> PREFIX_BITS];
+            return count;
+        }
+    }
 
     public BitLinearProjector() { this(1 << 14); }
     public BitLinearProjector(int budgetEntries) {
         if (budgetEntries <= 0) throw new IllegalArgumentException("budget > 0");
-        this.budgetEntries = budgetEntries;
     }
 
     public Projection project(SafetensorsReader.Tensor tensor) {
@@ -72,56 +125,17 @@ public final class BitLinearProjector {
         if (data.length == 0) {
             return new Projection(tensor.name(), tensor.shape(), 0f, 0, List.of(), 0);
         }
-        // 1. absmean of |w|
+        // Positive weights set the low bit first. A short last slice is
+        // zero-padded, including ties at zero, exactly as in the dense loop.
+        short[] signs = new short[1 + (data.length - 1) / WIDTH];
         double sumAbs = 0;
-        for (float v : data) sumAbs += Math.abs(v);
-        float absmean = (float) (sumAbs / data.length);
-
-        // 2. pick k such that 2^k close to budget
-        int targetNeurons = Math.min(budgetEntries, data.length);
-        int k = Math.max(1, Math.min(20, (int) (Math.log(data.length) / Math.log(2.0))));
-        // (we keep k relatively small — 14 — to make the truth tables tractable)
-        k = 14;
-
-        // 3. build neurons: each neuron is a k-bit slice of sign(data) bits
-        int totalCells = 1 << k;
-        long[] packed = new long[(data.length + 63) / 64];
-        for (int i = 0; i < data.length; i++) {
-            // sign of w, weighted by absmean
-            int bit = data[i] > 0 ? 1 : 0;
-            packed[i >>> 6] |= ((long) bit << (i & 63));
+        for (int index = 0; index < data.length; index++) {
+            float weight = data[index];
+            sumAbs += Math.abs(weight);
+            if (weight > 0) signs[index / WIDTH] |= (short) (1 << (index % WIDTH));
         }
-
-        // 4. pack into TruthTables (k bits each, packed MSB-first)
-        int neuronCount = (data.length + k - 1) / k;
-        List<TtForm> tables = new ArrayList<>(neuronCount);
-        for (int n = 0; n < neuronCount; n++) {
-            int startBit = n * k;
-            int[] bits = new int[k];
-            for (int j = 0; j < k; j++) {
-                int srcIdx = startBit + j;
-                if (srcIdx >= data.length) {
-                    bits[j] = 0;
-                    continue;
-                }
-                bits[j] = (int) ((packed[srcIdx >>> 6] >>> (srcIdx & 63)) & 1L);
-            }
-            // Build the truth-table's cell array by thresholding at 0.5
-            long[] tableCells = new long[(totalCells + 63) / 64];
-            for (int cell = 0; cell < totalCells; cell++) {
-                int matches = 0;
-                for (int j = 0; j < k; j++) {
-                    if (((cell >>> j) & 1) == bits[j]) matches++;
-                }
-                if (matches > k / 2) {
-                    tableCells[cell >>> 6] |= (1L << (cell & 63));
-                }
-            }
-            tables.add(new TtForm(k, tableCells,
-                    "BitLinear/" + tensor.name() + "/" + n, 1.0));
-        }
-        return new Projection(tensor.name(), tensor.shape(),
-                absmean, data.length, tables, neuronCount);
+        return new Projection(tensor.name(), tensor.shape(), (float) (sumAbs / data.length), data.length,
+                new SignSlices(tensor.name(), signs), signs.length);
     }
 
     /** Convenience: project an entire safetensors file grouped by layer. */
@@ -157,13 +171,13 @@ public final class BitLinearProjector {
                                     .add(p);
                             processed++;
                         }
-                    } catch (Throwable ignored) {
+                    } catch (java.io.IOException | IllegalArgumentException ignored) {
                         // best-effort; some tensors (bias, layernorm) are
                         // small and produce degenerate absmean
                     }
                 }
             }
-        } catch (Exception e) {
+        } catch (java.io.IOException e) {
             // best-effort
         }
         return byLayer;

@@ -4,7 +4,6 @@ import io.matrix.neuron.TruthTable;
 import org.junit.jupiter.api.Test;
 
 import java.nio.channels.FileChannel;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -28,24 +27,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class WeightImportComposeIT {
 
-    private static final List<Path> CANDIDATES = List.of(
-            Path.of("/tmp/opencode/matrix-import/models--Qwen--Qwen2.5-0.5B/snapshots"),
-            Path.of("/tmp/opencode/matrix-import/models--HuggingFaceTB--SmolLM2-360M-Instruct/snapshots"));
-
-    private static Path findSafetensors() {
-        for (Path root : CANDIDATES) {
-            if (!Files.isDirectory(root)) continue;
-            try {
-                return Files.walk(root, 3)
-                        .filter(p -> p.toString().endsWith(".safetensors"))
-                        .filter(Files::isRegularFile)
-                        .findFirst().orElse(null);
-            } catch (Exception ignored) {
-            }
-        }
-        return null;
-    }
-
     /**
      * The minimum useful W8 test: project all layers, build one
      * TruthTableLayer per transformer block, evaluate the chain end to
@@ -53,13 +34,9 @@ class WeightImportComposeIT {
      */
     @Test
     void composeQwenLayersIntoBooleanChainAndRun() throws Exception {
-        Path safetensors = findSafetensors();
-        if (safetensors == null) {
-            System.out.println("[W8] no safetensors found — skipping");
-            return;
-        }
+        Path safetensors = ImportFixtures.projectionModel();
         System.out.println("[W8] composing layers from "
-                + safetensors.getParent().getParent().getFileName());
+                + safetensors.getParent().getFileName());
 
         // Step 1: project every tensor; group by transformer block index
         SafetensorsReader reader = new SafetensorsReader();

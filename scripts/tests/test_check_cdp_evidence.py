@@ -49,6 +49,31 @@ class EvidenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "mismatched novel cases|wrong method"):
                 evidence.check_admission(data)
 
+    def test_missing_input_and_process_failure_cannot_be_successes(self):
+        for column, value in (("absent", "pass"), ("present", "skips"), ("run", "onnx20")):
+            data = self.read("cdp-native/imports.json")
+            data["conditional"][0][column] = value
+            with self.assertRaisesRegex(ValueError, "fixture case|provisioned run"):
+                evidence.check_imports(data)
+        data = self.read("cdp-native/imports.json")
+        data["runs"]["onnx20"]["exit"] = 137
+        with self.assertRaisesRegex(ValueError, "incomplete import run"):
+            evidence.check_imports(data)
+
+    def test_duplicate_models_partial_projection_and_unsupported_gpu_claim(self):
+        data = self.read("cdp-native/imports.json")
+        data["conditional"][1] = data["conditional"][0]
+        with self.assertRaisesRegex(ValueError, "duplicate case"):
+            evidence.check_imports(data)
+        data = self.read("cdp-native/imports.json")
+        data["projection"]["slices"] -= 1
+        with self.assertRaisesRegex(ValueError, "incomplete projection"):
+            evidence.check_imports(data)
+        data = self.read("cdp-native/imports.json")
+        data["cuda"] = "accelerated"
+        with self.assertRaisesRegex(ValueError, "unsupported GPU claim"):
+            evidence.check_imports(data)
+
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))
 

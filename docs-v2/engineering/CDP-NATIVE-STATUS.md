@@ -4,8 +4,71 @@ Verification on 27–28 December 2026 for [PR #112](https://github.com/Alexander
 into `develop`. See the [architecture review](CDP-ARCHITECTURE-REVIEW.md)
 for program scope and [Level 2](CDP-LEVEL2-STATUS.md) for the baseline.
 The owner authorized commit, push, PR, CI and corrective work. Approval for
-the wizard template was limited to the unused `RED` binding. No other owner
-configuration, release, network permission or evaluation rule changed.
+the wizard template was limited to the unused `RED` binding. This PR leaves owner
+configuration, release permissions and evaluation rules unchanged.
+
+## When a model is missing
+
+[Case identities, source digests and XML manifest digests](evidence/cdp-native/imports.json)
+separate the results below. The same class and method must skip when the
+input is absent and pass when the input is available. This audit identified
+13 methods that used to return successfully before exercising their model.
+A fourteenth already reported a missing teacher. These rows overlap with
+other suites. The historical list of 173 stays unchanged.
+
+| Scope | Passed | Skipped | Failures or errors |
+|---|---:|---:|---:|
+| Original methods without models at `fcb4626d` | 16 | 1 | 0 |
+| Explicit assumptions and a fixture discovery test | 4 | 14 | 0 |
+| Wider import, command and research checks without models | 92 | 14 | 0 |
+| Import with local Qwen2.5-0.5B weights | 27 | 0 | 0 |
+| ONNX with Qwen and FFN16 in separate workers | 3 | 0 | 0 |
+| Load classifier with FFN16 only | 2 | 0 | 0 |
+
+### Memory and tensor identity
+
+Four regressions exposed the original [name collision](CDP-ARCHITECTURE-REVIEW.md#which-tensor-did-the-projection-come-from).
+All four passed after correction. The command check invoked the handler
+directly. At `afd34968` the top-level CLI did not register `train-all`, so
+this result alone cannot demonstrate a usable command.
+
+Reading the actual shard then exposed the
+cost of eagerly expanding each group of 14 signs. We stopped that attempt
+before exhausting the 8 GiB heap. Its results are excluded.
+
+The Qwen header describes 288 tensors in layers 0–23 with 357,897,216
+elements. Rounding each tensor up separately gives 25,564,128 groups.
+Storing 16,384 bits per group would require 52,355,334,144 bytes for the
+tables alone. The new projection stores 51,128,256 bytes of signs plus
+cache slots, input buffers and object overhead. A query builds and caches
+its table. Accessing every table can still exhaust memory. The
+[reference test](../../matrix-core/src/test/java/io/matrix/imports/BitLinearProjectorTest.java)
+compares all cells of seven representative groups including a short tail.
+The real shard check covers every group count and samples a query.
+
+### Worker exit and CUDA
+
+A combined worker crashed with exit 139. Other attempts stalled during
+shutdown, including one with three successful method results. We excluded
+these runs. The load classifier now runs the ONNX group in a separate
+process with a 32 MiB stack and checks process exit. At both zero and four
+load threads that group passed two cases and aborted one without Qwen.
+The remaining research group passed 501, skipped 34 and aborted 50 in
+each condition. The classifier covers 13 selected groups.
+
+With both inputs installed, each ONNX class ran in its own test worker.
+The GPU request registered the CUDA provider without fallback. This does
+not establish kernel placement, speedup or the reliability of sharing one
+worker across all three classes. To reproduce with local fixtures and the
+CUDA libraries on the library path, run each class separately.
+
+```bash
+for test in Exp065GpuVsCpuBenchmarkTest ExpMatrix0BaselineBenchmarkTest ExpMatrix1DistillationTest
+do
+  ./gradlew :matrix-core:test --rerun -PincludeIntegration -Dmatrix.research.enabled=true \
+    --max-workers=1 --no-parallel --tests "io.matrix.research.$test" || exit 1
+done
+```
 
 ## Recheck after the teacher change
 

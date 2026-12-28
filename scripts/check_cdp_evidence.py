@@ -196,6 +196,38 @@ def check_native(data):
     ] and rows[9]["status"] == 200, "missing audit after recovery")
 
 
+def check_imports(data):
+    sources = data["sources"]
+    require(len(sources) == 20 and any(f.endswith("/SafetensorsReader.java") for f in sources)
+            and any(f.endswith("/BitLinearProjector.java") for f in sources), "incomplete import sources")
+    check_sources(sources)
+    runs = data["runs"]
+    # The first reproduction failed all four cases. Only later runs can supply passes.
+    counts = {
+        "empty18": (16, 1), "empty19": (4, 14), "identity-red": (0, 0),
+        "identity20b": (92, 14), "imports20b": (27, 0), "onnx20": (3, 0), "load19": (2, 0),
+    }
+    for name, (passed, skipped) in counts.items():
+        row = runs[name]
+        failures = 4 if name == "identity-red" else 0
+        require(row["exit"] == int(failures > 0) and row["errors"] == 0
+                and (row["pass"], row["skips"], row["failures"]) == (passed, skipped, failures)
+                and row["tests"] == passed + skipped + failures, f"incomplete import run {name}")
+    require(len(set(data["identityReproductions"])) == 4, "lost duplicate-name reproduction")
+    cases = index(data["conditional"], "case")
+    require(len(cases) == 14 and Counter(c["previous"] for c in cases.values()) == {"pass": 13, "skips": 1},
+            "missing original fixture outcomes")
+    require(Counter(c["run"] for c in cases.values()) == {"imports20b": 11, "onnx20": 3},
+            "missing provisioned run")
+    for case, row in cases.items():
+        package = "research" if row["run"] == "onnx20" else "imports"
+        require(case.startswith(f"io.matrix.{package}.") and row["absent"] == "skips"
+                and row["present"] == "pass", f"unverified fixture case {case}")
+    require(data["projection"] == {"layers": 24, "tensors": 288, "elements": 357897216, "slices": 25564128},
+            "incomplete projection")
+    require(data["cuda"] == "registered", "unsupported GPU claim")
+
+
 def review():
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -207,6 +239,7 @@ def review():
     abort = journey["lateAppendAbort"]
     require(abort["status"] == 201 and abort["warning"] is True and abort["digestMatched"] is True,
             "history failure did not preserve a verified result with warning")
+    check_imports(read("cdp-native/imports.json"))
     check_revision(read("cdp-native/revision.json"))
     check_proof_reports(read("cdp-native/native-report.json"))
     check_admission(read("cdp-native/admission.json"))
@@ -230,6 +263,7 @@ def review():
         "Original control 2 remains FAIL. Separate P3 follow-up reached e2 only with three admissions.",
         f"EXP-009B — {matches}/{unseen} on unseen keys, tied with always predicting false.",
         "Native PostgreSQL — readiness tracked loss and recovery, liveness stayed up.",
+        "Models — 14 cases skipped without fixtures and passed in separate provisioned runs.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 

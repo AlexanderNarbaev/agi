@@ -52,7 +52,26 @@ public final class LoadSensitiveRunner {
     private static final String NATIVE_BUILD_CONFIG_TAG = "native-build-config";
 
     /** The class-name pattern of the scope the build excludes unless asked. */
-    private static final String INTEGRATION_PATTERN = "io\\.matrix\\.integration\\..*";;
+    private static final String INTEGRATION_PATTERN = "io\\.matrix\\.integration\\..*";
+
+    // Each class in the research package belongs to exactly one worker.
+    // ONNX sessions and the CUDA benchmark can otherwise share native state
+    // until shutdown, even after the last JUnit method has returned.
+    enum Scope {
+        ALL, RESEARCH, ONNX;
+
+        private static final String ONNX_CLASSES =
+                "io\\.matrix\\.research\\.(ExpMatrix0BaselineBenchmarkTest|ExpMatrix1DistillationTest"
+                + "|Exp065GpuVsCpuBenchmarkTest)(\\$.*)?";
+
+        ClassNameFilter filter() {
+            return switch (this) {
+                case ALL -> ClassNameFilter.includeClassNamePatterns(".*");
+                case RESEARCH -> ClassNameFilter.excludeClassNamePatterns(ONNX_CLASSES);
+                case ONNX -> ClassNameFilter.includeClassNamePatterns(ONNX_CLASSES);
+            };
+        }
+    }
 
     private LoadSensitiveRunner() {
     }
@@ -68,6 +87,7 @@ public final class LoadSensitiveRunner {
             System.exit(2);
         }
         String selector = args[0];
+        Scope scope = args.length > 1 ? Scope.valueOf(args[1]) : Scope.ALL;
         LauncherDiscoveryRequest request = LauncherDiscoveryRequestBuilder.request()
                 .selectors(selector.startsWith(PACKAGE_SELECTOR)
                         ? DiscoverySelectors.selectPackage(
@@ -85,7 +105,7 @@ public final class LoadSensitiveRunner {
                 // Without them the runner measured scopes the suite never runs, and it
                 // reported the native executable's ABSENCE as a failure of the code.
                 .filters(TagFilter.excludeTags(NATIVE_BINARY_TAG, NATIVE_BUILD_CONFIG_TAG),
-                        ClassNameFilter.excludeClassNamePatterns(INTEGRATION_PATTERN))
+                        ClassNameFilter.excludeClassNamePatterns(INTEGRATION_PATTERN), scope.filter())
                 .build();
         Launcher launcher = LauncherFactory.create();
         SummaryGeneratingListener listener = new SummaryGeneratingListener();
@@ -93,6 +113,9 @@ public final class LoadSensitiveRunner {
         launcher.execute(request, listener);
         double seconds = (System.nanoTime() - start) / 1_000_000_000.0;
         TestExecutionSummary summary = listener.getSummary();
+        if (summary.getTestsFoundCount() == 0) {
+            throw new IllegalStateException("Empty test selection " + selector + " " + scope);
+        }
         String cause = "";
         for (TestExecutionSummary.Failure failure : summary.getFailures()) {
             cause = failure.getException() == null
@@ -105,6 +128,9 @@ public final class LoadSensitiveRunner {
             break;
         }
         PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
+        out.println("COVERAGE " + scope + " passed=" + summary.getTestsSucceededCount()
+                + " skipped=" + summary.getTestsSkippedCount() + " aborted=" + summary.getTestsAbortedCount()
+                + " failures=" + summary.getTotalFailureCount());
         out.println(RESULT_PREFIX + seconds + " " + summary.getTotalFailureCount() + " " + cause);
         out.flush();
     }

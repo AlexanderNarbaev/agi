@@ -1,0 +1,211 @@
+{
+  "baseline": "fcb4626d2cc5fa5e8be1ae0336b7f8219cff0e8e",
+  "sources": {
+    "matrix-core/src/main/java/io/matrix/cli/TrainOnAllCommand.java": "33a8d3df143f593eb0eb477249d9dfcb12026a6f28828985a4fcdda984827e9d",
+    "matrix-core/src/main/java/io/matrix/imports/BitLinearProjector.java": "e51f731bbde04124a1e9ff7a9fa9ef56b9eff69d0e78e7e14de01215aab45bc0",
+    "matrix-core/src/main/java/io/matrix/imports/ImportResource.java": "0701b1a4fc60cc00415d2eb9ce6aecef5e8b5c358177be230d0d594e1d79c2b2",
+    "matrix-core/src/main/java/io/matrix/imports/SafetensorsReader.java": "a943e3712eadfe98e50f93fcbe25d6c8d61b844f3bd7d395fbabacae7c696c6f",
+    "matrix-core/src/main/java/io/matrix/imports/WeightImporter.java": "cb3578ef844f232637e1d817dc74de839bb78cc35144d2db18bd16dba2a0dc82",
+    "matrix-core/src/test/java/io/matrix/cli/TrainOnAllDuplicateTest.java": "2fbca81bc7d7331e27833c707350a0d65cdeda510077b372ca28814538ba4f97",
+    "matrix-core/src/test/java/io/matrix/crj/quality/LoadSensitiveAssertionTest.java": "f3ff8615b541357c2961ef6fff70a1b772bdbbaa6795b15e9ac71fff225a6473",
+    "matrix-core/src/test/java/io/matrix/crj/quality/LoadSensitiveRunner.java": "09e7fd0929237b3f1d255be68b48b06bd01a8adeca436d64fb4d6495fe529adb",
+    "matrix-core/src/test/java/io/matrix/imports/BitLinearProjectionIT.java": "6ea2d4821446b106ed1873998f419ab993680d0e5fb7341867c00dd6e58c08cd",
+    "matrix-core/src/test/java/io/matrix/imports/BitLinearProjectorTest.java": "6a052a6f62b0e98c1fb200c6fda7300dcb90aeb4d587335169f8ea5a8d7b82f9",
+    "matrix-core/src/test/java/io/matrix/imports/FullChainLoaderIT.java": "f70be702fb0f7b6b0c0138794d2fe71d7c86e36e758b8a71512467331ad61a29",
+    "matrix-core/src/test/java/io/matrix/imports/ImportFixtures.java": "327ca0d77cb875762a93e89acebfda84841b43fef8b656713d1ddd65f3c535b7",
+    "matrix-core/src/test/java/io/matrix/imports/ImportFixturesTest.java": "6158216610991b096f3e04b79c2a22295962dc6dd4a179cebaa58391be320a2f",
+    "matrix-core/src/test/java/io/matrix/imports/LayerAutodiscoveryTest.java": "34f7c351e80546a1ab6570fdbfbdaac693a8e2aa42fa4bdd1b7b5e886aea9e63",
+    "matrix-core/src/test/java/io/matrix/imports/MultiModelLoaderTest.java": "7da2e7afa1fedde39ce783bdd825619c3dea94f8e1b41580e5508774130a009c",
+    "matrix-core/src/test/java/io/matrix/imports/WeightIdentityTest.java": "41f70aaf3c0de01c397d8bd5d7d7231cdc2851e1a7e74e244f319e6033efb36a",
+    "matrix-core/src/test/java/io/matrix/imports/WeightImportComposeIT.java": "fcca8e4ed209d898e31ec2e40834714f07de7fd20d5fd165cf29cbb979d20b73",
+    "matrix-core/src/test/java/io/matrix/imports/WeightImportEndToEndIT.java": "39cff132042fe064a2d4d54d74e8c7fa62ecb785d340cea623f835a2083c3489",
+    "matrix-core/src/test/java/io/matrix/research/Exp065GpuVsCpuBenchmarkTest.java": "9e63f058b1ee410497c28fe47f5636216a8d175d17937c2b1ee6094764faba79",
+    "matrix-core/src/test/java/io/matrix/research/ExpMatrix0BaselineBenchmarkTest.java": "6f854ed0503e1d8208c2a73f3e44d954c962f8b231241a6bdb84b34ae27ced31"
+  },
+  "runs": {
+    "empty18": {
+      "files": 9,
+      "tests": 17,
+      "pass": 16,
+      "skips": 1,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "7e54f433bce883a07679b8e922686bab25ad2d92e622ba519350f08bbf9cf1f0",
+      "exit": 0
+    },
+    "empty19": {
+      "files": 10,
+      "tests": 18,
+      "pass": 4,
+      "skips": 14,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "19ca5874f79b1cfafaa6a3071a98c75116ba15aebceb185dab1dd478232a82cd",
+      "exit": 0
+    },
+    "identity-red": {
+      "files": 1,
+      "tests": 4,
+      "pass": 0,
+      "skips": 0,
+      "failures": 4,
+      "errors": 0,
+      "xmlManifest": "93b49a62b8171b764a1239988c44e0f28055d21baa88f96c37d19d3cee904e0d",
+      "exit": 1
+    },
+    "identity20b": {
+      "files": 26,
+      "tests": 106,
+      "pass": 92,
+      "skips": 14,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "ca5375bf3969c39779048e3d63a69ddac698e32261138b42c0192ba52d843960",
+      "exit": 0
+    },
+    "imports20b": {
+      "files": 10,
+      "tests": 27,
+      "pass": 27,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "9179c9835dfac58aed8705a49721648a387e86494ff243c06103704813846fc3",
+      "exit": 0
+    },
+    "onnx20": {
+      "files": 3,
+      "tests": 3,
+      "pass": 3,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "a9df7037106058160e1f75c6321479b4e90c6142a505da9e799639ce5dee5ccc",
+      "exit": 0
+    },
+    "load19": {
+      "files": 1,
+      "tests": 2,
+      "pass": 2,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "75d6212eaefa3129b9b7363e6a8e884236e777552bfedd7c6b33e64c68582884",
+      "exit": 0
+    }
+  },
+  "conditional": [
+    {
+      "case": "io.matrix.imports.BitLinearProjectionIT#bitLinearNeuronIsQueryable()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.BitLinearProjectionIT#bitLinearProjectionProducesAbsmeanPreservingNeurons()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.FullChainLoaderIT#loadAllLayersFromQwenSafetensors()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.LayerAutodiscoveryTest#autoDiscoveryMatchesPublishedSpecs()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.LayerAutodiscoveryTest#runOnQwenSafetensorsIfPresent()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.MultiModelLoaderTest#layerCountIsNotFixed()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.MultiModelLoaderTest#loadFromModelsExternalCombinesAllSafetensors()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.WeightImportComposeIT#composeQwenLayersIntoBooleanChainAndRun()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.WeightImportEndToEndIT#projectAcrossAllAvailableModels()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.WeightImportEndToEndIT#projectAllTensorsIntoTruthTableNeurons()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.imports.WeightImportEndToEndIT#verifySampleNeuronIsQueryable()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "imports20b"
+    },
+    {
+      "case": "io.matrix.research.Exp065GpuVsCpuBenchmarkTest#benchmarkGpuVsCpu()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "onnx20"
+    },
+    {
+      "case": "io.matrix.research.ExpMatrix0BaselineBenchmarkTest#baselineBenchmarkReportsLatencyHonestly()",
+      "previous": "pass",
+      "absent": "skips",
+      "present": "pass",
+      "run": "onnx20"
+    },
+    {
+      "case": "io.matrix.research.ExpMatrix1DistillationTest#distillFfn16AndMeasureFidelityAndLatency()",
+      "previous": "skips",
+      "absent": "skips",
+      "present": "pass",
+      "run": "onnx20"
+    }
+  ],
+  "identityReproductions": [
+    "io.matrix.imports.WeightIdentityTest#duplicateAcrossShardsIsAnExplicitError()",
+    "io.matrix.imports.WeightIdentityTest#duplicateInOneHeaderCannotOverwriteTheFirstTensor()",
+    "io.matrix.imports.WeightIdentityTest#equalDtypesDoNotCollapseNamesOrCitations()",
+    "io.matrix.imports.WeightIdentityTest#escapedCharactersBelongToTheOriginalName()"
+  ],
+  "projection": {
+    "layers": 24,
+    "tensors": 288,
+    "elements": 357897216,
+    "slices": 25564128
+  },
+  "cuda": "registered",
+  "fixtureManifest": "bfed2b6e8a251e40e7109b14667892116dccd66e0d3e0f678bca31c39ed9a1fe"
+}

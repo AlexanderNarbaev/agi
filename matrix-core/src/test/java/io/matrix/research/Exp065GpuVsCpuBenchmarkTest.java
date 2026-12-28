@@ -16,8 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * EXP-MATRIX.38 — GPU vs CPU ONNX inference benchmark (RUN 65).
  *
- * <p>Measures wall-clock latency for Qwen2.5-0.5B forward pass with
- * CUDA vs CPU execution providers.
+ * <p>Compares two Qwen2.5-0.5B session configurations. Provider registration
+ * and the requested device do not prove where each operator executed.
  */
 class Exp065GpuVsCpuBenchmarkTest {
 
@@ -43,18 +43,9 @@ class Exp065GpuVsCpuBenchmarkTest {
     @Test
     void benchmarkGpuVsCpu() throws Exception {
         Path model = findOnnxModel();
-        if (model == null) {
-            System.out.println("[BENCH] ONNX model not found, skipping");
-            return;
-        }
+        org.junit.jupiter.api.Assumptions.assumeTrue(model != null, "Qwen ONNX model missing");
 
-        // Warmup: GPU first (it's the slower cold-start)
-        runWarmup(model, true);
-        runWarmup(model, false);
-
-        // GPU measurements
         List<Long> gpuMs = runBenchmark(model, true, 10);
-        // CPU measurements
         List<Long> cpuMs = runBenchmark(model, false, 10);
 
         long gpuP50 = percentile(gpuMs, 0.5);
@@ -62,50 +53,35 @@ class Exp065GpuVsCpuBenchmarkTest {
         long cpuP50 = percentile(cpuMs, 0.5);
         long cpuP99 = percentile(cpuMs, 0.99);
 
-        double speedupP50 = (double) cpuP50 / gpuP50;
-        double speedupP99 = (double) cpuP99 / gpuP99;
+        System.out.printf("[BENCH] GPU requested p50=%dms p99=%dms%n", gpuP50, gpuP99);
+        System.out.printf("[BENCH] CPU requested p50=%dms p99=%dms%n", cpuP50, cpuP99);
 
-        System.out.printf("[BENCH] GPU p50=%dms p99=%dms%n", gpuP50, gpuP99);
-        System.out.printf("[BENCH] CPU p50=%dms p99=%dms%n", cpuP50, cpuP99);
-        System.out.printf("[BENCH] speedup p50=%.2fx p99=%.2fx%n", speedupP50, speedupP99);
-
-        // Just verify the benchmark ran successfully.
         assertThat(gpuMs).hasSize(10);
         assertThat(cpuMs).hasSize(10);
         assertThat(gpuP50).isGreaterThan(0);
         assertThat(cpuP50).isGreaterThan(0);
     }
 
-    private void runWarmup(Path model, boolean gpu) throws Exception {
+    private List<Long> runBenchmark(Path model, boolean gpu, int iters) throws Exception {
         OnnxRuntimeAdapter adapter = new OnnxRuntimeAdapter(model);
-        adapter.setUseGpu(gpu);
-        if (adapter.load()) {
+        try {
+            adapter.setUseGpu(gpu);
+            assertThat(adapter.load()).as("load ONNX model with gpu=%s", gpu).isTrue();
             java.lang.reflect.Field sessionField = OnnxRuntimeAdapter.class.getDeclaredField("session");
             sessionField.setAccessible(true);
             OrtSession session = (OrtSession) sessionField.get(adapter);
-            runOnce(session);  // warmup
+            runOnce(session);
+            var diagnostic = adapter.gpuDiagnostic();
+            System.out.printf("[BENCH] requestedGpu=%b state=%s fallback=%b%n",
+                    gpu, diagnostic.state(), diagnostic.fallbackUsed());
+            List<Long> times = new ArrayList<>();
+            for (int i = 0; i < iters; i++) {
+                times.add(runOnce(session));
+            }
+            return times;
+        } finally {
+            adapter.close();
         }
-        adapter.close();
-    }
-
-    private List<Long> runBenchmark(Path model, boolean gpu, int iters) throws Exception {
-        OnnxRuntimeAdapter adapter = new OnnxRuntimeAdapter(model);
-        adapter.setUseGpu(gpu);
-        if (!adapter.load()) {
-            System.out.println("[BENCH] load failed (gpu=" + gpu + ")");
-            return new ArrayList<>();
-        }
-
-        java.lang.reflect.Field sessionField = OnnxRuntimeAdapter.class.getDeclaredField("session");
-        sessionField.setAccessible(true);
-        OrtSession session = (OrtSession) sessionField.get(adapter);
-
-        List<Long> times = new ArrayList<>();
-        for (int i = 0; i < iters; i++) {
-            times.add(runOnce(session));
-        }
-        adapter.close();
-        return times;
     }
 
     private long runOnce(OrtSession session) throws Exception {
