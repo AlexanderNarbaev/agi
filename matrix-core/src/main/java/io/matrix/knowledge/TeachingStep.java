@@ -8,6 +8,7 @@ import java.util.List;
  * <p>A step is a piece of explanation, an exercise and a check. The check
  * matters: a plan that only contains explanations measures nothing.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public record TeachingStep(
         int order,
         AbstractionLevel level,

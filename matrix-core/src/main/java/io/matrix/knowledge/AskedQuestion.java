@@ -26,6 +26,7 @@ import java.util.List;
  * a question was once asked and once could not be answered is evidence of
  * the gap, and the gap does not stop existing because it has been closed.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public record AskedQuestion(
         String id,
         String workspaceId,

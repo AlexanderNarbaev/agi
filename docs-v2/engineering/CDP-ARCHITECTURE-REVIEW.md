@@ -50,14 +50,46 @@ survive as [academic partnerships](../levels/L22.md) and
 [corporate engagement](../levels/L23.md). Their presence documents plans.
 It supplies no evidence of actual partnerships.
 
-### From a package to a lesson
+### When a teaching step loses support
 
-The native workbench now [loads both curated workspaces](CDP-NATIVE-STATUS.md#native-package-loading).
-An attempted replacement without consent preserves their contents after
-restart. This checks the input to the teaching path. Two separate questions
-remain at this point in the review. Can a lesson reuse a claim that the
-answer path has withheld? Can the evaluator report a gain if it never
-measured the learner before the lesson?
+The [native workbench](CDP-NATIVE-STATUS.md#native-package-loading)
+can load either curated package. Reading a package gives access to its
+history. A lesson has a different duty. It puts a statement in front of a
+learner and asks the learner to practise it.
+
+**OD-089.** Suppose the lesson says a lighthouse emits a violet signal
+and stands on a basalt cliff. If the first statement loses its only
+premise, the original paragraph survives in the archive. The active plan
+can still teach the location, cite the source for that claim and warn
+that other material needs review. With no established claim left, a known
+concept gets an empty plan with a reason. An unknown concept still returns
+404. A second complete proof keeps a supported conclusion available.
+
+[TeachingComposer](../../matrix-core/src/main/java/io/matrix/knowledge/TeachingComposer.java)
+uses the current graph for this decision. The original evaluator can use
+newly generated questions that match the surviving claims. A saved lesson
+and its old key cannot authorize each other. The rebuilt evaluator's
+authored questions refer to an entire concept. It suspends that comparison
+when the question cannot be tied to the remaining proof.
+
+### What counts as measured gain
+
+**OD-090.** The experiment needs at least one measurement before the lesson
+and one after it. Without that pair, the returned result reports insufficient
+data and `gainMeasured=false`. The service leaves the expectation unmet and
+withholds credit for the highest capability stage. A missing measurement
+does not mean the learner answered incorrectly. The phase counts and
+forecasts remain available. The interface shows a dash for an unmeasured
+accuracy.
+
+Among the 19 concepts in the two bundled workspaces, 13 had no probe, four
+had only partial measurements and two had both phases. The Calvin-Benson
+cycle had one post-lesson probe and no pre-lesson probe. That was enough
+to meet the old default gain threshold of 0.2. The new comparison retains
+the observation without claiming improvement. The two complete comparisons
+still use the declared gain threshold. The [controls](CDP-NATIVE-STATUS.md#lessons-and-measurements)
+measure a synthetic learner on development material. They cannot establish
+human learning, lasting retention or general transfer.
 
 ### Can practice look like progress?
 

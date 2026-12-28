@@ -541,4 +541,132 @@ class MatrixIT {
             assertThat(mapper.readTree(after.body())).isEqualTo(claims);
         }
     }
+
+    @Test
+    @Order(17)
+    void nativeInquiryReturnsBothVerdictsAndRecordsEachQuestionOnce() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var workspace = URI.create(base).resolve("/v1/workbench/workspaces/photosynthesis/");
+        var load = HttpRequest.newBuilder(workspace.resolve("load"))
+                .timeout(Duration.ofSeconds(20)).POST(BodyPublishers.noBody()).build();
+        // When run alone this test loads the package. In the suite it is already present.
+        assertThat(http.send(load, HttpResponse.BodyHandlers.discarding()).statusCode()).isIn(200, 409);
+        String concept = io.matrix.knowledge.Ids.concept("photosynthesis", "Photosynthesis");
+        String question = "What is photosynthesis?";
+        String unsupported = "Since photosynthesis produces oxygen from carbon dioxide, "
+                + "how much oxygen does a plant release in an hour?";
+        var answered = askWorkspace(workspace, mapper, question);
+        var withheld = askWorkspace(workspace, mapper, unsupported);
+        var questions = http.send(HttpRequest.newBuilder(workspace.resolve("questions"))
+                .timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofString());
+        var state = http.send(HttpRequest.newBuilder(workspace.resolve("capability/" + concept))
+                .timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofString());
+        var claims = http.send(HttpRequest.newBuilder(workspace.resolve("claims"))
+                .timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(claims.statusCode()).isEqualTo(200);
+        var records = mapper.readTree(claims.body());
+        var claim = records.valueStream().filter(c -> concept.equals(c.required("conceptId").asText()))
+                .filter(c -> "VERIFIED".equals(c.required("status").asText())).findFirst().orElseThrow();
+        String claimId = claim.required("id").asText();
+        var assessment = http.send(HttpRequest.newBuilder(workspace.resolve("claims/" + claimId + "/assessment"))
+                .timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(java.util.List.of(answered.statusCode(), withheld.statusCode(), questions.statusCode(),
+                state.statusCode(), assessment.statusCode())).as("answer, refusal, history, capability, evidence")
+                .containsExactly(200, 200, 200, 200, 200);
+
+        var answer = mapper.readTree(answered.body());
+        assertThat(answer.required("answered").asBoolean()).isTrue();
+        assertThat(answer.required("support").required("value").asDouble())
+                .isEqualTo(answer.required("supportScore").asDouble()).isPositive();
+        assertThat(answer.required("claims").size()).isPositive();
+        assertThat(answer.required("sources").size()).isPositive();
+        var refusal = mapper.readTree(withheld.body());
+        assertThat(refusal.required("answered").asBoolean()).isFalse();
+        assertThat(refusal.required("abstentionReason").asText()).contains("premise");
+        var premise = refusal.required("premise");
+        assertThat(premise.required("status").asText()).isEqualTo("REFUTED");
+        assertThat(premise.required("evidence").required(0).required("sourceId").asText()).isNotBlank();
+        var history = mapper.readTree(questions.body());
+        assertThat(history.size()).isEqualTo(2);
+        assertThat(history.valueStream().map(q -> q.required("question").asText()).toList())
+                .containsExactlyInAnyOrder(question, unsupported);
+        for (var recorded : history) {
+            assertThat(recorded.required("timesAsked").asInt()).isEqualTo(1);
+            assertThat(recorded.required("answered").asBoolean())
+                    .isEqualTo(question.equals(recorded.required("question").asText()));
+        }
+        var capability = mapper.readTree(state.body());
+        assertThat(capability.required("conceptId").asText()).isEqualTo(concept);
+        assertThat(capability.required("stage").asText()).isEqualTo("UNKNOWN");
+        var review = mapper.readTree(assessment.body());
+        assertThat(review.required("claimId").asText()).isEqualTo(claimId);
+        assertThat(review.required("supportingDetail").required(0).required("evidenceId"))
+                .isEqualTo(review.required("supporting").required(0));
+    }
+
+    private static HttpResponse<String> askWorkspace(URI workspace, com.fasterxml.jackson.databind.ObjectMapper mapper,
+                                                      String question) throws Exception {
+        String body = mapper.writeValueAsString(java.util.Map.of("question", question, "level", "INTRODUCTORY"));
+        return http.send(HttpRequest.newBuilder(workspace.resolve("ask"))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    @Order(18)
+    void nativeTeachingReturnsStepsOutcomesAndCalibratedForecasts() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var fixture = URI.create(base).resolve("/v1/workbench/workspaces/photosynthesis/");
+        var load = HttpRequest.newBuilder(fixture.resolve("load"))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString("{}")).build();
+        var loaded = http.send(load, HttpResponse.BodyHandlers.ofString());
+        assertThat(loaded.statusCode()).isIn(200, 409);
+
+        String id = io.matrix.knowledge.Ids.concept("photosynthesis", "Photosynthesis");
+        var plan = http.send(HttpRequest.newBuilder(fixture.resolve("teaching-plan/" + id + "?level=INTRODUCTORY"))
+                .timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofString());
+        String body = mapper.writeValueAsString(java.util.Map.of("conceptId", id, "expectedGain", 0));
+        var legacy = http.send(HttpRequest.newBuilder(fixture.resolve("teach-back"))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+        var rebuilt = http.send(HttpRequest.newBuilder(fixture.resolve("teach-back-experiment"))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(java.util.List.of(plan.statusCode(), legacy.statusCode(), rebuilt.statusCode()))
+                .as("teaching plan, original evaluation, rebuilt experiment").containsExactly(200, 200, 200);
+
+        var lesson = mapper.readTree(plan.body());
+        assertThat(lesson.required("conceptId").asText()).isEqualTo(id);
+        var first = lesson.required("steps").required(0);
+        assertThat(first.required("statement").asText()).isNotBlank();
+        assertThat(first.required("exercise").asText()).isNotBlank();
+        assertThat(first.required("sourceIds").size()).isPositive();
+        var evaluation = mapper.readTree(legacy.body());
+        assertThat(evaluation.required("gainMeasured").asBoolean()).isTrue();
+        var outcomes = evaluation.required("outcomes");
+        assertThat(outcomes.size()).isPositive().isEqualTo(evaluation.required("itemsMeasured").asInt());
+        assertThat(outcomes.required(0).required("itemId").asText()).isNotBlank();
+        var experiment = mapper.readTree(rebuilt.body());
+        assertThat(experiment.required("gainMeasured").asBoolean()).isTrue();
+        assertThat(experiment.required("phases").size()).isEqualTo(4);
+        assertThat(experiment.required("phases").required(0).required("name").asText()).isEqualTo("pre");
+        var forecasts = experiment.required("forecasts");
+        assertThat(forecasts.size()).isPositive().isEqualTo(experiment.required("calibration").required("count").asInt());
+        assertThat(forecasts.required(0).required("itemId").asText()).isNotBlank();
+
+        String missing = io.matrix.knowledge.Ids.concept("photosynthesis", "The Calvin-Benson cycle");
+        var unpaired = http.send(HttpRequest.newBuilder(fixture.resolve("teach-back-experiment"))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString(mapper.writeValueAsString(
+                        java.util.Map.of("conceptId", missing, "expectedGain", 0)))).build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(unpaired.statusCode()).isEqualTo(200);
+        var insufficient = mapper.readTree(unpaired.body());
+        assertThat(insufficient.required("gainMeasured").asBoolean()).isFalse();
+        assertThat(insufficient.required("metExpectation").asBoolean()).isFalse();
+        assertThat(insufficient.required("probes").asInt()).isEqualTo(1);
+        assertThat(insufficient.required("calibration").required("count").asInt()).isEqualTo(1);
+        assertThat(insufficient.required("conclusion").asText()).contains("Insufficient data");
+    }
 }

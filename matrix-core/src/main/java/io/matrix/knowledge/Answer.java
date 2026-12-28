@@ -21,6 +21,7 @@ import java.util.List;
  * the authority of a probability. The value is unchanged; what it is called,
  * and what the reader is told about it, is not.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection(registerFullHierarchy = true)
 public record Answer(
         String question,
         AbstractionLevel level,

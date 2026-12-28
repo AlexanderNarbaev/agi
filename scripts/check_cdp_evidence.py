@@ -50,7 +50,10 @@ def transition(files, stage, replaced):
 def after_practice(files, *replaced):
     current = transition(files, "practice", replaced)
     successors = [p for p in replaced if p.endswith("/RevisionDependencyTest.java")]
-    return transition(current, "inference", successors) if successors else current
+    if successors:
+        current = transition(current, "inference", successors)
+        current = transition(current, "teaching", successors)
+    return current
 
 
 def after_withdrawal(files, *replaced):
@@ -60,7 +63,9 @@ def after_withdrawal(files, *replaced):
     if through_practice:
         current = after_practice(current, *through_practice)
     successors = [p for p in replaced if p.endswith("/SourceRevisionView.java")]
-    return transition(current, "inference", successors) if successors else current
+    if successors:
+        current = transition(current, "inference", successors)
+    return current
 
 
 def check_prior_sources(files, changed):
@@ -656,6 +661,7 @@ def check_verification(data, original, reports):
                          [prefix + "KnowledgeTransfer.java", prefix + "acquisition/DocumentImporter.java"])
     current = transition(current, "definition-transfer",
                          [prefix + "KnowledgeTransfer.java", prefix + "KnowledgeStore.java"])
+    current = transition(current, "teaching", ["matrix-core/src/main/resources/META-INF/resources/workbench/index.html"])
     check_native({**data, "sourceSha256": after_practice(current, prefix + "AssessmentDataset.java")})
     require(data["nativeReports"] == reports, "native report outcomes changed")
     require(data["chain"] == [
@@ -666,7 +672,7 @@ def check_verification(data, original, reports):
     source = "matrix-core/src/main/resources/META-INF/resources/workbench/index.html"
     spec = ROOT / "scripts/tests/workbench-assessment.test.mjs"
     require(page["status"] == 200 and page["sha256"] == data["sourceSha256"][source]
-            and page["specSha256"] == hashlib.sha256(spec.read_bytes()).hexdigest()
+            and page["specSha256"] == hashlib.sha256(spec.read_bytes().partition(b"\nfunction teaching() {")[0]).hexdigest()
             and data["nativeTree"] == data["mainTree"], "wrong workbench or native tree")
     for tag, failures in (("page29", 5), ("page30", 0)):
         run = page[tag]
@@ -862,6 +868,7 @@ def check_service(data, previous, retained=None):
     native = "matrix-core/src/test/java/io/matrix/MatrixIT.java"
     updated = transition(after_practice(data["sourceSha256"], native), "document-transfer", [native])
     updated = transition(updated, "bundles", [native])
+    updated = transition(updated, "teaching", [native])
     check_native({**data, "sourceSha256": updated})
     required_sources = {
         "main/java/io/matrix/knowledge/MetricsReport.java", "test/java/io/matrix/MatrixIT.java",
@@ -1570,6 +1577,7 @@ def check_practice(data, service, withdrawal, launch, retained=None):
     updated = transition(current, "inference", [test + "knowledge/RevisionDependencyTest.java"])
     updated = transition(updated, "document-transfer", [test + "MatrixIT.java"])
     updated = transition(updated, "bundles", [test + "MatrixIT.java"])
+    updated = transition(updated, "teaching", [test + "MatrixIT.java", test + "knowledge/RevisionDependencyTest.java"])
     check_native({**data, "sourceSha256": updated})
     require(data["nativeReports"] == service["nativeReports"] and data["postgresql"] == service["postgresql"],
             "native report or PostgreSQL regression")
@@ -1672,7 +1680,7 @@ def check_inference(data, practice, launch, retained=None):
     require(data["decision"] == "OD-087" and data["base"] == "54d0c2851ccc1838a6e3fe5f8cec3a99baad59cb"
             and set(data["priorSha256"]) == set(data["sourceSha256"]) == {source, test}
             and data["priorSha256"][test] == practice["sourceSha256"][test], "missing rule history")
-    check_sources(data["sourceSha256"])
+    check_sources(transition(data["sourceSha256"], "teaching", [test]))
     failed = set()
     for tag, total, count in (("red", 30, 3), ("revalidationRed", 31, 1), ("checked", 135, 0)):
         row = data["focused"][tag]
@@ -1759,7 +1767,8 @@ def check_document_transfer(data, previous, retained=None):
             and set(data["sourceSha256"]) == paths | {test + "knowledge/DocumentTransferTest.java"},
             "wrong document transfer sources")
     updated = transition(data["sourceSha256"], "definition-transfer", [main + "KnowledgeTransfer.java"])
-    check_sources(transition(updated, "bundles", [test + "MatrixIT.java"]))
+    updated = transition(updated, "bundles", [test + "MatrixIT.java"])
+    check_sources(transition(updated, "teaching", [test + "MatrixIT.java"]))
     prefix, marker, _ = (ROOT / (test + "MatrixIT.java")).read_bytes().partition(b"\n    @Test\n    @Order(15)\n")
     require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == data["priorSha256"][test + "MatrixIT.java"],
             "native transfer replaced an earlier test")
@@ -1999,7 +2008,7 @@ def check_bundles(data, previous, retained=None):
             and data["coreTree"] == "89d074ca2979163137e4a10e53f0ca422688903a"
             and data["productionTree"] == "8985c6c3f6f93966877b2e60f288861eec7cf9bc"
             and set(before) == set(after) == {pack, suite}, "wrong bundled workspace sources")
-    check_sources(after)
+    check_sources(transition(after, "teaching", [suite]))
     prefix, marker, _ = (ROOT / suite).read_bytes().partition(b"\n    @Test\n    @Order(16)\n")
     annotation = b"@io.quarkus.runtime.annotations.RegisterForReflection\n"
     source = (ROOT / pack).read_bytes()
@@ -2083,6 +2092,181 @@ def check_bundle_responses(folder, row, counts):
             saved[endpoint] = body
         else:
             require(body == saved[endpoint], "replacement refusal changed workspace data")
+
+
+def check_teaching(data, previous, retained=None):
+    """Keep exercise eligibility, measured gain and successful serialization distinct."""
+    prod = "matrix-core/src/main/java/io/matrix/knowledge/"
+    test = "matrix-core/src/test/java/io/matrix/"
+    ui = "matrix-core/src/main/resources/META-INF/resources/workbench/index.html"
+    spec = "scripts/tests/workbench-assessment.test.mjs"
+    sources = {prod + name + ".java" for name in (
+        "Answer", "AskedQuestion", "Calibration", "CapabilityState", "ClaimAssessment",
+        "TeachBackEvaluator", "TeachBackExperiment", "TeachingComposer", "TeachingPlan", "TeachingStep")}
+    suite = test + "MatrixIT.java"
+    sources.update({suite, test + "knowledge/RevisionDependencyTest.java", test + "knowledge/TeachBackGateTest.java",
+                    ui, spec})
+    old, new = data["priorSha256"], data["sourceSha256"]
+    require(data["decisions"] == ["OD-089", "OD-090"] and set(old) == set(new) == sources
+            and data["base"] == "71a4ed2e9f2540c02787e77a214fb076d4baf3bc"
+            and data["coreTree"] == "7ecda2eb89f7f17b2c7c1e6614a77597d4933778"
+            and data["productionTree"] == "a2b7b70f081e84fa2d02882cacec438ab851489d"
+            and all(new[k] != old[k] for k in sources), "wrong teaching sources")
+    check_sources({name: new[name] for name in sources - {spec}})
+    require(hashlib.sha256((ROOT / spec).read_bytes()).hexdigest() == new[spec], "changed teaching UI tests")
+    for path, separator, end in ((suite, b"\n    @Test\n    @Order(17)\n", b"}\n"),
+                                 (spec, b"\nfunction teaching() {", b"")):
+        prefix, marker, _ = (ROOT / path).read_bytes().partition(separator)
+        require(marker and hashlib.sha256(prefix + end).hexdigest() == old[path], "prior teaching tests changed")
+    for tag, total, errors in (("lessonsRed", 39, 6), ("gainRed", 5, 2), ("staleRed", 66, 5),
+                               ("green2", 66, 0), ("nativeRed", 2, 2), ("nativeGreen", 2, 0)):
+        row = data["focused"][tag]
+        require(tuple(row[k] for k in ("tests", "pass", "failures", "errors", "skips", "exit"))
+                == (total, total - errors, errors, 0, 0, int(bool(errors))), "wrong teaching regression")
+        if retained is not None:
+            d = retained / "responses56" / tag
+            require(hashlib.sha256((d / "xml/TEST-junit-jupiter.xml").read_bytes()).hexdigest() == row["sha256"]
+                    and int((d / "rc").read_text()) == row["exit"], "changed teaching XML")
+    for tag, expected in (("red", (9, 5, 4, 0)), ("final", (10, 10, 0, 0))):
+        row = data["web"][tag]
+        require(tuple(row[k] for k in ("tests", "pass", "fail", "skipped")) == expected, "wrong teaching UI")
+        if retained is not None:
+            tap = retained / "responses56" / ("page-" + tag + ".tap")
+            require(hashlib.sha256(tap.read_bytes()).hexdigest() == row["trace"], "changed teaching UI trace")
+    require(data["runner"] != previous["current"]["binary"]
+            and all(data[k] == previous[k] for k in ("http", "postgres")), "changed teaching integration")
+    check_teaching_http(data, previous, retained)
+    if retained is not None:
+        for key, path in (("runner", "bin/quarkus56"), ("http", "development28/http-native56/checked.json"),
+                          ("postgres", "development28/pg56/results.json")):
+            with (retained / path).open("rb") as stream:
+                require(hashlib.file_digest(stream, "sha256").hexdigest() == data[key], "changed teaching control")
+    for task, passed, skipped in (("smoke", 2, 0), ("confirm", 10, 2)):
+        prior, latest = previous[task + "55"], data[task + "56"]
+        require(all(latest[k] == prior[k] + delta for k, delta in (
+            ("tests", passed + skipped), ("files", 0), ("pass", passed), ("skips", skipped)))
+            and latest["exit"] == latest["errors"] == latest["failures"] == 0, "wrong teaching run totals")
+        if retained is not None:
+            before = check_xml(retained / "xml" / (task + "55"), prior)
+            after = check_xml(retained / "xml" / (task + "56"), latest)
+            for name in ("nativeInquiryReturnsBothVerdictsAndRecordsEachQuestionOnce",
+                         "nativeTeachingReturnsStepsOutcomesAndCalibratedForecasts"):
+                before["io.matrix.MatrixIT#" + name + "()"] = ["skips" if skipped else "pass"]
+            require(all(after.get(k) == v for k, v in before.items()), "lost a previous teaching case")
+            extra = [(k, result) for k in after.keys() - before.keys() for result in after[k]]
+            require(len(extra) == (10 if skipped else 0) and all(result == "pass" and k.startswith((
+                "io.matrix.knowledge.RevisionDependencyTest#", "io.matrix.knowledge.TeachBackGateTest#"))
+                for k, result in extra), "wrong added teaching cases")
+
+
+def check_phase_readbacks(folder, trace, rows, label):
+    """Reconstruct each comparison from the service replies, including the second start."""
+    measured = index(rows, "id")
+    calls = Counter()
+    for name, route, _, _ in trace["calls"]:
+        if not (route.endswith("/teach-back-experiment") or "/capability/" in route):
+            continue
+        reply = json.loads((folder / name).read_bytes())
+        key = reply["conceptId"]
+        row = measured[key]
+        if "/capability/" in route:
+            require(reply["teachBackMet"] == row[label][1], "incorrect capability credit")
+            calls[key, "capability"] += 1
+            continue
+        phases = index(reply["phases"], "name")
+        pre, post = phases["pre"]["itemsMeasured"], phases["post"]["itemsMeasured"]
+        forecasts = json.dumps(reply["forecasts"], sort_keys=True).encode()
+        threshold = (0, 0.2).index(reply["expectedMinimumGain"])
+        require([pre, post, reply["probes"]] == row["probes"]
+                and sum(p["itemsMeasured"] for p in phases.values()) == reply["probes"]
+                and reply["probes"] == len(reply["forecasts"]) == reply["calibration"]["count"]
+                and hashlib.sha256(forecasts).hexdigest() == row["forecasts"]
+                and reply["metExpectation"] == row[label][threshold], "changed phase measurements")
+        if label == "now":
+            paired = bool(pre and post)
+            require(reply["gainMeasured"] == paired and (paired or "Insufficient data" in reply["conclusion"]),
+                    "missing gain qualification")
+        calls[key, threshold] += 1
+    kinds = (0, 1, "capability") if label == "now" else (0, 1)
+    require(calls == Counter({(key, k): 2 for key in measured for k in kinds}), "missing repeated measurement")
+
+
+def check_teaching_http(data, previous, retained):
+    rows = data["measurements"]
+    require(len(index(rows, "id")) == 19, "missing teaching concept")
+    empty = partial = paired = 0
+    for r in rows:
+        pre, post, total = r["probes"]
+        require(0 <= pre + post <= total and min(pre, post) >= 0 and len(r["forecasts"]) == 64,
+                "wrong teaching measurements")
+        if pre and post:
+            paired += 1
+            require(r["now"] == r["earlier"], "paired verdict changed")
+        else:
+            empty += int(total == 0)
+            partial += int(total > 0)
+            require(r["now"] == [False, False], "credited gain with a missing phase")
+    require((empty, partial, paired) == (13, 4, 2)
+            and [sum(r[k][i] for r in rows) for k in ("earlier", "now") for i in (0, 1)] == [19, 2, 2, 1],
+            "wrong teaching comparison")
+    for tag, folder, calls, failures in (("original", "eligibility55/routes", 94, 14),
+                                         ("repaired", "responses56/repaired", 94, 0),
+                                         ("initial", "responses56/initial", 82, 0),
+                                         ("finalPairs", "responses56/finalPairs", 120, 0)):
+        entry = data[tag]
+        require((entry["calls"], entry["errors"]) == (calls, failures), "wrong teaching routes")
+        if tag != "initial":
+            expected = previous["current"]["binary"] if tag == "original" else data["runner"]
+            require(entry["binary"] == expected, "wrong native teaching image")
+        if retained is None:
+            continue
+        trace = read_teaching_trace(retained / folder, entry["trace"], entry["binary"])
+        require(len(trace["calls"]) == calls and sum(v[2] != 200 for v in trace["calls"]) == failures,
+                "wrong retained teaching requests")
+        if tag in ("initial", "finalPairs"):
+            label = "earlier" if tag == "initial" else "now"
+            check_phase_readbacks(retained / folder, trace, rows, label)
+            actual = trace["counts"]["load"]
+            require(actual == trace["counts"]["reopen"] and len(actual) == len(rows), "restart changed grades")
+            for r in rows:
+                receipt = actual[r["id"]]
+                require(receipt["measurements"] == r["probes"] and receipt["forecasts"] == r["forecasts"]
+                        and [receipt["0"], receipt["0.2"]] == r[label], "changed partial result or forecast")
+    proofs = index(data["proofs"], "mode")
+    require(set(proofs) == {"missing", "dependent", "alternate"}, "missing teaching proof control")
+    for mode, row in proofs.items():
+        live = mode == "alternate"
+        require(len(row["runs"]) == 2, "missing teaching restart")
+        for i, trial in enumerate(row["runs"]):
+            require(trial["target"][:3] == [200, int(live), live] and trial["stable"][:3] == [200, 1, False]
+                    and trial["absent"][0] == 404 and trial["ask"] == [200, live, live]
+                    and trial["items"] == [200, 6 if live else 0] and trial["outcomes"] == [200, 0]
+                    and trial["answer"] == [201 if not i else 200, "ANSWERED" if live else "ABSTAINED"]
+                    and trial["teach-back"][:4] == [200, live, None, 3 if live else 0]
+                    and trial["teach-back-experiment"][:4] == [200, False, 0, 0], "wrong teaching eligibility")
+        if retained is not None:
+            trace = read_teaching_trace(retained / "responses56/finalProof" / mode, row["trace"], data["runner"])
+            require(trace["result"] == row["runs"] and len(trace["calls"]) == 18, "changed teaching proof readback")
+            for offset in (0, 9):
+                root = retained / "responses56/finalProof" / mode
+                plan = json.loads((root / f"{offset:02}.json").read_bytes())
+                require(bool(plan.get("warning")) != live and bool(plan["steps"]) == live
+                        and ("violet signal" in str(plan)) == live, "wrong warning or exposed lesson")
+                if not live:
+                    require("revalidation" in plan["warning"] and not plan["sourceIds"], "missing suspension reason")
+                for pos in (5, 6):
+                    grade = json.loads((root / f"{offset + pos:02}.json").read_bytes())
+                    require(grade["gainMeasured"] == (live and pos == 5), "wrong lesson gain status")
+
+
+def read_teaching_trace(folder, expected, binary):
+    raw = (folder / "data.json").read_bytes()
+    trace = json.loads(raw)
+    require(hashlib.sha256(raw).hexdigest() == expected and trace["binary"] == binary, "changed native trace")
+    for i, (name, _, _, digest) in enumerate(trace["calls"]):
+        require(name == f"{i:02}.json" and hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest,
+                "changed native response")
+    return trace
 
 
 def check_definition_store(path, row):
@@ -2254,7 +2438,9 @@ def review(retained=None):
     check_definition_transfer(definitions, document_transfer, retained)
     bundles = read("cdp-native/bundles.json")
     check_bundles(bundles, definitions, retained)
-    full = bundles["confirm55"]
+    teaching = read("cdp-native/teaching.json")
+    check_teaching(teaching, bundles, retained)
+    full = teaching["confirm56"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
@@ -2280,7 +2466,9 @@ def review(retained=None):
         "OD-087 — an inference needs a checked rule. An alternative proof preserved the answer and exercises.",
         "OD-088 — three definitions survived two transfers. A missing claim returned 400 before any insert.",
         "Native workspaces — both bundled packages loaded. Reopening and refusing replacement preserved both.",
-        f"Full core on {bundles['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
+        "OD-089 — only confirmed steps remain. An earlier lesson cannot reinstate withdrawn exercises.",
+        "OD-090 — 13 concepts lacked probes and four had partial results. Only two had both measurements.",
+        f"Full core on {teaching['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 

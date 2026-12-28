@@ -644,10 +644,28 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 evidence.check_bundles(data, prior)
 
+    def test_teaching_keeps_partial_measurements_without_confirming_gain(self):
+        prior = self.read("cdp-native/bundles.json")
+        for change, reason in (
+            (lambda d: d["measurements"].pop(), "missing teaching concept"),
+            (lambda d: next(r for r in d["measurements"] if not r["probes"][0]).update(now=[True, False]),
+             "credited gain"),
+            (lambda d: d["repaired"].update(errors=1), "teaching routes"),
+            (lambda d: d["proofs"][0]["runs"][1].update(target=[200, 1, True, None]), "teaching eligibility"),
+            (lambda d: d["proofs"][2]["runs"][0].update(items=[200, 0]), "teaching eligibility"),
+            (lambda d: d["web"]["final"].update(skipped=1), "teaching UI"),
+            (lambda d: d["smoke56"].update(skips=1), "teaching run totals"),
+            (lambda d: d["confirm56"].update(skips=prior["confirm55"]["skips"]), "teaching run totals"),
+        ):
+            data = self.read("cdp-native/teaching.json")
+            change(data)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_teaching(data, prior)
+
     def test_checked_in_evidence(self):
         result = "\n".join(evidence.review())
         self.assertIn("Original control 2 remains FAIL", result)
-        self.assertIn("Full core on 89d074ca", result)
+        self.assertIn("Full core on 7ecda2eb", result)
 
     def test_history_cannot_substitute_for_current_support(self):
         data = self.read("cdp-native/revision.json")

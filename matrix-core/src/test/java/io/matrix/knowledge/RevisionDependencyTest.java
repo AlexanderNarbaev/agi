@@ -818,4 +818,109 @@ class RevisionDependencyTest {
             }
         }
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "missing", "dependent", "replaced", "repeated", "corrected", "original", "alternate"})
+    void lessonsRespectCurrentProofsAcrossRestarts(String mode, @TempDir Path dir) throws Exception {
+        var initial = beforeReplacement(true, false);
+        var snapshot = switch (mode) {
+            case "missing" -> withRules(initial, List.of());
+            case "dependent" -> withRules(initial, List.of(link("middle", "target")));
+            case "alternate" -> withRules(initial, List.of(link("middle", "target"), link("stable", "target")));
+            case "replaced", "repeated" -> fixture(mode.equals("repeated"));
+            default -> initial;
+        };
+        var path = dir.resolve("lesson.sqlite");
+        try (var store = new KnowledgeStore(path)) {
+            store.importWorkspace(snapshot);
+            store.recordAssessmentItems("w", AssessmentGenerator.generate(initial, Set.of()).items());
+        }
+        if (mode.equals("corrected")) {
+            try (var bench = KnowledgeWorkbench.at(path.toString())) {
+                correctPremise(bench);
+            }
+        }
+        boolean confirmed = Set.of("original", "alternate").contains(mode);
+        for (int i = 0; i < 2; i++) try (var bench = KnowledgeWorkbench.at(path.toString())) {
+            var resource = new LearningWorkbenchResource();
+            resource.workbench = bench;
+            try (var response = resource.teachingPlan("w", "target", "INTRODUCTORY")) {
+                assertThat(response.getStatus()).isEqualTo(200);
+                var plan = (TeachingPlan) response.getEntity();
+                assertThat(plan.steps()).extracting(TeachingStep::statement)
+                        .isEqualTo(confirmed ? List.of(TARGET) : List.of());
+                var json = new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(plan);
+                if (confirmed) {
+                    assertThat(json.path("warning").asText("")).isEmpty();
+                } else {
+                    assertThat(plan.sourceIds()).isEmpty();
+                    assertThat(json.path("warning").asText()).contains("revalidation");
+                    assertThat(json.toString()).doesNotContain("violet signal");
+                }
+            }
+            try (var absent = resource.teachingPlan("w", "absent", "INTRODUCTORY")) {
+                assertThat(absent.getStatus()).isEqualTo(404);
+            }
+            assertThat(bench.teachingPlan("w", "stable", AbstractionLevel.INTRODUCTORY).size()).isOne();
+            if (!confirmed) {
+                var dataset = AssessmentDataset.withAdditionalItems(bench.dataset("w"),
+                        AssessmentGenerator.generate(initial, Set.of()).items());
+                var stale = new TeachingComposer(initial, dataset).compose("target", AbstractionLevel.INTRODUCTORY);
+                assertThat(new TeachBackEvaluator().run(stale, dataset, bench.workspace("w"), 0).itemsMeasured())
+                        .as("an earlier plan cannot authorize its own answer key").isZero();
+            }
+            var grade = bench.teachBack("w", "target", AbstractionLevel.INTRODUCTORY, 0);
+            assertThat(grade.itemsMeasured()).isEqualTo(confirmed ? 3 : 0);
+            if (!confirmed) {
+                assertThat(grade.metExpectation()).isFalse();
+                assertThat(grade.conclusion()).contains("revalidation");
+                assertThat(bench.teachBackExperiment("w", "target", 0).metExpectation()).isFalse();
+            }
+            assertThat(bench.workspace("w").claims()).anyMatch(c -> c.proposition().equals(TARGET));
+            assertThat(bench.outcomes("w")).isEmpty();
+        }
+    }
+
+    @Test
+    void aMixedLessonRebuildsStepsAndCitationsFromTheSurvivingProof(@TempDir Path dir) {
+        var base = beforeReplacement(true, false);
+        var claims = new ArrayList<>(base.claims());
+        String safe = "The lighthouse is located on a basalt cliff.";
+        claims.add(new Claim("location", "w", "target", safe, null, null, ClaimStatus.VERIFIED, 1.0,
+                1, "other", "fixture", "fixture", ClaimWarrant.TESTIMONY, DerivationStatus.NOT_DERIVED, AT, AT));
+        var links = new ArrayList<>(base.evidence());
+        links.add(new Evidence("location-link", "w", "location", "other", EvidenceRelation.SUPPORTS, safe, 99, AT));
+        var shared = new Representation("stale", "w", "target", AbstractionLevel.INTRODUCTORY,
+                "student", TARGET + " " + safe, null, List.of(), List.of(TARGET, safe), List.of(),
+                List.of(), List.of(), null, 1.0, AT);
+        var archive = new KnowledgeSnapshot("w", base.workspaceName(), base.concepts(), base.sources(), claims,
+                links, List.of(shared), base.prerequisites(), base.revisions(), List.of(), base.contradictions(),
+                base.goals(), base.sourceRevisionSelections(), AT);
+        var path = dir.resolve("partial.sqlite");
+        try (var store = new KnowledgeStore(path)) {
+            store.importWorkspace(archive);
+            store.recordAssessmentItems("w", AssessmentGenerator.generate(base, Set.of()).items());
+        }
+        try (var bench = KnowledgeWorkbench.at(path.toString())) {
+            var plan = bench.teachingPlan("w", "target", AbstractionLevel.MECHANISTIC);
+            assertThat(plan.steps()).singleElement().satisfies(step -> {
+                assertThat(step.statement()).isEqualTo(safe);
+                assertThat(step.exercise()).isNotBlank();
+                assertThat(step.sourceIds()).containsExactly("other");
+            });
+            assertThat(plan.sourceIds()).containsExactly("other");
+            assertThat(plan.toString()).contains("revalidation").doesNotContain("violet signal");
+            assertThat(bench.teachBack("w", "target", AbstractionLevel.INTRODUCTORY, 0).outcomes()).isEmpty();
+            assertThat(bench.teachBackExperiment("w", "target", 0).probes()).isZero();
+            bench.generateAssessment("w");
+        }
+        try (var bench = KnowledgeWorkbench.at(path.toString())) {
+            var result = bench.teachBack("w", "target", AbstractionLevel.INTRODUCTORY, 0);
+            assertThat(result.itemsMeasured()).isPositive();
+            assertThat(bench.dataset("w").items()).filteredOn(i -> i.conceptId().equals("target"))
+                    .isNotEmpty().noneMatch(i -> i.keyTerms().contains("violet"));
+            assertThat(bench.workspace("w").representations()).contains(shared);
+        }
+    }
 }

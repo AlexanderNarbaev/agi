@@ -9,6 +9,58 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Lessons and measurements
+
+[Decisions OD-089 and OD-090](CDP-ARCHITECTURE-REVIEW.md#when-a-teaching-step-loses-support)
+cover current evidence and measured gain. A [separate record](evidence/cdp-native/teaching.json)
+keeps the two thresholds, per-concept probe counts and forecast digests.
+All inputs were public development fixtures or synthetic examples.
+
+**Delivery.** The previous native image failed 14 of 94 calls across two
+workspaces and two service starts. The missing JSON types affected answers,
+claim evidence, individual capability and nonempty question history. The
+same 94 calls now return 200. A separate test verifies an answer and a
+refusal of a false premise, with each question recorded once. Registration
+also covers the lesson and the nested results of both teaching experiments.
+
+**Current support.** In five JVM cases an archived statement appeared in a
+lesson after the answer and exercises were withheld. A sixth case combined
+an unsupported statement and a current one in the same paragraph. All six
+now pass, as do the original and independent proof controls. A direct caller
+that resubmits the earlier plan with its old keys cannot reinstate an exercise.
+
+The native service received 54 requests in three private workspaces. We
+reopened each database and repeated the requests. A missing rule and a
+missing intermediate rule each produced a warning, zero steps, no answer
+and no eligible exercises for the target. A complete alternative kept one
+step and six exercises. The unrelated lesson remained available in all three.
+The original evaluator could score three held-out items on the alternative.
+The rebuilt evaluator lacked the paired measurements it requires there.
+
+**Measured gain.** The earlier serialization-only prototype let us observe
+the old scoring rule. It remained local. We compared each concept at two
+thresholds before and after restart. All forecast digests and phase counts
+used in the comparison matched. These counts describe one pass over the
+19 concepts, without counting the restart twice.
+
+| Criterion | Earlier rule | With OD-090 |
+|---|---:|---:|
+| Met a declared threshold of zero | 19 | 2 |
+| Met the default gain threshold of 0.2 | 2 | 1 |
+| Concepts with measured pre and post phases | 2 | 2 |
+
+The [workbench checks](../../scripts/tests/workbench-assessment.test.mjs)
+cover missing data, mixed lessons, a failed request, selection changes and
+a measured comparison. All ten passed in the Node harness.
+
+**Full regression.** Core tree `7ecda2eb89f7f17b2c7c1e6614a77597d4933778`
+produced 1,495 JUnit XML files with 10,640 cases, 10,441 passes, 199 skips
+and no failures or errors. Ten new JVM cases passed. Both new conditional
+tests ran in the separate native suite, where all 22 application tests
+and 79 configuration checks passed. Nine HTTP controls and 12 PostgreSQL
+checks matched the previous build. Separate runs do not increase the
+pass count of the full run.
+
 ### Native package loading
 
 On `eca9fb06`, both bundled workspaces returned HTTP 500 on load. Jackson

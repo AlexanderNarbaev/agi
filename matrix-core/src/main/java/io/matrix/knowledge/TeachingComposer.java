@@ -11,9 +11,9 @@ import java.util.Set;
  *
  * <p>The plan is built from the representations the workspace already holds,
  * ordered from the least to the most advanced account, and it starts with
- * the prerequisites the concept declares. It does not invent content: every
- * step's statement is an authored representation, and the sources behind it
- * are carried along so the learner can be told where the account came from.
+ * the prerequisites the concept declares. When a proof is on hold, a
+ * concept-wide explanation can mix current and retired claims. In that
+ * case each remaining step quotes a single established claim.
  *
  * <p>The composer never sees the assessment that will measure the teaching.
  * That is deliberate: a lesson tuned against the test is a lesson that
@@ -34,7 +34,9 @@ public final class TeachingComposer {
         Concept concept = concept(conceptId);
         List<TeachingStep> steps = new ArrayList<>();
 
-        List<Representation> representations = snapshot.representations().stream()
+        KnowledgeSnapshot current = SourceRevisionView.project(snapshot, null);
+        boolean affected = AssessmentGenerator.affectedConcepts(snapshot, current).contains(conceptId);
+        List<Representation> representations = affected ? List.of() : current.representations().stream()
                 .filter(r -> r.conceptId().equals(conceptId))
                 .sorted(java.util.Comparator.comparingInt(r -> r.level().ordinal()))
                 .toList();
@@ -48,18 +50,19 @@ public final class TeachingComposer {
                     representation.statement(),
                     exerciseFor(concept, representation),
                     checkFor(concept, representation),
-                    sourcesFor(conceptId)));
+                    sourcesFor(current, conceptId)));
         }
 
         if (steps.isEmpty()) {
-            // Nothing authored at or below the target level: teach the
-            // concept's claims directly rather than nothing at all.
-            for (Claim claim : snapshot.claims()) {
-                if (claim.conceptId().equals(conceptId)) {
-                    steps.add(new TeachingStep(order++, AbstractionLevel.INTRODUCTORY, conceptId,
-                            claim.proposition(), "State the claim in your own words.",
-                            "Name the source that supports it.", sourcesFor(conceptId)));
-                }
+            for (Claim claim : current.claims()) {
+                if (!claim.conceptId().equals(conceptId) || !claim.isEstablished()
+                        || SourceRevisionView.awaitingRevalidation(claim)) continue;
+                List<String> support = current.evidence().stream()
+                        .filter(row -> row.claimId().equals(claim.id()) && row.relation() == EvidenceRelation.SUPPORTS)
+                        .map(Evidence::sourceId).distinct().toList();
+                steps.add(new TeachingStep(order++, AbstractionLevel.INTRODUCTORY, conceptId,
+                        claim.proposition(), "State the claim in your own words.",
+                        "Name the source that supports it.", support));
             }
         }
 
@@ -74,9 +77,16 @@ public final class TeachingComposer {
             sourceIds.addAll(step.sourceIds());
         }
 
+        String warning = null;
+        if (steps.isEmpty()) {
+            warning = affected ? "No confirmed steps remain. The evidence needs revalidation."
+                    : "No confirmed teaching step is available for this concept.";
+        } else if (affected) {
+            warning = "Only confirmed steps are shown. Other material needs revalidation.";
+        }
         return new TeachingPlan(conceptId, concept.name(), targetLevel, steps, prerequisites,
                 List.copyOf(sourceIds), dataset == null ? "none" : dataset.id(),
-                dataset == null ? 0 : dataset.version());
+                dataset == null ? 0 : dataset.version(), warning);
     }
 
     private Concept concept(String conceptId) {
@@ -88,15 +98,15 @@ public final class TeachingComposer {
         throw new IllegalArgumentException("No concept " + conceptId);
     }
 
-    private List<String> sourcesFor(String conceptId) {
+    private static List<String> sourcesFor(KnowledgeSnapshot current, String conceptId) {
         Set<String> claimIds = new LinkedHashSet<>();
-        for (Claim claim : snapshot.claims()) {
+        for (Claim claim : current.claims()) {
             if (claim.conceptId().equals(conceptId)) {
                 claimIds.add(claim.id());
             }
         }
         Set<String> sourceIds = new LinkedHashSet<>();
-        for (Evidence evidence : snapshot.evidence()) {
+        for (Evidence evidence : current.evidence()) {
             if (claimIds.contains(evidence.claimId())) {
                 sourceIds.add(evidence.sourceId());
             }

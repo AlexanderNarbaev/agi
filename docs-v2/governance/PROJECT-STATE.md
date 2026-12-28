@@ -1,5 +1,11 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 · 2026-12-28.** [OD-089](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-teaching-step-loses-support)
+> excludes suspended material from teaching and both evaluations.
+> [OD-090](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-counts-as-measured-gain)
+> requires measured pre and post phases. The [native checks](../engineering/CDP-NATIVE-STATUS.md#lessons-and-measurements)
+> preserve partial observations without assigning credit for gain.
+
 > **COG-02 · 2026-12-28.** The [native package check](../engineering/CDP-NATIVE-STATUS.md#native-package-loading)
 > covers initial loading of both curated workspaces and preservation of
 > their contents after an unapproved replacement request and restart.

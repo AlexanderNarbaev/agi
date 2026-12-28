@@ -46,6 +46,7 @@ import java.util.Map;
  *       been taught by this system.</li>
  * </ul>
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public record CapabilityState(
         String conceptId,
         LearningStage stage,

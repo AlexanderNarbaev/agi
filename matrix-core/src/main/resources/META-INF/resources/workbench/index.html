@@ -335,11 +335,10 @@
   <section id="tab-teach">
     <h2>Teaching and teach-back</h2>
     <div class="card">
-      <p class="muted" style="margin-top:0">MATRIX composes a teaching plan from the representations it
-        holds. A second, synthetic learner is then taught that plan and measured on the
-        <strong>held-out</strong> items, which the teacher never saw. The measurement is
-        machine-to-machine: it shows whether the lesson contained the content the evaluation
-        asks for, which is necessary for transfer and not sufficient for it.</p>
+      <p class="muted" style="margin-top:0">The plan shows what the workspace can teach from current evidence.
+        A warning identifies material that still needs review. The experiment measures a synthetic
+        learner before and after the lesson. If either measurement is missing, the table keeps the
+        observations and leaves the gain unconfirmed. These results describe machine learning only.</p>
       <div class="row">
         <select id="teach-concept" style="width:280px"></select>
         <select id="teach-level" style="width:190px">
@@ -536,6 +535,7 @@ const PARAMS = new URLSearchParams(location.search);
 // same Workbench at the corpus it is meant to show.
 let WS = PARAMS.get('workspace') || 'photosynthesis';
 let practiceRevision = 0;
+let teachingRevision = 0;
 const preparationWarning = 'ASSESSMENT_PREPARATION_INCOMPLETE';
 const practicePaused = 'Practice is paused because assessment preparation is incomplete. ' +
   'Retry the same upload after repair to restore practice.';
@@ -688,6 +688,7 @@ async function refine(action, proposition) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ proposition: proposition, reason: 'accepted in the workbench' })
     });
+    clearPractice('');
     $('epi-note').textContent = action === 'accept'
       ? 'The refinement was accepted. The original claim is kept, and the history says so.'
       : 'The refinement was rejected, and the rejection is kept too.';
@@ -729,6 +730,7 @@ document.addEventListener('DOMContentLoaded', () => {
           contradicts: contradicts
         })
       });
+      clearPractice('');
       $('epi-note').textContent = contradicts
         ? 'The counterexample is recorded. The original claim is kept.'
         : 'The example is recorded.';
@@ -798,6 +800,7 @@ async function loadMetrics() {
 $('ws-select').addEventListener('change', function () {
   WS = $('ws-select').value;
   clearPractice('');
+  loadConceptsForTeaching();
   $('doc-note').textContent = '';
   $('doc-note').className = 'muted';
   loadStatus();
@@ -858,6 +861,7 @@ $('btn-load').addEventListener('click', async () => {
   $('btn-load').disabled = true;
   try {
     const r = await api('/workspaces/' + WS + '/load', { method: 'POST' });
+    clearPractice('');
     $('load-note').textContent = 'Loaded ' + r.concepts + ' concepts, ' + r.claims + ' claims, ' +
       r.sources + ' sources, ' + r.representations + ' representations.';
     await loadStatus();
@@ -873,6 +877,7 @@ $('btn-load').addEventListener('click', async () => {
 function clearPractice(message) {
   // Ignore outstanding reads that began before an import or workspace switch.
   practiceRevision++;
+  clearTeaching();
   $('assess-items').innerHTML = '';
   $('exercise-item').innerHTML = '';
   $('assess-meta').textContent = message;
@@ -1148,6 +1153,7 @@ $('btn-refine').addEventListener('click', async () => {
     const r = await api('/workspaces/' + WS + '/refine', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     });
+    clearPractice('');
     $('ref-result').innerHTML = '<div class="card good"><h2 style="margin-top:0">Recorded</h2>' +
       '<div>' + r.claims.length + ' claim(s) written, ' + r.sources.length + ' source(s), ' +
       r.evidence.length + ' evidence link(s), ' + r.revisions.length + ' revision(s).</div>' +
@@ -1216,17 +1222,34 @@ async function submit(itemId) {
   }
 }
 
+function clearTeaching() {
+  teachingRevision++;
+  $('teach-plan').innerHTML = '';
+  $('teach-result').innerHTML = '';
+}
+
+$('teach-concept').addEventListener('change', clearTeaching);
+$('teach-level').addEventListener('change', clearTeaching);
+$('teach-expected').addEventListener('input', clearTeaching);
+
 async function loadConceptsForTeaching() {
+  clearTeaching();
+  const revision = teachingRevision;
+  $('teach-concept').innerHTML = '';
   try {
     const concepts = await api('/workspaces/' + WS + '/concepts');
+    if (revision !== teachingRevision) return;
     const select = $('teach-concept');
     select.innerHTML = concepts.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('');
   } catch (e) {
+    if (revision !== teachingRevision) return;
     $('teach-concept').innerHTML = '<option value="">(could not load the concepts)</option>';
   }
 }
 
 $('btn-teach').addEventListener('click', async () => {
+  clearTeaching();
+  const revision = teachingRevision;
   const conceptId = $('teach-concept').value;
   if (!conceptId) return;
   const level = $('teach-level').value;
@@ -1235,47 +1258,48 @@ $('btn-teach').addEventListener('click', async () => {
   out.innerHTML = '<span class="muted">Teaching and measuring…</span>';
   try {
     const plan = await api('/workspaces/' + WS + '/teaching-plan/' + encodeURIComponent(conceptId) + '?level=' + level);
-    $('teach-plan').innerHTML = '<div class="muted">' + esc(plan.conceptName) + ' · ' +
+    if (revision !== teachingRevision) return;
+    $('teach-plan').innerHTML = (plan.warning ? '<div class="card warn">' + esc(plan.warning) + '</div>' : '') +
+      '<div class="muted">' + esc(plan.conceptName) + ' · ' +
       plan.steps.length + ' step(s) · dataset ' + esc(plan.datasetId) + ' v' + plan.datasetVersion + '</div>' +
       plan.steps.map(s => '<div style="margin:10px 0"><span class="tag">' + esc(s.level) + '</span>' +
         '<div>' + esc(s.statement) + '</div>' +
         '<div class="muted">exercise: ' + esc(s.exercise) + '</div>' +
         '<div class="muted">check: ' + esc(s.check) + '</div></div>').join('');
 
-    // The REBUILT experiment, not the W40 containment measurement.
-    //
-    // RECON-W42.1. The interface used to run the legacy teach-back, whose
-    // score measures whether the lesson CONTAINED the held-out item's key
-    // terms - a number that cannot fail, because the lesson was written
-    // from the same account the items were written from. The rebuilt
-    // experiment has four disjoint phases, an independent closed-book
-    // learner, a leakage audit and a calibration report, and its delayed
-    // phase DOES fail. An interface that only ever shows a measurement which
-    // cannot fail is an interface that cannot show a regression.
+    if (!plan.steps.length) {
+      out.innerHTML = '';
+      return;
+    }
+
     const r = await api('/workspaces/' + WS + '/teach-back-experiment', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ conceptId: conceptId, expectedGain: expected })
     });
-    out.innerHTML = '<div class="card ' + (r.metExpectation ? 'good' : 'warn') + '">' +
+    if (revision !== teachingRevision) return;
+    const measured = r.gainMeasured === true;
+    out.innerHTML = '<div class="card ' + (measured && r.metExpectation ? 'good' : 'warn') + '">' +
       '<h2 style="margin-top:0">Teach-back experiment</h2>' +
       '<div>Concept ' + esc(r.conceptId) + ' · dataset ' + esc(r.datasetId) +
-      ' v' + r.datasetVersion + ' · expected gain ' + r.expectedMinimumGain +
-      ' <strong>' + (r.metExpectation ? 'met' : 'NOT met') + '</strong></div>' +
+      ' v' + r.datasetVersion + (measured
+        ? ' · expected gain ' + r.expectedMinimumGain + ' <strong>' + (r.metExpectation ? 'met' : 'NOT met') + '</strong>'
+        : ' · <strong>Gain not measured</strong>') + '</div>' +
       '<table><tr><th>Phase</th><th>Items</th><th>Correct</th><th>Accuracy</th><th>Note</th></tr>' +
       r.phases.map(p => '<tr><td>' + esc(p.name) + '</td><td>' + p.itemsMeasured +
-        '</td><td>' + p.correct + '</td><td>' + p.accuracy +
+        '</td><td>' + p.correct + '</td><td>' + (p.itemsMeasured ? p.accuracy : '—') +
         '</td><td class="muted">' + esc(p.note) + '</td></tr>').join('') + '</table>' +
-      '<div class="muted">probes ' + r.probes + ' · restatements ' + r.restatements +
-      ' · legacy restatements ' + r.legacyRestatements + '</div>' +
-      '<div>Structured learner ' + r.structuredAccuracy +
+      (r.probes ? '<div class="muted">probes ' + r.probes + ' · restatements ' + r.restatements +
+      ' · legacy restatements ' + r.legacyRestatements + '</div>' : '') +
+      (measured ? '<div>Structured learner ' + r.structuredAccuracy +
       ' · legacy containment ' + r.legacyAccuracy +
-      ' · lexical baseline ' + r.lexicalBaselineAccuracy + '</div>' +
-      (r.calibration ? '<div class="muted">calibration over ' + r.calibration.count +
+      ' · lexical baseline ' + r.lexicalBaselineAccuracy + '</div>' : '') +
+      (r.calibration && r.calibration.count ? '<div class="muted">calibration over ' + r.calibration.count +
         ' forecast(s): Brier ' + r.calibration.brier + ' · mean confidence ' +
         r.calibration.meanConfidence + ' · observed ' + r.calibration.observedFrequency +
         '<br>' + esc(r.calibration.meaning) + '</div>' : '') +
       '<p class="muted">' + esc(r.conclusion) + '</p></div>';
   } catch (e) {
+    if (revision !== teachingRevision) return;
     out.innerHTML = '<div class="card bad">' + esc(e.message) + '</div>';
   }
 });

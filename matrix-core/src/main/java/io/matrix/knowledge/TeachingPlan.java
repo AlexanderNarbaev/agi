@@ -9,6 +9,7 @@ import java.util.List;
  * <p>The plan names the dataset version it was built against, so a later
  * measurement can say which version of which questions it answers.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public record TeachingPlan(
         String conceptId,
         String conceptName,
@@ -17,7 +18,15 @@ public record TeachingPlan(
         List<String> prerequisiteConceptIds,
         List<String> sourceIds,
         String datasetId,
-        int datasetVersion) {
+        int datasetVersion,
+        String warning) {
+
+    public TeachingPlan(String conceptId, String conceptName, AbstractionLevel targetLevel,
+                        List<TeachingStep> steps, List<String> prerequisiteConceptIds,
+                        List<String> sourceIds, String datasetId, int datasetVersion) {
+        this(conceptId, conceptName, targetLevel, steps, prerequisiteConceptIds, sourceIds,
+                datasetId, datasetVersion, null);
+    }
 
     public TeachingPlan {
         steps = List.copyOf(steps == null ? List.of() : steps);

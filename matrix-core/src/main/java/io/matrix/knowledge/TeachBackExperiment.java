@@ -42,6 +42,7 @@ import java.util.Set;
  * evidence about human learning, human retention, or the effectiveness of
  * teaching people.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public final class TeachBackExperiment {
 
     /** The share of an utterance that must be a verbatim span of the lesson
@@ -70,10 +71,20 @@ public final class TeachBackExperiment {
             boolean metExpectation,
             String conclusion) {
 
+        @com.fasterxml.jackson.annotation.JsonProperty("gainMeasured")
+        public boolean gainMeasured() {
+            return measuredPair(phases);
+        }
+
         public Result {
             phases = List.copyOf(phases == null ? List.of() : phases);
             forecasts = List.copyOf(forecasts == null ? List.of() : forecasts);
         }
+    }
+
+    private static boolean measuredPair(List<Phase> phases) {
+        return phases.stream().anyMatch(p -> "pre".equals(p.name()) && p.itemsMeasured() > 0)
+                && phases.stream().anyMatch(p -> "post".equals(p.name()) && p.itemsMeasured() > 0);
     }
 
     private TeachBackExperiment() {
@@ -94,7 +105,9 @@ public final class TeachBackExperiment {
     public static Result run(String conceptId, KnowledgeSnapshot snapshot, AssessmentDataset dataset,
                              List<Claim> taughtClaims, String lessonText,
                              double expectedMinimumGain) {
-        List<AssessmentItem> items = dataset.items().stream()
+        // These authored probes refer to an entire concept. The public
+        // evaluator also accepts direct callers without a workbench.
+        List<AssessmentItem> items = dataset.available(snapshot, List.of()).items().stream()
                 .filter(item -> item.conceptId().equals(conceptId))
                 .filter(AssessmentItem::hasAlternatives)
                 .toList();
@@ -117,12 +130,14 @@ public final class TeachBackExperiment {
                         "no item declares this phase, so nothing was measured here"));
                 continue;
             }
+            int measured = 0;
             int correct = 0;
             for (AssessmentItem item : phaseItems) {
                 StructuredLearner.Attempt attempt = learner.attempt(item);
                 if (attempt == null) {
                     continue;
                 }
+                measured++;
                 probes++;
                 boolean isCorrect = item.correctAlternativeId().equals(attempt.alternativeId());
                 if (isCorrect) {
@@ -140,9 +155,9 @@ public final class TeachBackExperiment {
                     }
                 }
             }
-            phases.add(new Phase(phase, phaseItems.size(), correct,
-                    (double) correct / phaseItems.size(),
-                    phase.equals("pre")
+            phases.add(new Phase(phase, measured, correct,
+                    measured == 0 ? 0.0 : (double) correct / measured,
+                    measured == 0 ? "No attempt was measured in this phase." : phase.equals("pre")
                             ? "the same learner before the lesson"
                             : phase.equals("post")
                                     ? "after the lesson, on items the pre-test never contained"
@@ -202,11 +217,14 @@ public final class TeachBackExperiment {
         double structuredAccuracy = post == null ? 0.0 : post.accuracy();
         double preAccuracy = pre == null ? 0.0 : pre.accuracy();
         double gain = structuredAccuracy - preAccuracy;
-        boolean met = gain >= expectedMinimumGain;
+        boolean measured = measuredPair(phases);
+        boolean met = measured && gain >= expectedMinimumGain;
 
         Calibration.Report calibration = Calibration.measure(forecasts);
 
-        String conclusion = "The learner chose correctly on " + postAccuracyText(structuredAccuracy)
+        String conclusion = !measured
+                ? "Insufficient data. Measuring gain requires observations before and after the lesson."
+                : "The learner chose correctly on " + postAccuracyText(structuredAccuracy)
                 + " of the post-lesson items, against " + postAccuracyText(preAccuracy)
                 + " before the lesson. The legacy containment measurement scored "
                 + postAccuracyText(legacyAccuracy) + " on the same items, and the lexical baseline "
