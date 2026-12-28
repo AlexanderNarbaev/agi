@@ -47,6 +47,7 @@ which.
 | Q-W50-01 | architecture-decision | The corpus embeds CC BY-SA 4.0 Wikipedia extracts inside an AGPL-3.0 repository. The texts are verbatim and unmodified and the per-file manifest records the attribution, but does the repository's own licence interact with the share-alike of the quoted texts? | **yes** | OPEN |
 | Q-W50-02 | missing-implementation | The import stores the source text as the source excerpt, and the audit trace of an imported claim does not carry the byte offset of the quoted span. Must the trace carry it? | no | OPEN |
 | Q-W50-03 | missing-implementation | The Workbench status route reports the database path and its size but leaves the workspace list and the counts empty. Must it report the workspace the demonstrator itself created? | no | OPEN |
+| Q-CDP-01 | architecture-decision | Can a cycle of checked inferences with no independent premise support the first answer, lesson or grade? | **yes** | OPEN |
 
 ---
 
@@ -836,3 +837,17 @@ discriminate, which raises `Q-DWA-5` in the design from its default of two world
 `docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-REPRODUCTION-green.xml` (the oracle
 crosscheck). **Status:** OPEN — the wave reported the asymmetry and did not commission a
 third world.
+
+### Q-CDP-01
+
+**First read of circular support · 28 December 2026 · OPEN.** An imported
+claim can have a rule without any finite path back to testimony or
+observation. The [comparison](../engineering/CDP-NATIVE-STATUS.md#first-read-and-withdrawal)
+found that the first read permits answers and teaching even though the
+same proof fails after loss of its last supporting premise.
+
+**Owner decision required.** Determine whether a stored verdict is sufficient
+in this case or whether the reader must require a finite proof before
+answering, teaching and grading. OD-087 already covers absent rules. This
+case has recorded rules. Verify any change with independent alternatives,
+historical reads, the two evaluators and restart. Preserve the archive.

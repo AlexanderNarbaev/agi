@@ -2259,6 +2259,88 @@ def check_teaching_http(data, previous, retained):
                     require(grade["gainMeasured"] == (live and pos == 5), "wrong lesson gain status")
 
 
+def check_proof_roots(data, teaching, retained=None):
+    """Preserve the negative observation separately from the supported recovery contract."""
+    suite = data["roots57"]
+    require(data["revision"] == "817015c594f83f9c7ec10cbb6957579456f89f53"
+            and data["runner"] == teaching["runner"] and data["scope"] == "open DEV, positive rules only"
+            and suite["tests"] == suite["pass"] == 41 and suite["files"] == 2
+            and suite["exit"] == suite["skips"] == suite["errors"] == suite["failures"] == 0, "wrong recovery suite")
+    measurements = data["graphs"]
+    require(measurements == {
+        "PROOF": dict(graphs=4096, supported=9216, additional=1974, graphsWithAdditional=1045,
+                      noSelfLoops=512, additionalWithoutSelfLoops=111),
+        "BINARY": dict(graphs=216, supported=408, additional=240, graphsWithAdditional=88)
+    }, "wrong proof graph count")
+    red = data["firstRead"]
+    require(red["verdict"] == "FAIL" and red["exit"] == 1 and red["failures"] == 2,
+            "first read disagreement omitted")
+    if retained is not None:
+        xml = retained / "xml/roots57"
+        check_xml(xml, suite)
+        out = ET.parse(xml / "matrix-core/TEST-io.matrix.knowledge.RootedProofTest.xml").findtext("system-out")
+        recorded = {line.split()[0]: {k: int(v) for k, v in (s.split("=") for s in line.split()[1:])}
+                    for line in out.splitlines() if line.startswith(("PROOF ", "BINARY "))}
+        require(recorded == measurements and int((retained / "logs/roots57.rc").read_text()) == 0,
+                "recovery output changed")
+        negative = retained / "rooted57/negative"
+        raw = (negative / "xml/TEST-junit-jupiter.xml").read_bytes()
+        failures = sorted(f.get("message") for f in ET.fromstring(raw).findall("testcase/failure"))
+        require(hashlib.sha256(raw).hexdigest() == red["xml"] and int((negative / "rc").read_text()) == 1
+                and failures == [f"extra {kind} conclusions ==> expected: <0> but was: <{count}>"
+                                 for kind, count in (("binary", 240), ("unary", 1974))], "changed first read control")
+    rows = data["witnesses"]
+    require(set(rows) == {"original", "cycle", "anchored", "lost", "survives", "missing"}, "missing proof controls")
+    for mode, row in rows.items():
+        answered = mode not in ("lost", "missing")
+        require(row["requests"] == 18 and row["items"] == (6 if answered else 0)
+                and row["gain"] == (0.8 if answered else 0) and row["answer"] == ("ANSWERED" if answered else "ABSTAINED")
+                and len(row["trace"]) == len(row["report"]) == 64, "wrong proof observation")
+        if retained is not None:
+            check_proof_witness(retained / "rooted57/witnesses" / mode, row, data["runner"])
+
+
+def check_proof_witness(root, row, binary):
+    # Some distinct graphs produced identical responses. Check the stored premises too.
+    mode = root.name
+    expected = set()
+    if mode != "missing":
+        expected.add(("middle", "target"))
+    if mode != "original":
+        expected.add(("target", "middle"))
+    if mode in ("original", "lost", "survives"):
+        expected.add(("root", "middle"))
+    if mode in ("anchored", "survives"):
+        expected.add(("stable", "middle"))
+    with closing(sqlite3.connect((root / "lesson.sqlite").resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        edges = db.execute("SELECT p.claim_id,d.conclusion_claim_id FROM derivation d LEFT JOIN derivation_premise p "
+                           "ON p.derivation_id=d.id WHERE d.status='DERIVED_VALID' AND d.connective='IMPLIES'").fetchall()
+        require(sorted(edges) == sorted(expected) and db.execute("SELECT COUNT(*) FROM derivation").fetchone()[0]
+                == len(expected), "changed proof graph")
+        claims = {key: (status, warrant) for key, status, warrant in db.execute("SELECT id,status,warrant FROM claim")}
+        prior = "SUPERSEDED" if mode in ("lost", "survives") else "VERIFIED"
+        require(claims["middle"] == claims["target"] == ("VERIFIED", "INFERRED")
+                and claims["stable"] == ("VERIFIED", "TESTIMONY") and claims["root"] == (prior, "TESTIMONY"),
+                "changed proof roots")
+    trace = read_teaching_trace(root, row["trace"], binary)
+    require(len(trace["calls"]) == row["requests"], "incomplete proof trace")
+    live = row["answer"] == "ANSWERED"
+    for start in (0, 9):
+        statuses = [r[2] for r in trace["calls"][start:start + 9]]
+        require(statuses == [200, 200, 404, 200, 200, 200, 200, 200 if start else 201, 200], "wrong proof responses")
+        plan, stable, _, answer, bank, grade, experiment, receipt, outcomes = [
+            json.loads((root / f"{i:02}.json").read_bytes()) for i in range(start, start + 9)]
+        require(len(plan["steps"]) == int(live) and bool(plan.get("warning")) != live and len(stable["steps"]) == 1
+                and answer["answered"] is live and answer["supportScore"] == int(live)
+                and sum(x["conceptId"] == "target" for x in bank["items"]) == row["items"]
+                and grade["gain"] == row["gain"] and grade["itemsMeasured"] == (3 if live else 0)
+                and grade["gainMeasured"] is live and grade["metExpectation"] is live and not experiment["gainMeasured"]
+                and not experiment["metExpectation"] and outcomes == [], "changed proof response")
+        artifact = (root / "reports" / Path(receipt["artifactName"]).name).read_bytes()
+        require(receipt["epistemicDisposition"] == row["answer"] and (b"violet signal" in artifact) == live
+                and hashlib.sha256(artifact).hexdigest() == receipt["sha256"] == row["report"], "changed proof report")
+
+
 def read_teaching_trace(folder, expected, binary):
     raw = (folder / "data.json").read_bytes()
     trace = json.loads(raw)
@@ -2440,6 +2522,7 @@ def review(retained=None):
     check_bundles(bundles, definitions, retained)
     teaching = read("cdp-native/teaching.json")
     check_teaching(teaching, bundles, retained)
+    check_proof_roots(read("cdp-native/proof-roots.json"), teaching, retained)
     full = teaching["confirm56"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
@@ -2468,6 +2551,7 @@ def review(retained=None):
         "Native workspaces — both bundled packages loaded. Reopening and refusing replacement preserved both.",
         "OD-089 — only confirmed steps remain. An earlier lesson cannot reinstate withdrawn exercises.",
         "OD-090 — 13 concepts lacked probes and four had partial results. Only two had both measurements.",
+        "Proof recovery — 41 passed. First read FAIL on both graph families. An unrooted cycle yielded a report.",
         f"Full core on {teaching['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]

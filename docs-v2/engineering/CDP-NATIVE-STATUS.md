@@ -9,6 +9,51 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### First read and withdrawal
+
+**First read failed the finite-proof comparison.** The [retained record](evidence/cdp-native/proof-roots.json)
+separates that failure from the recovery tests on production code at
+`817015c5`. All inputs are synthetic, public development controls. No
+serving rule changed in this follow-up.
+
+| Three inferred claims, one persistent testimony | Graphs | Conclusions with a finite proof | Extra conclusions on first read | Graphs with extras |
+|---|---:|---:|---:|---:|
+| Any subset of twelve possible single-premise implications | 4,096 | 9,216 | 1,974 | 1,045 |
+| One AND or OR rule per claim with two distinct other premises | 216 | 408 | 240 | 88 |
+
+A conclusion counts once per graph. The independent check follows each
+branch back to testimony and stops at a repeated ancestor. In the first
+family even the 512 graphs without self-loops gave 111 extra conclusions.
+In the second family each rule chooses two of the other three nodes.
+Neither family includes negation. Both retained all finitely supported claims.
+
+Reproduce the comparison with
+`./gradlew :matrix-core:test --rerun-tasks --tests io.matrix.knowledge.RootedProofTest --tests io.matrix.knowledge.RevisionDependencyTest`.
+The two JUnit XML files contain 41 passes. Each graph also receives three
+direct implications from a second testimony. Before withdrawal all three
+claims are available. After withdrawal the remaining claims agree exactly
+with the finite proofs. Reversing rule order, reversing binary premises
+and projecting again gave the same decisions. The first-read counts are
+diagnostics in `RootedProofTest` XML under `system-out`. Requiring zero
+extra conclusions separately produced **two failed assertions**. Neither
+run changes the historical full-suite totals below.
+
+Six fresh SQLite workspaces used the same native executable and one
+restart each. The [example](CDP-ARCHITECTURE-REVIEW.md#where-a-proof-starts)
+covers 108 HTTP requests. The first authorized report returned 201.
+Replay returned 200 and the same digest in every workspace.
+
+| Input before the first request | Answer and report | Target steps | Target items | Regular grade |
+|---|---|---:|---:|---|
+| Direct chain, independent route into the cycle, or surviving alternative after correction | Answered | 1 | 6 | 0.8 gain |
+| Cycle only | Answered without a finite proof | 1 | 6 | 0.8 gain |
+| Last premise corrected, or rule absent | Abstained | 0 | 0 | Insufficient data |
+
+`python3 -B scripts/check_cdp_evidence.py --retained PATH` additionally
+checks the stored edges, claim status, both XML runs, HTTP payloads and
+report digests. The same bytes came from different graphs, so replaying
+a matching file alone would miss the error.
+
 ### Lessons and measurements
 
 [Decisions OD-089 and OD-090](CDP-ARCHITECTURE-REVIEW.md#when-a-teaching-step-loses-support)

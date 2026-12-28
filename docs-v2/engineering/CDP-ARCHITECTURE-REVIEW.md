@@ -22,6 +22,10 @@ can use a cached model. Permission to fetch a missing model does not authorize
 training. If exercise preparation fails, the [native Workbench](CDP-NATIVE-STATUS.md#native-workbench-dashboard)
 keeps the source available and suspends practice until a successful retry.
 
+**Open evidence gap.** A [cycle without an initial premise](#where-a-proof-starts)
+can supply a report and its own answer keys. A learner can improve against
+those keys while the answer itself remains unsupported.
+
 ## Three horizons
 
 | Horizon | What has been achieved | Work in progress | Decision or test still needed |
@@ -534,6 +538,33 @@ This result covers explicit derivations. It cannot recover missing links,
 prove independence of real-world sources or authorize a fresh validation.
 The direct hold on repeated text remains in force.
 
+### Where a proof starts
+
+Consider two inferred claims. The harbour turns on its warning protocol
+because the lighthouse shows a violet signal. The lighthouse shows that
+signal because the protocol is on. Each step has a recorded rule and a
+quotation. Neither rule explains why either event occurred in the first place.
+
+In the [native experiment](CDP-NATIVE-STATUS.md#first-read-and-withdrawal),
+this pair gave the same answer, report and exercise scores as a pair backed
+by a separate premise. The answer scored 1.0 and the regular lesson scored
+a gain of 0.8 on three keys from the workspace. The second evaluator had no
+probes and declined to confirm a gain. OD-090 checks that both measurements
+exist. A measured change against the workspace's own keys cannot establish
+that those keys are correct.
+
+The order of events matters. When a correction withdrew a premise that
+had supported this same cycle, the service withheld the answer. When a
+different proof survived, the answer remained available. In
+`SourceRevisionView.lostSupport`, withdrawal triggers a search for finite
+proofs of affected claims. On first read with no withdrawal, the claims
+can bypass this search. OD-087 addresses a missing rule. Here both rules
+are present.
+
+[Q-CDP-01](../governance/OPEN-QUESTIONS.md#q-cdp-01) remains open. The
+control tests finite positive proofs in synthetic graphs. It establishes
+neither source independence nor the semantic validity of the supplied rules.
+
 ### What if the document stays and a claim changes?
 
 A correct citation can sit next to a false explanation. In a public H2 case
@@ -862,7 +893,9 @@ These permissions have no effect on the developmental scale.
 
 1. **COG-00/02 · maintainers of Chain A.** Extend the [caller check](#which-requests-reach-the-cognitive-kernel)
    to additional routes, including dependencies without a rule or an inference marker.
-   Preserve a negative control for each failure.
+   Resolve [first-read support](#where-a-proof-starts) before interpreting
+   workspace grades as evidence of external correctness. Test an ungrounded
+   cycle beside one with an independent premise, then repeat after restart.
 2. **COG-01 · evaluation owner.** Freeze independent domains, source spans,
    partitions, budgets, evaluator and an untouched additional corpus. Keep
    development evidence separate. No freeze has been performed here.

@@ -644,6 +644,24 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 evidence.check_bundles(data, prior)
 
+    def test_proof_controls_separate_recovery_from_first_read(self):
+        teaching = self.read("cdp-native/teaching.json")
+        for change, reason in (
+            (lambda d: d["firstRead"].update(verdict="PASS"), "first read"),
+            (lambda d: d["graphs"]["PROOF"].update(additionalWithoutSelfLoops=0), "graph count"),
+            (lambda d: d["graphs"]["BINARY"].update(supported=648), "graph count"),
+            (lambda d: d["roots57"].update(skips=1), "recovery suite"),
+            (lambda d: d["witnesses"].pop("anchored"), "proof controls"),
+            (lambda d: d["witnesses"]["cycle"].update(answer="ABSTAINED"), "proof observation"),
+            (lambda d: d["witnesses"]["survives"].update(items=0), "proof observation"),
+            (lambda d: d["witnesses"]["lost"].update(gain=0.8), "proof observation"),
+            (lambda d: d["witnesses"]["original"].update(requests=9), "proof observation"),
+        ):
+            data = self.read("cdp-native/proof-roots.json")
+            change(data)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_proof_roots(data, teaching)
+
     def test_teaching_keeps_partial_measurements_without_confirming_gain(self):
         prior = self.read("cdp-native/bundles.json")
         for change, reason in (

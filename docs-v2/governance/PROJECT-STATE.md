@@ -1,5 +1,10 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 · 2026-12-28.** [First read remains open](../engineering/CDP-ARCHITECTURE-REVIEW.md#where-a-proof-starts).
+> Two mutually dependent claims produced a report and six exercises without
+> a finite proof. The [recovery check](../engineering/CDP-NATIVE-STATUS.md#first-read-and-withdrawal)
+> succeeded after withdrawal. A passing recovery test cannot certify first read.
+
 > **COG-02 · 2026-12-28.** [OD-089](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-teaching-step-loses-support)
 > excludes suspended material from teaching and both evaluations.
 > [OD-090](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-counts-as-measured-gain)
