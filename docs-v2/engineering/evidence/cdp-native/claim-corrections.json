@@ -1,0 +1,83 @@
+{
+  "scope": "H2 DEV, one public question, two corrections, no change in document version",
+  "sealed": false,
+  "previous": "3b868ef8a2a133d421501eabcd4b0ab1d7f2def3",
+  "before": {
+    "tests": 2,
+    "errors": 0,
+    "skipped": 0,
+    "failures": 2,
+    "exit": 1,
+    "xml": "5d00af6c0dd6e19c19c89614a6c29c4f4bdb557cb42ffd370d6b5042943663c5",
+    "sourceSha256": {
+      "matrix-core/src/test/java/io/matrix/knowledge/CRJ01H2ServedTransferTest.java": "fc202f6ffd9350284a5080b4ef88f99d4ca8e9c1f4765af008e2c2ee5eb3a7a8",
+      "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeRetriever.java": "53b8b3d2297ebcc7a8b2c4ba3957e63199bde43c104c3330ffd9dae3df170924"
+    },
+    "controls": [
+      "aCorrectionWithoutAnAnswerCannotBorrowTheOldExplanation()",
+      "aRelevantCorrectionReplacesTheExplanationEvenWhenTheDocumentSurvives()"
+    ]
+  },
+  "after": {
+    "tests": 108,
+    "errors": 0,
+    "skipped": 0,
+    "failures": 0,
+    "exit": 0,
+    "xml": "4dfffacb4b502de04d1fce87a50d7c4a20377e760f5413ae579f787ab99c810c",
+    "sourceSha256": {
+      "matrix-core/src/test/java/io/matrix/knowledge/CRJ01H2ServedTransferTest.java": "fc202f6ffd9350284a5080b4ef88f99d4ca8e9c1f4765af008e2c2ee5eb3a7a8",
+      "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeRetriever.java": "e79b05de1aa3afc5821f19e598f06eff81c3873d2b35c85656e7f92b1ece51ad"
+    },
+    "controls": [
+      "aCorrectionWithoutAnAnswerCannotBorrowTheOldExplanation()",
+      "aRelevantCorrectionReplacesTheExplanationEvenWhenTheDocumentSurvives()"
+    ]
+  },
+  "observations": [
+    {
+      "change": "direct",
+      "phase": "immediate",
+      "forcedOldProcedure": 422,
+      "reportStatus": 201,
+      "disposition": "ANSWERED",
+      "activeCitations": 1,
+      "earlierExplanationInAnswer": false,
+      "referenceDigestMatched": true,
+      "originalReportUnchanged": true
+    },
+    {
+      "change": "direct",
+      "phase": "reopened",
+      "forcedOldProcedure": 422,
+      "reportStatus": 201,
+      "disposition": "ANSWERED",
+      "activeCitations": 1,
+      "earlierExplanationInAnswer": false,
+      "referenceDigestMatched": true,
+      "originalReportUnchanged": true
+    },
+    {
+      "change": "unrelated",
+      "phase": "immediate",
+      "forcedOldProcedure": 422,
+      "reportStatus": 201,
+      "disposition": "ABSTAINED",
+      "activeCitations": 0,
+      "earlierExplanationInAnswer": false,
+      "referenceDigestMatched": true,
+      "originalReportUnchanged": true
+    },
+    {
+      "change": "unrelated",
+      "phase": "reopened",
+      "forcedOldProcedure": 422,
+      "reportStatus": 201,
+      "disposition": "ABSTAINED",
+      "activeCitations": 0,
+      "earlierExplanationInAnswer": false,
+      "referenceDigestMatched": true,
+      "originalReportUnchanged": true
+    }
+  ]
+}

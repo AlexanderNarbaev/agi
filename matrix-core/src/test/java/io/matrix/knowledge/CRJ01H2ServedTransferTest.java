@@ -1302,4 +1302,99 @@ class CRJ01H2ServedTransferTest {
             throw new IllegalStateException("SHA-256 is not available", impossible);
         }
     }
+
+    @Test
+    void aRelevantCorrectionReplacesTheExplanationEvenWhenTheDocumentSurvives() throws Exception {
+        checkCorrection("Paleomagnetic measurements of cooling lava reveal changes in local magnetic orientation.",
+                true);
+    }
+
+    @Test
+    void aCorrectionWithoutAnAnswerCannotBorrowTheOldExplanation() throws Exception {
+        checkCorrection("This item requires further review.", false);
+    }
+
+    private void checkCorrection(String correction, boolean relevant) throws Exception {
+        Case transfer = subset("NOVEL").getFirst();
+        var initial = body(route.journey(WORKSPACE, request(transfer, "before-correction"), null).response());
+        assertThat(planOf(initial.taskId())).startsWith(procedureMethodId + ":");
+        assertThat(initial.evidence()).hasSize(1);
+        var cited = initial.evidence().getFirst();
+        var original = bench.workspace(WORKSPACE);
+        Claim earlier = original.claims().stream()
+                .filter(c -> c.id().equals(cited.claimId())).findFirst().orElseThrow();
+        Path history = outputRoot.resolve(initial.artifactName());
+        assertThat(Files.readString(history)).contains(earlier.proposition());
+
+        var changes = bench.refine(WORKSPACE, new KnowledgeRefiner.Refinement(
+                earlier.conceptId(), earlier.id(), correction, null, null, ClaimStatus.SUPPORTED, 0.8,
+                SourceKind.HUMAN_ASSERTION, "Corrected observation", "fixture/correction", correction,
+                50, 50, RevisionKind.CORRECTION, "Replace a claim without removing its source",
+                List.of(), List.of(), List.of(), List.of(), null, null));
+        var replacement = changes.claims().stream()
+                .filter(c -> !c.id().equals(cited.claimId())).findFirst().orElseThrow();
+
+        for (String phase : List.of("immediate", "reopened")) {
+            if (phase.equals("reopened")) {
+                cognitive.store().close();
+                bench.close();
+                bench = KnowledgeWorkbench.at(directory.resolve("db/workbench.sqlite").toString());
+                cognitive = new CognitiveService();
+                cognitive.workbench(bench);
+                route = route(bench, cognitive, outputRoot, new ReportJourneyPlanner());
+            }
+            var current = bench.workspace(WORKSPACE);
+            assertThat(current.sources()).anyMatch(s -> s.id().equals(cited.sourceId()));
+            assertThat(current.claims()).anyMatch(c -> c.id().equals(cited.claimId())
+                    && c.status() == ClaimStatus.SUPERSEDED);
+            assertThat(cognitive.store().procedures(WORKSPACE))
+                    .anyMatch(p -> p.active() && p.id().equals(procedure.id()));
+            var forced = route.journey(WORKSPACE, request(transfer, "forced-" + phase), procedureMethodId);
+            assertThat(forced.response().getStatus()).isEqualTo(422);
+            var result = route.journey(WORKSPACE, request(transfer, "ordinary-" + phase), null);
+            assertThat(result.response().getStatus()).isEqualTo(201);
+            var report = body(result.response());
+            assertThat(planOf(report.taskId())).doesNotContain(procedureMethodId);
+            assertThat(result.outcome().effectVerified()).isTrue();
+            byte[] bytes = Files.readAllBytes(outputRoot.resolve(report.artifactName()));
+            assertThat(sha256(bytes)).isEqualTo(report.sha256());
+            String markdown = new String(bytes, StandardCharsets.UTF_8);
+            String answer = markdown.split("## Supported claims", 2)[0];
+            assertThat(answer).doesNotContain(earlier.proposition());
+            var reader = new KnowledgeRetriever(current);
+            var direct = reader.answer(transfer.question());
+            assertThat(direct.answered()).isEqualTo(relevant);
+            var matches = reader.relevance(transfer.question()).relevantClaimIds();
+            var selected = bench.restrictedView(current, Set.of(replacement.introducedBySourceId()));
+            var restricted = new KnowledgeRetriever(selected, current,
+                    KnowledgeRetriever.DEFAULT_MINIMUM_COVERAGE, Map.of()).answer(transfer.question());
+            assertThat(restricted.answered()).isEqualTo(relevant);
+            assertThat(restricted.statement()).doesNotContain(earlier.proposition());
+            if (relevant) {
+                assertThat(report.epistemicDisposition()).isEqualTo("ANSWERED");
+                assertThat(answer).contains(correction);
+                assertThat(direct.statement()).isEqualTo(correction);
+                assertThat(restricted.statement()).isEqualTo(correction);
+                assertThat(matches).containsExactly(replacement.id());
+                assertThat(report.evidence()).extracting(ArtifactReportResource.EvidenceReference::claimId)
+                        .containsExactly(replacement.id());
+            } else {
+                assertThat(report.epistemicDisposition()).isEqualTo("ABSTAINED");
+                assertThat(report.evidence()).isEmpty();
+                assertThat(matches).isEmpty();
+                assertThat(direct.abstentionReason()).containsIgnoringCase("superseded");
+                assertThat(answer).containsIgnoringCase("superseded");
+            }
+            var reference = route.journey(WORKSPACE, request(transfer, "reference-" + phase),
+                    ReportJourneyMethod.REFERENCE_ID);
+            assertThat(reference.response().getStatus()).isEqualTo(201);
+            var control = body(reference.response());
+            assertThat(control.epistemicDisposition()).isEqualTo(report.epistemicDisposition());
+            assertThat(control.evidence()).isEqualTo(report.evidence());
+            assertThat(control.sha256()).isEqualTo(report.sha256());
+            assertThat(sha256(Files.readAllBytes(history))).isEqualTo(initial.sha256());
+            assertThat(new KnowledgeRetriever(original).answer(transfer.question()).statement())
+                    .contains(earlier.proposition());
+        }
+    }
 }

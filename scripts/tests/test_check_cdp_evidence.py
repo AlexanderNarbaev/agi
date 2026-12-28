@@ -131,6 +131,18 @@ class EvidenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "certify sentiment|parity audit"):
                 evidence.check_sentiment(data)
 
+    def test_correction_requires_the_body_and_the_citation_to_agree_after_restart(self):
+        for key, value in (("earlierExplanationInAnswer", True), ("originalReportUnchanged", False),
+                           ("forcedOldProcedure", 201), ("activeCitations", 1), ("referenceDigestMatched", False)):
+            data = self.read("cdp-native/claim-corrections.json")
+            row = next(r for r in data["observations"] if r["change"] == "unrelated" and r["phase"] == "reopened")
+            row[key] = value
+            with self.assertRaisesRegex(ValueError, "unsupported explanation"):
+                evidence.check_corrections(data)
+        data["observations"].pop()
+        with self.assertRaisesRegex(ValueError, "incomplete correction"):
+            evidence.check_corrections(data)
+
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))
 

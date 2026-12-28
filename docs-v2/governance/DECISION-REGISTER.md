@@ -266,6 +266,12 @@ identifiers. Refuse before writing if links would be lost. A question about
 a selected revision cannot overwrite historical premises.
 [Transfer and assessment controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary).
 
+### Corrections with the original document retained · 2026-12-28
+
+The owner requires the reply to leave out superseded explanations. Present
+a relevant current claim or abstain with a reason. Preserve the earlier
+report and knowledge history. [Served controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-if-the-document-stays-and-a-claim-changes).
+
 ### Chat response provenance and failure handling · 2026-12-28
 
 The owner chose an explicit response source and an unknown topic. On a

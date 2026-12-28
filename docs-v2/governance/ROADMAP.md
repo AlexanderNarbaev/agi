@@ -43,8 +43,11 @@ separates admitting observations from retaining them. It leaves the independent
 COG-04 evaluation open. Compare new domains under fixed evaluation budgets.
 
 The [COG-02 follow-up](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears)
-checks withdrawal and alternative proofs on explicit derivations. The next
-check follows a stored procedure across a change in its supporting claims.
+checks withdrawal and alternative proofs on explicit derivations.
+[Correction of a supporting claim](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-if-the-document-stays-and-a-claim-changes)
+now covers a retained procedure before and after restart. Remaining work
+includes indirect support outside explicit derivations and independent
+evaluation of answer relevance across domains.
 
 **Documentation hygiene stays mandatory but subordinate:** English-language tasks, reports and active revisions; reproducible commands with SHA/data hashes; one canonical register per subject; retained negative results; bounded multi-agent costs and VALUE_CHECKPOINT before every major continuation.
 

@@ -72,7 +72,14 @@ def check_proof_reports(data):
 
 def check_admission(data):
     require(data["sealed"] is False, "public comparison presented as sealed")
-    check_sources(data["sourceSha256"])
+    sources = dict(data["sourceSha256"])
+    # The correction controls are appended after the original admission suite.
+    test = "matrix-core/src/test/java/io/matrix/knowledge/CRJ01H2ServedTransferTest.java"
+    old, marker, _ = (ROOT / test).read_bytes().partition(
+        b"\n    @Test\n    void aRelevantCorrectionReplacesTheExplanationEvenWhenTheDocumentSurvives()")
+    require(marker and hashlib.sha256(old + b"}\n").hexdigest() == sources.pop(test, None),
+            "original admission experiment changed")
+    check_sources(sources)
     split = ROOT / "docs-v2/engineering/CRJ-01-H2-DEV-SPLIT.json"
     require(hashlib.sha256(split.read_bytes()).hexdigest() == data["splitSha256"], "split changed")
     novel = [c["id"] for c in json.loads(split.read_text(encoding="utf-8"))["cases"] if c["subset"] == "NOVEL"]
@@ -312,6 +319,30 @@ def check_response_source(sentiment, data):
                 f"incomplete chat evidence {tag}")
 
 
+def check_corrections(data):
+    require(data["sealed"] is False, "open H2 correction presented as sealed")
+    before, after = data["before"], data["after"]
+    check_sources(after["sourceSha256"])
+    test = "matrix-core/src/test/java/io/matrix/knowledge/CRJ01H2ServedTransferTest.java"
+    require(before["sourceSha256"][test] == after["sourceSha256"][test]
+            and len(set(before["controls"])) == 2 and before["controls"] == after["controls"],
+            "changed correction controls")
+    require(before["exit"] == 1 and before["failures"] == before["tests"] == 2
+            and before["errors"] == before["skipped"] == 0, "missing stale text reproduction")
+    require(after["tests"] == 108 and after["exit"] == after["errors"] == after["failures"] == after["skipped"] == 0,
+            "incomplete correction regression")
+    rows = data["observations"]
+    expected = {(change, phase) for change in ("direct", "unrelated") for phase in ("immediate", "reopened")}
+    require(len(rows) == len(expected) and {(r["change"], r["phase"]) for r in rows} == expected,
+            "incomplete correction comparison")
+    for row in rows:
+        result = ("ANSWERED", 1) if row["change"] == "direct" else ("ABSTAINED", 0)
+        require(row["forcedOldProcedure"] == 422 and row["reportStatus"] == 201
+                and (row["disposition"], row["activeCitations"]) == result
+                and row["earlierExplanationInAnswer"] is False and row["referenceDigestMatched"] is True
+                and row["originalReportUnchanged"] is True, "stale or unsupported explanation")
+
+
 def review():
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -333,6 +364,7 @@ def review():
     check_revision(read("cdp-native/revision.json"))
     check_proof_reports(read("cdp-native/native-report.json"))
     check_admission(read("cdp-native/admission.json"))
+    check_corrections(read("cdp-native/claim-corrections.json"))
     check_native(read("cdp-level2/teacher-verification.json"))
     transfer = check_transfer(read("cdp-native/dev-scoring.json"))
     check_change(read("cdp-level2/control-followups.json"))

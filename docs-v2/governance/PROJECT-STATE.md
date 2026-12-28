@@ -1,5 +1,9 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 correction · 2026-12-28.** With the document retained, the
+> [current report](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-if-the-document-stays-and-a-claim-changes)
+> uses the matching replacement or abstains. The earlier report remains readable.
+
 > **Chat · 2026-12-28.** [Source and error handling](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-path-supplied-the-chat-reply)
 > distinguish the actual reply path, unknown topic and generation failure.
 

@@ -399,6 +399,37 @@ This result covers explicit derivations. It cannot recover missing links,
 prove independence of real-world sources or authorize a fresh validation.
 The direct hold on repeated text remains in force.
 
+### What if the document stays and a claim changes?
+
+A correct citation can sit next to a false explanation. In a public H2 case
+the question asked what cooling lava reveals about the magnetic field.
+We corrected the cited claim in place, retaining the document, prior report
+and learned procedure. Forcing that procedure returned 422. Ordinary selection
+correctly fell back to the reference path, but the file still repeated the
+superseded sentence about the field direction. Even a replacement saying
+only that the item needed review was cited as support for that sentence.
+
+The owner's decision applies to the shared retriever and report path.
+For a concept with a superseded claim or recorded correction, retrieval
+uses the words and lemmas of the proposition itself. An explanation, a
+concept label and a definition can no longer lend it missing terms. The
+configured coverage threshold and the citable statuses are unchanged.
+When a correction is relevant, the answer uses current matching claims.
+If none qualifies it explains why it withheld the earlier account.
+
+| Replacement | Ordinary and reference | Forced old procedure | Earlier report |
+|---|---|---:|---|
+| A statement about the magnetic orientation of cooling lava | Answered with the replacement and its one citation | 422 | Same digest |
+| A request for further review | Abstained with a reason and no citations | 422 | Same digest |
+
+Both rows held immediately and after reopening the workbench and cognitive
+store. The [two failing controls and the 108-test regression](evidence/cdp-native/claim-corrections.json)
+check the written answer section, evidence IDs, report digest, restricted view
+and the earlier snapshot. A byte-identical original report is still available.
+The change does not edit an old document or promote a procedure. Lexical
+coverage remains a relevance test. It cannot establish semantic entailment.
+These are two interventions on one open question, outside the matched H2 score.
+
 ### What crosses a workspace boundary?
 
 A question about a selected revision can reduce `A OR B` to `B`. The
