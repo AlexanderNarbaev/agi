@@ -52,7 +52,12 @@ class RecallAtKPropertyTest {
     private static List<GoldenQuery> goldenQueries;
     private static RecallAtKEvaluator evaluator;
 
-    record GoldenQuery(long[] queryVector, Set<String> relevantIds) {}
+    record GoldenQuery(long[] queryVector, Set<String> relevantIds) {
+        @Override
+        public String toString() {
+            return "vector=" + Arrays.toString(queryVector) + ", relevantIds=" + new TreeSet<>(relevantIds);
+        }
+    }
 
     @BeforeAll
     static void setup() {
@@ -213,7 +218,7 @@ class RecallAtKPropertyTest {
         return goldenQueries.stream();
     }
 
-    @ParameterizedTest(name = "query[{index}] vector=[{0}]")
+    @ParameterizedTest(name = "query[{index}] {0}")
     @MethodSource("provideQueries")
     void shouldRetrieveAtLeastOneResult(GoldenQuery gq) {
         HybridBooleanRag.HybridRagResult ragResult = rag.query(gq.queryVector());
