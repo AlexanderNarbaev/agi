@@ -160,6 +160,8 @@ docs-v2/ecosystem/index.md,implementation-map,ACTIVE,current,,2026-09-21,1 broke
 docs-v2/ecosystem/quickstart/index.md,implementation-map,ACTIVE,current,,2026-09-25,,
 docs-v2/ecosystem/sdks/index.md,implementation-map,ACTIVE,current,,2026-09-21,,
 docs-v2/ecosystem/xai/index.md,implementation-map,ACTIVE,current,,2026-09-21,,
+docs-v2/engineering/CDP-NATIVE-STATUS.md,wave-report,ACTIVE,current,CDP-NATIVE,2026-12-28,,
+docs-v2/engineering/CDP-ARCHITECTURE-REVIEW.md,wave-report,ACTIVE,current,CDP-NATIVE,2026-12-28,,
 docs-v2/engineering/CDP-LEVEL2-STATUS.md,wave-report,ACTIVE,current,CDP-LEVEL2,2026-12-27,,
 docs-v2/engineering/CDP-LOCAL-STATUS.md,implementation-map,ACTIVE,current,CDP-LOCAL,2026-12-27,,
 docs-v2/engineering/CDP-VERIFY-STATUS.md,wave-report,ACTIVE,current,CDP-VERIFY,2026-12-27,,

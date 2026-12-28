@@ -1,7 +1,8 @@
 # MATRIX — TEST CATALOGUE
 #
 # Status: CANONICAL
-# Date: 2026-11-04
+# Date: 2026-11-04 (original inventory)
+# See refreshed for the subsequent CDP native verification.
 #
 # The registry of every verification scope the repository actually runs, with the exact
 # filter, the exact result, and the commit the result belongs to.
@@ -13,7 +14,7 @@
 #   3. THE COUNTS BELOW ARE SEPARATE AXES. Discovered, executed, successful, failed,
 #      errored, skipped, filtered and not-executed are different things.
 #   4. A SCOPE THAT CANNOT RUN IN THIS ENVIRONMENT IS NOT COUNTED AS PASSING. The
-#      native-binary scope is in this category: GraalVM is absent on this host, and
+#      native-binary scope was in this category on the W48 host, and
 #      since W48 the scope is NAMED and REFUSES to run rather than failing silently.
 #      It is EXCLUDED FROM THE DEFAULT JVM TASK on purpose, and the exclusion is
 #      stated here — an excluded scope is not an absent one.
@@ -30,6 +31,16 @@ generated:
     The environment is the owner's machine; the JDK is at /home/alexandr-narbaev/jdk25.
 
 refreshed:
+  - date: '2026-12-28'
+    note: >-
+      CDP separate native results on the GitHub revision 29684c9f5522e737e6a723752045095733943760 supersede
+      the W48 environment blocker. The earlier rows retain their original commit
+      and counts. See docs-v2/engineering/CDP-NATIVE-STATUS.md for reproduction
+      and docs-v2/engineering/evidence/cdp-native/manifest.csv for the XML digests.
+    verified_scopes:
+      - {task: ':matrix-core:nativeBinaryTest', status: DONE, classes: 8, passed: 25, failed: 0, errors: 0, skipped: 0}
+      - {task: ':matrix-core:nativeBuildConfigTest', status: DONE, classes: 1, passed: 2, failed: 0, errors: 0, skipped: 0}
+      - {task: ':matrix-core:nativeSmokeTest', status: DONE, classes: 2, passed: 10, failed: 0, errors: 0, skipped: 0}
   - date: '2026-11-06'
     note: >-
       W48 refreshed two of the scopes below — SCOPE-COGNITIVE-KNOWLEDGE, whose

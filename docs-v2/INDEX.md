@@ -1,5 +1,9 @@
 # INDEX — MATRIX Docs v2
 
+[Architecture review](engineering/CDP-ARCHITECTURE-REVIEW.md) maps the seven program contracts,
+the three horizons and the next decisions. [Native and skipped-test verification](engineering/CDP-NATIVE-STATUS.md)
+records the follow-up for [PR #112](https://github.com/AlexanderNarbaev/agi/pull/112).
+
 [Level 2 integration and regression](engineering/CDP-LEVEL2-STATUS.md) covers
 the authorized Bridge and lineage changes, PostgreSQL and the separate control 2 recheck.
 The earlier [local verification and architecture review](engineering/CDP-VERIFY-STATUS.md)

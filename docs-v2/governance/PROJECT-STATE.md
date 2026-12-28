@@ -1,13 +1,21 @@
 # MATRIX — PROJECT STATE
 
-> **Local verification on `befe5d51` · 2026-12-27.** Branch `verify/cdp-develop-20261227`
-> carries the uncommitted [CDP verification and architecture review](../engineering/CDP-VERIFY-STATUS.md)
+> **Verification on `29684c9f` · 2026-12-28.** Branch `feat/cdp-verification-20261227`
+> tracks the verified GitHub branch in [PR #112](https://github.com/AlexanderNarbaev/agi/pull/112).
+> See the [architecture review](../engineering/CDP-ARCHITECTURE-REVIEW.md) for the program and
+> [native verification](../engineering/CDP-NATIVE-STATUS.md) for the conditional tests and CI.
+> The proposal includes [CDP verification](../engineering/CDP-VERIFY-STATUS.md)
 > on the GitHub develop base. See the [initial implementation](../engineering/CDP-LOCAL-STATUS.md)
 > for the modes and preconditions. The [Level 2 follow-up](../engineering/CDP-LEVEL2-STATUS.md)
 > supersedes the local split between optional and integrated patches. Audit, event
 > and guardrail storage use PostgreSQL. Readiness tracks the reactive connection.
 > The release snapshot below retains its original commit, dates and scope. Registry
-> statuses, deployment, the evaluation freeze and owner decisions are unchanged.
+> row W48 now records two local executables as implemented and tested. Deployment,
+> independent evaluation and the frozen zones remain outside this change.
+> The owner approved a 503 on report verification mismatch and a warning with
+> exclusion from learning if the written report loses its trace. A repeated
+> statement in a replacement document must await separate revalidation.
+> The historical view stays accessible and the old procedure is ineligible.
 
 **Status:** `CANONICAL` · **This document is a SNAPSHOT, not a history.** It describes the
 project at one commit and is replaced, not appended to, when the state moves.
@@ -244,7 +252,7 @@ the full suite is still not run here.
 
 - **The total test population is unknown.** The W44 archaeology measured 9816 executions with
   24 failures during the W44 run; that is a **floor**, not a total, and it is a year old.
-- **The native-image classes are neither passing nor failing.** Eight classes (23 failures)
+- **At the W44 snapshot the native-image classes could not run.** Eight classes (23 failures)
   depend on GraalVM, which is **absent on this host** — `matrix-core/build/native` <!-- no-link: a build artefact, not a repository file --> has never
   existed here. **They are never counted as passing.** The true W44 split is 8 native-image
   classes / 23 failures **plus 1 ordinary JVM failure**

@@ -1,9 +1,9 @@
 # CDP Level 2 integration and verification
 
-Local branch `verify/cdp-develop-20261227` on `befe5d51e36aa7c8af92db777ddd9c10239e63d5`.
+Historical verification on local branch `verify/cdp-develop-20261227` at `befe5d51e36aa7c8af92db777ddd9c10239e63d5`.
 The owner authorized both Level 2 deltas, the full core JVM run, PostgreSQL and
-control 2 repair on 2026-12-27. This is a local change, with no CI, publication,
-release or change to the capability registry. The [earlier review](CDP-VERIFY-STATUS.md)
+control 2 repair on 2026-12-27. This stage was local. The [subsequent verification](CDP-NATIVE-STATUS.md)
+records PR #112, current native results and CI. The [earlier review](CDP-VERIFY-STATUS.md)
 retains the original architecture inventory and pre-integration results.
 The original implementation, optional patches and owner checkouts remain separate.
 
@@ -154,7 +154,9 @@ The default core test task excludes integration classes. The comprehensive
 run uses `-PincludeIntegration :matrix-core:test --rerun-tasks` with cached
 Docker images. It also excludes the separate native scopes.
 The configuration task requires no native runtime. The executable test task
-remains blocked without a built native image. No GraalVM executable was found.
+was blocked at that point. The search missed GraalVM outside PATH. The
+[subsequent verification](CDP-NATIVE-STATUS.md) distinguishes the Quarkus runner
+from the standalone CLI and records the executable tests.
 
 The first diagnostic run stopped before XML emission. A complete default JVM
 run at tree `2249efcf409e085b7971adcf55288beffcdf3f4a` had 10,132 passes,

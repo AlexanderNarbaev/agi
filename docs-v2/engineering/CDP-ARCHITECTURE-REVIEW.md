@@ -1,0 +1,152 @@
+# MATRIX architecture review · 28 December 2026
+
+**What can the system do today?** In the packaged local workbench a user can give
+a source, ask a question, authorize a report, inspect the resulting artifact
+and repeat the request after restart. On a small development set, some later
+questions use a procedure learned from earlier episodes. The experiments do
+not establish a general improvement over the reference method. The authority
+to certify independent observations in the field remains open.
+
+This review covers the [develop proposal](https://github.com/AlexanderNarbaev/agi/pull/112)
+based on `befe5d51`. The [program](../governance/COGNITIVE-DEVELOPMENT-PROGRAM.md)
+sections 1–5 and [roadmap](../governance/ROADMAP.md) lines 10–36 supply the acceptance
+criteria. The [decision register](../governance/DECISION-REGISTER.md) and
+[open questions](../governance/OPEN-QUESTIONS.md) retain authority. Source
+anchors below use the proposed tree. No new capability level, release, network
+authorization or evaluation freeze follows from this review.
+
+## Three horizons
+
+| Horizon | What has been achieved | Work in progress | Decision or test still needed |
+|---|---|---|---|
+| H1 · coherent local behavior | Packaged report journey with consent, bounded write, independent readback, persisted trace and restart replay. Separate served observation and revision path. | Connecting a verified effect to later evidence and the ordinary solver. | Check withdrawal of earlier evidence across all dependent claims and procedures after restart. |
+| H2 · development of competence | Learned procedure selected for a different question. Exact-key replay and forced-method controls are executable. | Source-bound scoring, two-domain preparation, separation of training and evaluation, and revision of a changing world. | Independent freeze and a blind gain on novel tasks against both reference and replay at a declared budget. No comparative win has been established. |
+| H3 · distributed cognition | Signed candidate exchange, local adjudication and bounded task handling. Release and cancellation have regression tests. | Evidence binding across nodes, recovery, revocation and controlled backend comparisons. | Named network authority, isolated peers, authenticated transport and evidence that a specific workload benefits end to end. |
+
+## What runs where
+
+**Chain A** lives under `matrix-core/src/main/java/io/matrix/`. The route
+`POST /v1/workbench/workspaces/{id}/reports` enters
+`knowledge/ArtifactReportResource.java:68`. It joins the report planner,
+the permissioned action, the independent observer and the journey trace.
+The separate `cognitive/CognitiveKernel.java:73` owns observation and revision.
+A working report route alone cannot demonstrate default delegation to the
+kernel or reuse in inference.
+
+**Chain B** keeps learning history, quarantine and policy experiments in
+`matrix-brain-runtime`. `brain/runtime/research/LearningWindowExperiment.java:41`
+is an offline comparison. It does not install a policy. Each chain owns its
+database. The gateway in `matrix-api-gateway` is the explicit exchange boundary.
+Sharing a store would invalidate that isolation. See the [caller analysis](CRJ-01-REACHABILITY.md)
+and the [initial map](CDP-LOCAL-STATUS.md).
+
+## Seven outcome contracts
+
+Paths in the first six rows start in Chain A unless qualified. The last
+column names a concrete way a stronger assertion could fail.
+
+| Program contract | Implementation and observation | Open test |
+|---|---|---|
+| Perception and concept formation | `knowledge/KnowledgeWorkbench.java:38` imports attributed candidates. Premise, conflict and definition probes check outcomes. | Two sources use identical text for different referents. Require the correct source and span even when the answer string matches. |
+| Epistemic and hierarchical memory | Current and historical views coexist. After document replacement, the current report abstains pending separate revalidation and the earlier view retains its answer. `knowledge/standing/ModelRevisionLineage.java:90` now walks the bounded ancestry. A matching endpoint cannot excuse a foreign model, environment or epoch in the middle. | Trace revocation across all dependent claims and procedures beyond the tested document. |
+| World models and causal inference | Authorized probes, discrepancy retention, versioned revisions and epoch changes work in named synthetic worlds. The revised temporal experiment below separates three measurement modes. | Match the histories of a wrong prior and a faulty channel. Establish independent, revocable, occurrence-bound measurement before choosing between them. |
+| Metacognition and method selection | `cognitive/report/ReportJourneyPlanner.java:40` and `cognitive/KernelSelector.java:22` select methods with explicit prerequisites. The reference remains available when learned support is absent. | Hold cost history fixed. Verify that `cognitive/CognitiveSolver.java:36` enforces refusal and resource limits on every branch. |
+| Learning and consolidation | `cognitive/report/ReportProcedureLearner.java:60` and `ReportClaimLearner.java:62` produce versioned candidates. Observed procedure support survived restart. The combined path refused a missing validation citation. | Evaluate previously unseen inputs and rollback without test leakage. Dependent C rows after the refusal are unexecuted. |
+| Authorized action and observation | `actions/ArtifactActionService.java:49` and `cognitive/report/ArtifactObserver.java:31` separate consent, effect and observation. Replay and changed payload are distinguished. [COG-02](CDP-NATIVE-STATUS.md) rejects mismatched readback with 503 and excludes incomplete traces from learning. | Check external effects with an observer independent of the acting process. Local readback cannot certify a remote effect. |
+| Federation and heterogeneous computation | Gateway `api/bridge/TaskBridge.java:54` checks the signed matching delivery before releasing stored answers. Conditional claims protect cancellation. `PeerRecoveryStudy.java:21` and core `cognitive/algorithms/BackendComparison.java:14` compare offline alternatives. | Test revocation during an in-flight operation, stale completion after cancellation, and two writers. A signed response alone cannot prove an external effect. |
+
+## Measurements and limits
+
+* **Action and retention.** All 20 checks of the packaged demonstration
+  passed on `51d4f5b0` and `29684c9f`. Aborting the late history write returned the file
+  with a warning. Both learner inputs were empty in the corresponding
+  regression tests. The [evidence](evidence/cdp-native/journey.json) records
+  the HTTP outcome, the phases that survived and both binary hashes.
+* **Development transfer.** The [retained run](CDP-VERIFY-STATUS.md) includes
+  five validation, five novel and two unsupported cases. The reference met
+  12/12, exact replay on fresh keys 0/12, primed repeat 12/12, forced learned
+  procedure 10/12 and ordinary selection 12/12. Ordinary selection used the
+  procedure ten times and fell back twice. On the five novel cases reference
+  and procedure both met 5/5. The legacy oracle can resolve some IDs by text.
+  Treat this as evidence of routing and reuse only.
+* **Source changes.** On `29684c9f` a repeated statement after replacement
+  received an [explicit abstention](evidence/cdp-native/revision.json).
+  Automatic duplicate handling no longer overwrites the selected predecessor
+  in this case. The active procedure survived reopening both stores, but a
+  request forcing its use on the new view returned 422. This demonstrates
+  inapplicability. There is no claim of full transitive revocation or a new
+  authorization to lift the hold.
+* **Budget enforcement.** In `cognitive/algorithms/AlgorithmSelector.java`
+  the case where no candidate fits still names a method and sets
+  `RESOURCE_LIMITED`. `CognitiveSolver.java` checks `REFUSED` before
+  execution. `ReportJourneyPlanner.planOver` also resolves the chosen
+  identifier to a method. In a [two-vertex DEV probe](evidence/cdp-native/budget.json),
+  a fresh ledger was seeded with one 1 ms or one 1,000 ms success per
+  method. The budget was 250 ms. The status changed from COMPLETED to
+  RESOURCE_LIMITED. Both profiles executed Bellman-Ford and returned 1.0
+  in each of three repetitions. This shows execution after an unfavorable
+  estimate. It does not show a 250 ms wall-time overrun.
+* **World change.** [Control 2](CDP-LEVEL2-STATUS.md) remains **FAIL** under
+  the preregistered seven probes. The final P2 is the only discriminating
+  reading after the switch. The startup instrument rejects it. Some rows in
+  controls 3 and 10 remain **NOT_EXECUTED**. A separate, eight-probe follow-up
+  permits a charged repeat. The contemporaneous synthetic witness reaches
+  epoch e2 after restart. The startup snapshot and no-reading controls stay
+  in e1. This addresses contradictory readings at different times and leaves
+  the original verdict intact.
+* **Infrastructure.** PostgreSQL backs the reactive readiness check, audit,
+  event and guardrail repositories. Redis is a separate cache. The tests
+  exercise loss and restoration of the database. Local Kafka replay and
+  serialized offset assignment do not prove remote delivery. A five-second
+  metadata wait can reject a slow publication. See [verification details](CDP-LEVEL2-STATUS.md).
+* **Evaluation modes.** In `matrix-core/src/test/java/io/matrix/crj/runner/`,
+  `Crj01ObservedLearning.java:25` distinguishes `LEGACY_DEBUG`,
+  `PROCEDURE_ONLY` and `PROCEDURE_AND_CLAIMS`. The first uses synthetic
+  support. `Crj01EvaluationReview.java:26` separates DEV from the assisted
+  single-owner review. Neither is an independent sealed oracle. CPU reference,
+  native, GPU and FPGA are explicit backend options. Building an executable
+  does not measure a cognitive speedup.
+
+## Interpreting the inventory
+
+The [registry](../architecture/CAPABILITY-REGISTRY.yml) contains 60 records,
+including historic claims and removed paths. Counting its fields separately gives
+the following snapshot. The only reclassification is W48-NATIVE-IMAGE.
+[Local verification](CDP-NATIVE-STATUS.md) changes BLOCKED to IMPLEMENTED and
+UNTESTED to TESTED. Both binaries remain outside production (ISLAND, DORMANT).
+
+| Axis | Recorded values |
+|---|---|
+| Implementation | 55 IMPLEMENTED, 5 UNKNOWN |
+| Integration | 31 INTEGRATION_TESTED, 15 INTEGRATED, 10 ISLAND, 4 UNKNOWN |
+| Operation | 32 SERVED, 5 ACTIVE, 7 EXPERIMENTAL, 7 DORMANT, 7 UNKNOWN, 2 REMOVED |
+| Verification | 33 TESTED, 17 MEASURED, 4 INTEGRATION_TESTED, 3 UNKNOWN, 2 REJECTED, 1 FORMALLY_VERIFIED |
+
+The same entry appears on all four axes. These counts cannot be summed into a
+completion percentage. [DESIGN-58](../designs/DESIGN-58-capability-levels-roadmap.md)
+lines 5–15 records historical L0–L6 experiments in substrate, conditioning,
+core knowledge, cross-modal binding, sensorimotor interaction, grounding and
+composition. Their individual tests do not establish integrated general competence.
+The engineering approvals include Bridge, lineage and report response handling. It has no effect on
+the developmental scale.
+
+## Dependency order for the next review
+
+1. **COG-00/02 · maintainers of Chain A.** Trace ordinary inference and kernel
+   delegation, then check withdrawal across learned claims and procedures. Preserve a negative control for each failure.
+2. **COG-01 · evaluation owner.** Freeze independent domains, source spans,
+   partitions, budgets, evaluator and an untouched additional corpus. Keep
+   development evidence separate. No freeze has been performed here.
+3. **COG-03/04 · cognition and evaluation.** Run the served journey against
+   the frozen cases. Compare reference, exact replay and observed learning.
+   Report refusals, cost, rollback and unexecuted rows separately.
+4. **Measurement owner.** Specify provenance, scope, revocation and failure
+   assumptions for the independent instrument. Re-run the matched fault and
+   prior controls before assigning a cause in the field.
+5. **COG-05/06 · owner and gateway maintainers.** Decide durable peer evidence
+   and network permissions. Verify the two-node lifecycle under those constraints.
+   Profile an actual bottleneck before promoting an alternative backend.
+
+The [operating protocol](../governance/AGENT-OPERATING-PROTOCOL.md) still applies.
+The engineering result does not authorize autonomous external actions or change
+the protected ethics, schemas, workflow definitions or scientific criteria.

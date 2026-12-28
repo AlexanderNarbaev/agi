@@ -1,0 +1,43 @@
+{
+  "githubCommit": "29684c9f5522e737e6a723752045095733943760",
+  "kind": "local DEV solver call, synthetic prior, no wall-time measurement",
+  "repetitions": 3,
+  "registry": "Portfolio.defaultRegistry()",
+  "request": {
+    "vertexCount": 2,
+    "edge": [
+      0,
+      1,
+      1.0
+    ],
+    "source": 0,
+    "target": 1,
+    "costWeight": 1.0,
+    "allowBounded": false
+  },
+  "seededMethods": [
+    "DijkstraShortestPathMethod",
+    "BellmanFordShortestPathMethod",
+    "BoundedUniformCostSearchMethod"
+  ],
+  "controls": [
+    {
+      "simulatedPriorMillis": 1,
+      "budgetMillis": 250,
+      "selection": "COMPLETED",
+      "method": "graph.shortest-path.bellman-ford",
+      "ledgerCallsBefore": 1,
+      "ledgerCallsAfter": 2,
+      "answer": "the shortest distance from 0 to 1 is 1.0, along 0 → 1"
+    },
+    {
+      "simulatedPriorMillis": 1000,
+      "budgetMillis": 250,
+      "selection": "RESOURCE_LIMITED",
+      "method": "graph.shortest-path.bellman-ford",
+      "ledgerCallsBefore": 1,
+      "ledgerCallsAfter": 2,
+      "answer": "the shortest distance from 0 to 1 is 1.0, along 0 → 1"
+    }
+  ]
+}
