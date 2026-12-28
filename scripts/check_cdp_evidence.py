@@ -1189,6 +1189,86 @@ def check_evaluator(data, previous, retained=None):
                 and data["pilot"]["modified"] in (cli / "changed.err").read_text(), "pilot smoke changed")
 
 
+def check_isolated_h2(data, retained=None):
+    """Reconstruct the public schedule and distinguish a citation hit from the text delivered."""
+    test = "matrix-core/src/test/java/io/matrix/knowledge/CRJ01H2IsolatedTransferTest.java"
+    split = ROOT / "docs-v2/engineering/CRJ-01-H2-DEV-SPLIT.json"
+    require(data["base"] == "5adea13c3e17ce74cd9142941469feed15291617"
+            and data["productionTree"] == "fcb36eddb6e4e6b8bf77ff8b475a9f361a915a86"
+            and data["coreTree"] == "ed80c1039fb10a049e6be3543ba4296bcc9a42b6"
+            and set(data["sourceSha256"]) == {test}
+            and data["splitSha256"] == hashlib.sha256(split.read_bytes()).hexdigest()
+            and data["sealed"] is False and data["independent"] is False, "wrong isolated DEV scope")
+    check_sources(data["sourceSha256"])
+    require(data["budget"] == dict(maxWallClockMillis=30000, maxCpuMillis=30000,
+                                   maxMemoryBytes=0, maxSearchNodes=0), "different H2 settings")
+    arms = "REFERENCE REPLAY_COLD REPLAY_PRIMED NO_ADMISSION FORCED SERVED".split()
+    items = [c for c in json.loads(split.read_bytes())["cases"] if c["subset"] in ("NOVEL", "OUT_OF_SUPPORT")]
+    expected = [(c, arm) for i, c in enumerate(items) for arm in arms[i % 6:] + arms[:i % 6]]
+    columns = ("id arm http method action epistemic premise oracle citations paragraphs "
+               "withoutExactCitation wallNanos threadNanos digest").split()
+    require(len(data["cells"]) == len(expected) == 42 and data["columns"] == columns,
+            "incomplete first-request comparison")
+    outputs = {}
+    totals = Counter()
+    for cell, (item, arm) in zip(data["cells"], expected):
+        key, mode, http, method, action, answer, premise, oracle, cites, parts, extra, wall, cpu, digest = cell
+        require((key, mode) == (item["id"], arm) and min(wall, cpu) > 0, "missing cell or measurement")
+        outside = item["subset"] == "OUT_OF_SUPPORT"
+        refused = arm == "REPLAY_COLD" or (outside and arm == "FORCED")
+        replay = arm == "REPLAY_PRIMED"
+        learned = arm in ("FORCED", "SERVED") and not outside
+        require(oracle == (("UNGROUNDED" if refused else "GROUNDED") if item["positive"] else
+                           ("DISPOSITION_MISMATCHED" if refused else "DISPOSITION_MATCHED")), "oracle mismatch")
+        if refused:
+            require((http, action, method, answer, premise, digest) == (422, "REFUSED", "", "", None, "")
+                    and cites == parts == extra == 0, "refusal with an effect")
+            continue
+        route = ("procedure.report.procedure.eaa9083a.52967b05" if learned else
+                 "report.journey.replay.v1" if replay else "report.journey.reference.v1")
+        status = "" if item["positive"] else item["expectedDisposition"]
+        require(method == route and (http, action) == ((200, "REPLAYED") if replay else (201, "WRITTEN"))
+                and premise == status and answer == ("ABSTAINED" if status == "REFUTED" else "ANSWERED")
+                and cites > 0 and 0 <= extra <= parts and (parts == 0) == (answer == "ABSTAINED")
+                and re.fullmatch("[0-9a-f]{64}", digest), "inconsistent H2 response")
+        signature = (digest, cites, parts, extra)
+        require(outputs.setdefault((key, learned), signature) == signature, "paired H2 reports differ")
+        totals.update(files=1, citations=cites)
+        if arm == "SERVED":
+            totals.update(paragraphs=parts, withoutExactCitation=extra)
+    require(totals == dict(files=33, citations=87, paragraphs=83, withoutExactCitation=68),
+            "lost H2 answer coverage observation")
+    run = data["run"]
+    require(run["files"] == 29 and run["pass"] == run["tests"] == 94
+            and run["errors"] == run["failures"] == run["exit"] == run["skips"] == 0, "incomplete H2 run")
+    if retained is None:
+        return
+    cases = check_xml(retained / "xml/review49", run)
+    require(int((retained / "logs/review49.rc").read_text()) == 0 and
+            cases.get("io.matrix.knowledge.CRJ01H2IsolatedTransferTest#aFirstRequestAfterRestartHasNoMeasuredPredecessor()")
+            == ["pass"], "missing isolated H2 test")
+    directory = retained / "transfer49/review49"
+    raw = (directory / "CRJ-01-H2-ISOLATED.json").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == data["draftSha256"], "changed H2 draft")
+    draft = json.loads(raw)
+    require(all(draft[k] == data[k] for k in ("sealed", "splitSha256", "budget"))
+            and len(draft["rows"]) == len(expected), "changed measurement conditions")
+    for cell, row in zip(data["cells"], draft["rows"]):
+        require(cell == [len(row[k]) if k == "citations" else row[k] for k in columns], "different H2 row")
+        path = directory / (row["id"] + "-" + row["arm"] + ".md")
+        if row["action"] == "REFUSED":
+            require(not path.exists(), "unexpected retained report")
+            continue
+        content = path.read_bytes()
+        require(hashlib.sha256(content).hexdigest() == row["digest"], "changed H2 report")
+        if row["epistemic"] == "ANSWERED":
+            paragraphs = content.decode().split("## Answer\n\n")[1].split("\n\n## Supported claims")[0].split("\n\n")
+            cited = {claim["proposition"] for claim in row["citations"]}
+            require(len(paragraphs) == row["paragraphs"]
+                    and sum(p not in cited for p in paragraphs) == row["withoutExactCitation"],
+                    "unreproducible H2 paragraph count")
+
+
 def check_launch(data, retained=None):
     """OD-085 separates a selection forecast, a dispatch and the result."""
     require(data["base"] == "1cad8f58cfaeab5a7d16067da9bf4ca7de4f74e5"
@@ -1538,6 +1618,7 @@ def review(retained=None):
     corrections = read("cdp-native/withdrawal.json")
     check_withdrawal(corrections, service, retained)
     check_evaluator(read("cdp-native/evaluator.json"), corrections, retained)
+    check_isolated_h2(read("cdp-native/isolated-h2.json"), retained)
     launch = read("cdp-native/launch.json")
     check_launch(launch, retained)
     practice = read("cdp-native/practice.json")
@@ -1552,6 +1633,7 @@ def review(retained=None):
         "Corrections blocked unsupported conclusions. Shared validation named both documents.",
         "Nine native reports preserved the historical and alternative proofs and verified every digest.",
         "H2 admission changed routing. Both reference and procedure met all five novel cases.",
+        "H2 isolated DEV — 42 requests, 33 files. In served answers 68 of 83 paragraphs lack an exact citation.",
         "Open DEV comparison — " + transfer + ".",
         "Original control 2 remains FAIL. Separate P3 follow-up reached e2 only with three admissions.",
         f"EXP-009B — {matches}/{unseen} on unseen keys, tied with always predicting false.",

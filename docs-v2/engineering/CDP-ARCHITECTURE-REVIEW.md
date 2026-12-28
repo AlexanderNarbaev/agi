@@ -388,6 +388,29 @@ The new H2 draft is written to
 `matrix-core/build/crj01/dev/run-*/CRJ-01-H2-ADMISSION.json`.
 Verify retained records with `python3 -B scripts/check_cdp_evidence.py`.
 
+### First request after restart
+
+The [isolated H2 comparison](CDP-EVALUATION-STATUS.md#first-request-after-restart)
+gave each method a fresh database for each question. The ordinary planner
+chose the learned procedure for all five new questions after restart. With
+the same episodes retained but withheld from learning, it chose the reference
+on all five. Both paths met all five checks. On two further questions outside
+the validated sources the planner used the reference. Forcing the procedure
+there produced two explicit refusals.
+
+**A correct citation can coexist with a poor answer.** On H2-A08 the ordinary
+route cited one claim about cooling lava. The answer had twelve paragraphs,
+including one about the distance between two measurement sites. Across the
+six reports that asserted an answer, 68 of 83 paragraphs had no verbatim
+match among the claims cited in their own report. The seventh report rejected
+a refuted premise. The span check asks whether the required evidence was
+present. It cannot establish the relevance or provenance of every sentence.
+
+The retriever selects claims for citation and renders concept descriptions
+separately. The next review should trace each displayed assertion to its
+current evidence, including when the source has never been corrected.
+Preserve the original DEV readings when comparing changes in rendering.
+
 ### What remains valid after a premise is corrected?
 
 One source states that a glacier is retreating. In a synthetic workspace

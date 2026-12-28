@@ -83,3 +83,57 @@ publication and execution, and the link from reviewed code to executed
 binaries. An independent two-domain run must measure transfer against both
 baselines with the preregistered budgets. These controls establish no gain
 from learning and grant no authority to publish or serve a new procedure.
+
+## First request after restart
+
+**COG-02 and COG-04 · public H2 only · 28 December 2026.** Each of the
+[42 observations](evidence/cdp-native/isolated-h2.json) used a fresh SQLite
+database and output directory. The workspace label, corpus, two recorded
+episodes and five validation questions were constant. The learner could use
+both episodes only in the last two rows. The test excluded the seven probes
+from promotion and reopened both stores before the probe. Only the primed
+control requested its own answer earlier. The order rotated by question.
+
+| Method | New H2-A08–12 | Outside H2-A13–14 | Verified files | Median elapsed ms | Median thread CPU ms |
+|---|---:|---:|---:|---:|---:|
+| Reference | 5/5 | 2/2 | 7 | 6.011 | 6.014 |
+| Replay on first request | 0/5 | 0/2 | 0 | 1.591 | 1.594 |
+| Replay after a reference write | 5/5 | 2/2 | 7 | 1.517 | 1.520 |
+| Planner with no episodes admitted | 5/5 | 2/2 | 7 | 5.974 | 5.976 |
+| Forced procedure | 5/5 | 0/2 | 5 | 7.884 | 7.887 |
+| Planner with both admitted | 5/5 | 2/2 | 7 | 8.183 | 8.186 |
+
+The new cases include three direct questions and two premise checks.
+H2-A11 rejects a refuted premise. H2-A12 marks the background assumption
+unsupported and answers the independent question. Each 0 above represents
+a recorded refusal (HTTP 422). The planner used the learned method on the
+five new cases and the reference on both outside cases. Its files matched
+those of the selected method byte for byte. The failed first assertion
+incorrectly required a write from the forced method outside its scope.
+The corrected test requires the refusal and keeps it in the denominator.
+
+The test re-read 33 files, including seven replays, and checked 87 citation
+occurrences against current claims, their status, sources and supporting
+links. It also checked the question, disposition and relevant gold or
+refusal in the report. In the six ordinary answers, 68 of 83 plain paragraphs
+did not equal any proposition cited in that report. This is a literal coverage
+diagnostic. It cannot tell whether an unmatched paragraph is false or a
+valid paraphrase. The [architecture review](CDP-ARCHITECTURE-REVIEW.md#first-request-after-restart)
+gives an example. This does not change the oracle or the historical H2 result.
+
+Each median covers seven calls, including refusals, timed around the Java
+journey only. Thread CPU includes reading the elapsed clock. Import, training,
+restart, priming and the extra file checks were outside the timed region.
+The route received the same DEV estimates as the arm runner (30,000 ms each
+for elapsed and CPU time, zero for the memory and search fields). These are
+advisory. This single run cannot establish a speed advantage or an end-to-end
+cost bound. The process used Linux x86-64, Ryzen 9 9955HX, Temurin 25.0.5.1,
+four active processors and one Gradle worker.
+
+Run the command above with the additional filter
+`--tests 'io.matrix.knowledge.CRJ01H2IsolatedTransferTest'` on the same
+Gradle invocation. All 94 cases in 29 JUnit XML files passed. The
+[fixture](../../matrix-core/src/test/java/io/matrix/knowledge/CRJ01H2IsolatedTransferTest.java)
+retains the synthetic Markdown files beside `CRJ-01-H2-ISOLATED.json` in a
+new directory under `matrix-core/build/crj01/dev/`. The independent
+two-domain study remains open.

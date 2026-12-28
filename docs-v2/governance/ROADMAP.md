@@ -53,6 +53,10 @@ The [matched H2 comparison](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-did-e
 separates admitting observations from retaining them. It leaves the independent
 COG-04 evaluation open. Compare new domains under fixed evaluation budgets.
 
+The [isolated H2 controls](../engineering/CDP-EVALUATION-STATUS.md#first-request-after-restart)
+separate first use, forced execution, fallback and exact replay. For COG-02
+check the evidence for the complete answer alongside the source-span result.
+
 The [evaluator rehearsal](../engineering/CDP-EVALUATION-STATUS.md) checks
 saved citations and a synthetic input bundle. COG-01 still needs an
 independently controlled freeze and evidence of role separation.

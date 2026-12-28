@@ -61,6 +61,10 @@
 > changed the route on the open H2 cases. The reference tied the procedure.
 > Each report procedure version keeps its own calibration across restarts.
 >
+> The [first request in a fresh database](../engineering/CDP-ARCHITECTURE-REVIEW.md#first-request-after-restart)
+> confirmed the route change. The ordinary reports also contained paragraphs
+> with no exact match among the cited claims. Text coverage remains open.
+>
 > **COG-02 follow-up · 2026-12-28.** [Loss of a premise](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears)
 > propagates through explicit derivations. An independent complete proof can
 > preserve the answer. Repeated text still requires a separate review.

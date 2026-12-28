@@ -385,6 +385,20 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(group=group), self.assertRaises(ValueError):
                 evidence.check_evaluator(data, previous)
 
+    def test_first_request_keeps_both_refusals_and_the_unmatched_paragraphs(self):
+        for key, value in (("sealed", True), ("independent", True), ("budget", {}), ("cells", [])):
+            data = self.read("cdp-native/isolated-h2.json")
+            data[key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                evidence.check_isolated_h2(data)
+        for index, field, value in ((0, "id", "H2-A09"), (1, "http", 200), (2, "action", "WRITTEN"),
+                                    (3, "digest", "0" * 64), (4, "threadNanos", -1),
+                                    (5, "withoutExactCitation", 0), (5, "method", "report.journey.reference.v1")):
+            data = self.read("cdp-native/isolated-h2.json")
+            data["cells"][index][data["columns"].index(field)] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                evidence.check_isolated_h2(data)
+
     def test_an_unsupported_inference_cannot_reappear_in_replay_or_practice(self):
         for mode, section, key, value in ((0, 0, "claims", ["target"]), (1, 1, "explained", False),
                                           (0, 2, "disposition", "ANSWERED"), (1, None, "writes", 1),
