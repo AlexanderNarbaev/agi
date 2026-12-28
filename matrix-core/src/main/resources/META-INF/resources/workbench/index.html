@@ -1014,9 +1014,9 @@ document.addEventListener('DOMContentLoaded', () => {
       $('retention-note').textContent = 'Done.';
       $('retention-result').innerHTML = '<table><tr><th>Arm</th><th>Sessions</th><th>The retention stage</th>' +
         '<th>The evidence</th></tr><tr><td>the no-consolidation baseline</td><td>' + b.sessions +
-        '</td><td>' + esc(b.theRetentionStage || '') + '</td><td>' + b.theRetentionEvidence +
+        '</td><td>' + esc(b.retentionPending || b.theRetentionStage || '') + '</td><td>' + b.theRetentionEvidence +
         '</td></tr><tr><td>the consolidation</td><td>' + c.sessions + '</td><td>' +
-        esc(c.theRetentionStage || '') + '</td><td>' + c.theRetentionEvidence + '</td></tr></table>';
+        esc(c.retentionPending || c.theRetentionStage || '') + '</td><td>' + c.theRetentionEvidence + '</td></tr></table>';
     } catch (err) {
       $('retention-note').textContent = 'The comparison could not be run: ' + String(err);
     }
@@ -1332,7 +1332,7 @@ async function loadProgress() {
         'Answer an item on the Assess tab and the state will appear here.</span>';
       return;
     }
-    const byConcept = {};
+    const byConcept = Object.create(null);
     p.states.forEach(s => {
       (byConcept[s.conceptId] = byConcept[s.conceptId] || []).push(s);
     });
@@ -1343,7 +1343,10 @@ async function loadProgress() {
         '<td><span class="tag ' + esc(s.stage) + '">' + esc(s.stage) + '</span></td>' +
         '<td>' + s.score + '</td><td>' + s.evidenceCount + ' outcome(s), ' + s.variantCount + ' variant(s)' +
         (s.heldOutCount ? ', ' + s.heldOutCount + ' held out' : '') + '</td>' +
-        '<td class="muted">' + esc(s.note) + '</td></tr>').join('') + '</table></div>').join('');
+        '<td class="muted">' + esc(s.note) + '</td></tr>').join('') +
+      (p.retentionPending && Object.hasOwn(p.retentionPending, cid)
+        ? '<tr><td>RETENTION</td><td colspan="4" class="muted">' + esc(p.retentionPending[cid]) + '</td></tr>'
+        : '') + '</table></div>').join('');
   } catch (e) {
     $('progress-states').innerHTML = '<span class="muted">' + esc(e.message) + '</span>';
   }

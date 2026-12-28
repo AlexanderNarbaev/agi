@@ -1,0 +1,303 @@
+{
+  "decision": "OD-091",
+  "base": "78351cffcc78708701e21af38c38b1f8daa62a2c",
+  "coreTree": "501c156678cbe6aefadc1bf33a409bfc0821596e",
+  "productionTree": "c8761550234dd59ed10128db23c7bf45066d0e91",
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeStore.java": "a130ddcc9ee754a9ec5d4d01bc6a7921032ce802ad69feb46dda54ca457d7748",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "443884726b6a6beb09cba90a2ad052f54e4c7d2d3c4d7b2183f2b0d5fd173554",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningState.java": "908018d17652212200b0ad2ae6df00af169d0cd3a0ea1b399736fcd804cdf29a",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningStateEvaluator.java": "478d08a5ba8edfdc682d301952897567283292026ee6211350da71020821d251",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningWorkbenchResource.java": "eb7bffeaaad0ed3967d003576c7273dffaac4f65dad16ba894d4edfc38ebd23d",
+    "matrix-core/src/main/java/io/matrix/knowledge/RetentionExperiment.java": "5086020e648487d178ef68184073e4a3dc78e5de896a1fa8d4029f54f2b4ecd2",
+    "matrix-core/src/main/resources/META-INF/resources/workbench/index.html": "224bcfa222bea68fce8e2a9ba4a5bd1ffb6fc9006cceaa9c8861585bb32d798a",
+    "scripts/tests/workbench-assessment.test.mjs": "85a9676b2ce8bd7fd7bb7f4dffeb23b97d62a9c4d84af72088143bfed89f33a0"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeStore.java": "017b099064c07da58567160f5f3fcfe136534f95280f58d1fec7c3bd462e808e",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "8b5089900a8c80e8dd8657ebbfaf6d7a17ce9ae6304a3fa1b74573e6c40a3371",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningState.java": "a13f4a15983b8c669cd25b107dcc84a02c660a8d62fea410de9e235cfe3171bf",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningStateEvaluator.java": "01d01b41cccc8e57e3141feef84dcec2efa8b22153fe5ece15fa8448ea1eda0a",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningWorkbenchResource.java": "7ee453feba12b3e7096dcd896aa4324db624c18c6e30354e32d905a9f387873b",
+    "matrix-core/src/main/java/io/matrix/knowledge/RetentionExperiment.java": "aaafa2b00ddcfdb7c39d18a2831bac2642e1a599acd462b88107152968ec91d4",
+    "matrix-core/src/main/resources/META-INF/resources/workbench/index.html": "c46ddfc4f22c20d33056857ae1dd9b1a3101546be549b56c922d096168951833",
+    "matrix-core/src/test/java/io/matrix/knowledge/RetentionFollowupTest.java": "c18fcf1fbedecf8d1e3d84e0608e7cfd248c9e2fd1e5a2afafb9c7467a1d0d16",
+    "scripts/tests/workbench-assessment.test.mjs": "16c0b975f5d2b974a627ce46a86ee89dd4da6b6babd0ead2c903d52009ee164b"
+  },
+  "runner": "73acb6ab58f62904472be7a9826d531c2e4ea8c0a7f2215d319b7323cfe72006",
+  "http": "4e6bf6eb727454a96af9800f426813b9612c8caf70dc57c705d76cd4cdbd0a3a",
+  "postgres": "66106d158a36c777e1375524c408ea520d30ae13a47166004b8eb1696d6d07aa",
+  "smoke58": {
+    "tests": 101,
+    "errors": 0,
+    "failures": 0,
+    "skips": 0,
+    "pass": 101,
+    "xmlManifest": "a3eb6dde9065156df2c5ab7e4233565a62037aa1923f21e4ea6abcbd7fd69c83",
+    "files": 4,
+    "exit": 0
+  },
+  "confirm58": {
+    "tests": 10647,
+    "errors": 0,
+    "failures": 0,
+    "skips": 199,
+    "pass": 10448,
+    "xmlManifest": "a9c15f000bc398b9ad55c630b49a00c3eee60db4d57a2fed70431d4536d11352",
+    "files": 1497,
+    "exit": 0
+  },
+  "focused": {
+    "red": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skips": 0,
+      "exit": 1,
+      "sha256": "37ad779f6ae755c64b2cca89b0ad0fec47ff65621ed5aec01dcece569959ec5b"
+    },
+    "try2": {
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit": 0,
+      "sha256": "3e8c338949767fc91df3f275716748745603bc04ee9657ee1fc55efcc3fce7e4"
+    },
+    "ui-red": {
+      "tests": 11,
+      "pass": 10,
+      "fail": 1,
+      "skipped": 0,
+      "sha256": "366985d1f5fe399c404c2dec897d7b55d733e80b4b923574585b1eeeb31ed144"
+    },
+    "ui-green": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "854c73b2afd731775338cbe0c59f87be78747d5c7d41ea1f6aa8277aaf412c15"
+    }
+  },
+  "cases": {
+    "one": {
+      "attempts": 2,
+      "previousTransitions": 3,
+      "afterNextAttempt": 4,
+      "change": [
+        "UNKNOWN",
+        "EXPLORATION"
+      ],
+      "originalTrace": "6560663bb44cafe60867124580f96b315e58fcb4c128419576521b19075d5326",
+      "original": null,
+      "currentTrace": "cb6f32de6fedd3f2dff61b7e59e0e3a8f3c5c576119d8a986728f2f9b6fb03d4",
+      "current": null,
+      "upgradeTrace": "4cdbb7c94bb66b0251c954544a50029cef9c4a208df33aafa9fa88cf449c739a"
+    },
+    "other": {
+      "attempts": 3,
+      "previousTransitions": 6,
+      "afterNextAttempt": 7,
+      "change": [
+        "COMPETENCE",
+        "EXPLORATION"
+      ],
+      "originalTrace": "415d31c4e27522ca3337db9555fa7fb0aac30b2b14a17fc3b6ccf948839a98ac",
+      "original": [
+        "COMPETENCE",
+        1.0,
+        2
+      ],
+      "currentTrace": "45298962c5a9ca3a0e8cf198b8e3e2346014adec4821c94084b94233046b3c7a",
+      "current": null,
+      "upgradeTrace": "8976c32f3f17ac4fd221565d3455d91b4c093337e2ffcd1b02166e8b1421f482"
+    },
+    "failed": {
+      "attempts": 3,
+      "previousTransitions": 4,
+      "afterNextAttempt": 5,
+      "change": [
+        "COMPETENCE",
+        "EXPLORATION"
+      ],
+      "originalTrace": "19942fb162d97b332ddc848a2012c107737689c8891bc6cac19c75435a190176",
+      "original": [
+        "COMPETENCE",
+        1.0,
+        2
+      ],
+      "currentTrace": "1e3d6a6328a0185026edbac418e54bf35511484cd8b37b9e540b72c62f7f7bf7",
+      "current": [
+        "EXPLORATION",
+        0.0,
+        1
+      ],
+      "upgradeTrace": "52e4ef508407c6ce9eb4ee628119a076f040ecde15f7bb00f07fff583d58a91f"
+    },
+    "succeeded": {
+      "attempts": 3,
+      "previousTransitions": 4,
+      "afterNextAttempt": 6,
+      "change": [
+        "COMPETENCE",
+        "PRACTICE"
+      ],
+      "originalTrace": "23fd45742c4b419dff9c35e940ca12b5e776865b6eae2c43905e4ee4ec6c48cd",
+      "original": [
+        "COMPETENCE",
+        1.0,
+        2
+      ],
+      "currentTrace": "658ecc4347d17643929028f748844260ad7924b6977e54bd8ff5460c569f096a",
+      "current": [
+        "PRACTICE",
+        1.0,
+        1
+      ],
+      "upgradeTrace": "b4fbeceea72bf00a285eb02dc1ad6603e8913eec7ba27744d29b5b0b6bf3bd42"
+    },
+    "reversed": {
+      "attempts": 3,
+      "previousTransitions": 5,
+      "afterNextAttempt": 6,
+      "change": [
+        "EXPLORATION",
+        "PRACTICE"
+      ],
+      "originalTrace": "a8b55f8c840ab0f4ae38adcd6a577bc1a8592f8c80d075ccd2d70e0838e96375",
+      "original": [
+        "EXPLORATION",
+        0.0,
+        2
+      ],
+      "currentTrace": "449050a14038ff2012ea5463903fd1f0beaca5159628d0dd8b2fce024502dddb",
+      "current": [
+        "PRACTICE",
+        1.0,
+        1
+      ],
+      "upgradeTrace": "8f8c59a501db50476c2ba3eeea29355234303dd99db5f770dfb938295017b7ac"
+    },
+    "later": {
+      "attempts": 5,
+      "previousTransitions": 5,
+      "afterNextAttempt": 7,
+      "change": [
+        "COMPETENCE",
+        "PRACTICE"
+      ],
+      "originalTrace": "ae4d199c9298d9d55112da45081d6c1e32a4d2cf0ce9eddfd53cd72a9e098268",
+      "original": [
+        "COMPETENCE",
+        1.0,
+        4
+      ],
+      "currentTrace": "54b58eef7673c0d6e4326e4497eadd1717ee5d8cfadd38f8f5b76d7f495e0bdc",
+      "current": [
+        "PRACTICE",
+        0.667,
+        3
+      ],
+      "upgradeTrace": "658dd9d541d35382c75b5e1293966dc08d780019e4bc7f6be50274c668c60f77"
+    }
+  },
+  "comparison": {
+    "priorComparison": {
+      "trace": "fe89718f3242b57f73560328d4d09646d482db8f22c5e6b19389d0ee4f77d3c3",
+      "arms": "a5511c405baa5e9300c2bbf32c6fa48279269c75d5b856056db506c724a9f93c"
+    },
+    "comparison": {
+      "trace": "b1d13e4f3907747311e7bdeb2757bd7cc92d5ae74f52fcc062ed676ab58b16b4",
+      "arms": "fe38b507922cadf5f3d4aab373d35e41b67c9b7a95bb67d4e14eef739198ecb2"
+    },
+    "audit": {
+      "rows": "ccd1b1de126a2b982a148764e134e4d7ab6c45e36aa15325a25501f172e46769",
+      "cases": {
+        "photosynthesis-1-baseline": [
+          5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "photosynthesis-1-consolidation": [
+          5,
+          0,
+          0,
+          2,
+          0
+        ],
+        "photosynthesis-3-baseline": [
+          15,
+          9,
+          1,
+          2,
+          0
+        ],
+        "photosynthesis-3-consolidation": [
+          15,
+          9,
+          2,
+          3,
+          1
+        ],
+        "photosynthesis-20-baseline": [
+          50,
+          38,
+          5,
+          5,
+          3
+        ],
+        "photosynthesis-20-consolidation": [
+          50,
+          41,
+          5,
+          5,
+          2
+        ],
+        "logic-1-baseline": [
+          5,
+          0,
+          0,
+          3,
+          0
+        ],
+        "logic-1-consolidation": [
+          5,
+          0,
+          0,
+          3,
+          0
+        ],
+        "logic-3-baseline": [
+          15,
+          4,
+          2,
+          6,
+          0
+        ],
+        "logic-3-consolidation": [
+          15,
+          5,
+          3,
+          6,
+          2
+        ],
+        "logic-20-baseline": [
+          30,
+          19,
+          6,
+          6,
+          5
+        ],
+        "logic-20-consolidation": [
+          30,
+          20,
+          6,
+          6,
+          4
+        ]
+      }
+    }
+  }
+}

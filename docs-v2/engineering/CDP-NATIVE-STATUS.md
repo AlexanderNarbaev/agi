@@ -9,6 +9,66 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Retention after a session change
+
+The [OD-091 record](evidence/cdp-native/retention.json) compares two native
+executables on six isolated SQLite workspaces. Each row describes the
+retention score for one concept. A dash means no measurement.
+
+| Initial attempts | Later attempts | Earlier score | Corrected score | Counted now |
+|---|---|---:|---:|---:|
+| Two correct | None | — | — | 0 |
+| Two correct | Another concept only | 1.0 | — | 0 |
+| Two correct | One wrong | 1.0 | 0.0 | 1 |
+| Two correct | One correct | 1.0 | 1.0 | 1 |
+| Two wrong | One correct | 0.0 | 1.0 | 1 |
+| Two correct | Two correct, then one wrong | 1.0 | 0.667 | 3 |
+
+The first two rows display insufficient data on the progress page.
+`retentionPending` in the assessment and state responses identifies the
+affected concepts. Sparse measured states stay separate. One later
+success earns practice credit. It cannot use the initial session's
+held-out item or variant to satisfy a competence threshold.
+
+Both versions repeated their results after restart. Opening copies of the
+earlier databases with the new executable preserved 19 outcomes and 27
+transitions. Each copy accepted one further incorrect attempt, preserved
+the existing history and reopened with the same scores and transitions.
+The experiment used generated examples. No owner database was upgraded.
+
+**Comparison limit.** The scripted experiment offered two policies up to
+20 sessions each. The summary fields at this revision describe the last
+measured concept in name order. They cannot establish an overall advantage.
+An independent recount grouped the SQLite outcomes by concept, excluded
+its first session and matched each stored score and count. Both policies
+finished after ten sessions on photosynthesis and six on logic.
+
+| Corpus | Policy | Attempts | Later attempts | Concepts with a later attempt | At competence | Count displayed for the last concept |
+|---|---|---:|---:|---:|---:|---:|
+| Photosynthesis | Dataset order | 50 | 38 | 5 | 3 | 2 |
+| Photosynthesis | Error-driven | 50 | 41 | 5 | 2 | 3 |
+| Logic | Dataset order | 30 | 19 | 6 | 5 | 2 |
+| Logic | Error-driven | 30 | 20 | 6 | 4 | 2 |
+
+A test named for higher retention checks the evidence count and differing
+stages of the final concept. More attempts do not establish higher scores.
+These observations use a scripted learner that fails the first attempt
+on each item. They support no conclusion about human learning.
+
+The native build passed 22 application and 79 configuration checks. Nine
+HTTP results and twelve PostgreSQL checks matched earlier controls.
+The first three regression tests failed before the correction. A separate
+JVM run passed 26 tests including a six-case diagnostic. The interface
+passed all 11 checks. Reproduce the committed retention tests with
+`./gradlew :matrix-core:test --tests 'io.matrix.knowledge.Retention*Test'`
+and the interface with `node --test scripts/tests/workbench-assessment.test.mjs`.
+
+The integration run on module tree `501c1566` produced 1,497 JUnit XML
+files. Of 10,647 cases, 10,448 passed and 199 skipped. None failed or
+errored. Compared with `817015c5`, two graph checks and five retention
+checks passed in addition to the earlier cases. The separate native tests
+and conditional reruns are excluded from these totals.
+
 ### First read and withdrawal
 
 **First read failed the finite-proof comparison.** The [retained record](evidence/cdp-native/proof-roots.json)

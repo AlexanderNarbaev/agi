@@ -186,3 +186,22 @@ test('only a measured comparison shows the threshold result', async () => {
   assert.match(element('teach-result').innerHTML, /expected gain 0.2 <strong>met/);
   assert.match(element('teach-result').innerHTML, /Structured learner 0.7/);
 });
+
+test('progress explains missing retention without awarding zero and clears it after a new attempt', async () => {
+  const { element, routes, context } = workbench();
+  const states = [{ conceptId: 'plant', dimension: 'RECALL', stage: 'PRACTICE', score: 1, evidenceCount: 1, variantCount: 1 }];
+  routes.set('learning-state', () => Response.json({
+    states, retentionPending: { plant: 'Insufficient data. Try <plant> again in a later session.' }
+  }));
+  await context.loadProgress();
+  const view = element('progress-states');
+  assert.match(view.innerHTML, /Insufficient data/);
+  assert.match(view.innerHTML, /&lt;plant&gt;/);
+  assert.doesNotMatch(view.innerHTML, /<td>0<\/td>/);
+  states.push({ ...states[0], dimension: 'RETENTION', score: 0, stage: 'EXPLORATION' });
+  routes.set('learning-state', () => Response.json({ states, retentionPending: {} }));
+  await context.loadProgress();
+  assert.doesNotMatch(view.innerHTML, /Insufficient data/);
+  assert.match(view.innerHTML, /<td>RETENTION<\/td>/);
+  assert.match(view.innerHTML, /<td>0<\/td>/);
+});

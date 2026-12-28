@@ -95,6 +95,34 @@ still use the declared gain threshold. The [controls](CDP-NATIVE-STATUS.md#lesso
 measure a synthetic learner on development material. They cannot establish
 human learning, lasting retention or general transfer.
 
+### What a later attempt measures
+
+A learner answered two questions correctly, then missed the next question
+on the same concept in a later session. At `78351cff` the retention score
+was 1.0. The evaluator counted both initial successes and omitted the
+latest attempt. Answering a question about a different concept also
+turned those initial successes into evidence of retention.
+
+**OD-091.** For each concept, identify its first session with an eligible
+attempt. Score only attempts on that concept in subsequent sessions.
+A different item on the same concept may supply evidence. A retired item,
+a different concept or another answer in the initial session cannot.
+Without a later attempt the reader sees insufficient data. A measured
+wrong answer has a score of zero. The competence thresholds are unchanged.
+
+The evaluator uses the recording order of rows in the existing local
+SQLite table. It never compares session names or reads the clock to
+decide whether an attempt is later. Attempts with a missing or blank
+session identifier cannot establish a delay. The public outcome history
+keeps its original sort order. The result measures separation by session.
+It cannot establish a particular elapsed interval or solve a new task
+on behalf of the learner.
+
+The [replay and comparison](CDP-NATIVE-STATUS.md#retention-after-a-session-change)
+distinguish the current state from earlier historical verdicts. A previously
+recorded claim of competence remains inspectable. A new attempt can produce
+a regression with an explicit cause.
+
 ### Can practice look like progress?
 
 In [this executable control](../../matrix-core/src/test/java/io/matrix/devloop/DevLoopTest.java)

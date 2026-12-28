@@ -16,6 +16,9 @@ The established scientific scope and acceptance criteria are unchanged.
 The [H2 source check](../engineering/CDP-EVALUATION-STATUS.md#can-the-reader-locate-a-cited-sentence)
 separates a matching quotation from a usable location. Keep the original
 observations when evaluating future changes to import or report text.
+The [retention check](../engineering/CDP-NATIVE-STATUS.md#retention-after-a-session-change)
+counts new attempts on the same concept after its first eligible session.
+It provides a local measurement, with transfer to unseen tasks still open.
 The [teaching check](../engineering/CDP-NATIVE-STATUS.md#lessons-and-measurements)
 separates eligibility for practice from evidence of improvement. Only two
 concepts in the bundled development sets have both measurements.

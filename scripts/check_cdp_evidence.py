@@ -49,6 +49,8 @@ def transition(files, stage, replaced):
 
 def after_practice(files, *replaced):
     current = transition(files, "practice", replaced)
+    if any(p.endswith("/KnowledgeWorkbench.java") for p in replaced):
+        current = transition(current, "retention", [p for p in replaced if p.endswith("/KnowledgeWorkbench.java")])
     successors = [p for p in replaced if p.endswith("/RevisionDependencyTest.java")]
     if successors:
         current = transition(current, "inference", successors)
@@ -115,7 +117,8 @@ def check_assessment(data):
     current = after_practice(after_withdrawal(sources, main + "KnowledgeWorkbench.java"),
                              main + "AssessmentDataset.java")
     current = transition(current, "document-transfer", [main + "acquisition/DocumentImporter.java"])
-    check_sources(transition(current, "definition-transfer", [main + "KnowledgeStore.java"]))
+    current = transition(current, "definition-transfer", [main + "KnowledgeStore.java"])
+    check_sources(transition(current, "retention", [main + "KnowledgeStore.java", main + "LearningWorkbenchResource.java"]))
     for tag, tests, failed, errors in (("nativeImportRed", 1, 1, 0), ("pairRed", 1, 0, 1),
                                        ("pairGreen3", 33, 0, 0), ("smoke27", 11, 0, 0)):
         require(data["runs"][tag] == dict(tests=tests, failures=failed, errors=errors,
@@ -661,7 +664,10 @@ def check_verification(data, original, reports):
                          [prefix + "KnowledgeTransfer.java", prefix + "acquisition/DocumentImporter.java"])
     current = transition(current, "definition-transfer",
                          [prefix + "KnowledgeTransfer.java", prefix + "KnowledgeStore.java"])
-    current = transition(current, "teaching", ["matrix-core/src/main/resources/META-INF/resources/workbench/index.html"])
+    page_path = "matrix-core/src/main/resources/META-INF/resources/workbench/index.html"
+    current = transition(current, "teaching", [page_path])
+    current = transition(current, "retention",
+                         [page_path, prefix + "KnowledgeStore.java", prefix + "LearningWorkbenchResource.java"])
     check_native({**data, "sourceSha256": after_practice(current, prefix + "AssessmentDataset.java")})
     require(data["nativeReports"] == reports, "native report outcomes changed")
     require(data["chain"] == [
@@ -1578,6 +1584,7 @@ def check_practice(data, service, withdrawal, launch, retained=None):
     updated = transition(updated, "document-transfer", [test + "MatrixIT.java"])
     updated = transition(updated, "bundles", [test + "MatrixIT.java"])
     updated = transition(updated, "teaching", [test + "MatrixIT.java", test + "knowledge/RevisionDependencyTest.java"])
+    updated = transition(updated, "retention", [main + "KnowledgeWorkbench.java", main + "LearningState.java"])
     check_native({**data, "sourceSha256": updated})
     require(data["nativeReports"] == service["nativeReports"] and data["postgresql"] == service["postgresql"],
             "native report or PostgreSQL regression")
@@ -1968,7 +1975,7 @@ def check_definition_transfer(data, previous, retained=None):
             and set(data["priorSha256"]) == paths and set(data["sourceSha256"]) == paths | {test}
             and all(data["priorSha256"][k] != data["sourceSha256"][k] for k in paths),
             "wrong definition transfer sources")
-    check_sources(data["sourceSha256"])
+    check_sources(transition(data["sourceSha256"], "retention", [main + "KnowledgeStore.java"]))
     for stage, expected in (("previous", (10, 0, 9, 1, 0, 1)), ("after", (10, 10, 0, 0, 0, 0))):
         row = data["focused"][stage]
         require(tuple(row[k] for k in ("tests", "pass", "failures", "errors", "skips", "exit")) == expected,
@@ -2112,8 +2119,11 @@ def check_teaching(data, previous, retained=None):
             and data["coreTree"] == "7ecda2eb89f7f17b2c7c1e6614a77597d4933778"
             and data["productionTree"] == "a2b7b70f081e84fa2d02882cacec438ab851489d"
             and all(new[k] != old[k] for k in sources), "wrong teaching sources")
-    check_sources({name: new[name] for name in sources - {spec}})
-    require(hashlib.sha256((ROOT / spec).read_bytes()).hexdigest() == new[spec], "changed teaching UI tests")
+    latest = transition(new, "retention", [ui, spec])
+    check_sources({name: latest[name] for name in sources - {spec}})
+    original, marker, _ = (ROOT / spec).read_bytes().partition(b"\ntest('progress explains missing retention")
+    require(marker and hashlib.sha256(original).hexdigest() == new[spec]
+            and hashlib.sha256((ROOT / spec).read_bytes()).hexdigest() == latest[spec], "changed teaching UI tests")
     for path, separator, end in ((suite, b"\n    @Test\n    @Order(17)\n", b"}\n"),
                                  (spec, b"\nfunction teaching() {", b"")):
         prefix, marker, _ = (ROOT / path).read_bytes().partition(separator)
@@ -2257,6 +2267,159 @@ def check_teaching_http(data, previous, retained):
                 for pos in (5, 6):
                     grade = json.loads((root / f"{offset + pos:02}.json").read_bytes())
                     require(grade["gainMeasured"] == (live and pos == 5), "wrong lesson gain status")
+
+
+def check_retention_comparison(data, previous, retained):
+    # The endpoint in this version exposes the last measured concept. Count
+    # the later attempts independently, without assigning a stage to an arm.
+    audit = data["comparison"]["audit"]
+    expected = {
+        "photosynthesis-1": ([5, 0, 0, 1, 0], [5, 0, 0, 2, 0]),
+        "photosynthesis-3": ([15, 9, 1, 2, 0], [15, 9, 2, 3, 1]),
+        "photosynthesis-20": ([50, 38, 5, 5, 3], [50, 41, 5, 5, 2]),
+        "logic-1": ([5, 0, 0, 3, 0], [5, 0, 0, 3, 0]),
+        "logic-3": ([15, 4, 2, 6, 0], [15, 5, 3, 6, 2]),
+        "logic-20": ([30, 19, 6, 6, 5], [30, 20, 6, 6, 4]),
+    }
+    policies = ("baseline", "consolidation")
+    require(audit["cases"] == {label + "-" + arm: row for label, pair in expected.items()
+                               for arm, row in zip(policies, pair)}, "wrong retention coverage")
+    if retained is None:
+        return
+    base = retained / "retention58"
+    require(hashlib.sha256((base / "independent.json").read_bytes()).hexdigest() == audit["rows"],
+            "changed retention audit")
+    for tag, binary in (("priorComparison", previous["runner"]), ("comparison", data["runner"])):
+        receipt = data["comparison"][tag]
+        trace = read_teaching_trace(base / tag, receipt["trace"], binary)
+        raw = (base / (tag + "-arms.json")).read_bytes()
+        arms = json.loads(raw)
+        require(len(arms) == 24 and len(trace["calls"]) == 12
+                and hashlib.sha256(raw).hexdigest() == receipt["arms"], "changed retention comparison")
+        for i, (name, (subject, attempts, sessions, _), stored) in enumerate(arms):
+            action = trace["calls"][i // 2]
+            response = json.loads((base / tag / action[0]).read_bytes())[policies[i % 2]]
+            require(action[2] == 200 and action[1].startswith(subject + "/retention-experiment?")
+                    and attempts == response["itemsAsked"] and sessions == response["sessions"]
+                    and response["theRetentionEvidence"] == (stored[-1][3] if stored else 0),
+                    "wrong single-concept readback")
+            if tag == "priorComparison":
+                continue
+            key = subject + "-" + action[1].split("=")[-1] + "-" + policies[i % 2]
+            path = (base / tag / name).resolve()
+            require(path.is_relative_to((base / tag).resolve()), "unexpected comparison database")
+            with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+                trials = db.execute("SELECT c.name,a.session_id,a.score FROM assessment_outcome a "
+                                    "JOIN concept c ON c.id=a.concept_id WHERE a.workspace_id=? ORDER BY a.rowid",
+                                    (subject,)).fetchall()
+                states = db.execute("SELECT c.name,l.stage,l.score,l.evidence_count FROM learning_state l "
+                                    "JOIN concept c ON c.id=l.concept_id WHERE dimension='RETENTION' ORDER BY c.name")
+                require([list(s) for s in states] == stored, "changed retention states")
+            initial, scores = {}, {}
+            for concept, session, score in trials:
+                if initial.setdefault(concept, session) != session:
+                    scores.setdefault(concept, []).append(score)
+            require(set(scores) == {r[0] for r in stored} and all(
+                count == len(scores[c]) and abs(sum(scores[c]) / count - value) <= 0.000501
+                for c, _, value, count in stored), "changed delayed attempts")
+            require([len(trials), sum(map(len, scores.values())), len(scores), len(initial),
+                     sum(s[1] == "COMPETENCE" for s in stored)] == audit["cases"][key],
+                    "retention totals disagree with later attempts")
+
+
+def check_retention(data, teaching, retained=None):
+    """Compare earlier scores with later attempts and a read of the old store."""
+    prod = "matrix-core/src/main/java/io/matrix/knowledge/"
+    test = "matrix-core/src/test/java/io/matrix/knowledge/RetentionFollowupTest.java"
+    spec = "scripts/tests/workbench-assessment.test.mjs"
+    expected = {prod + name + ".java" for name in (
+        "KnowledgeStore", "KnowledgeWorkbench", "LearningState", "LearningStateEvaluator",
+        "LearningWorkbenchResource", "RetentionExperiment")}
+    expected.update({spec, "matrix-core/src/main/resources/META-INF/resources/workbench/index.html"})
+    old, new = data["priorSha256"], data["sourceSha256"]
+    require(data["decision"] == "OD-091" and data["base"] == "78351cffcc78708701e21af38c38b1f8daa62a2c"
+            and data["coreTree"] == "501c156678cbe6aefadc1bf33a409bfc0821596e"
+            and data["productionTree"] == "c8761550234dd59ed10128db23c7bf45066d0e91"
+            and set(old) == expected and set(new) == expected | {test}
+            and all(old[k] != new[k] for k in old), "wrong retention sources")
+    check_sources({k: v for k, v in new.items() if k != spec})
+    require(data["runner"] != teaching["runner"] and all(data[k] == teaching[k] for k in ("http", "postgres")),
+            "wrong retention image or integration")
+    if retained is not None:
+        for key, path in (("runner", "bin/quarkus58"), ("http", "development28/http-native58/checked.json"),
+                          ("postgres", "development28/pg58/results.json")):
+            with (retained / path).open("rb") as stream:
+                require(hashlib.file_digest(stream, "sha256").hexdigest() == data[key], "changed retention image")
+    for tag, tests, failed in (("red", 3, 3), ("try2", 26, 0), ("ui-red", 11, 1), ("ui-green", 11, 0)):
+        control = data["focused"][tag]
+        web = tag.startswith("ui-")
+        require(control["tests"] == tests and control["fail" if web else "failures"] == failed
+                and control["skipped" if web else "skips"] == 0
+                and (control["pass"] == tests - failed if web else
+                     control["errors"] == 0 and control["exit"] == int(bool(failed))), "wrong retention control")
+        if retained is not None:
+            src = retained / "retention58" / (tag + ".tap" if web else tag + "/xml/TEST-junit-jupiter.xml")
+            require(hashlib.sha256(src.read_bytes()).hexdigest() == control["sha256"], "changed retention control")
+    rows = data["cases"]
+    early = ["COMPETENCE", 1, 2]
+    improved = ["PRACTICE", 1, 1]
+    cases = {
+        "one": (None, None, 2, 3, 4, "EXPLORATION"),
+        "other": (early, None, 3, 6, 7, "EXPLORATION"),
+        "failed": (early, ["EXPLORATION", 0, 1], 3, 4, 5, "EXPLORATION"),
+        "succeeded": (early, improved, 3, 4, 6, "PRACTICE"),
+        "reversed": (["EXPLORATION", 0, 2], improved, 3, 5, 6, "PRACTICE"),
+        "later": (["COMPETENCE", 1, 4], ["PRACTICE", 0.667, 3], 5, 5, 7, "PRACTICE"),
+    }
+    require(rows.keys() == cases.keys(), "missing retention cases")
+    for mode, (before, after, attempts, history, final, next_stage) in cases.items():
+        row = rows[mode]
+        require(row["original"] == before and row["current"] == after, "wrong retention evidence")
+        require((row["attempts"], row["previousTransitions"], row["afterNextAttempt"]) == (attempts, history, final)
+                and row["change"] == [before[0] if before else "UNKNOWN", next_stage], "wrong retention history")
+        if retained is not None:
+            check_retention_case(retained / "retention58", mode, row, teaching["runner"], data["runner"])
+    check_retention_comparison(data, teaching, retained)
+    for task, added, files in (("smoke", 0, 0), ("confirm", 7, 2)):
+        prior, now = teaching[task + "56"], data[task + "58"]
+        require(all(now[k] == prior[k] + delta for k, delta in (
+                    ("tests", added), ("pass", added), ("files", files), ("skips", 0)))
+                and now["exit"] == now["errors"] == now["failures"] == 0, "wrong retention totals")
+        if retained is not None:
+            old_cases = check_xml(retained / "xml" / (task + "56"), prior)
+            new_cases = check_xml(retained / "xml" / (task + "58"), now)
+            require(all(new_cases.get(k) == v for k, v in old_cases.items()), "prior retention suite changed")
+            extra = Counter(k.split("#")[0] for k in new_cases.keys() - old_cases.keys())
+            require(extra == ({"io.matrix.knowledge.RootedProofTest": 2,
+                               "io.matrix.knowledge.RetentionFollowupTest": 5} if added else {}),
+                    "unexpected retention test population")
+
+
+def check_retention_case(base, mode, row, old_binary, new_binary):
+    def bodies(run, binary):
+        folder = base / run / mode
+        trace = read_teaching_trace(folder, row[run + "Trace"], binary)
+        require(all(r[2] == 200 for r in trace["calls"]), "failed retention route")
+        return [json.loads((folder / r[0]).read_bytes()) for r in trace["calls"]]
+
+    original, current = bodies("original", old_binary), bodies("current", new_binary)
+    for name, run in (("original", original), ("current", current)):
+        require(len(run) == row["attempts"] + 7 and run[-6:-3] == run[-3:]
+                and len(run[-1]) == row["attempts"], "retention restart mismatch")
+        states = [[s["stage"], s["score"], s["evidenceCount"]] for s in run[-3]["states"]
+                  if s["conceptId"] == "stable" and s["dimension"] == "RETENTION"]
+        require(states == ([row[name]] if row[name] else []), "changed retention score")
+    reason = current[-3]["retentionPending"].get("stable")
+    require((reason is None if row["current"] else str(reason).startswith("Insufficient data"))
+            and current[-7]["retentionPending"] == current[-3]["retentionPending"], "wrong retention notice")
+    upgrade = bodies("upgrade", new_binary)
+    require(len(upgrade) == 11 and upgrade[:3] == [current[-3], original[-2], original[-1]]
+            and upgrade[5:8] == upgrade[8:], "retention upgrade or restart changed history")
+    prior, later = upgrade[1], upgrade[6]
+    require(len(prior) == row["previousTransitions"] and len(later) == row["afterNextAttempt"]
+            and later[:len(prior)] == prior and upgrade[7][:-1] == upgrade[2]
+            and [[t["fromStage"], t["toStage"]] for t in later[len(prior):] if t["dimension"] == "RETENTION"]
+            == [row["change"]], "changed retention history")
 
 
 def check_proof_roots(data, teaching, retained=None):
@@ -2523,7 +2686,9 @@ def review(retained=None):
     teaching = read("cdp-native/teaching.json")
     check_teaching(teaching, bundles, retained)
     check_proof_roots(read("cdp-native/proof-roots.json"), teaching, retained)
-    full = teaching["confirm56"]
+    retention = read("cdp-native/retention.json")
+    check_retention(retention, teaching, retained)
+    full = retention["confirm58"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
@@ -2552,7 +2717,8 @@ def review(retained=None):
         "OD-089 — only confirmed steps remain. An earlier lesson cannot reinstate withdrawn exercises.",
         "OD-090 — 13 concepts lacked probes and four had partial results. Only two had both measurements.",
         "Proof recovery — 41 passed. First read FAIL on both graph families. An unrooted cycle yielded a report.",
-        f"Full core on {teaching['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
+        "OD-091 — only later attempts on the same concept count. Six upgrades kept 19 outcomes and 27 transitions.",
+        f"Full core on {retention['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 

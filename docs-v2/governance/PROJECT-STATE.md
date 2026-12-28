@@ -1,5 +1,10 @@
 # MATRIX — PROJECT STATE
 
+> **COG-04 · 2026-12-28.** [OD-091](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-a-later-attempt-measures)
+> measures retention on later attempts for the same concept. A later session
+> on another topic leaves the original concept unmeasured. [Native replay](../engineering/CDP-NATIVE-STATUS.md#retention-after-a-session-change)
+> kept the earlier outcomes and transitions in six copies of existing test databases.
+
 > **COG-02 · 2026-12-28.** [First read remains open](../engineering/CDP-ARCHITECTURE-REVIEW.md#where-a-proof-starts).
 > Two mutually dependent claims produced a report and six exercises without
 > a finite proof. The [recovery check](../engineering/CDP-NATIVE-STATUS.md#first-read-and-withdrawal)

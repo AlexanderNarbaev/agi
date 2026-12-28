@@ -147,9 +147,8 @@ public final class RetentionExperiment {
                         "The dataset holds " + workbench.dataset(workspaceId).items().size()
                                 + " items. A number measured over a set of this size is a "
                                 + "demonstration, not a generalisation.",
-                        "The delayed retention is measured from the outcomes of the sessions before "
-                                + "the last one, so it is only measured when the arm ran at least "
-                                + "two sessions."));
+                        "Retention uses later attempts on the same concept. The first session establishes "
+                                + "a baseline. Without a later attempt there is insufficient data."));
     }
 
     /**

@@ -3930,9 +3930,20 @@ public final class KnowledgeStore implements AutoCloseable {
 
     /** Every assessment outcome recorded for a workspace, oldest first. */
     public List<AssessmentOutcome> outcomes(String workspaceId) {
+        return readOutcomes(workspaceId, false);
+    }
+
+    // The existing outcome table uses a text primary key and SQLite assigns the
+    // rowid on insertion. A tied or adjusted clock cannot order opaque sessions.
+    List<AssessmentOutcome> outcomesInRecordingOrder(String workspaceId) {
+        return readOutcomes(workspaceId, true);
+    }
+
+    private List<AssessmentOutcome> readOutcomes(String workspaceId, boolean recordingOrder) {
         return query("SELECT item_id, correct, score, claimed_confidence, learner_answer, "
                 + "session_id, answered_at, held_out FROM assessment_outcome WHERE workspace_id = ? "
-                + "ORDER BY answered_at, session_id, item_id", workspaceId, rs -> new AssessmentOutcome(
+                + (recordingOrder ? "ORDER BY rowid" : "ORDER BY answered_at, session_id, item_id"),
+                workspaceId, rs -> new AssessmentOutcome(
                 rs.getString("item_id"), rs.getInt("correct") != 0, rs.getDouble("score"),
                 rs.getDouble("claimed_confidence"), rs.getString("learner_answer"),
                 rs.getString("session_id"), rs.getLong("answered_at"),

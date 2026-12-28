@@ -2455,11 +2455,13 @@ public class KnowledgeWorkbench implements AutoCloseable {
         AssessmentDataset dataset = dataset(workspaceId);
         LearningStateEvaluator evaluator = new LearningStateEvaluator(dataset.items());
         List<AssessmentOutcome> outcomes = outcomes(workspaceId);
+        List<AssessmentOutcome> recorded = store().outcomesInRecordingOrder(workspaceId);
 
         List<LearningState> states = new ArrayList<>();
         for (Concept concept : snapshot.concepts()) {
             for (LearningDimension dimension : LearningDimension.values()) {
-                LearningState state = evaluator.evaluate(concept.id(), dimension, outcomes,
+                LearningState state = evaluator.evaluate(concept.id(), dimension,
+                        dimension == LearningDimension.RETENTION ? recorded : outcomes,
                         criteriaFor(dimension));
                 if (state.stage() != LearningStage.UNKNOWN) {
                     states.add(state);

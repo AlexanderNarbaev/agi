@@ -771,6 +771,8 @@ public class LearningWorkbenchResource {
         result.put("theWeakestStage", arm.weakestStage().name());
         result.put("theRetentionStage", arm.retentionStage());
         result.put("theRetentionEvidence", arm.retentionEvidence());
+        result.put("retentionMeasured", arm.retentionMeasured());
+        if (!arm.retentionMeasured()) result.put("retentionPending", LearningState.RETENTION_PENDING);
         return result;
     }
 
@@ -1325,7 +1327,9 @@ public class LearningWorkbenchResource {
                     confidence, request.sessionId());
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("outcome", outcome);
-            result.put("learningStates", workbench.learningStates(workspaceId));
+            var states = workbench.learningStates(workspaceId);
+            result.put("learningStates", states);
+            result.put("retentionPending", retentionPending(states));
             return Response.ok(result).build();
         } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.BAD_REQUEST)
@@ -1334,12 +1338,24 @@ public class LearningWorkbenchResource {
         }
     }
 
+    // Keep the measured states sparse. An absent delayed attempt is not a zero score.
+    private static Map<String, String> retentionPending(List<LearningState> states) {
+        Map<String, String> pending = new LinkedHashMap<>();
+        for (var state : states) pending.put(state.conceptId(), LearningState.RETENTION_PENDING);
+        for (var state : states) {
+            if (state.dimension() == LearningDimension.RETENTION) pending.remove(state.conceptId());
+        }
+        return pending;
+    }
+
     /** The learning state of every concept and dimension. */
     @GET
     @Path("/workspaces/{id}/learning-state")
     public Map<String, Object> learningState(@PathParam("id") String workspaceId) {
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("states", workbench.learningStates(workspaceId));
+        var states = workbench.learningStates(workspaceId);
+        result.put("states", states);
+        result.put("retentionPending", retentionPending(states));
         result.put("outcomeCount", workbench.outcomes(workspaceId).size());
         result.put("dimensions", List.of(LearningDimension.values()));
         result.put("stages", List.of(LearningStage.values()));

@@ -644,6 +644,27 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 evidence.check_bundles(data, prior)
 
+    def test_retention_uses_later_attempts_and_preserves_prior_measurements(self):
+        early = self.read("cdp-native/teaching.json")
+        for change, reason in (
+            (lambda d: d["comparison"]["audit"]["cases"]["photosynthesis-20-baseline"].__setitem__(1, 2),
+             "retention coverage"),
+            (lambda d: d["cases"].pop("failed"), "retention cases"),
+            (lambda d: d["cases"]["other"].update(current=["COMPETENCE", 1, 2]), "retention evidence"),
+            (lambda d: d["cases"]["failed"].update(current=None), "retention evidence"),
+            (lambda d: d["cases"]["later"].update(current=["PRACTICE", 1, 2]), "retention evidence"),
+            (lambda d: d["cases"]["reversed"].update(change=["COMPETENCE", "PRACTICE"]), "retention history"),
+            (lambda d: d["cases"]["succeeded"].update(previousTransitions=0), "retention history"),
+            (lambda d: d["focused"]["red"].update(failures=0), "retention control"),
+            (lambda d: d["focused"]["ui-green"].update(fail=1), "retention control"),
+            (lambda d: d.update(runner=early["runner"]), "retention image"),
+            (lambda d: d["smoke58"].update(skips=1), "retention totals"),
+        ):
+            data = self.read("cdp-native/retention.json")
+            change(data)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_retention(data, early)
+
     def test_proof_controls_separate_recovery_from_first_read(self):
         teaching = self.read("cdp-native/teaching.json")
         for change, reason in (
@@ -683,7 +704,7 @@ class EvidenceTest(unittest.TestCase):
     def test_checked_in_evidence(self):
         result = "\n".join(evidence.review())
         self.assertIn("Original control 2 remains FAIL", result)
-        self.assertIn("Full core on 7ecda2eb", result)
+        self.assertIn("Full core on 501c1566 — 10448 passed and 199 skipped", result)
 
     def test_history_cannot_substitute_for_current_support(self):
         data = self.read("cdp-native/revision.json")
