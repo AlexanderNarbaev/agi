@@ -15,6 +15,12 @@ criteria. The [decision register](../governance/DECISION-REGISTER.md) and
 anchors below use the proposed tree. No new capability level, release, network
 authorization or evaluation freeze follows from this review.
 
+The [full regression](CDP-NATIVE-STATUS.md#full-core-and-native-verification)
+covers two local operating boundaries. [Server startup](CDP-NATIVE-STATUS.md#model-cache-at-startup)
+can use a cached model. Permission to fetch a missing model does not authorize
+training. If exercise preparation fails, the [native Workbench](CDP-NATIVE-STATUS.md#native-workbench-dashboard)
+keeps the source available and suspends practice until a successful retry.
+
 ## Three horizons
 
 | Horizon | What has been achieved | Work in progress | Decision or test still needed |
@@ -459,6 +465,14 @@ the complete practice and held-out batch for that revision. A restart or
 a cached dataset cannot lift the block. The [native upload and retry](CDP-NATIVE-STATUS.md#when-exercise-preparation-fails)
 exercise both states in one workspace. Readiness describes the integrity
 of the write. It does not certify the scientific quality of the exercises.
+
+The import receipt and the assessment panel share this boundary. The
+receipt retains the source ID and directs the user to retry the same
+upload after recovery. The page discards earlier forms, exercises and
+in-flight responses when the user changes workspaces or imports a file.
+The [page controls](../../scripts/tests/workbench-assessment.test.mjs) use
+synthetic responses. The server also blocks direct API access to the
+incomplete set.
 
 In a separate [native correction replay](evidence/cdp-native/assessment-recovery.json),
 a relevant correction replaced the old text in both the answer and citation.

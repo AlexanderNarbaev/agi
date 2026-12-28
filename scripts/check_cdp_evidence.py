@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Read the retained MATRIX development evidence. Never start a service or write a workspace."""
 
+import argparse
 import csv
 import hashlib
 import json
+import re
 import sys
+from xml.etree import ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
@@ -143,6 +146,71 @@ def check_observations(data):
         else:
             require(row["status"] == 200 and row["sameEpisode"] is True and row["outcome"] == "COMPLETED",
                     "keyed outcome did not replay")
+
+
+def check_probe_sensitivity(data):
+    files = data["sourceSha256"]
+    check_sources(files)
+    classes = data["normal"]["classes"]
+    rows = data["perturbed"]["failures"]
+    require(len(files) == 11 and len(classes) == 12 and len(rows) == 53
+            and {row["test"].split("#")[0] for row in rows} == set(classes)
+            and {row["file"] for row in rows} == set(files), "incomplete probe census")
+    require(data["normal"]["run"] == "confirm29" and data["perturbed"]["exit"] == 1
+            and sum(r["tests"] for r in classes.values()) == 54
+            and sum(r["skipped"] for r in classes.values()) == 1
+            and classes["io.matrix.knowledge.HardReviewP1DefinitionsTest"]["skipped"] == 1,
+            "probe skip or exit mismatch")
+    counts = Counter(row["test"].split("#")[0] for row in rows)
+    require(len({row["test"] for row in rows}) == len(rows)
+            and counts == {c: r["tests"] - r["skipped"] for c, r in classes.items()},
+            "incomplete probe coverage")
+    prior = data["prior"]
+    require(prior["method"] == "io.matrix.knowledge.HardReviewP1DefinitionsTest#theReImportAndTheTouchedConcepts"
+            and prior["observations"] == [3, 4], "missing count discrepancy")
+    for runs, tests, expected in (
+            (data["matched"], 53, {"baseline31": 0, "sensitivity31": 53}),
+            (prior["runs"], 41, {"baseline29extra": 0, "sensitivity29extra": 40})):
+        require(runs.keys() == expected.keys(), "missing matched run")
+        for name, count in expected.items():
+            run = runs[name]
+            require(run["tests"] == tests and run["failures"] == count and run["exit"] == int(count > 0)
+                    and run["errors"] == run["skips"] == 0, "unmatched probe outcomes")
+    for row in rows:
+        name, method = row["test"].split("#")
+        source = (ROOT / row["file"]).read_text(encoding="utf-8").splitlines()
+        start, end = row["line"], row["failureLine"]
+        require(0 < start < end <= len(source) and row["original"] in source[start - 1]
+                and row["original"] != row["perturbed"] and "assert" not in row["perturbed"].replace("asserts", "")
+                and "\n" not in row["perturbed"] and not source[start - 1].lstrip().startswith("assert")
+                and row["failure"] in {"org.opentest4j.AssertionFailedError", "java.lang.AssertionError"},
+                "invalid observation change")
+        prefix = "\n".join(source[:start - 1])
+        require(prefix.rfind("void " + method + "(") > prefix.rfind("class " + name.split(".")[-1]) >= 0
+                and "    }" not in source[start:end - 1]
+                and source[end - 1].strip().startswith(("assert", ".isNotBlank(", "AdversarialProbePremiseTest.assert")),
+                "failure outside selected probe")
+
+
+def check_report_key(data, observations):
+    require(data["image"] == observations["after"]["binary"]
+            and data["first"] != data["replacement"]
+            and all(len(bytes.fromhex(data[k])) == 32 for k in ("first", "replacement")),
+            "unverified replacement artifact")
+    order = [(phase, label) for phase in ("immediate", "reopened")
+             for label in ("identical", "question", "level", "reportName", "identicalAfterConflicts")]
+    order.extend([("reopened", "workspace"), ("reopened", "freshKey")])
+    rows = data["controls"]
+    require([(row["phase"], row["change"]) for row in rows] == order, "missing report key controls")
+    for row in rows:
+        expected = (409, None, False)
+        if row["change"] in ("identical", "identicalAfterConflicts"):
+            expected = (200, "REPLAYED", True)
+        elif row["change"] == "freshKey":
+            expected = (201, "WRITTEN", False)
+        require(row["originalIntact"] is True
+                and (row["status"], row["disposition"], row["sameDigest"]) == expected,
+                "stale replay or changed original")
 
 
 def check_revision(rows):
@@ -472,7 +540,338 @@ def check_corrections(data):
                 and row["originalReportUnchanged"] is True, "stale or unsupported explanation")
 
 
-def review():
+def check_verification(data, original, reports):
+    sources = dict(data["sourceSha256"])
+    require(sources.pop("matrix-core/src/test/java/io/matrix/MatrixIT.java")
+            == hashlib.sha256(native_test_before_dashboard()).hexdigest(), "native test history changed")
+    startup = json.loads((EVIDENCE / "cdp-native/startup-cache.json").read_text(encoding="utf-8"))
+    require(sources.pop("matrix-core/src/main/java/io/matrix/api/HuggingFaceFetcher.java") == startup["prior"],
+            "startup observer before cache policy changed")
+    check_native({**data, "sourceSha256": sources})
+    require(data["nativeReports"] == reports, "native report outcomes changed")
+    require(data["chain"] == [
+        {"phase": phase, "layers": count, "disabled": count == 0, "live": True}
+        for phase, count in (("startup", 0), ("repaired", 1), ("conflict", 0), ("restored", 1))
+    ], "missing conflict or recovery")
+    page = data["workbench"]
+    source = "matrix-core/src/main/resources/META-INF/resources/workbench/index.html"
+    spec = ROOT / "scripts/tests/workbench-assessment.test.mjs"
+    require(page["status"] == 200 and page["sha256"] == data["sourceSha256"][source]
+            and page["specSha256"] == hashlib.sha256(spec.read_bytes()).hexdigest()
+            and data["nativeTree"] == data["mainTree"], "wrong workbench or native tree")
+    for tag, failures in (("page29", 5), ("page30", 0)):
+        run = page[tag]
+        require(run["tests"] == 5 and run["failures"] == failures and run["exit"] == int(bool(failures)),
+                "unexpected workbench outcome")
+    root = data["privateRoot"]
+    prior = root["run"]
+    require(root["umask"] == "0002" and prior["pass"] == 14 and prior["failures"] == 2
+            and prior["errors"] == prior["skips"] == 0 and prior["exit"] == 1
+            and root["failed"] == [
+                "io.matrix.MatrixIT#nativeDocumentImportBuildsExercisesAndAcceptsACorrection()",
+                "io.matrix.MatrixIT#writesAndReplaysAnAttributedReportThroughTheNativeImage()"],
+            "missing native directory controls")
+    runs = data["runs"]
+    repair = data["repair"]
+    before = repair["before"]
+    latest = runs["confirm29"]
+    require(repair["case"] == "io.matrix.agent.react.ReActAgentLoopTest#runShouldNotAllowConcurrentExecution()"
+            and before["exit"] == before["failures"] == 1 and before["errors"] == 0
+            and before["pass"] + 1 == latest["pass"] and before["skips"] == latest["skips"]
+            and before["tests"] == latest["tests"], "missing concurrency failure")
+    for tag, count, failures in (("react29", 22, 0), ("reactRepeat29", 200, 0), ("reactFault29", 1, 1)):
+        row = repair["reruns"][tag]
+        require(row["tests"] == count and row["failures"] == row["exit"] == failures,
+                "unexpected concurrency control")
+    require(set(runs) == {"confirm20", "confirm24", "confirm25", "confirm27", "confirm29", "target21", "onnx20", "smoke32",
+                          "clitests30-nativeBinaryTest", "clitests30-nativeBuildConfigTest"},
+            "missing verification run")
+    for name, row in runs.items():
+        require(row["exit"] == row["errors"] == row["failures"] == 0
+                and row["files"] > 0 and row["tests"] == row["pass"] + row["skips"]
+                and row["pass"] > 0, f"incomplete run {name}")
+        if name.startswith("confirm"):
+            gradle = row["gradle"]
+            require(gradle == {"tests": row["tests"] - 4, "passed": row["pass"], "skips": row["skips"] - 4},
+                    "unexpected difference between XML and Gradle")
+        else:
+            require(row["skips"] == 0, f"conditional rerun skipped cases in {name}")
+    extra = index(data["additional"], "case")
+    known = {r["class"] + "#" + (r["changed_name"] or r["original_xml_case"]) for r in original}
+    require(data["original"] == len(known) == 173 and not set(extra).intersection(known)
+            and runs["confirm29"]["skips"] == len(known) + len(extra), "conditional cases do not reconcile")
+    fixtures = {
+        "io.matrix.MatrixIT": "smoke32",
+        "io.matrix.NativeSmokeTest": "smoke32",
+        "io.matrix.imports": "target21",
+        "io.matrix.research": "onnx20",
+    }
+    for key, row in extra.items():
+        owner = key.split("#", 1)[0]
+        group = owner if owner in fixtures else owner.rpartition(".")[0]
+        require(group in fixtures and row["passedIn"] == fixtures[group], "wrong conditional run")
+
+
+def check_xml(folder, expected):
+    """Verify one retained Gradle run and index individual JUnit outcomes."""
+    manifest = hashlib.sha256()
+    cases = {}
+    total = Counter()
+    for path in sorted(folder.rglob("TEST-*.xml")):
+        content = path.read_bytes()
+        root = ET.fromstring(content)
+        require(root.tag == "testsuite", "expected a single Gradle testsuite")
+        digest = hashlib.sha256(content).hexdigest()
+        manifest.update(f"{digest}  {path.relative_to(folder).as_posix()}\n".encode())
+        counts = Counter()
+        for case in root.findall("testcase"):
+            key = (case.get("classname") or root.attrib["name"]) + "#" + case.attrib["name"]
+            marks = [label for tag, label in (("failure", "failures"), ("error", "errors"), ("skipped", "skips"))
+                     if case.find(tag) is not None]
+            require(len(marks) <= 1, f"contradictory outcome for {key}")
+            outcome = marks[0] if marks else "pass"
+            cases.setdefault(key, []).append(outcome)
+            counts[outcome] += 1
+        require(sum(counts.values()) == int(root.attrib["tests"])
+                and all(counts[field] == int(root.attrib[xml]) for field, xml in
+                        (("skips", "skipped"), ("failures", "failures"), ("errors", "errors"))),
+                f"JUnit counters disagree in {path.name}")
+        total.update(counts)
+        total["files"] += 1
+    require(total["files"] and all(total[k] == expected[k] for k in ("files", "pass", "failures", "errors", "skips")),
+            "wrong XML totals")
+    require(manifest.hexdigest() == expected["xmlManifest"], "JUnit manifest changed")
+    return cases
+
+
+def legacy_case_names(cases):
+    # In these two historical runs the JVM included an array identity
+    # in 100 display names. Retain the query index and every document ID.
+    result = {}
+    for key, values in cases.items():
+        if key.startswith("io.matrix.rag.RecallAtKPropertyTest#query["):
+            key = re.sub(r"queryVector=\[J@[a-f0-9]+,", "queryVector=<array>,", key)
+        require(key not in result, "ambiguous legacy query identity")
+        result[key] = values
+    return result
+
+
+def check_retained_runs(directory, data, original):
+    cases = {}
+    for tag, row in data["runs"].items():
+        require(Path(tag).name == tag and tag not in {".", ".."}, "unexpected run name")
+        exit_status = (directory / "logs" / f"{tag}.rc").read_text(encoding="ascii")
+        require(int(exit_status) == row["exit"] == 0, f"unsuccessful process {tag}")
+        cases[tag] = check_xml(directory / "xml" / tag, row)
+    prior = data["privateRoot"]
+    denied = check_xml(directory / "xml/smoke30", prior["run"])
+    require(int((directory / "logs/smoke30.rc").read_text(encoding="ascii")) == 1
+            and all(denied.get(case) == ["failures"] and cases["smoke32"].get(case) == ["pass"]
+                    for case in prior["failed"]), "wrong directory failure")
+    repair = data["repair"]
+    before = check_xml(directory / "xml/confirm28", repair["before"])
+    failure = repair["case"]
+    require(int((directory / "logs/confirm28.rc").read_text(encoding="ascii")) == 1
+            and before.get(failure) == ["failures"] and cases["confirm29"].get(failure) == ["pass"],
+            "wrong concurrency failure")
+    before[failure] = ["pass"]
+    require(legacy_case_names(before) == legacy_case_names(cases["confirm29"]),
+            "other outcomes changed between the full runs")
+    for name in ("react29", "reactRepeat29", "reactFault29"):
+        row = repair["reruns"][name]
+        folder = directory / "development28" / name
+        raw = (folder / "xml/TEST-junit-jupiter.xml").read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == row["xmlSha256"]
+                and int((folder / "rc").read_text(encoding="ascii")) == row["exit"],
+                "changed concurrency control")
+        selected = ET.fromstring(raw).findall("testcase")
+        require(len(selected) == row["tests"] and all(test.find("error") is None
+                and test.find("skipped") is None for test in selected)
+                and sum(test.find("failure") is not None for test in selected) == row["failures"],
+                "missing or unsuccessful concurrency case")
+    page = data["workbench"]
+    source = directory / "development28"
+    require(hashlib.sha256((source / "nt-chain30/index.html").read_bytes()).hexdigest() == page["sha256"],
+            "changed served page")
+    for tag in ("page29", "page30"):
+        raw = (source / (tag + ".xml")).read_bytes()
+        records = ET.fromstring(raw).findall(".//testcase")
+        row = page[tag]
+        require(hashlib.sha256(raw).hexdigest() == row["xmlSha256"]
+                and int((source / (tag + ".rc")).read_text(encoding="ascii")) == row["exit"]
+                and len(records) == row["tests"]
+                and all(t.find("skipped") is None and t.find("error") is None for t in records)
+                and sum(t.find("failure") is not None for t in records) == row["failures"],
+                "workbench control drift")
+    skipped = {key for key, values in cases["confirm29"].items() if "skips" in values}
+    known = {r["class"] + "#" + (r["changed_name"] or r["original_xml_case"]) for r in original}
+    require(skipped == known.union(row["case"] for row in data["additional"]), "unmatched XML skips")
+    for row in data["additional"]:
+        require(cases[row["passedIn"]].get(row["case"]) == ["pass"], "missing unique XML pass")
+
+
+
+def check_matched_probes(directory, data):
+    for name, result in data["prior"]["runs"].items():
+        folder = directory / "development28" / name
+        raw = (folder / "xml/TEST-junit-jupiter.xml").read_bytes()
+        root = ET.fromstring(raw)
+        unflagged = data["prior"]["method"]
+        require(hashlib.sha256(raw).hexdigest() == result["xmlSha256"]
+                and int((folder / "rc").read_text(encoding="ascii")) == result["exit"]
+                and int(root.attrib["failures"]) == result["failures"] and any(
+                    case.attrib["classname"] + "#" + case.attrib["name"].split("(")[0] == unflagged
+                    and not any(case.find(mark) is not None for mark in ("skipped", "failure", "error"))
+                    for case in root.findall("testcase")), "missing original reimport discrepancy")
+    for name, counts in data["normal"]["classes"].items():
+        location = directory / "xml" / data["normal"]["run"] / "matrix-core"
+        suite = ET.parse(location / f"TEST-{name}.xml").getroot()
+        require(suite.attrib["name"] == name and all(int(suite.attrib[key]) == count
+                for key, count in counts.items()), "probe census changed")
+    expected = {row["test"]: row for row in data["perturbed"]["failures"]}
+    for name, run in data["matched"].items():
+        root = directory / "development28" / name
+        xml = (root / "xml/TEST-junit-jupiter.xml").read_bytes()
+        require(hashlib.sha256(xml).hexdigest() == run["xmlSha256"]
+                and int((root / "rc").read_text(encoding="ascii")) == run["exit"], "changed probe run")
+        cases = ET.fromstring(xml).findall("testcase")
+        indexed = {case.attrib["classname"] + "#" + case.attrib["name"].split("(")[0]: case for case in cases}
+        require(len(cases) == len(indexed) and indexed.keys() == expected.keys(), "mismatched probe methods")
+        for method, case in indexed.items():
+            require(case.find("skipped") is None and case.find("error") is None, "incomplete probe")
+            failure = case.find("failure")
+            if name == "baseline31":
+                require(failure is None, "unmodified probe failed")
+            else:
+                row = expected[method]
+                location = f'{method.replace("#", ".")}({Path(row["file"]).name}:{row["failureLine"]})'
+                require(failure is not None and failure.attrib["type"] == row["failure"]
+                        and location in (failure.text or ""), "wrong probe assertion")
+
+
+def check_service(data, previous, retained=None):
+    check_native(data)
+    required_sources = {
+        "main/java/io/matrix/knowledge/MetricsReport.java", "test/java/io/matrix/MatrixIT.java",
+        "test/java/io/matrix/knowledge/MetricsReportTest.java", "main/java/io/matrix/api/HuggingFaceFetcher.java",
+        "test/java/io/matrix/api/HuggingFaceFetcherTest.java", "test/java/io/matrix/rag/RecallAtKPropertyTest.java",
+    }
+    require(set(data["sourceSha256"]) == {"matrix-core/src/" + path for path in required_sources},
+            "incomplete service sources")
+    require(data["postgresql"] == previous["postgresql"] and data["chain"] == previous["chain"]
+            and data["nativeReports"] == previous["nativeReports"], "service regression")
+    cache = data["cache"]
+    modes = ["default", "disabled", "present", "failed", "incomplete", "approved", "cli", "trainingHelp"]
+    for phase, build in (("before", previous), ("after", data)):
+        batch = cache[phase]
+        require(batch["binary"] == build["binaries"]["quarkus"]
+                and [row["mode"] for row in batch["runs"]] == modes
+                and all(r["ready"] is True for r in batch["runs"]), "incomplete startup trials")
+    old = cache["before"]["runs"]
+    require([r["attempts"] for r in old] == [1, 1, 0, 1, 1, 1, 1, 0] and old[0]["exposed"] is True,
+            "missing original startup failure")
+    new = cache["after"]["runs"]
+    require([r["attempts"] for r in new] == [0, 0, 0, 1, 1, 1, 0, 0]
+            and [r["cacheExists"] for r in new] == [False, False, True, True, True, True, False, False]
+            and all(r["exposed"] is False for r in new)
+            and [r["status"] for r in new[3:6]] == ["CLI_EXIT_17", "CACHE_INCOMPLETE", "download completed"],
+            "unexpected download, process output or false completion")
+    dashboard = data["dashboard"]
+    initial, repaired = dashboard["before"], dashboard["after"]
+    require(initial["serverErrors"] == 1 and initial["metrics"][0] == 500
+            and repaired["serverErrors"] == 0 and repaired["metrics"][0] == repaired["metrics"][-1] == 200
+            and 503 in repaired["metrics"], "wrong dashboard status")
+    for row in (initial, repaired):
+        require(row["savedSameSource"] and row["warningCleared"] and row["blocked"] and row["items"] > 0
+                and row["documents"] == [200, 200] and row["assessment"] == row["exercise"] == [503, 200],
+                "incomplete browser recovery")
+    for name, count, failures in (("metricsRed33", 1, 1), ("metricsJvmRed33", 9, 1), ("metricsJvm33", 9, 0)):
+        result = dashboard["focused"][name]
+        require(result["tests"] == count and result["failures"] == result["exit"] == failures,
+                "missing dashboard regression")
+    runs = data["runs"]
+    latest = runs["confirm34"]
+    prior = previous["runs"]["confirm29"]
+    require(set(runs) == {"confirm34", "smoke34", "clitests34-nativeBinaryTest", "clitests34-nativeBuildConfigTest"}
+            and all(r["exit"] == r["failures"] == r["errors"] == 0 and r["tests"] == r["pass"] + r["skips"]
+                    and r["files"] > 0 for r in runs.values()), "incomplete service run")
+    require(latest["pass"] == prior["pass"] + 5 and latest["skips"] == prior["skips"] + 1
+            and latest["gradle"] == {"passed": latest["pass"], "skips": latest["skips"] - 4,
+                                     "tests": latest["tests"] - 4}, "unexpected core delta")
+    for name, passed in (("smoke34", 96), ("clitests34-nativeBinaryTest", 25), ("clitests34-nativeBuildConfigTest", 2)):
+        require(runs[name]["pass"] == passed and runs[name]["skips"] == 0, "missing native rerun")
+    recall = data["recall"]
+    require(recall["count"] == 100 and set(recall["runs"]) == {"first35", "second35"},
+            "missing repeat query checks")
+    if retained is None:
+        return
+    for name, path in (("quarkus", "bin/quarkus34"), ("diagnostics", "deliver/cli34/matrix-core")):
+        digest = hashlib.sha256()
+        with (retained / path).open("rb") as binary:
+            for chunk in iter(lambda: binary.read(1024 * 1024), b""):
+                digest.update(chunk)
+        require(digest.hexdigest() == data["binaries"][name], "native binary changed")
+    outcomes = {}
+    for name, row in runs.items():
+        require(int((retained / "logs" / f"{name}.rc").read_text(encoding="ascii")) == 0,
+                "unsuccessful retained process")
+        outcomes[name] = check_xml(retained / "xml" / name, row)
+    previous_core = check_xml(retained / "xml/confirm29", prior)
+    expected = {key for key, values in previous_core.items() if "skips" in values}
+    added = dashboard["method"]
+    require(outcomes["smoke34"].get(added) == ["pass"]
+            and {key for key, values in outcomes["confirm34"].items() if "skips" in values} == expected | {added},
+            "unmatched native dashboard case")
+    for entry in previous["additional"]:
+        if entry["passedIn"] == "smoke32":
+            require(outcomes["smoke34"].get(entry["case"]) == ["pass"], "native case missing on rebuild")
+    local = retained / "development28"
+    names = (local / "recall35.names").read_bytes()
+    queries = names.decode("utf-8").splitlines()
+    require(hashlib.sha256(names).hexdigest() == recall["namesSha256"]
+            and len(set(queries)) == len(queries) == recall["count"]
+            and all("[J@" not in name and outcomes["confirm34"].get(
+                "io.matrix.rag.RecallAtKPropertyTest#" + name) == ["pass"] for name in queries),
+            "unstable recall names")
+    for tag, digest in recall["runs"].items():
+        report = (local / tag / "xml/TEST-junit-jupiter.xml").read_bytes()
+        console = (local / tag / "junit").read_text(encoding="utf-8")
+        require(hashlib.sha256(report).hexdigest() == digest and int((local / tag / "rc").read_text()) == 0
+                and len(ET.fromstring(report).findall("testcase")) == 104
+                and all(ET.fromstring(report).get(k) == "0" for k in ("failures", "errors", "skipped"))
+                and all(name in console for name in queries), "changed query labels")
+    for name, phase in (("cacheBefore34", "before"), ("cache34", "after")):
+        require(json.loads((local / name / "results.json").read_text(encoding="utf-8")) == cache[phase],
+                "changed download evidence")
+    require(hashlib.sha256((local / "nt-chain34/index.html").read_bytes()).hexdigest()
+            == previous["workbench"]["sha256"], "unexpected native page")
+    for name, row in (("browser32", initial), ("browser34", repaired)):
+        result = json.loads((local / name / "results.json").read_text(encoding="utf-8"))
+        ui = result["ui"]
+        first, second = result["uploads"]
+        require(sum(status == 500 for _, _, status in result["events"]) == row["serverErrors"]
+                and first["assessmentWarning"] == "ASSESSMENT_PREPARATION_INCOMPLETE"
+                and ui["blocked"] and ui["items"] == row["items"] and first["sourceId"] == second["sourceId"]
+                and first["sourceId"] in ui["first"] and second["sourceId"] in ui["second"]
+                and not first["assessmentReady"] and second["assessmentReady"]
+                and "Practice is paused" in ui["first"] and "paused" not in ui["second"], "browser state changed")
+        for label, endpoint in (("documents", "documents"), ("exercise", "next"),
+                                ("assessment", "assessment"), ("metrics", "metrics")):
+            require([status for _, path, status in result["events"] if path.endswith("/" + endpoint)] == row[label],
+                    "browser responses changed")
+    startup = json.loads((EVIDENCE / "cdp-native/startup-cache.json").read_text(encoding="utf-8"))
+    for tag in ("startupRed34", "startupGreen34", "metricsRed33", "metricsJvmRed33", "metricsJvm33"):
+        run = startup[tag] if tag.startswith("startup") else dashboard["focused"][tag]
+        xml = (local / tag / "xml/TEST-junit-jupiter.xml").read_bytes()
+        cases = ET.fromstring(xml).findall("testcase")
+        require(hashlib.sha256(xml).hexdigest() == run["xmlSha256"]
+                and int((local / tag / "rc").read_text(encoding="ascii")) == run["exit"]
+                and len(cases) == run["tests"] and all(c.find("skipped") is None and c.find("error") is None
+                                                       for c in cases)
+                and sum(c.find("failure") is not None for c in cases) == run["failures"], "changed focused test")
+
+
+def review(retained=None):
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
 
@@ -494,8 +893,11 @@ def review():
     check_proof_reports(read("cdp-native/native-report.json"))
     check_admission(read("cdp-native/admission.json"))
     check_corrections(read("cdp-native/claim-corrections.json"))
+    check_probe_sensitivity(read("cdp-native/probe-sensitivity.json"))
     check_assessment(read("cdp-native/assessment-recovery.json"))
-    check_observations(read("cdp-native/observation-replay.json"))
+    observations = read("cdp-native/observation-replay.json")
+    check_observations(observations)
+    check_report_key(read("cdp-native/report-key.json"), observations)
     check_native(read("cdp-level2/teacher-verification.json"))
     transfer = check_transfer(read("cdp-native/dev-scoring.json"))
     check_change(read("cdp-level2/control-followups.json"))
@@ -506,6 +908,17 @@ def review():
             "duplicate original test")
     require(Counter(row["result"] for row in skips) == {"PASS": 163, "RED_FAILURE": 2, "ARCHIVED": 8},
             "unreconciled conditional tests")
+    verified = read("cdp-native/verification.json")
+    check_verification(verified, skips, read("cdp-native/native-report.json")["after"]["requests"])
+    require(verified["failedRevision"] == read("cdp-native/report-key.json")["revision"]
+            and verified["replayImage"] == observations["after"]["binary"],
+            "wrong native build for the report checks")
+    if retained is not None:
+        check_retained_runs(retained, verified, skips)
+        check_matched_probes(retained, read("cdp-native/probe-sensitivity.json"))
+    service = read("cdp-native/service-verification.json")
+    check_service(service, verified, retained)
+    full = service["runs"]["confirm34"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
@@ -519,12 +932,16 @@ def review():
         "Local transfer kept historical proofs. The application CLI checked separate permissions.",
         "Archived sentiment table — all 65,536 cells encode odd parity. Sentiment remains unknown.",
         "Models — 14 cases skipped without fixtures and passed in separate provisioned runs.",
+        f"Full core — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--retained", type=Path, help="also check local logs/*.rc and xml/<run>/TEST-*.xml")
+    args = parser.parse_args()
     try:
-        print(*review(), sep="\n")
-    except (OSError, ValueError, KeyError, IndexError, TypeError, csv.Error) as exc:
+        print(*review(args.retained), sep="\n")
+    except (OSError, ET.ParseError, ValueError, KeyError, IndexError, TypeError, csv.Error) as exc:
         sys.exit(f"Evidence check failed — {exc}")

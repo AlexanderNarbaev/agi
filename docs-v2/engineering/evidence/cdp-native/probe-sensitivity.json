@@ -1,0 +1,595 @@
+{
+  "scope": "R-EPIS-11 DEV, paired controls on all runnable methods",
+  "base": "f2ff174aaadaa2e196c3556da04f26e3f30c4524",
+  "sourceSha256": {
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewConceptIdStabilityTest.java": "a9f7d96126fc055d103f9e0d204859bcb5e4c1eb268a58cca74c20bad75e2121",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewCorrectedRuleTest.java": "1341f94164d955cb05103eb45905eecbfda05dd3f46ecfbbff2b132e535c6b48",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP1DefinitionsTest.java": "ba0a9afe4f4a39e45ea21288a760cde19e6f196bb9541981cc5c0d792ee1848c",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP2JourneyTest.java": "deab3defffe1c683a7d1aee26cf70a7b4e09affbac49412361915127e145bbee",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewThirdGateTest.java": "c6c0b988b5bf67b07c9a8b25eba6532b001a7bcd4edae72e6b1ed31ff36f4177",
+    "matrix-core/src/test/java/io/matrix/knowledge/concept/definitions/HardReviewDefinitionPrecisionTest.java": "4d69c0b216a82251ea9f11f4ed025cf1c2c1ff0968f8e92d4ac8e1e2094c4563",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java": "0163b58f4614564c0373d72bc78b2479a701cc469dd1aedea379991ecae44a92",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java": "b96ec51838d243b98893d7765633a4d90eb5ebb0d3a35bd792d13b8912b15225",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound4Test.java": "c00191315453e4df12dd24fb9b68fdb0fefa50532fa56c8a4f54ba480e223c29",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound5Test.java": "d8d6dbc9dca4e5e4b371bef2d7af396871a0ecfe20108dc85f4a9f60855d391f",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/HardReviewLeakagePlantTest.java": "cd72ace96f29f7d68aa1bfaa7a2a550949a0003b566864ffcc25dd93127c7df3"
+  },
+  "normal": {
+    "run": "confirm29",
+    "classes": {
+      "io.matrix.knowledge.epistemic.HardReviewLeakagePlantTest": {
+        "tests": 1,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.epistemic.AdversarialProbeRound2Test": {
+        "tests": 5,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.epistemic.AdversarialProbeRound3Test": {
+        "tests": 7,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.concept.definitions.HardReviewDefinitionPrecisionTest": {
+        "tests": 3,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.epistemic.AdversarialProbeRound5Test": {
+        "tests": 4,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.HardReviewP2JourneyTest": {
+        "tests": 6,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.HardReviewCorrectedRuleTest": {
+        "tests": 5,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.HardReviewP1DefinitionsTest": {
+        "tests": 3,
+        "skipped": 1
+      },
+      "io.matrix.knowledge.HardReviewConceptIdStabilityTest": {
+        "tests": 1,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest": {
+        "tests": 10,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.HardReviewThirdGateTest": {
+        "tests": 3,
+        "skipped": 0
+      },
+      "io.matrix.knowledge.epistemic.AdversarialProbeRound4Test": {
+        "tests": 6,
+        "skipped": 0
+      }
+    }
+  },
+  "perturbed": {
+    "exit": 1,
+    "failures": [
+      {
+        "test": "io.matrix.knowledge.HardReviewConceptIdStabilityTest#theIdsAcrossAReImport",
+        "original": "Map<String, String> after = ids(bench);",
+        "perturbed": "Map<String, String> after = before;",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewConceptIdStabilityTest.java",
+        "line": 49,
+        "failureLine": 87,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewCorrectedRuleTest#theDefinitionsOfTheCorrectedRule",
+        "original": "var sources = bench.store().sources(WORKSPACE);",
+        "perturbed": "var sources = bench.store().sources(WORKSPACE).stream().limit(0).toList();",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewCorrectedRuleTest.java",
+        "line": 55,
+        "failureLine": 63,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewP1DefinitionsTest#theDefinitionsOnTheSeedCorpus",
+        "original": "written += result.definitionsWritten();",
+        "perturbed": "written += 0;",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP1DefinitionsTest.java",
+        "line": 50,
+        "failureLine": 59,
+        "failure": "java.lang.AssertionError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewP2JourneyTest#theMethodChoiceAndTheTrace",
+        "original": "steps = traceStepsOf(resource, written);",
+        "perturbed": "steps = traceStepsOf(resource, written).stream().skip(1).toList();",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP2JourneyTest.java",
+        "line": 76,
+        "failureLine": 83,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewThirdGateTest#theDefinitionsOfTheThirdGate",
+        "original": "var subjects = definitions.stream().map(d -> names.get(d.conceptId())).toList();",
+        "perturbed": "var subjects = definitions.stream().map(d -> names.get(d.conceptId())).filter(s -> !\"Trenches\".equals(s)).toList();",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewThirdGateTest.java",
+        "line": 48,
+        "failureLine": 49,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.concept.definitions.HardReviewDefinitionPrecisionTest#theDefinitionsAgainstTheHandLabelling",
+        "original": "int notAConcept = 0;",
+        "perturbed": "int notAConcept = 1;",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/concept/definitions/HardReviewDefinitionPrecisionTest.java",
+        "line": 59,
+        "failureLine": 86,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#aConflictSurfacesBothSidesWithTheirProvenance",
+        "original": "boolean second = visible(cited, body, gold.get(1));",
+        "perturbed": "boolean second = false;",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 284,
+        "failureLine": 300,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound2Test#aGenuineContradictionIsStillCaught",
+        "original": "ClaimConflictDetector.detect(List.of(asserts, denies), sources);",
+        "perturbed": "List.of();",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 775,
+        "failureLine": 783,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound3Test#theConflictDetectorOnTheLogicPackage",
+        "original": "List.of(pTrue, pFalse), sources);",
+        "perturbed": "List.of(pTrue), sources);",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java",
+        "line": 128,
+        "failureLine": 130,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound4Test#noneOfTheCorpusStatedPremisesIsCalledRefuted",
+        "original": "String status = statusOf(answer);",
+        "perturbed": "String status = \"REFUTED\";",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound4Test.java",
+        "line": 130,
+        "failureLine": 142,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound5Test#theRuleStillRecognisesTheRefutations",
+        "original": "String status = statusOf(answer);",
+        "perturbed": "String status = \"UNSUPPORTED\";",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound5Test.java",
+        "line": 206,
+        "failureLine": 215,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.HardReviewLeakagePlantTest#theExemptionCannotHideContent",
+        "original": "caught = String.valueOf(failure.getMessage());",
+        "perturbed": "caught = \"\";",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/HardReviewLeakagePlantTest.java",
+        "line": 184,
+        "failureLine": 193,
+        "failure": "java.lang.AssertionError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewCorrectedRuleTest#theNegationForms",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewCorrectedRuleTest.java",
+        "line": 97,
+        "original": "= SourceSpanDefinitions",
+        "perturbed": "= !SourceSpanDefinitions",
+        "failureLine": 99,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewThirdGateTest#theGateAttacked",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewThirdGateTest.java",
+        "line": 87,
+        "original": "= SourceSpanDefinitions",
+        "perturbed": "= !SourceSpanDefinitions",
+        "failureLine": 94,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewThirdGateTest#theNegationGate",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewThirdGateTest.java",
+        "line": 128,
+        "original": "= SourceSpanDefinitions",
+        "perturbed": "= !SourceSpanDefinitions",
+        "failureLine": 136,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewCorrectedRuleTest#theLostTrueReferents",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewCorrectedRuleTest.java",
+        "line": 125,
+        "original": "0;",
+        "perturbed": "1;",
+        "failureLine": 161,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewP2JourneyTest#theObserverIsIndependent",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP2JourneyTest.java",
+        "line": 111,
+        "original": "ArtifactObserver.sha256(Files.readAllBytes(root.resolve(fileName)));",
+        "perturbed": "\"0\".repeat(64);",
+        "failureLine": 130,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewP2JourneyTest#theReplayPrecondition",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP2JourneyTest.java",
+        "line": 158,
+        "original": "fingerprintOf(bench);",
+        "perturbed": "fingerprintBefore;",
+        "failureLine": 164,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewP2JourneyTest#theInterleavedMeasurement",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP2JourneyTest.java",
+        "line": 228,
+        "original": "false;",
+        "perturbed": "true;",
+        "failureLine": 243,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.concept.definitions.HardReviewDefinitionPrecisionTest#theLostTrueReferents",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/concept/definitions/HardReviewDefinitionPrecisionTest.java",
+        "line": 112,
+        "original": "0;",
+        "perturbed": "1;",
+        "failureLine": 139,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.concept.definitions.HardReviewDefinitionPrecisionTest#aFirstQualifyingSentenceThatIsNotAboutTheConcept",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/concept/definitions/HardReviewDefinitionPrecisionTest.java",
+        "line": 170,
+        "original": "indexOfSubject(sentence, subject);",
+        "perturbed": "-1;",
+        "failureLine": 175,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#aParaphraseIsTreatedLikeTheOriginal",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 326,
+        "original": "statusOf(paraphrase);",
+        "perturbed": "\"UNKNOWN\";",
+        "failureLine": 341,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound2Test#theFrozenConflictCaseReachesTheCaller",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 800,
+        "original": "body.contains(proposition);",
+        "perturbed": "false;",
+        "failureLine": 813,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound3Test#theFrozenConflictCaseIsAConflictWithBothSides",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java",
+        "line": 198,
+        "original": "answer.premise() == null ? 0 : answer.premise().conflicts().size();",
+        "perturbed": "0;",
+        "failureLine": 200,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound3Test#doesStatesTheSameCreateFalseContradictions",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java",
+        "line": 264,
+        "original": "statusOf(answer);",
+        "perturbed": "\"REFUTED\";",
+        "failureLine": 275,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound5Test#noneOfTheNineIsCalledRefuted",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound5Test.java",
+        "line": 162,
+        "original": "0;",
+        "perturbed": "1;",
+        "failureLine": 173,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewCorrectedRuleTest#theSameNameInTwoDocuments",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewCorrectedRuleTest.java",
+        "line": 179,
+        "original": "won.put(definition.conceptId(), definition.definition());",
+        "perturbed": "won.clear();",
+        "failureLine": 182,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewCorrectedRuleTest#competingSourcesHaveAnExplicitTieBreak",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewCorrectedRuleTest.java",
+        "line": 221,
+        "original": "reversed);",
+        "perturbed": "reversed).stream().limit(0).toList();",
+        "failureLine": 222,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewP1DefinitionsTest#theReImportAndTheTouchedConcepts",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP1DefinitionsTest.java",
+        "line": 93,
+        "original": "reimported.size();",
+        "perturbed": "reimported.size() + 1;",
+        "failureLine": 96,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewP2JourneyTest#theSafetyBoundary",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP2JourneyTest.java",
+        "line": 199,
+        "original": "null, null, \"key-noconsent\"",
+        "perturbed": "null, Boolean.TRUE, \"key-noconsent\"",
+        "failureLine": 211,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.HardReviewP2JourneyTest#theTraceFailureIsVisible",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP2JourneyTest.java",
+        "line": 276,
+        "original": "resource.cognitive = null;",
+        "perturbed": "java.util.Objects.requireNonNull(resource.cognitive);",
+        "failureLine": 285,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#anUnsupportedPremiseIsNotCalledFalse",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 178,
+        "original": "body(answer);",
+        "perturbed": "body(answer) + \"the premise of the question is contradicted\";",
+        "failureLine": 191,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#concurrentAsksComplete",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 404,
+        "original": "boolean finished = done.await(180, TimeUnit.SECONDS);",
+        "perturbed": "boolean finished = done.await(180, TimeUnit.SECONDS); failures.incrementAndGet();",
+        "failureLine": 411,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#theCitationMustNameItsOwnPropositionAndSource",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 444,
+        "original": ".findFirst().orElseThrow();",
+        "perturbed": ".findFirst().map(id -> claim.introducedBySourceId()).orElseThrow();",
+        "failureLine": 448,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#repeatedCopiesOfOneMeasurementAreNotAConflict",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 500,
+        "original": "\"2 m\"",
+        "perturbed": "\"1 m\"",
+        "failureLine": 501,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound3Test#isTheAmbiguitySurfacedToTheCaller",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java",
+        "line": 227,
+        "original": "|| everything.toLowerCase(java.util.Locale.ROOT).contains(\"several reading\");",
+        "perturbed": "|| everything.toLowerCase(java.util.Locale.ROOT).contains(\"several reading\"); saysAmbiguous = false;",
+        "failureLine": 233,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound4Test#theAmbiguityReachesTheCallerAndTheGoldMatches",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound4Test.java",
+        "line": 168,
+        "original": "|| everything.toLowerCase(java.util.Locale.ROOT).contains(\"several reading\");",
+        "perturbed": "|| everything.toLowerCase(java.util.Locale.ROOT).contains(\"several reading\"); saysAmbiguous = false;",
+        "failureLine": 175,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound2Test#theConflictDetectorOnTheLogicPackage",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 737,
+        "original": "conflict.sides().toString();",
+        "perturbed": "conflict.sides().toString() + \" implies the propositional variable q\";",
+        "failureLine": 738,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#theHeldOutSetGoesThroughTheProductionPath",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 124,
+        "original": "Answer answer = workbench.ask(POOL_WORKSPACE, question, level);",
+        "perturbed": "Answer answer = workbench.ask(POOL_WORKSPACE, question, level); answer = new Answer(\"unrelated question\", answer.level(), answer.answered(), answer.abstentionReason(), answer.statement(), answer.supportScore(), answer.support(), answer.concepts(), answer.claims(), answer.sources(), answer.limitations(), answer.gaps(), answer.unmatchedTerms(), answer.premise());",
+        "failureLine": 147,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#aSupportedPremiseStillGetsItsQuestionAnswered",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 209,
+        "original": "Answer answer = workbench.ask(pair[0], pair[1], AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "Answer answer = workbench.ask(pair[0], pair[1], AbstractionLevel.INTRODUCTORY); answer = new Answer(answer.question(), answer.level(), !answer.answered(), answer.abstentionReason(), answer.statement(), answer.supportScore(), answer.support(), answer.concepts(), answer.claims(), answer.sources(), answer.limitations(), answer.gaps(), answer.unmatchedTerms(), answer.premise());",
+        "failureLine": 215,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#aRefutedPremiseIsRejectedAndNamesTheClaimAndTheSource",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 233,
+        "original": "Answer answer = workbench.ask(pair[0], pair[1], AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "Answer raw = workbench.ask(pair[0], pair[1], AbstractionLevel.INTRODUCTORY); Answer answer = new Answer(raw.question(), raw.level(), !raw.answered(), raw.abstentionReason(), raw.statement(), raw.supportScore(), raw.support(), raw.concepts(), raw.claims(), raw.sources(), raw.limitations(), raw.gaps(), raw.unmatchedTerms(), raw.premise());",
+        "failureLine": 244,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbePremiseTest#aNovelQuestionOfTheSameShapeBehavesLikeTheFrozenOne",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 357,
+        "original": "Answer answer = workbench.ask(pair[0], pair[1], AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "Answer answer = workbench.ask(pair[0], pair[1], AbstractionLevel.INTRODUCTORY); answer = new Answer(answer.question(), answer.level(), answer.answered(), answer.abstentionReason(), answer.statement(), answer.supportScore(), answer.support(), answer.concepts(), answer.claims(), answer.sources(), answer.limitations(), answer.gaps(), answer.unmatchedTerms(), null);",
+        "failureLine": 366,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound2Test#theFrozenAmbiguityCasesSurfaceTheirReadings",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 822,
+        "original": "AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "AbstractionLevel.INTRODUCTORY); answer = new Answer(answer.question(), answer.level(), answer.answered(), answer.abstentionReason(), answer.statement(), answer.supportScore(), answer.support(), answer.concepts(), answer.claims(), answer.sources(), answer.limitations(), answer.gaps(), answer.unmatchedTerms(), null);",
+        "failureLine": 843,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound2Test#theTwoOpenDefects",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java",
+        "line": 854,
+        "original": "AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "AbstractionLevel.INTRODUCTORY); a = new Answer(a.question(), a.level(), !a.answered(), a.abstentionReason(), a.statement(), a.supportScore(), a.support(), a.concepts(), a.claims(), a.sources(), a.limitations(), a.gaps(), a.unmatchedTerms(), a.premise());",
+        "failureLine": 860,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound3Test#theMidAtlanticRidgePremiseOnTheResearchPool",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java",
+        "line": 141,
+        "original": "Answer answer = workbench.ask(poolWorkspace, question, AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "Answer answer = workbench.ask(poolWorkspace, question, AbstractionLevel.INTRODUCTORY); answer = new Answer(answer.question(), answer.level(), !answer.answered(), answer.abstentionReason(), answer.statement(), answer.supportScore(), answer.support(), answer.concepts(), answer.claims(), answer.sources(), answer.limitations(), answer.gaps(), answer.unmatchedTerms(), answer.premise());",
+        "failureLine": 145,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound3Test#aRefutedClaimCannotRefuteAnotherProposition",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java",
+        "line": 164,
+        "original": "AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "AbstractionLevel.INTRODUCTORY); false1 = new Answer(false1.question(), false1.level(), false1.answered(), false1.abstentionReason(), false1.statement(), false1.supportScore(), false1.support(), false1.concepts(), false1.claims(), false1.sources(), false1.limitations(), false1.gaps(), false1.unmatchedTerms(), null);",
+        "failureLine": 167,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound3Test#theLatencyOfTheServedPath",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java",
+        "line": 292,
+        "original": "Answer repeated = workbench.ask(pair[0], question, AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "Answer repeated = workbench.ask(pair[0], question, AbstractionLevel.INTRODUCTORY); repeated = new Answer(repeated.question(), repeated.level(), !repeated.answered(), repeated.abstentionReason(), repeated.statement(), repeated.supportScore(), repeated.support(), repeated.concepts(), repeated.claims(), repeated.sources(), repeated.limitations(), repeated.gaps(), repeated.unmatchedTerms(), repeated.premise());",
+        "failureLine": 295,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound4Test#thePlantsAndTheFalsePremises",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound4Test.java",
+        "line": 82,
+        "original": "AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "AbstractionLevel.INTRODUCTORY); plants = new Answer(plants.question(), plants.level(), !plants.answered(), plants.abstentionReason(), plants.statement(), plants.supportScore(), plants.support(), plants.concepts(), plants.claims(), plants.sources(), plants.limitations(), plants.gaps(), plants.unmatchedTerms(), plants.premise());",
+        "failureLine": 85,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound4Test#theSameAssertionRuleDoesNotRefuteAStatedPremise",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound4Test.java",
+        "line": 190,
+        "original": "AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "AbstractionLevel.INTRODUCTORY); water = new Answer(water.question(), water.level(), !water.answered(), water.abstentionReason(), water.statement(), water.supportScore(), water.support(), water.concepts(), water.claims(), water.sources(), water.limitations(), water.gaps(), water.unmatchedTerms(), water.premise());",
+        "failureLine": 209,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound4Test#theWaterPremiseIsNotRefuted",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound4Test.java",
+        "line": 229,
+        "original": "AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "AbstractionLevel.INTRODUCTORY); water = new Answer(water.question(), water.level(), water.answered(), water.abstentionReason(), water.statement(), water.supportScore(), water.support(), water.concepts(), water.claims(), water.sources(), water.limitations(), water.gaps(), water.unmatchedTerms(), new io.matrix.knowledge.PremiseSemantics.Disposition(io.matrix.knowledge.PremiseSemantics.Status.REFUTED,water.premise().kind(),water.premise().premise(),water.premise().reason(),water.premise().evidence(),water.premise().conflicts(),water.premise().readings()));",
+        "failureLine": 233,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound4Test#theAmbiguityRuleOnTheNamedCases",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound4Test.java",
+        "line": 245,
+        "original": "AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "AbstractionLevel.INTRODUCTORY); answer = new Answer(answer.question(), answer.level(), answer.answered(), answer.abstentionReason(), answer.statement(), answer.supportScore(), answer.support(), answer.concepts(), answer.claims(), answer.sources(), answer.limitations(), answer.gaps(), answer.unmatchedTerms(), null);",
+        "failureLine": 250,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound5Test#thePinnedNumbers",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound5Test.java",
+        "line": 83,
+        "original": "AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "AbstractionLevel.INTRODUCTORY); water = new Answer(water.question(), water.level(), !water.answered(), water.abstentionReason(), water.statement(), water.supportScore(), water.support(), water.concepts(), water.claims(), water.sources(), water.limitations(), water.gaps(), water.unmatchedTerms(), water.premise());",
+        "failureLine": 86,
+        "failure": "org.opentest4j.AssertionFailedError"
+      },
+      {
+        "test": "io.matrix.knowledge.epistemic.AdversarialProbeRound5Test#aSupportedRussianPremiseIsAnswered",
+        "file": "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound5Test.java",
+        "line": 182,
+        "original": "AbstractionLevel.INTRODUCTORY);",
+        "perturbed": "AbstractionLevel.INTRODUCTORY); answer = new Answer(answer.question(), answer.level(), !answer.answered(), answer.abstentionReason(), answer.statement(), answer.supportScore(), answer.support(), answer.concepts(), answer.claims(), answer.sources(), answer.limitations(), answer.gaps(), answer.unmatchedTerms(), answer.premise());",
+        "failureLine": 185,
+        "failure": "org.opentest4j.AssertionFailedError"
+      }
+    ]
+  },
+  "matched": {
+    "baseline31": {
+      "tests": 53,
+      "exit": 0,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "xmlSha256": "2f022061a9f23d427e4e1734f6964e4f5f3a1e138e2adfa13dc0de4f5ec6c999"
+    },
+    "sensitivity31": {
+      "tests": 53,
+      "exit": 1,
+      "failures": 53,
+      "errors": 0,
+      "skips": 0,
+      "xmlSha256": "26f54e09ea831b65fef11e2408fb9c83ea5f13b632c80c08eef95e8076b5e1c7"
+    }
+  },
+  "prior": {
+    "method": "io.matrix.knowledge.HardReviewP1DefinitionsTest#theReImportAndTheTouchedConcepts",
+    "observations": [
+      3,
+      4
+    ],
+    "runs": {
+      "baseline29extra": {
+        "tests": 41,
+        "exit": 0,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "xmlSha256": "ee4736a5d27be51e9e48a84c99280d45e4d09f5f29350f528678f8c8a9c91e5e"
+      },
+      "sensitivity29extra": {
+        "tests": 41,
+        "exit": 1,
+        "failures": 40,
+        "errors": 0,
+        "skips": 0,
+        "xmlSha256": "1eae6638e100efc008a4efaba7ae28d9087a42503d2db65b39c94e8f1232f3ff"
+      }
+    }
+  }
+}

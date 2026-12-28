@@ -13,6 +13,12 @@
 > [current report](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-if-the-document-stays-and-a-claim-changes)
 > uses the matching replacement or abstains. The earlier report remains readable.
 
+> **CDP verification · 2026-12-28.** [Full core, native products and CI](../engineering/CDP-NATIVE-STATUS.md#full-core-and-native-verification)
+> at `8f82f545` recorded 10,361 core passes, 194 skips and zero failures
+> or errors in JUnit XML. Separate runs preserve the original skip accounting.
+> [Server startup](../engineering/CDP-NATIVE-STATUS.md#model-cache-at-startup)
+> reads the local model cache by default. Download requires its own grant.
+
 > **Chat · 2026-12-28.** [Source and error handling](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-path-supplied-the-chat-reply)
 > distinguish the actual reply path, unknown topic and generation failure.
 

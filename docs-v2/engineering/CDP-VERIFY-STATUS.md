@@ -1,5 +1,9 @@
 # MATRIX local verification and architecture review
 
+This is the 27 December checkpoint. The [subsequent full runs](CDP-NATIVE-STATUS.md#full-core-and-native-verification)
+cover PostgreSQL, both native executables and the integrated changes in PR #112.
+The observations below describe the earlier snapshot.
+
 **CDP-VERIFY · 2026-12-27 · coordinator · local, uncommitted · scoped regression passed.**
 [Develop](https://github.com/AlexanderNarbaev/agi/tree/befe5d51e36aa7c8af92db777ddd9c10239e63d5)
 at `befe5d51e36aa7c8af92db777ddd9c10239e63d5` is the parent. The

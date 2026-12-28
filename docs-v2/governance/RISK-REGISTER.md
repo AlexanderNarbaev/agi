@@ -833,6 +833,14 @@ evidence is a suspicion, and it is marked as such.
 
 ### R-EPIS-11 — the wave's own probe family reports a measurement and asserts nothing
 
+- **Paired controls, 2026-12-28.** The [current census](../engineering/CDP-NATIVE-STATUS.md#sensitivity-of-the-review-probes)
+  covers 54 cases in twelve classes across eleven files. One of the
+  original controls missed an incorrect printed count after reimport.
+  The count and the content now come from the same checked list. All
+  53 runnable methods passed with their original inputs and failed on
+  one selected perturbation each. Other faults remain possible. The
+  owner-store migration is still untested here.
+
 - **Local mitigation, 2026-12-27.** [CDP-LOCAL](../engineering/CDP-LOCAL-STATUS.md)
   adds assertions to the DEV review and adversarial probes while retaining diagnostic
   output. The [local rerun](../engineering/CDP-VERIFY-STATUS.md) includes a negative

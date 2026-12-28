@@ -1,10 +1,87 @@
+import csv
+import hashlib
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from scripts import check_cdp_evidence as evidence
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_native_dashboard_and_startup_are_checked_against_the_previous_image(self):
+        previous = self.read("cdp-native/verification.json")
+        for change, message in (
+            (lambda d: d["sourceSha256"].popitem(), "incomplete service sources"),
+            (lambda d: d["cache"]["before"]["runs"][6].update(attempts=0), "missing original startup failure"),
+            (lambda d: d["cache"]["after"]["runs"][0].update(attempts=1), "unexpected download"),
+            (lambda d: d["cache"]["after"]["runs"][3].update(exposed=True), "unexpected download"),
+            (lambda d: d["cache"]["after"]["runs"][7].update(attempts=1), "unexpected download"),
+            (lambda d: d["cache"]["after"].update(binary=previous["binaries"]["quarkus"]), "startup trials"),
+            (lambda d: d["dashboard"]["before"].update(serverErrors=0), "dashboard status"),
+            (lambda d: d["dashboard"]["after"].update(blocked=False), "browser recovery"),
+            (lambda d: d["dashboard"]["after"].update(metrics=[200, 200]), "dashboard status"),
+            (lambda d: d["runs"]["confirm34"].update(exit=1), "incomplete service"),
+            (lambda d: d["runs"]["confirm34"]["gradle"].update(skips=0), "unexpected core delta"),
+        ):
+            with self.subTest(message=message):
+                current = self.read("cdp-native/service-verification.json")
+                change(current)
+                with self.assertRaisesRegex(ValueError, message):
+                    evidence.check_service(current, previous)
+
+    def test_verified_runs_require_a_clean_exit_and_distinct_skip_evidence(self):
+        cases, reports = self.verification_inputs()
+        for change, message in (
+            (lambda d: d["runs"]["onnx20"].update(exit=124), "incomplete run"),
+            (lambda d: d["additional"].pop(), "conditional cases"),
+            (lambda d: d["additional"][0].update(passedIn="confirm29"), "wrong conditional run"),
+            (lambda d: d["repair"]["before"].update(failures=0), "missing concurrency failure"),
+            (lambda d: d["repair"]["reruns"]["reactFault29"].update(failures=0), "concurrency control"),
+            (lambda d: d["workbench"].update(status=404), "wrong workbench"),
+            (lambda d: d["workbench"]["page29"].update(failures=0), "workbench outcome"),
+            (lambda d: d["privateRoot"].update(failed=[]), "directory controls"),
+            (lambda d: d["chain"][2].update(layers=1), "conflict or recovery"),
+            (lambda d: d["runs"]["confirm29"]["gradle"].update(skips=0), "XML and Gradle"),
+            (lambda d: d["nativeReports"][0].update(status=500), "native report outcomes"),
+        ):
+            with self.subTest(message=message):
+                data = self.read("cdp-native/verification.json")
+                change(data)
+                with self.assertRaisesRegex(ValueError, message):
+                    evidence.check_verification(data, cases, reports)
+
+    def verification_inputs(self):
+        with (evidence.EVIDENCE / "cdp-native/reconciliation.csv").open(encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f)), self.read("cdp-native/native-report.json")["after"]["requests"]
+
+    def test_retained_junit_checks_content_identity_and_totals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            content = (b'<testsuite name="Suite" tests="1" failures="0" errors="0" skipped="0">'
+                       b'<testcase name="method()"/></testsuite>')
+            report = root / "TEST-Suite.xml"
+            report.write_bytes(content)
+            line = f"{hashlib.sha256(content).hexdigest()}  TEST-Suite.xml\n"
+            row = {"files": 1, "pass": 1, "errors": 0, "failures": 0, "skips": 0,
+                   "xmlManifest": hashlib.sha256(line.encode()).hexdigest()}
+            self.assertEqual(evidence.check_xml(root, row), {"Suite#method()": ["pass"]})
+            report.write_bytes(content.replace(b"method", b"replacement"))
+            with self.assertRaisesRegex(ValueError, "manifest changed"):
+                evidence.check_xml(root, row)
+            report.write_bytes(content.replace(b"/>", b"><skipped/></testcase>"))
+            with self.assertRaisesRegex(ValueError, "counters disagree"):
+                evidence.check_xml(root, row)
+
+
+    def test_only_legacy_array_identity_is_normalized(self):
+        key = "io.matrix.rag.RecallAtKPropertyTest#query[4] queryVector=[J@00aa, relevantIds=[doc_01]"
+        changed = key.replace("00aa", "ff51")
+        first = evidence.legacy_case_names({key: ["pass"]})
+        self.assertEqual(first, evidence.legacy_case_names({changed: ["pass"]}))
+        self.assertNotEqual(first, evidence.legacy_case_names({changed.replace("doc_01", "doc_03"): ["pass"]}))
+        with self.assertRaisesRegex(ValueError, "ambiguous legacy"):
+            evidence.legacy_case_names({key: ["pass"], changed: ["pass"]})
     def test_local_startup_preserves_previous_training_grants_and_requires_the_new_controls(self):
         prior = self.read("cdp-native/training-startup.json")["sources"]
         data = self.read("cdp-native/startup-cache.json")
@@ -182,6 +259,39 @@ class EvidenceTest(unittest.TestCase):
         data["after"]["streamTrace"] = True
         with self.assertRaisesRegex(ValueError, "chat trace"):
             evidence.check_observations(data)
+
+    def test_probe_sensitivity_rejects_an_unexercised_class_or_an_unchanged_measurement(self):
+        data = self.read("cdp-native/probe-sensitivity.json")
+        row = data["perturbed"]["failures"].pop()
+        with self.assertRaisesRegex(ValueError, "incomplete probe"):
+            evidence.check_probe_sensitivity(data)
+        row["perturbed"] = row["original"]
+        data["perturbed"]["failures"].append(row)
+        with self.assertRaisesRegex(ValueError, "observation change"):
+            evidence.check_probe_sensitivity(data)
+
+    def test_probe_coverage_requires_each_runnable_method_once_and_preserves_the_miss(self):
+        data = self.read("cdp-native/probe-sensitivity.json")
+        data["prior"]["runs"]["sensitivity29extra"]["failures"] = 41
+        with self.assertRaisesRegex(ValueError, "unmatched probe"):
+            evidence.check_probe_sensitivity(data)
+        data = self.read("cdp-native/probe-sensitivity.json")
+        data["perturbed"]["failures"][-1] = data["perturbed"]["failures"][-2]
+        with self.assertRaisesRegex(ValueError, "incomplete probe"):
+            evidence.check_probe_sensitivity(data)
+
+    def test_a_report_key_cannot_replay_different_content(self):
+        observations = self.read("cdp-native/observation-replay.json")
+        for variant in ("level", "workspace", "reportName", "question"):
+            data = self.read("cdp-native/report-key.json")
+            row = next(row for row in data["controls"] if row["change"] == variant)
+            row.update(status=200, sameDigest=True, disposition="REPLAYED")
+            with self.assertRaisesRegex(ValueError, "stale replay"):
+                evidence.check_report_key(data, observations)
+        data = self.read("cdp-native/report-key.json")
+        data["controls"][-1]["originalIntact"] = False
+        with self.assertRaisesRegex(ValueError, "changed original"):
+            evidence.check_report_key(data, observations)
 
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))

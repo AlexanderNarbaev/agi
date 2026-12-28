@@ -1,0 +1,106 @@
+{
+  "revision": "2f6de34e5b8b514e57cc0d3773ea05635eb1ac9b",
+  "image": "41c1a22d20814da1614e5fdd41dabb80ba0e1ddb54faa37970fb1f46f959cc54",
+  "source": "Paleomagnetic measurements of cooling lava reveal the direction of the field at the time the lava hardened.",
+  "question": "What do paleomagnetic measurements of cooling lava reveal about the field?",
+  "first": "1adff2d8550b8ee51c45bcc18604b0776bff7161112d5053568a243d89a0db17",
+  "replacement": "0af04199c8cdde7bdcda05a0914f0609fef8c183d393c027b0d080f31837b7a6",
+  "controls": [
+    {
+      "phase": "immediate",
+      "change": "identical",
+      "status": 200,
+      "disposition": "REPLAYED",
+      "sameDigest": true,
+      "originalIntact": true
+    },
+    {
+      "phase": "immediate",
+      "change": "question",
+      "status": 409,
+      "disposition": null,
+      "sameDigest": false,
+      "originalIntact": true
+    },
+    {
+      "phase": "immediate",
+      "change": "level",
+      "status": 409,
+      "disposition": null,
+      "sameDigest": false,
+      "originalIntact": true
+    },
+    {
+      "phase": "immediate",
+      "change": "reportName",
+      "status": 409,
+      "disposition": null,
+      "sameDigest": false,
+      "originalIntact": true
+    },
+    {
+      "phase": "immediate",
+      "change": "identicalAfterConflicts",
+      "status": 200,
+      "disposition": "REPLAYED",
+      "sameDigest": true,
+      "originalIntact": true
+    },
+    {
+      "phase": "reopened",
+      "change": "identical",
+      "status": 200,
+      "disposition": "REPLAYED",
+      "sameDigest": true,
+      "originalIntact": true
+    },
+    {
+      "phase": "reopened",
+      "change": "question",
+      "status": 409,
+      "disposition": null,
+      "sameDigest": false,
+      "originalIntact": true
+    },
+    {
+      "phase": "reopened",
+      "change": "level",
+      "status": 409,
+      "disposition": null,
+      "sameDigest": false,
+      "originalIntact": true
+    },
+    {
+      "phase": "reopened",
+      "change": "reportName",
+      "status": 409,
+      "disposition": null,
+      "sameDigest": false,
+      "originalIntact": true
+    },
+    {
+      "phase": "reopened",
+      "change": "identicalAfterConflicts",
+      "status": 200,
+      "disposition": "REPLAYED",
+      "sameDigest": true,
+      "originalIntact": true
+    },
+    {
+      "phase": "reopened",
+      "change": "workspace",
+      "status": 409,
+      "disposition": null,
+      "sameDigest": false,
+      "originalIntact": true
+    },
+    {
+      "phase": "reopened",
+      "change": "freshKey",
+      "status": 201,
+      "disposition": "WRITTEN",
+      "sameDigest": false,
+      "originalIntact": true
+    }
+  ]
+}

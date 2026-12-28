@@ -7,6 +7,137 @@ The owner authorized commit, push, PR, CI and corrective work. Approval for
 the wizard template was limited to the unused `RED` binding. This PR leaves owner
 configuration, release permissions and evaluation rules unchanged.
 
+## Full core and native verification
+
+The [verification record](evidence/cdp-native/service-verification.json)
+links the XML digests, binaries and individual service checks to their source.
+The full run used `-PincludeIntegration :matrix-core:test --rerun-tasks --continue`
+in an isolated copy of `8f82f545`. The native builds used `0b2eb316`.
+The two revisions share application tree `fee1bad37f6260f991afa2ccdcfbc77359b788c3`.
+Only the display of recall test arguments changed between them. Each of
+two separate JVMs passed 104 checks and listed the same 100 query names.
+The full run contains those names as well.
+
+| Scope | XML files | Cases | Passed | Skipped | Failed or errored |
+|---|---:|---:|---:|---:|---:|
+| Full core with integration | 1,490 | 10,555 | 10,361 | 194 | 0 |
+| Native application and configuration | 4 | 96 | 96 | 0 | 0 |
+| Native diagnostics | 8 | 25 | 25 | 0 | 0 |
+| Diagnostics configuration | 1 | 2 | 2 | 0 | 0 |
+
+The full run still skips the [original 173 cases](evidence/cdp-native/reconciliation.csv).
+In separate runs 163 passed, two negative controls failed as intended
+and eight archived methods expanded into 23 cases with seven failures.
+The 21 additional skips comprise eleven weight imports, three ONNX cases
+and seven native cases including the dashboard. Each passed in its required
+environment. These executions overlap. The Gradle listener recorded
+10,551 cases and 190 skips. The four additional XML skips are
+the same methods identified at the [earlier checkpoint](#integrated-verification-through-c8af1853).
+
+The 96 checks in the second row include 17 against the application and
+79 JVM checks of its configuration. Nine report requests matched the JVM
+results. The 12 PostgreSQL checks reproduced the readiness sequence
+200 → 503 → 200 → 503 while the live probe stayed available. A duplicate
+tensor name disabled the affected chain. Across conflict, correction,
+recurrence and recovery the available layer counts were 0, 1, 0 and 1.
+
+Both [fast-pr](https://github.com/AlexanderNarbaev/agi/actions/runs/52276499254)
+and the [documentation build](https://github.com/AlexanderNarbaev/agi/actions/runs/52276499240)
+passed on `8f82f545`. Workflow conditions skipped the Web UI job and site
+deployment. Browser observations below were made locally.
+
+## Native Workbench dashboard
+
+With a clean Chrome profile and the previous native image, the metrics
+request returned HTTP 500. The image lacked serialization metadata for
+coverage, question statistics and individual dimensions. The new native
+test checks all three, including the explicit state of an unmeasured
+dimension. The focused JVM suite now passes all nine cases.
+
+In Chrome an injected SQLite write failure interrupted preparation
+after the document had been committed. The page showed the saved source
+and warning. Both assessment and next exercise returned 503. After the
+fault was removed, uploading the same file retained the source ID,
+cleared the warning and restored eight items. Both endpoints returned
+200. Metrics returned 200 before the fault, 503 during the interruption
+and 200 after recovery. No request in the repeated scenario returned 500.
+
+## What may reuse a report key
+
+A [native replay check](evidence/cdp-native/report-key.json) on `2f6de34e`
+used a private workspace, an authorized file root and a one-sentence
+document. Each row below uses the original key unless explicitly changed.
+The control re-read the original file and verified its digest after every
+request. The earlier [risk verdict](CRJ-01-RISK-VERDICT.md) describes the
+baseline and its different result.
+
+| Change | Before restart | After restart |
+|---|---|---|
+| Exact delivery | 200, same digest | 200, same digest |
+| Different question | 409 | 409 |
+| Level from INTRODUCTORY to ADVANCED | 409 | 409 |
+| File name changed to `replacement.md` | 409 | 409 |
+| Exact delivery after the conflicts | 200, same digest | 200, same digest |
+| Corrected the supporting claim in the same workspace | Outside this phase | 409 |
+| Same question with a new key after the correction | Outside this phase | 201, new digest and corrected text |
+
+The first request created the report. The twelve controls followed it.
+A refusal preserved the existing identity. This experiment changed a cited
+claim and does not show what every unrelated workspace edit should do.
+
+## Sensitivity of the review probes
+
+**R-EPIS-10.** Two tests of `DecisionPathImportExemptionTest` passed in
+the full `fca4d2aa` run. A planted read remains blocking in a class that
+only imports the annotation. The annotated member retains its exemption.
+The established baseline and OD-080 remain in effect.
+
+**R-EPIS-11.** The [census and paired controls](evidence/cdp-native/probe-sensitivity.json)
+count the current classes in JUnit XML. Eleven Java files contain twelve
+classes, including `AdversarialProbeRound2Test` in the premise test file.
+The full run executed 53 of 54 cases successfully. The migration requiring
+a copy of the owner's database was skipped.
+
+We first selected one method in each class. Each passed with its
+original input and failed with one deliberate change. Of the other 41
+methods, 40 detected the selected change. The remaining test printed
+four definitions on reimport after storing three. It checked the
+contents through a second read while the printed count escaped the
+check. The [reimport test](../../matrix-core/src/test/java/io/matrix/knowledge/HardReviewP1DefinitionsTest.java)
+now checks the displayed count and the contents of the same list.
+
+At `f2ff174a` we ran all 53 available methods against one compiled
+application with the JUnit Platform launcher. All 53 passed on their
+original inputs. In private test copies, one input or reported value per
+method was changed without editing any assertions. All 53 failed at
+an assertion, with zero errors or skips. These are checks of sensitivity
+to one selected change per method. Other faults may still escape. The
+owner-store migration and independent evaluation remain outside the result.
+
+To reproduce the comparison, select the 53 `test` entries from
+`perturbed.failures` with JUnit Platform `--select-method`. Run the original
+classes first. In a separate copy, replace each recorded `original`
+expression with `perturbed` on the named line. Compile the eleven copies
+into a separate output directory and prepend it to the same classpath.
+Run the same methods in a fresh JVM. Match the failing method, assertion
+type and source line against the record. A nonzero process exit alone
+does not establish detection.
+
+## VALUE_CHECKPOINT
+
+These are local engineering and DEV results. The coordinator performed
+the review. Independent scientific adjudication, per-task tokens, energy
+and CI cost are NOT_INSTRUMENTED. Times are observations from the build
+journal or test XML. The runs overlap in coverage and do not form a speed
+comparison.
+
+| Task and classification | Evidence and measured change | Boundary and decision |
+|---|---|---|
+| COG-00 · RESEARCH_INFORMATION_GAIN | [Caller check](CDP-ARCHITECTURE-REVIEW.md#which-requests-reach-the-cognitive-kernel) on the native server. One accepted observation produced two predictions. The six counters stayed fixed across agent inference, ordinary chat, streaming chat and a workbench report. | CONTINUE with additional callers. The check observes only one kernel workspace. |
+| COG-02 · PRODUCT_GAIN | [Document preparation](evidence/cdp-native/assessment-recovery.json). HTTP 500 on import became 200 with an explicit warning on an injected failure, then 503 while pending. All 33 focused JVM cases passed in 1.084 s. | CONTINUE with the existing recovery policy. No retroactive certification of old imports. |
+| CRJ-01.1 · PRODUCT_GAIN | [Keyed native observation](evidence/cdp-native/observation-replay.json). First delivery and repeat changed from 500 and 409 to 200 and 200. The native build took 155 s with five compiler threads and a 12 GiB heap limit. | CONTINUE with the retained format and change-of-payload conflict. No automatic retry of historical interrupted work. |
+| CRJ-01.2 · ENGINEERING_MAINTENANCE | [Probe pairs](evidence/cdp-native/probe-sensitivity.json). All 53 original inputs passed in 32.343 s. All 53 deliberate changes caused assertion failures in 20.641 s. | CONTINUE with other failure modes. The owner-store migration and independent review remain open. |
+
 ## Replaying a native observation
 
 The native service at `fca4d2aa` committed a valid observation, then returned
@@ -29,6 +160,18 @@ the existing recovery policy. A client cannot infer from a 500 alone that
 the first attempt had no effect.
 
 ## When exercise preparation fails
+
+The Workbench receipt now keeps the saved source ID visible and explains
+that practice is paused. Retry the same upload after recovery. A pending
+response clears the previous form and suggested exercise. An earlier
+response cannot restore them after an import or a workspace switch.
+The server remains responsible for blocking learning.
+
+Run `node --test scripts/tests/workbench-assessment.test.mjs` to exercise
+the page script with a simulated DOM and HTTP responses. All five cases
+failed against the previous page and passed at `738131e2`. The native
+server returned HTTP 200 for `/workbench/index.html` with exactly the
+tested bytes. The [dashboard follow-up](#native-workbench-dashboard) follows the same upload through a local browser.
 
 A native multipart upload returned HTTP 500 after SQLite had committed the
 source, claim and evidence. Jackson could not read the bundled assessment
@@ -75,6 +218,102 @@ The setting has no effect on command invocations. In particular it cannot
 grant `train-all` permission to download or write examples. The two
 [regressions and 13 focused JVM tests](evidence/cdp-native/startup-cache.json)
 used a local stand-in for the downloader. No live download is required.
+
+The native comparison used private directories and a substitute `hf`
+command that wrote distinct markers to stdout and stderr. It made no
+network requests. A cache hit here means the expected files existed.
+
+| Startup scenario | Earlier calls to `hf` | Current calls | Current result |
+|---|---:|---:|---|
+| Missing cache, default settings | 1 | 0 | No cache directory created |
+| Missing cache, explicit false | 1 | 0 | No cache directory created |
+| Present cache, explicit true | 0 | 0 | Local files found |
+| Allowed, command exits 17 | 1 | 1 | `CLI_EXIT_17` |
+| Allowed, exit 0 with missing files | 1 | 1 | `CACHE_INCOMPLETE` |
+| Allowed by system property, files written | 1 | 1 | Completion reported |
+| Top-level help with server grant | 1 | 0 | Help succeeded |
+| Training help with server grant | 0 | 0 | Help succeeded |
+
+The earlier default run copied command output into the log. The rebuilt
+image logged neither marker in any of the eight trials. All six server
+processes answered the live probe. No real weights were fetched.
+
+## Integrated verification through `c8af1853`
+
+This section preserves the earlier checkpoint. Each row below is one run. Rows overlap. The full runs used
+`-PincludeIntegration :matrix-core:test --rerun-tasks --continue` in isolated
+copies. The latest one used core tree `ce87f44b496c3b5170e87f8e978b269758e6854d`.
+Both native executables were built at `738131e2`. The application subtree
+`46ad4bb8b8efb7b373d6114bc679d1df60ed0eca` is identical at `c8af1853`. The two subsequent core
+changes concern only the test fixtures.
+Raw reports and generated research files remain in disposable workspaces.
+
+| Scope | XML files | Cases | Passed | Skipped | Failed or errored |
+|---|---:|---:|---:|---:|---:|
+| Full core at `8ca9c7c2` | 1,483 | 10,497 | 10,309 | 188 | 0 |
+| Full core at `a428e27d` | 1,488 | 10,535 | 10,345 | 190 | 0 |
+| Full core at `3b868ef8` | 1,489 | 10,542 | 10,351 | 191 | 0 |
+| Full core at `fca4d2aa` | 1,490 | 10,548 | 10,356 | 192 | 0 |
+| Full core at `c8af1853` | 1,490 | 10,549 | 10,356 | 193 | 0 |
+| Provisioned regression at `4ed27fc8` | 50 | 273 | 273 | 0 | 0 |
+| Separate ONNX checks with provisioned fixtures | 3 | 3 | 3 | 0 | 0 |
+| Quarkus native HTTP and build configuration at `738131e2` | 4 | 95 | 95 | 0 | 0 |
+| Standalone native diagnostics at `738131e2` | 8 | 25 | 25 | 0 | 0 |
+| Diagnostics configuration at `738131e2` | 1 | 2 | 2 | 0 | 0 |
+
+The intervening full run on `2f6de34e` failed. Its 1,490
+JUnit XML reports contained 10,355 passes, 193 skips and
+one failure. The concurrent entry test could call the loop before its
+asynchronous run had acquired the flag or after it had already returned.
+At `afc17a4e`, both concurrency tests wait for the worker to enter the
+first sensor read. They release it in a `finally` block and check the
+result of the asynchronous run. The runtime code is unchanged. All 22
+class tests and 200 repetitions of the two cases passed. Disabling the
+entry guard in a private copy caused the expected assertion to fail.
+
+The [run manifest](evidence/cdp-native/verification.json) records the source
+and XML digests, process exits and individual additional skips. All 173
+[original case identities](evidence/cdp-native/reconciliation.csv) still occur
+among the skips. In separate runs 163 passed, two opt-in negative controls
+failed as designed and eight archived methods expanded into 23 cases with
+seven failures. The archive and the scientific thresholds are unchanged.
+
+There are 20 further skips. Eleven import cases passed with local
+weights and three model checks passed in isolated ONNX runs. Six HTTP
+and command tests ran on the provisioned native application. A separate
+pass leaves the full-run skip intact. The latest Gradle listener counted
+10,545 cases and 189 skips. JUnit XML additionally records
+one skipped method of `Exp002SyntheticBringUpTest` and three of
+`TsetlinGranmoReferenceTest`. Passed counts agree.
+
+Two native report tests initially failed with `output_root_unavailable`.
+The default umask of 0002 made the fixture directory group-writable.
+The service refused the unsafe destination. The test now creates a
+private temporary directory. With the same executable and umask, both
+tests passed. The runtime permission check is unchanged.
+
+The Quarkus row includes 16 tests against the native application and 79 JVM
+checks of build configuration. Separately, nine native report requests
+matched the JVM outcomes, including historical proofs and refusals.
+The 12 PostgreSQL checks reproduced the ready status sequence
+200 → 503 → 200 → 503. The live probe remained available. In a live weight
+reload exercise the chain had zero, one, zero and one available layers
+through conflict, repair, recurrence and recovery. All four live probes
+succeeded. No production connection or public endpoint was required.
+
+The [fast PR workflow](https://github.com/AlexanderNarbaev/agi/actions/runs/52270219390)
+and [documentation build](https://github.com/AlexanderNarbaev/agi/actions/runs/52270219366)
+passed on `738131e2`. Web UI tests and site deployment were skipped by their
+workflow conditions. Neither run constitutes a release.
+
+To inspect the published evidence run `python3 -B scripts/check_cdp_evidence.py`.
+With the retained directory available, append `--retained /path/to/run-root`.
+The checker reads `logs/<run>.rc` and `xml/<run>/**/TEST-*.xml`. It recomputes each
+XML manifest in relative path order, verifies suite counters against individual
+test cases and joins conditional results by exact class and case name.
+It also checks the retained failure, paired controls, page bytes and Node
+reports in the `development28` directory. It
+does not execute the application or regenerate a scientific baseline.
 
 ## What train-all can do
 
