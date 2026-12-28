@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -112,11 +113,21 @@ public final class WeightImporter {
         long tensors = 0;
         long neurons = 0;
         Map<String, TensorProjector.Projection> perTensor = new LinkedHashMap<>();
-        try (FileChannel ignored = null) {
+        // Tensor names are scoped to one model, including all its shards.
+        // Check even tensors that would have yielded no neurons.
+        var names = new HashSet<String>();
+        var headers = new ArrayList<SafetensorsReader.Header>();
+        try {
             for (Path shard : dl.files()) {
-                String fileName = shard.getFileName().toString();
-                if (!fileName.endsWith(".safetensors")) continue;
+                if (!shard.getFileName().toString().endsWith(".safetensors")) continue;
                 SafetensorsReader.Header header = safetensors.readHeader(shard);
+                for (String name : header.tensorNames()) {
+                    if (!names.add(name)) throw new SafetensorsReader.DuplicateTensorName(name);
+                }
+                headers.add(header);
+            }
+            for (SafetensorsReader.Header header : headers) {
+                Path shard = header.file();
                 try (FileChannel ch = FileChannel.open(shard)) {
                     for (String tensorName : header.tensorNames()) {
                         try {

@@ -214,6 +214,28 @@ The first standalone invocation without services failed. Running with
 disposable Redis and PostgreSQL succeeded. Earlier full-suite counts
 remain attached to their original snapshot.
 
+### Which tensor did the projection come from?
+
+At `fcb4626d` the loader returned `F32` as both the name and the type of
+`block.b`. Independent projections with that type overwrote each other.
+The aggregate counter could exceed the number of neurons one could
+recover from the map. Four controls failed before the fix.
+
+A new import keeps the decoded JSON key, its spelling and case, and the
+dtype separately. The importer checks all shard headers of a model before
+building projections. A repeated name aborts the import. The resource returns
+HTTP 422 and `duplicate_tensor_name`. The training command returns 2 before
+the next training stage. A different model may reuse the same tensor name.
+The compatibility check reads old zero-padded headers with their original
+payload offsets. No historical weights, scores or reports were rewritten.
+
+Six checks in [WeightIdentityTest](../../matrix-core/src/test/java/io/matrix/imports/WeightIdentityTest.java)
+and one in [TrainOnAllDuplicateTest](../../matrix-core/src/test/java/io/matrix/cli/TrainOnAllDuplicateTest.java)
+passed. They include an escaped alias in one header, a duplicate across
+shards, distinct same-type tensors and reuse across models. These tests
+exercise the resource and command in process with local inputs. No model
+download, network invocation or change to the evaluation split is involved.
+
 ### What did each episode contribute?
 
 We kept the same two successful report journeys in seven isolated copies

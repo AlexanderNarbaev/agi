@@ -9,6 +9,7 @@ import io.matrix.imports.SafetensorsReader;
 import io.matrix.imports.TensorProjector;
 import io.matrix.imports.WeightImporter;
 import io.matrix.imports.WeightSource;
+import io.matrix.imports.WeightSource;
 import io.matrix.neuron.TruthTable;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -139,6 +140,10 @@ public class TrainOnAllCommand implements Callable<Integer> {
         return 0;
     }
 
+    WeightSource weightSource() {
+        return new HuggingFaceHubSource();
+    }
+
     /**
      * Walks the model directory, selects entries within budget, and ingests
      * each via {@link WeightImporter}. Counts models + neurons for the summary.
@@ -154,11 +159,11 @@ public class TrainOnAllCommand implements Callable<Integer> {
         AdaptiveSelector.Selection selection = selector.select();
         java.util.Set<ModelCatalog.Entry> catalogEntries = ModelCatalog.allEntries();
         modelsScanned.set(catalogEntries.size());
-        modelsIngested.set(selection.selected().size());
+        modelsIngested.set(0);
         log.info("Catalog: {} models, accepting {} within {} MB budget",
                 catalogEntries.size(), selection.selected().size(), budgetMb);
 
-        HuggingFaceHubSource source = new HuggingFaceHubSource();
+        WeightSource source = weightSource();
         SafetensorsReader reader = new SafetensorsReader();
         TensorProjector projector = new TensorProjector();
         WeightImporter importer = new WeightImporter(source, selector, reader, projector,
@@ -167,11 +172,14 @@ public class TrainOnAllCommand implements Callable<Integer> {
         // Simple ingest for the whole selection; ingestAll() iterates every entry internally
         try {
             WeightImporter.IngestReport report = importer.ingestAll();
+            modelsIngested.set((int) report.byModel().values().stream().filter(WeightImporter.ModelIngest::isOk).count());
             neuronsProduced.addAndGet((int) report.totalNeurons());
             bytesConsumed.addAndGet(report.totalBytes());
             log.info("Aggregate ingest: {} neurons across {} models ({} tensors, {} bytes)",
                     report.totalNeurons(), report.byModel().size(),
                     report.totalTensors(), report.totalBytes());
+        } catch (SafetensorsReader.DuplicateTensorName duplicate) {
+            throw duplicate; // call() reports a failed command before the next training step.
         } catch (Throwable t) {
             log.error("Aggregate ingest failed: {}", t.getMessage());
         }

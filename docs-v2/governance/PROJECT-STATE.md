@@ -1,5 +1,8 @@
 # MATRIX — PROJECT STATE
 
+> **Weight import · 2026-12-28.** New projections retain their [source tensor](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-tensor-did-the-projection-come-from).
+> A duplicate name invalidates the import. Historical records remain unchanged.
+
 > **COG-04 follow-up · 2026-12-28.** [Admission to learning](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-did-each-episode-contribute)
 > changed the route on the open H2 cases. The reference tied the procedure.
 > Each report procedure version keeps its own calibration across restarts.

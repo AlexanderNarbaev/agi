@@ -26,6 +26,10 @@ public class ImportResource {
     @ConfigProperty(name = "matrix.models.dir", defaultValue = "models")
     String modelsDir;
 
+    WeightImporter importer() {
+        return new WeightImporter(java.nio.file.Path.of(modelsDir));
+    }
+
     /**
      * Import all available pretrained models.
      */
@@ -33,8 +37,7 @@ public class ImportResource {
     @Path("/all")
     public Response importAll() {
         try {
-            WeightImporter importer = new WeightImporter(java.nio.file.Path.of(modelsDir));
-            WeightImporter.IngestReport report = importer.ingestAll();
+            WeightImporter.IngestReport report = importer().ingestAll();
             
             log.info("Import complete: {} models, {} tensors, {} neurons",
                     report.byModel().size(), report.totalTensors(), report.totalNeurons());
@@ -46,6 +49,10 @@ public class ImportResource {
                     "neurons", report.totalNeurons(),
                     "bytes", report.totalBytes()
             )).build();
+        } catch (SafetensorsReader.DuplicateTensorName duplicate) {
+            return Response.status(422).entity(Map.of(
+                    "status", "error", "code", "duplicate_tensor_name",
+                    "message", duplicate.getMessage())).build();
         } catch (Exception e) {
             log.error("Import failed: {}", e.getMessage());
             return Response.serverError().entity(Map.of(

@@ -259,6 +259,12 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 These are the decisions whose effect is visible in the running system. Each row names the
 contract, not the reasoning.
 
+### Weight import · tensor identity · 2026-12-28
+
+The owner requires the original tensor name in new imports. Reject a repeated
+name within the same model, including across shards. Preserve historical
+records. [Implementation and controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-tensor-did-the-projection-come-from).
+
 ### COG-04 · report procedure cost · 2026-12-28
 
 The owner chose [a fixed cost per procedure version](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-did-each-episode-contribute).
