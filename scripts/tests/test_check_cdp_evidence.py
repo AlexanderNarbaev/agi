@@ -8,6 +8,22 @@ class EvidenceTest(unittest.TestCase):
     def read(self, name):
         return json.loads((evidence.EVIDENCE / name).read_text(encoding="utf-8"))
 
+    def test_chat_cannot_relabel_errors_or_drop_the_native_run(self):
+        historical = self.read("cdp-native/sentiment.json")
+        for field, value in (("topic", "chat"), ("failureStatus", 200), ("assistantRecordsOnFailure", 1),
+                             ("automaticResets", 1)):
+            current = self.read("cdp-native/response-source.json")
+            current["after"][field] = value
+            with self.assertRaisesRegex(ValueError, "unsafe recovery"):
+                evidence.check_response_source(historical, current)
+        current = self.read("cdp-native/response-source.json")
+        current["runs"]["smoke25"]["exit"] = 1
+        with self.assertRaisesRegex(ValueError, "incomplete chat evidence"):
+            evidence.check_response_source(historical, current)
+        current["previousSha256"].clear()
+        with self.assertRaisesRegex(ValueError, "broken source history"):
+            evidence.check_response_source(historical, current)
+
     def test_native_controls_cover_both_revisions(self):
         test = "matrix-core/src/test/java/io/matrix/MatrixIT.java"
         original = self.read("cdp-native/native-report.json")

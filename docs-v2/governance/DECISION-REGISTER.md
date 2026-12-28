@@ -266,6 +266,13 @@ identifiers. Refuse before writing if links would be lost. A question about
 a selected revision cannot overwrite historical premises.
 [Transfer and assessment controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary).
 
+### Chat response provenance and failure handling · 2026-12-28
+
+The owner chose an explicit response source and an unknown topic. On a
+generation failure both modes return 503 before transmission and produce
+no training answer. A repeated reply can warn within the conversation.
+It cannot trigger a model reset. [Contract and controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-path-supplied-the-chat-reply).
+
 ### Sentiment and parity · 2026-12-28
 
 The owner withheld sentiment pending independent validation. Retain the

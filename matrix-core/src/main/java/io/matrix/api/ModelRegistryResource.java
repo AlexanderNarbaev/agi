@@ -7,7 +7,6 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -34,7 +33,7 @@ public class ModelRegistryResource {
     @GET
     @Path("/{name}")
     public Response describe(@PathParam("name") String name) {
-        if (ModelRegistry.isSentimentName(name)) return withheld(name);
+        if (ModelRegistry.isWithheld(name)) return withheld(name);
         var entry = registry.get(name);
         if (entry == null) {
             return Response.status(404)
@@ -52,7 +51,7 @@ public class ModelRegistryResource {
 
     /**
      * Evaluate a model on a binary input.
-     * POST /v1/models-registry/{name}/eval?bits=20
+     * POST /v1/models-registry/{name}/eval
      * body: a JSON object with "bits" — base-10 integer
      */
     @POST
@@ -64,7 +63,7 @@ public class ModelRegistryResource {
                     .entity(Map.of("error", "bits must be a number"))
                     .build();
         }
-        if (ModelRegistry.isSentimentName(name)) return withheld(name);
+        if (ModelRegistry.isWithheld(name)) return withheld(name);
         try {
             long[] in = new long[1];
             in[0] = n.longValue();

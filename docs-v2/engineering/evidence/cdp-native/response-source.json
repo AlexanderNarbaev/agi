@@ -1,0 +1,66 @@
+{
+  "previous": "a428e27dfc78714db02dac01c6e21ccc6f0a3e34",
+  "previousSha256": {
+    "matrix-core/src/main/java/io/matrix/api/ChatPipelineEnricher.java": "04b8e061dc080b7291fbb75f17365045d2becc73dfeadd1bacd9226ac203026c",
+    "matrix-core/src/main/java/io/matrix/api/ModelRegistryResource.java": "06b05878dccc2d8e298c5eb373140492e88fd84f8140e4c8cadebe3d78df9c06",
+    "matrix-core/src/main/java/io/matrix/api/OpenAIChatResource.java": "236eeb2d8ab12e9026c4d82d3c3617f0d1162e043965a7ca11db3b8b6d54ca3c",
+    "matrix-core/src/main/java/io/matrix/model/ModelRegistry.java": "2a41f3528e1ba314ec1e816010082461bbcbbc806a7dece9f6260538b8c4476f",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "9aa740a8e7b26dc799fba4dfd3f95789d71e70464c6e1c0a30e4b4298bcb7722",
+    "matrix-core/src/test/java/io/matrix/api/SentimentBoundaryTest.java": "88a16953c6e0f7466889e465073331a6f18c38105524f70e4f42ab024cfb1b02",
+    "matrix-core/src/test/java/io/matrix/model/ModelRegistryTest.java": "2941667798ec1b1b032a41319cfb98f58c4ba5fe8619d85341e89cb82c8b958b"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/api/ChatPipelineEnricher.java": "4f8c9b6ffa99b15579d630e523b3c5956412192b2a6f88ab30abcdfa35b9efe6",
+    "matrix-core/src/main/java/io/matrix/api/ModelRegistryResource.java": "f483c19de1f85d9086684e443d6eac8ad4305b646e59f54a2fb5029b78e0c2e1",
+    "matrix-core/src/main/java/io/matrix/api/OpenAIChatResource.java": "6a57604958d37606c9236d5e8576e25bba81d9d86171d59e5b861f015e8205f6",
+    "matrix-core/src/main/java/io/matrix/model/ModelRegistry.java": "406c8b07957b3991a57fef66c79909668a7a06ce600ca9732faf9e5f6e8959a3",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "684ec15dd3696158771ad030beeb4b179d55444ca8cc2d732169d237537f6621",
+    "matrix-core/src/test/java/io/matrix/api/SentimentBoundaryTest.java": "4ad3047964a3eb3e46aff43b91f5b1fd2fa9d680f0ea9dcd0b0ce2fc4a94aa02",
+    "matrix-core/src/test/java/io/matrix/model/ModelRegistryTest.java": "cf9fdd0e0e50a103070412075bd6a360791f837d67f8f5f2af7ac71667cf90ac",
+    "matrix-core/src/test/java/io/matrix/api/ChatResponseSourceTest.java": "f8cdbd0b4ddf92a39161e99d3ddde9b01cb0ad38cb92114ab60b625bdc5f1c13"
+  },
+  "before": {
+    "topics": {
+      "chat": 64
+    },
+    "codeDifferences": 12,
+    "failureStatus": 200,
+    "recordedVerdict": "APPROVED",
+    "streamVariants": 4,
+    "resetAt": 11
+  },
+  "after": {
+    "topic": "unknown",
+    "sentiment": "unknown",
+    "failureStatus": 503,
+    "assistantRecordsOnFailure": 0,
+    "warningAt": 11,
+    "automaticResets": 0
+  },
+  "runs": {
+    "branchRed": {
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "skips": 0,
+      "xml": "b4b60bfdb88cc491ef4954d7dea38a0014055718f7f74c7081003e31c1c82eb9",
+      "exit": 1
+    },
+    "branchFinal": {
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "xml": "d4c16dbaba945dd500a015a0b7472b0c1e93a7189ec451ca9587486004106c58",
+      "exit": 0
+    },
+    "smoke25": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "xml": "32673e5b7e3e93ed6308d71849465a7605ffddfed0701e98cfae32a8447199c9",
+      "exit": 0
+    }
+  }
+}

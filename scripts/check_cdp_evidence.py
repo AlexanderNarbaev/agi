@@ -45,8 +45,8 @@ def check_revision(rows):
 
 def check_proof_reports(data):
     # The eight original tests ran on an earlier revision. Reconstruct that
-    # exact file from the unchanged prefix. check_sentiment verifies the
-    # entire current file, including the appended ninth test.
+    # exact file from the unchanged prefix. check_response_source verifies
+    # the current file, including both appended tests.
     sources = dict(data["after"]["sourceSha256"])
     test = "matrix-core/src/test/java/io/matrix/MatrixIT.java"
     first_eight, marker, _ = (ROOT / test).read_bytes().partition(b"\n    @Test\n    @Order(9)\n")
@@ -277,7 +277,6 @@ def check_boundaries(imports, chain, transfer, startup):
 def check_sentiment(data):
     require("matrix-core/src/test/java/io/matrix/MatrixIT.java" in data["sourceSha256"],
             "missing current native controls")
-    check_sources(data["sourceSha256"])
     archive = "matrix-core/src/main/resources/distilled-models/sentiment-classifier.json"
     require(data["archive"] == archive, "unknown archived table")
     content = (ROOT / archive).read_bytes()
@@ -295,6 +294,24 @@ def check_sentiment(data):
                 f"missing sentiment control {tag}")
 
 
+def check_response_source(sentiment, data):
+    historical = sentiment["sourceSha256"]
+    require(historical == data["previousSha256"] and historical.keys() < data["sourceSha256"].keys(),
+            "broken source history for chat")
+    check_sources(data["sourceSha256"])
+    require(data["before"] == {"topics": {"chat": 64}, "codeDifferences": 12, "failureStatus": 200,
+                               "recordedVerdict": "APPROVED", "streamVariants": 4, "resetAt": 11},
+            "missing historical failure controls")
+    require(data["after"] == {"topic": "unknown", "sentiment": "unknown", "failureStatus": 503,
+                              "assistantRecordsOnFailure": 0, "warningAt": 11, "automaticResets": 0},
+            "unverified labels or unsafe recovery")
+    for tag, tests, failures in (("branchRed", 5, 5), ("branchFinal", 35, 0), ("smoke25", 10, 0)):
+        row = data["runs"][tag]
+        require(row["tests"] == tests and row["failures"] == failures
+                and row["exit"] == int(failures > 0) and row["errors"] == row["skips"] == 0,
+                f"incomplete chat evidence {tag}")
+
+
 def review():
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -310,7 +327,9 @@ def review():
     check_imports(imports)
     check_boundaries(imports, read("cdp-native/chain-and-cli.json"), read("cdp-native/revision-boundaries.json"),
                      read("cdp-native/training-startup.json"))
-    check_sentiment(read("cdp-native/sentiment.json"))
+    sentiment = read("cdp-native/sentiment.json")
+    check_sentiment(sentiment)
+    check_response_source(sentiment, read("cdp-native/response-source.json"))
     check_revision(read("cdp-native/revision.json"))
     check_proof_reports(read("cdp-native/native-report.json"))
     check_admission(read("cdp-native/admission.json"))

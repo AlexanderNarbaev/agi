@@ -243,4 +243,31 @@ class MatrixIT {
         assertThat(response.statusCode()).as("completion %s", response.body()).isEqualTo(200);
         assertThat(response.headers().allValues("X-Matrix-Sentiment")).containsExactly("unknown");
     }
+
+    @Test
+    @Order(10)
+    void chatMetadataIdentifiesTheExecutorAndKeepsTopicsUnknown() throws Exception {
+        var uri = URI.create(base).resolve("/v1/chat/completions");
+        for (boolean stream : new boolean[]{false, true}) {
+            var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(20))
+                    .header("Content-Type", "application/json")
+                    .POST(BodyPublishers.ofString("""
+                        {"stream":%s,"messages":[{"role":"user","content":"Hello"}]}
+                        """.formatted(stream))).build();
+            var result = http.send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(result.statusCode()).as("completion %s", result.body()).isEqualTo(200);
+            assertThat(result.headers().allValues("X-Matrix-Sentiment")).containsExactly("unknown");
+            assertThat(result.headers().allValues("X-Matrix-Topic")).containsExactly("unknown");
+            assertThat(result.headers().allValues("X-Matrix-Response-Source"))
+                    .containsExactly(stream ? "brain-decision" : "pure-bir");
+            if (stream) assertThat(result.body()).contains("data: [DONE]");
+        }
+        var topic = HttpRequest.newBuilder(URI.create(base).resolve("/v1/models-registry/topic-router/eval"))
+                .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString("{\"bits\": 2}")).build();
+        var result = http.send(topic, HttpResponse.BodyHandlers.ofString());
+        assertThat(result.statusCode()).isEqualTo(200);
+        var json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(result.body());
+        assertThat(json.path("output").asText()).isEqualTo("unknown");
+    }
 }

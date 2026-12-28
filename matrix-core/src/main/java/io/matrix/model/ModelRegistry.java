@@ -20,6 +20,7 @@ public final class ModelRegistry {
     public static final String UNKNOWN = "unknown";
     public static final String VALIDATION_REQUIRED = "independent_validation_required";
     public static final int UNKNOWN_SENTIMENT = -1;
+    public static final int UNKNOWN_TOPIC = -1;
     private static final int DEMO_BITS = 16;
 
     private static final Logger log = LoggerFactory.getLogger(ModelRegistry.class);
@@ -50,19 +51,12 @@ public final class ModelRegistry {
                 || (name != null && name.startsWith("sentiment-classifier/"));
     }
 
-    private void registerDefaults() {
-        // Topic router: always present (cheap)
-        long[] topicTable = new long[16];
-        for (int i = 0; i < topicTable.length; i++) {
-            topicTable[i] = (i & 0x3);
-        }
-        TtForm router = new TtForm(4, topicTable, "topic-router/default", 1.0);
-        entries.put("topic-router", new Entry(
-                "topic-router",
-                "Internal (W6.2)",
-                router,
-                "Routes text → generation backend. Codes: 0=chat, 1=qa, 2=command, 3=none."));
+    public static boolean isWithheld(String name) {
+        return isSentimentName(name) || "topic-router".equals(name)
+                || (name != null && name.startsWith("topic-router/"));
+    }
 
+    private void registerDefaults() {
         // Exact truth table for the demonstration. The historical classpath
         // artifact remains available for auditing, outside the execution path.
         var parity = new long[(1 << DEMO_BITS) / Long.SIZE];
@@ -78,7 +72,7 @@ public final class ModelRegistry {
 
     /** Register a new model entry. */
     public void register(Entry entry) {
-        if (isSentimentName(entry.name()) || PARITY_DEMO.equals(entry.name())) {
+        if (isWithheld(entry.name()) || PARITY_DEMO.equals(entry.name())) {
             throw new IllegalArgumentException("Reserved model name");
         }
         entries.put(entry.name(), entry);
@@ -108,8 +102,8 @@ public final class ModelRegistry {
     }
 
     public int routeTopic(long[] input4bit) {
-        long[] out = eval("topic-router", input4bit);
-        return (int) (out[0] & 0x3);
+        // The four sensor bits do not establish a semantic topic.
+        return UNKNOWN_TOPIC;
     }
 
     public long totalEvaluations() {
@@ -119,6 +113,7 @@ public final class ModelRegistry {
     public java.util.Map<String, Object> describe() {
         java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
         out.put("totalEvaluations", totalEvaluations());
+        out.put("topic", Map.of("output", UNKNOWN, "reason", VALIDATION_REQUIRED));
         out.put("sentiment", Map.of("output", UNKNOWN, "reason", VALIDATION_REQUIRED));
         java.util.List<java.util.Map<String, Object>> list = new java.util.ArrayList<>();
         for (String name : entries.keySet()) {

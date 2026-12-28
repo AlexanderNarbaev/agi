@@ -1,5 +1,8 @@
 # MATRIX — PROJECT STATE
 
+> **Chat · 2026-12-28.** [Source and error handling](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-path-supplied-the-chat-reply)
+> distinguish the actual reply path, unknown topic and generation failure.
+
 > **Sentiment · 2026-12-28.** The [archived table](../engineering/CDP-ARCHITECTURE-REVIEW.md#can-a-bit-label-a-conversation)
 > encodes parity. Chat returns `unknown` until independent validation.
 

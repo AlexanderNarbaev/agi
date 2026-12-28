@@ -214,6 +214,51 @@ The first standalone invocation without services failed. Running with
 disposable Redis and PostgreSQL succeeded. Earlier full-suite counts
 remain attached to their original snapshot.
 
+### Which path supplied the chat reply?
+
+An exhaustive check of the old four-bit topic router with four example texts
+returned `chat` 64 times. Its bit table was read as a packed Boolean output.
+Twelve of the sixteen inputs even disagreed with the intended two-bit code.
+No independent evidence connected such a code to a topic. The owner chose
+to expose the execution path separately. `X-Matrix-Topic` and the
+`topic-router` registry endpoint now return `unknown`. The Java compatibility
+method returns −1. Chat does not evaluate either withheld classifier.
+
+`X-Matrix-Response-Source` names the producer of the final reply. A QA
+hit can be short enough to require a fallback. A loaded chain can produce
+no candidate. Only the branch that supplied the retained answer gets credit.
+
+| Header | Observation |
+|---|---|
+| `qa-corpus` | Answer retrieved from the local QA index |
+| `pure-bir` | Template selected by the Boolean generator |
+| `boolean-chain` | Imported chain supplied the template selection |
+| `text-generator` | Character generation replaced a short candidate |
+| `brain-decision` | Brain action selected a template, including ordinary streamed replies |
+| `empty-input`, `ethical-refusal` | Direct response before generation |
+| `generation-error` | Generation failed before a response could start |
+
+Previously an injected failure produced an approved assistant record. Four
+identical stream requests with no executor produced four different fallback
+codes. Both paths now return HTTP 503 and JSON error code
+`generation_unavailable` before any stream opens. The incoming message
+remains in the log. The failed request creates no assistant example and
+adds no turn to conversation memory. A failure after SSE transmission starts
+cannot change the HTTP status already sent.
+
+An eleventh identical reply formerly triggered a random model reset even
+across conversations. The response now retains its content and adds
+`X-Matrix-Warning: repeated-response` after ten consecutive repeats in the
+same conversation. A different reply starts a new count. The warning uses
+the last generated reply for each of up to 128 recently served conversations
+in this process. Eviction and restart clear that history. The warning has
+no authority to change weights, routing or eligibility for training.
+
+[Regression evidence](evidence/cdp-native/response-source.json) distinguishes
+the injected JVM faults from the real HTTP checks on a native server.
+The header describes how a reply was produced. It cannot establish that
+the reply is true, useful, or learned.
+
 ### Can a bit label a conversation?
 
 The bundled [historical table](../../matrix-core/src/main/resources/distilled-models/sentiment-classifier.json)
@@ -227,7 +272,7 @@ The owner chose to withhold sentiment pending an independent assessment.
 The chat header `X-Matrix-Sentiment` now reports `unknown`. The registry
 returns `unknown` and `independent_validation_required` for the old classifier
 name. The integer convenience method returns −1. Direct bit evaluation and
-dynamic registration under that name are refused. Topic routing is separate.
+dynamic registration under that name are refused. The actual producer is reported separately.
 
 For a demonstration, explicitly evaluate `parity-demo` at
 `POST /v1/models-registry/parity-demo/eval` with `{"bits":7}`. Its value is 1

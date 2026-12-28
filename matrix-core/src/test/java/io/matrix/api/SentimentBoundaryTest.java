@@ -20,10 +20,10 @@ class SentimentBoundaryTest {
             if (phase == 1) reg.init();
             for (int bit : List.of(0, 1)) {
                 var meta = enrich.enrich("same message", new long[]{bit}, "same answer");
-                assertThat(meta).containsEntry("sentiment", "unknown").containsKey("topic");
+                assertThat(meta).containsEntry("sentiment", "unknown").containsEntry("topic", "unknown");
             }
         }
-        assertThat(reg.totalEvaluations()).isEqualTo(4); // Only routing was evaluated.
+        assertThat(reg.totalEvaluations()).isZero();
     }
 
     @Test
@@ -82,7 +82,7 @@ class SentimentBoundaryTest {
             assertThatThrownBy(() -> api.registry.eval(name, new long[]{1}))
                     .isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> api.registry.register(new ModelRegistry.Entry(
-                    name, "unreviewed", api.registry.get("topic-router").bir(), "candidate")))
+                    name, "unreviewed", api.registry.get("parity-demo").bir(), "candidate")))
                     .isInstanceOf(IllegalArgumentException.class);
         }
         assertThat(api.registry.totalEvaluations()).isZero();
