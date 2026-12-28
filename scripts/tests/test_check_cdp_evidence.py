@@ -143,6 +143,21 @@ class EvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incomplete correction"):
             evidence.check_corrections(data)
 
+    def test_pending_assessment_blocks_learning_and_preserves_native_history(self):
+        for path, value, reason in (
+            (("after", "pendingStatus"), 200, "unsafe import"),
+            (("runs", "pairGreen3", "skipped"), 1, "missing assessment controls"),
+            (("after", "corrections", 3, "oldInAnswer"), True, "stale answer"),
+            (("after", "corrections", 2, "history"), False, "history"),
+        ):
+            data = self.read("cdp-native/assessment-recovery.json")
+            target = data
+            for part in path[:-1]:
+                target = target[part]
+            target[path[-1]] = value
+            with self.assertRaisesRegex(ValueError, reason):
+                evidence.check_assessment(data)
+
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))
 

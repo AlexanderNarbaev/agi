@@ -7,6 +7,35 @@ The owner authorized commit, push, PR, CI and corrective work. Approval for
 the wizard template was limited to the unused `RED` binding. This PR leaves owner
 configuration, release permissions and evaluation rules unchanged.
 
+## When exercise preparation fails
+
+A native multipart upload returned HTTP 500 after SQLite had committed the
+source, claim and evidence. Jackson could not read the bundled assessment
+file in the native executable. The HTTP handler also ran the same generator
+twice. The image now registers the assessment types and the handler uses
+the result of one preparation.
+
+| Request | Result | What a client can do |
+|---|---|---|
+| POST `/v1/workbench/workspaces/{id}/documents` completes | 200 with `assessmentReady=true` | Use the reported counts. |
+| Document committed, preparation failed | 200 with the source ID, `assessmentReady=false`, `assessmentWarning=ASSESSMENT_PREPARATION_INCOMPLETE` and zero newly prepared items | Keep the ID. The source and its evidence are available. |
+| GET `/v1/workbench/workspaces/{id}/assessment` while pending | 503 with the same diagnostic | Suspend practice in this workspace. |
+| Retry the same upload after repair | 200 with the same source ID and `assessmentReady=true` on success | Fetch the assessment again. Local callers can also invoke `generateAssessment`. |
+
+SQLite schema 26 adds a per-workspace revision and a pending flag. Import
+commits both with the document. A second transaction writes the complete
+batch of practice and held-out items and clears the matching flag. A stale
+writer, aborted row or ignored insert cannot publish a partial pair. Snapshot
+format 4 carries the flag. The upgrade preserves prior content and makes
+no retroactive assertion about old imports.
+
+[Recovery controls](evidence/cdp-native/assessment-recovery.json) include a
+failed native upload, interrupted and ignored inserts, a populated v25
+upgrade, a cached dataset, a second workspace, restart and a snapshot
+restore. The native HTTP test installs an aborting trigger in its private
+database, checks the warning and refusal, removes the trigger and retries.
+A refusal before the document commit does not start a new preparation.
+
 ## What train-all can do
 
 The Quarkus application now registers `train-all` in its Picocli command tree.

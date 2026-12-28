@@ -259,6 +259,13 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 These are the decisions whose effect is visible in the running system. Each row names the
 contract, not the reasoning.
 
+### COG-02 · incomplete exercise generation · 2026-12-28
+
+The owner requires the workbench to preserve a committed document when
+assessment preparation fails. Report the incomplete preparation and block
+learning from that set until recovery. Earlier reports and evidence remain
+available. [Import and recovery contract](../engineering/CDP-NATIVE-STATUS.md#when-exercise-preparation-fails).
+
 ### COG-02 · preserving knowledge on transfer · 2026-12-28
 
 The owner chose to keep source versions and complete proof chains with new

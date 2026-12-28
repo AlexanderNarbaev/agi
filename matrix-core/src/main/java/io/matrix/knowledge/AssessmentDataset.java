@@ -3,6 +3,7 @@ package io.matrix.knowledge;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -183,6 +184,7 @@ public final class AssessmentDataset {
 
     /** The JSON shape of a dataset file. */
     @JsonIgnoreProperties(ignoreUnknown = true)
+    @RegisterForReflection
     static final class DatasetFile {
         @JsonProperty("dataset")
         public DatasetMeta dataset;
@@ -191,6 +193,7 @@ public final class AssessmentDataset {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
+    @RegisterForReflection
     static final class DatasetMeta {
         @JsonProperty("id")
         public String id;
@@ -200,8 +203,9 @@ public final class AssessmentDataset {
         public String description;
     }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
     /** One answer a learner may choose. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @RegisterForReflection
     static final class AlternativeEntry {
         @JsonProperty("id")
         public String id;
@@ -211,6 +215,7 @@ public final class AssessmentDataset {
         public String misconceptionId;
     }
 
+    @RegisterForReflection
     static final class ItemEntry {
         @JsonProperty("id")
         public String id;

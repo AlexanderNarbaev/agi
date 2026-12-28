@@ -1,0 +1,153 @@
+{
+  "scope": "Local SQLite and native HTTP, open DEV",
+  "base": "c2525e1062d9c5ded2e8a23fc91d8a7861bec0a1",
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeStore.java": "21f4a90e084650de11a62e6b1cdfe2889a85a50410e1cc04291664cdd746971a",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "668b87422219580e9543d547a60a12167faf5cf68aa943932cc467acb6023efb",
+    "matrix-core/src/main/java/io/matrix/knowledge/acquisition/DocumentImporter.java": "11ef84d3be2f8035ab6e2ff0deadf19459438cdb328920400abf815851e53e20",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "684ec15dd3696158771ad030beeb4b179d55444ca8cc2d732169d237537f6621"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/AssessmentDataset.java": "2f92c95a9304b93369854d97e053e633cda474d29581b6cd8555160f472337c8",
+    "matrix-core/src/main/java/io/matrix/knowledge/AssessmentItem.java": "da4949e63ae36a3eabdf9e8366db460f6b391476e710485f976935654aad6212",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeStore.java": "18aee283787c2ecd5299008a575a2ca6e2f5ac6e7e8de73c378a74a677b8fe24",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "bb8241a1798581b0548eaae6fe137020822793f13ada76dc276e05c27fe9f4d4",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningWorkbenchResource.java": "eb7bffeaaad0ed3967d003576c7273dffaac4f65dad16ba894d4edfc38ebd23d",
+    "matrix-core/src/main/java/io/matrix/knowledge/acquisition/DocumentImporter.java": "22550514147e07652aed4438110ac5a6ee9f7677b8f308c269e04c170b4bafee",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "40411de27cd2fe61986a3067a2f83bc6c7e0e65e72f8020750b8ac843dd34735",
+    "matrix-core/src/test/java/io/matrix/knowledge/DocumentAssessmentRecoveryTest.java": "f83221bf545a8b78a015ec38ac683cca71501af28bc04c59c4ed6a1974ffbd12"
+  },
+  "runs": {
+    "nativeImportRed": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 1
+    },
+    "pairRed": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0,
+      "exit": 1
+    },
+    "pairGreen3": {
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "smoke27": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    }
+  },
+  "before": {
+    "importStatus": 500,
+    "corrections": [
+      {
+        "mode": "direct",
+        "phase": "immediate",
+        "history": true,
+        "disposition": "ANSWERED",
+        "references": 1,
+        "newCitation": true,
+        "oldInAnswer": true,
+        "newInAnswer": false,
+        "explained": false
+      },
+      {
+        "mode": "unrelated",
+        "phase": "immediate",
+        "history": true,
+        "disposition": "ANSWERED",
+        "references": 1,
+        "newCitation": true,
+        "oldInAnswer": true,
+        "newInAnswer": false,
+        "explained": false
+      },
+      {
+        "mode": "direct",
+        "phase": "reopened",
+        "history": true,
+        "disposition": "ANSWERED",
+        "references": 1,
+        "newCitation": true,
+        "oldInAnswer": true,
+        "newInAnswer": false,
+        "explained": false
+      },
+      {
+        "mode": "unrelated",
+        "phase": "reopened",
+        "history": true,
+        "disposition": "ANSWERED",
+        "references": 1,
+        "newCitation": true,
+        "oldInAnswer": true,
+        "newInAnswer": false,
+        "explained": false
+      }
+    ],
+    "binary": "d7a1274b4b5d76b3ced0a8e61ad4b4edbf2ee2e19f1cc2a66db39bcc077b3881"
+  },
+  "after": {
+    "importStatus": 200,
+    "warning": "ASSESSMENT_PREPARATION_INCOMPLETE",
+    "pendingStatus": 503,
+    "retryStatus": 200,
+    "corrections": [
+      {
+        "mode": "direct",
+        "phase": "immediate",
+        "history": true,
+        "disposition": "ANSWERED",
+        "references": 1,
+        "newCitation": true,
+        "oldInAnswer": false,
+        "newInAnswer": true,
+        "explained": false
+      },
+      {
+        "mode": "unrelated",
+        "phase": "immediate",
+        "history": true,
+        "disposition": "ABSTAINED",
+        "references": 0,
+        "newCitation": false,
+        "oldInAnswer": false,
+        "newInAnswer": false,
+        "explained": true
+      },
+      {
+        "mode": "direct",
+        "phase": "reopened",
+        "history": true,
+        "disposition": "ANSWERED",
+        "references": 1,
+        "newCitation": true,
+        "oldInAnswer": false,
+        "newInAnswer": true,
+        "explained": false
+      },
+      {
+        "mode": "unrelated",
+        "phase": "reopened",
+        "history": true,
+        "disposition": "ABSTAINED",
+        "references": 0,
+        "newCitation": false,
+        "oldInAnswer": false,
+        "newInAnswer": false,
+        "explained": true
+      }
+    ],
+    "binary": "424dc391ba619b8dd1e08c2db8cc8534eb7f3ec7bc70af1ca8c807fef670a682"
+  }
+}

@@ -430,6 +430,20 @@ The change does not edit an old document or promote a procedure. Lexical
 coverage remains a relevance test. It cannot establish semantic entailment.
 These are two interventions on one open question, outside the matched H2 score.
 
+### Can the system keep the source and suspend practice?
+
+Yes, for workbench document imports. The source and its evidence become
+readable together with a pending assessment revision. Learning waits for
+the complete practice and held-out batch for that revision. A restart or
+a cached dataset cannot lift the block. The [native upload and retry](CDP-NATIVE-STATUS.md#when-exercise-preparation-fails)
+exercise both states in one workspace. Readiness describes the integrity
+of the write. It does not certify the scientific quality of the exercises.
+
+In a separate [native correction replay](evidence/cdp-native/assessment-recovery.json),
+a relevant correction replaced the old text in both the answer and citation.
+An unrelated amendment led to explained abstention. Both results survived
+a process restart, and the earlier report retained its original digest.
+
 ### What crosses a workspace boundary?
 
 A question about a selected revision can reduce `A OR B` to `B`. The

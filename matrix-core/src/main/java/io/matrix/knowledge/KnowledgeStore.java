@@ -95,8 +95,11 @@ public final class KnowledgeStore implements AutoCloseable {
      * workspace replacement leaves a recoverable snapshot of what it replaced. The owner's
      * decision is that the reload fails closed and that the contradiction history is never
      * silently erased.</p>
+     *
+     * <p>v26 marks a committed document with its pending assessment revision
+     * until training and held-out items have committed together.</p>
      */
-    public static final int SCHEMA_VERSION = 25;
+    public static final int SCHEMA_VERSION = 26;
 
     /**
      * The disposition a prediction error carries when no hypothesis of the model explained the
@@ -145,7 +148,8 @@ public final class KnowledgeStore implements AutoCloseable {
      * carry because the erasure set did not yet erase them. A version 1 payload is still
      * readable: a snapshot taken before this wave restores exactly as it did before.</p>
      */
-    private static final int SNAPSHOT_PAYLOAD_VERSION = 3;
+    // v3 added source revisions. v4 carries assessment preparation across restore.
+    private static final int SNAPSHOT_PAYLOAD_VERSION = 4;
 
     /**
      * W48-07 — the system property that configures the bound on the size of a snapshot payload.
@@ -247,6 +251,7 @@ public final class KnowledgeStore implements AutoCloseable {
             new ErasedTable("learning_transition", "workspace_id = ?", false),
             new ErasedTable("learning_error", "workspace_id = ?", false),
             new ErasedTable("assessment_outcome", "workspace_id = ?", false),
+            new ErasedTable("assessment_preparation", "workspace_id = ?", false),
             new ErasedTable("assessment_item", "workspace_id = ?", false),
             new ErasedTable("learning_state", "workspace_id = ?", false),
             new ErasedTable("dialogue_turn", "workspace_id = ?", false),
@@ -977,6 +982,17 @@ public final class KnowledgeStore implements AutoCloseable {
     }
 
     private int migrateFrom(int version) throws SQLException {
+        if (version == 25) {
+            // Legacy workspaces have no row. A document starts a revision in
+            // the same transaction that makes its evidence visible.
+            try (Statement st = connection.createStatement()) {
+                st.execute("CREATE TABLE IF NOT EXISTS assessment_preparation ("
+                        + "workspace_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, "
+                        + "pending INTEGER NOT NULL CHECK(pending IN (0,1)))");
+            }
+            writeSchemaVersion(26);
+            return 26;
+        }
         if (version == 24) {
             // v25 adds the CONFLICT of the occurrence standing: the state an occurrence is in
             // when two DECISIVE measurements disagree.
@@ -1951,6 +1967,10 @@ public final class KnowledgeStore implements AutoCloseable {
             connection.setAutoCommit(false);
             try {
                 lockWorkspace(content.workspaceId());
+                if (payload.version() < 4 && preparation(content.workspaceId()).pending()) {
+                    throw new WorkspaceReplacementRefused(content.workspaceId(),
+                            "a legacy snapshot cannot clear pending assessment preparation");
+                }
                 if (payload.version() < 3 && !sourceRevisionSelections(content.workspaceId()).isEmpty()) {
                     throw new WorkspaceReplacementRefused(content.workspaceId(),
                             "a legacy snapshot cannot replace source revision history");
@@ -2841,6 +2861,12 @@ public final class KnowledgeStore implements AutoCloseable {
      */
     public synchronized void applyChanges(String workspaceId, KnowledgeChanges changes,
                                         List<Concept> concepts) {
+        applyChanges(workspaceId, changes, concepts, false);
+    }
+
+    /** The workbench marks a required assessment before exposing the new document. */
+    public synchronized void applyChanges(String workspaceId, KnowledgeChanges changes,
+                                          List<Concept> concepts, boolean prepareAssessment) {
         KnowledgeSnapshot current = exportWorkspace(workspaceId);
         List<Claim> allClaims = new ArrayList<>(current.claims());
         allClaims.removeIf(c -> changes.claims().stream()
@@ -2902,6 +2928,14 @@ public final class KnowledgeStore implements AutoCloseable {
                 // workspace's name and creation instant are the ones its
                 // first write recorded and a later write does not rewrite
                 // them.
+                if (prepareAssessment) {
+                    try (PreparedStatement ps = connection.prepareStatement(
+                            "INSERT INTO assessment_preparation(workspace_id, revision, pending) VALUES (?,1,1) "
+                            + "ON CONFLICT(workspace_id) DO UPDATE SET revision=revision+1, pending=1")) {
+                        ps.setString(1, workspaceId);
+                        if (ps.executeUpdate() != 1) throw new SQLException("Missing assessment marker");
+                    }
+                }
                 registerWorkspace(workspaceId);
                 for (Concept concept : concepts) {
                     insertConceptIfAbsent(concept);
@@ -3578,12 +3612,56 @@ public final class KnowledgeStore implements AutoCloseable {
      * @param workspaceId the workspace
      * @param items the items
      */
+    public synchronized void recordAssessmentItems(String workspaceId, List<AssessmentItem> items) {
+        if (items != null && !items.isEmpty()) {
+            writeAssessmentBatch(workspaceId, items, null);
+        }
+    }
+
+    record Preparation(long revision, boolean pending) {}
+
+    synchronized Preparation preparation(String workspaceId) {
+        return query("SELECT revision, pending FROM assessment_preparation WHERE workspace_id = ?",
+                workspaceId, rs -> new Preparation(rs.getLong(1), rs.getBoolean(2)))
+                .stream().findFirst().orElse(new Preparation(0, false));
+    }
+
+    /** Only the generator for this revision can release a pending workspace. */
+    synchronized void completePreparation(String workspaceId, List<AssessmentItem> items, long revision) {
+        writeAssessmentBatch(workspaceId, items, revision);
+    }
+
+    private void writeAssessmentBatch(String workspaceId, List<AssessmentItem> items, Long revision) {
+        try {
+            connection.setAutoCommit(false);
+            try {
+                if (revision != null && revision != preparation(workspaceId).revision()) {
+                    throw new IllegalStateException("Document changed during assessment preparation");
+                }
+                if (!items.isEmpty()) insertAssessmentItems(workspaceId, items);
+                if (revision != null && revision > 0) {
+                    try (PreparedStatement ps = connection.prepareStatement(
+                            "UPDATE assessment_preparation SET pending=0 WHERE workspace_id=? AND revision=?")) {
+                        ps.setString(1, workspaceId);
+                        ps.setLong(2, revision);
+                        if (ps.executeUpdate() != 1) throw new SQLException("Missing assessment revision");
+                    }
+                }
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to record the assessment items", e);
+        }
+    }
+
     @io.matrix.auditor.ArticleIPermitted(value = "the recorded_at stamp of a generated assessment "
             + "item; it records WHEN the item was generated, and no decision reads it")
-    public void recordAssessmentItems(String workspaceId, List<AssessmentItem> items) {
-        if (items == null || items.isEmpty()) {
-            return;
-        }
+    private void insertAssessmentItems(String workspaceId, List<AssessmentItem> items) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(
                 "INSERT OR REPLACE INTO assessment_item(id, workspace_id, concept_id, dimension, "
                         + "prompt, key_terms, difficulty, variant, critical, held_out, "
@@ -3602,9 +3680,11 @@ public final class KnowledgeStore implements AutoCloseable {
                 ps.setString(11, java.time.Instant.now().toString());
                 ps.addBatch();
             }
-            ps.executeBatch();
-        } catch (SQLException e) {
-            throw new IllegalStateException("Failed to record the assessment items", e);
+            int[] counts = ps.executeBatch();
+            if (counts.length != items.size()) throw new SQLException("Incomplete assessment batch");
+            for (int count : counts) {
+                if (count != 1) throw new SQLException("Incomplete assessment pair");
+            }
         }
     }
 

@@ -31,6 +31,56 @@ def check_sources(files):
         require(hashlib.sha256(path.read_bytes()).hexdigest() == expected, f"source drift in {name}")
 
 
+def check_prior_sources(files, changed):
+    """Bind earlier measurements to the exact sources replaced during recovery."""
+    recovery = json.loads((EVIDENCE / "cdp-native/assessment-recovery.json").read_text(encoding="utf-8"))
+    prior = recovery["priorSha256"]
+    current = dict(files)
+    for name in changed:
+        require(current.pop(name, None) == prior[name], f"source history changed for {name}")
+    check_sources(current)
+
+
+def check_assessment(data):
+    main = "matrix-core/src/main/java/io/matrix/knowledge/"
+    test = "matrix-core/src/test/java/io/matrix/"
+    suite = test + "MatrixIT.java"
+    prior = data["priorSha256"]
+    require(set(prior) == {suite, main + "KnowledgeWorkbench.java", main + "KnowledgeStore.java",
+                           main + "acquisition/DocumentImporter.java"}, "missing assessment history")
+    prefix, marker, _ = (ROOT / suite).read_bytes().partition(b"\n    @Test\n    @Order(11)\n")
+    require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == prior[suite],
+            "earlier native tests changed")
+    require(set(data["sourceSha256"]) == set(prior) | {
+        test + "knowledge/DocumentAssessmentRecoveryTest.java", main + "AssessmentDataset.java",
+        main + "AssessmentItem.java", main + "LearningWorkbenchResource.java"},
+        "missing assessment implementation")
+    check_sources(data["sourceSha256"])
+    for tag, tests, failed, errors in (("nativeImportRed", 1, 1, 0), ("pairRed", 1, 0, 1),
+                                       ("pairGreen3", 33, 0, 0), ("smoke27", 11, 0, 0)):
+        require(data["runs"][tag] == dict(tests=tests, failures=failed, errors=errors,
+                                          skipped=0, exit=failed + errors),
+                f"missing assessment controls for {tag}")
+    old, new = data["before"], data["after"]
+    require(old["importStatus"] == 500 and old["binary"] != new["binary"]
+            and (new["importStatus"], new["pendingStatus"], new["retryStatus"]) == (200, 503, 200)
+            and new["warning"] == "ASSESSMENT_PREPARATION_INCOMPLETE", "unsafe import recovery")
+    for run in (old, new):
+        rows = run["corrections"]
+        require(len(rows) == 4 and {(r["mode"], r["phase"]) for r in rows} == {
+            (mode, phase) for mode in ("direct", "unrelated") for phase in ("immediate", "reopened")
+        }, "missing native restart")
+        for row in rows:
+            require(row["history"] is True and row["oldInAnswer"] is (run is old),
+                    "native correction history or stale answer")
+            if run is new:
+                direct = row["mode"] == "direct"
+                require(row["newInAnswer"] is direct and row["newCitation"] is direct
+                        and (row["disposition"], row["references"]) ==
+                        (("ANSWERED", 1) if direct else ("ABSTAINED", 0))
+                        and (direct or row["explained"] is True), "unsupported native answer")
+
+
 def check_revision(rows):
     views = index(rows, "view")
     require(set(views) == {"current", "earlier", "current-repeat"}, "incomplete revision history")
@@ -162,7 +212,8 @@ def check_change(data):
 
 def check_transfer(data):
     require(data["sealed"] is False, "DEV evidence cannot support a sealed result")
-    check_sources(data["instrument"]["sourceSha256"])
+    check_prior_sources(data["instrument"]["sourceSha256"],
+                        ["matrix-core/src/main/java/io/matrix/knowledge/acquisition/DocumentImporter.java"])
     labels = {"a/measured": "reference", "b/novel": "fresh replay", "b/repeat": "primed replay",
               "c/measured": "forced procedure", "c/served": "ordinary routing"}
     rows = data["novel"]
@@ -278,7 +329,8 @@ def check_boundaries(imports, chain, transfer, startup):
     require(after["tests"] == sum(after["classes"].values()) == 37
             and all(after[key] == 0 for key in ("failures", "errors", "skipped", "exit")),
             "incomplete workspace transfer run")
-    check_sources(after["sources"])
+    prefix = "matrix-core/src/main/java/io/matrix/knowledge/"
+    check_prior_sources(after["sources"], [prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeStore.java"])
 
 
 def check_sentiment(data):
@@ -305,7 +357,7 @@ def check_response_source(sentiment, data):
     historical = sentiment["sourceSha256"]
     require(historical == data["previousSha256"] and historical.keys() < data["sourceSha256"].keys(),
             "broken source history for chat")
-    check_sources(data["sourceSha256"])
+    check_prior_sources(data["sourceSha256"], ["matrix-core/src/test/java/io/matrix/MatrixIT.java"])
     require(data["before"] == {"topics": {"chat": 64}, "codeDifferences": 12, "failureStatus": 200,
                                "recordedVerdict": "APPROVED", "streamVariants": 4, "resetAt": 11},
             "missing historical failure controls")
@@ -365,6 +417,7 @@ def review():
     check_proof_reports(read("cdp-native/native-report.json"))
     check_admission(read("cdp-native/admission.json"))
     check_corrections(read("cdp-native/claim-corrections.json"))
+    check_assessment(read("cdp-native/assessment-recovery.json"))
     check_native(read("cdp-level2/teacher-verification.json"))
     transfer = check_transfer(read("cdp-native/dev-scoring.json"))
     check_change(read("cdp-level2/control-followups.json"))

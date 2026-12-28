@@ -1,6 +1,7 @@
 package io.matrix.knowledge;
 
 import io.matrix.cognitive.microworld.ObservationDisposition;
+import io.matrix.knowledge.acquisition.DocumentImporter;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -66,7 +67,15 @@ public class KnowledgeWorkbench implements AutoCloseable {
     private final String logicAssessmentResource;
 
     private KnowledgeStore store;
-    private final Map<String, AssessmentDataset> datasets = new LinkedHashMap<>();
+    private record CachedPackage(long revision, AssessmentDataset dataset) {}
+    private final Map<String, CachedPackage> datasets = new LinkedHashMap<>();
+    static final String INCOMPLETE = "ASSESSMENT_PREPARATION_INCOMPLETE";
+
+    public static final class AssessmentPending extends IllegalStateException {
+        AssessmentPending() {
+            super(INCOMPLETE);
+        }
+    }
 
     /**
      * The cache of the reusable retrieval statistics.
@@ -474,34 +483,24 @@ public class KnowledgeWorkbench implements AutoCloseable {
      * practise with before, and the mission's goal says the system must
      * "practise applying the concept".
      */
-    public AssessmentDataset dataset(String workspaceId) {
-        AssessmentDataset cached = datasets.get(workspaceId);
-        if (cached == null) {
-            cached = AssessmentDataset.loadResource(assessmentFor(workspaceId), workspace(workspaceId));
+    public synchronized AssessmentDataset dataset(String workspaceId) {
+        KnowledgeStore.Preparation before = store().preparation(workspaceId);
+        if (before.pending()) throw new AssessmentPending();
+        CachedPackage cached = datasets.get(workspaceId);
+        if (cached == null || cached.revision() != before.revision()) {
+            cached = new CachedPackage(before.revision(),
+                    AssessmentDataset.loadResource(assessmentFor(workspaceId), workspace(workspaceId)));
             datasets.put(workspaceId, cached);
         }
-        // The merge must be IDEMPOTENT: the cached dataset already holds the
-        // generated items after the first call, and adding them again
-        // would give the workspace two items with the same id. The
-        // evaluator refuses such a dataset, and it is right to.
+        // Never cache the generated portion. A successful retry can replace
+        // an item without changing its deterministic identifier.
         List<AssessmentItem> generated = store().assessmentItems(workspaceId);
-        if (!generated.isEmpty()) {
-            Set<String> present = new LinkedHashSet<>();
-            for (AssessmentItem item : cached.items()) {
-                present.add(item.id());
-            }
-            List<AssessmentItem> missing = new ArrayList<>();
-            for (AssessmentItem item : generated) {
-                if (present.add(item.id())) {
-                    missing.add(item);
-                }
-            }
-            if (!missing.isEmpty()) {
-                cached = AssessmentDataset.withAdditionalItems(cached, missing);
-                datasets.put(workspaceId, cached);
-            }
-        }
-        return cached;
+        if (!before.equals(store().preparation(workspaceId))) throw new AssessmentPending();
+        if (generated.isEmpty()) return cached.dataset();
+        Set<String> present = new LinkedHashSet<>();
+        cached.dataset().items().forEach(item -> present.add(item.id()));
+        return AssessmentDataset.withAdditionalItems(cached.dataset(), generated.stream()
+                .filter(item -> present.add(item.id())).toList());
     }
 
     /**
@@ -515,7 +514,8 @@ public class KnowledgeWorkbench implements AutoCloseable {
      * @param workspaceId the workspace
      * @return what the generation did
      */
-    public AssessmentGenerator.Result generateAssessment(String workspaceId) {
+    public synchronized AssessmentGenerator.Result generateAssessment(String workspaceId) {
+        long revision = store().preparation(workspaceId).revision();
         // The covered concepts are the PACKAGE's concepts. The first
         // version read them from the cache, and the cache is empty before
         // the dataset is loaded - so the generator wrote items for the
@@ -529,10 +529,6 @@ public class KnowledgeWorkbench implements AutoCloseable {
         }
         AssessmentGenerator.Result result = AssessmentGenerator.generate(workspace(workspaceId),
                 covered);
-        if (result.wroteAnything()) {
-            store().recordAssessmentItems(workspaceId, result.items());
-            datasets.remove(workspaceId);
-        }
         // The items of the packaged dataset that this workspace cannot ask
         // are part of the report: a dataset that is partly applied says
         // which part it left out.
@@ -542,6 +538,8 @@ public class KnowledgeWorkbench implements AutoCloseable {
             result = new AssessmentGenerator.Result(result.items(), result.concepts(),
                     result.conceptsSkipped(), skipped);
         }
+        store().completePreparation(workspaceId, result.items(), revision);
+        datasets.remove(workspaceId);
         return result;
     }
 
@@ -1400,7 +1398,7 @@ public class KnowledgeWorkbench implements AutoCloseable {
      *
      * @return the outcome that was recorded
      */
-    public AssessmentOutcome assess(String workspaceId, String itemId, String answer,
+    public synchronized AssessmentOutcome assess(String workspaceId, String itemId, String answer,
                                     double claimedConfidence, String sessionId) {
         AssessmentDataset dataset = dataset(workspaceId);
         AssessmentItem item = dataset.items().stream()
@@ -1509,15 +1507,29 @@ public class KnowledgeWorkbench implements AutoCloseable {
      */
     public io.matrix.knowledge.acquisition.DocumentImporter.ImportResult importDocument(
             String workspaceId, java.nio.file.Path path, String filename, String declaredLanguage) {
+        return importWithAssessment(workspaceId, path, filename, declaredLanguage).document();
+    }
+
+    public record DocumentPreparation(DocumentImporter.ImportResult document,
+                                      AssessmentGenerator.Result assessment) {
+        public boolean ready() {
+            return assessment != null;
+        }
+    }
+
+    /** A failure after import leaves the document and pending revision intact. */
+    public synchronized DocumentPreparation importWithAssessment(String workspaceId, Path path,
+                                                                  String filename, String declaredLanguage) {
         try {
-            io.matrix.knowledge.acquisition.DocumentImporter.ImportResult result =
-                    new io.matrix.knowledge.acquisition.DocumentImporter(store())
-                            .importDocument(workspaceId, path, filename, declaredLanguage);
-            // The concept the document brought in has to be PRACTISABLE:
-            // the assessment items are generated for the concepts the
-            // dataset does not cover.
-            generateAssessment(workspaceId);
-            return result;
+            var document = new DocumentImporter(store())
+                    .importDocument(workspaceId, path, filename, declaredLanguage, true);
+            try {
+                return new DocumentPreparation(document, generateAssessment(workspaceId));
+            } catch (RuntimeException failure) {
+                System.getLogger(KnowledgeWorkbench.class.getName()).log(System.Logger.Level.WARNING,
+                        INCOMPLETE + " (" + failure.getClass().getSimpleName() + ")");
+                return new DocumentPreparation(document.withWarning(INCOMPLETE), null);
+            }
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Failed to import the document " + path, e);
         }

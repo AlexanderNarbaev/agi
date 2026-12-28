@@ -1,5 +1,10 @@
 # MATRIX — PROJECT STATE
 
+> **Document intake · 2026-12-28.** A committed source remains readable if
+> [exercise generation fails](../engineering/CDP-NATIVE-STATUS.md#when-exercise-preparation-fails).
+> The workspace reports the interruption and blocks use of the incomplete
+> assessment across restarts. A successful retry restores access.
+
 > **COG-02 correction · 2026-12-28.** With the document retained, the
 > [current report](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-if-the-document-stays-and-a-claim-changes)
 > uses the matching replacement or abstains. The earlier report remains readable.

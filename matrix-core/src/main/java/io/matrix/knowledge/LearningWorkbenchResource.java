@@ -53,6 +53,12 @@ import io.matrix.knowledge.acquisition.DocumentImporter;
 @Consumes(MediaType.APPLICATION_JSON)
 public class LearningWorkbenchResource {
 
+    @org.jboss.resteasy.reactive.server.ServerExceptionMapper
+    public Response pendingAssessment(KnowledgeWorkbench.AssessmentPending failure) {
+        return Response.status(Response.Status.SERVICE_UNAVAILABLE)
+                .entity(Map.of("error", KnowledgeWorkbench.INCOMPLETE, "assessmentReady", false)).build();
+    }
+
     @Inject
     KnowledgeWorkbench workbench;
 
@@ -380,9 +386,10 @@ public class LearningWorkbenchResource {
                 // to call the importer directly - so the imported concept
                 // was never practisable over HTTP, although it was
                 // practisable in the tests.
-                DocumentImporter.ImportResult result = workbench.importDocument(workspaceId,
+                var prepared = workbench.importWithAssessment(workspaceId,
                         temporary, filename,
                         language == null || language.isBlank() ? null : language);
+                DocumentImporter.ImportResult result = prepared.document();
                 Map<String, Object> report = new LinkedHashMap<>();
                 report.put("workspace", result.workspaceId());
                 report.put("sourceId", result.source().sourceId());
@@ -400,9 +407,12 @@ public class LearningWorkbenchResource {
                 // The assessment items generated for the concepts the
                 // document brought in: the concept has to be PRACTISABLE,
                 // not only explainable.
-                AssessmentGenerator.Result generated = workbench.generateAssessment(workspaceId);
-                report.put("theAssessmentItemsGenerated", generated.items().size());
-                report.put("theAssessmentConcepts", generated.concepts());
+                report.put("assessmentReady", prepared.ready());
+                if (!prepared.ready()) {
+                    report.put("assessmentWarning", KnowledgeWorkbench.INCOMPLETE);
+                }
+                report.put("theAssessmentItemsGenerated", prepared.ready() ? prepared.assessment().items().size() : 0);
+                report.put("theAssessmentConcepts", prepared.ready() ? prepared.assessment().concepts() : 0);
                 // The validation stage of the pipeline: the claims the
                 // document contributed are measured against the claims the
                 // workspace already held, and a claim that two

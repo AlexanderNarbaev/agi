@@ -270,4 +270,90 @@ class MatrixIT {
         var json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(result.body());
         assertThat(json.path("output").asText()).isEqualTo("unknown");
     }
+
+    @Test
+    @Order(11)
+    void nativeDocumentImportBuildsExercisesAndAcceptsACorrection() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String workspace = "/v1/workbench/workspaces/native-document";
+        String first = "Paleomagnetic measurements of cooling lava reveal the direction of the field "
+                + "at the time the lava hardened.";
+        String next = "Paleomagnetic measurements of cooling lava reveal changes in local magnetic orientation.";
+        String multipart = "--matrix-note\r\nContent-Disposition: form-data; name=\"file\"; "
+                + "filename=\"notes.txt\"\r\nContent-Type: text/plain\r\n\r\n" + first
+                + "\r\n--matrix-note\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\nen"
+                + "\r\n--matrix-note--\r\n";
+        var upload = HttpRequest.newBuilder(URI.create(base).resolve(workspace + "/documents"))
+                .timeout(Duration.ofSeconds(20))
+                .header("Content-Type", "multipart/form-data; boundary=matrix-note")
+                .POST(BodyPublishers.ofString(multipart)).build();
+        var assessment = HttpRequest.newBuilder(URI.create(base).resolve(workspace + "/assessment"))
+                .timeout(Duration.ofSeconds(10)).GET().build();
+        String saved;
+        try (var connection = java.sql.DriverManager.getConnection("jdbc:sqlite:"
+                + reports.getParent().resolve("knowledge.sqlite"));
+             var sql = connection.createStatement()) {
+            sql.execute("""
+                    CREATE TRIGGER native_pair BEFORE INSERT ON assessment_item
+                    WHEN NEW.held_out=1 AND NEW.workspace_id='native-document'
+                    BEGIN SELECT RAISE(ABORT, 'internal fixture'); END
+                    """);
+            try {
+                var partial = http.send(upload, HttpResponse.BodyHandlers.ofString());
+                assertThat(partial.statusCode()).as("partial import %s", partial.body()).isEqualTo(200);
+                var warning = mapper.readTree(partial.body());
+                assertThat(warning.path("assessmentReady").asBoolean(true)).isFalse();
+                assertThat(warning.path("assessmentWarning").asText()).isEqualTo("ASSESSMENT_PREPARATION_INCOMPLETE");
+                assertThat(warning.path("theAssessmentItemsGenerated").asInt(-1)).isZero();
+                saved = warning.path("sourceId").asText();
+                assertThat(saved).isNotBlank();
+                var refused = http.send(assessment, HttpResponse.BodyHandlers.ofString());
+                assertThat(refused.statusCode()).as("pending %s", refused.body()).isEqualTo(503);
+                assertThat(refused.body()).contains("ASSESSMENT_PREPARATION_INCOMPLETE")
+                        .doesNotContain("internal fixture");
+            } finally {
+                sql.execute("DROP TRIGGER native_pair");
+            }
+        }
+        var imported = http.send(upload, HttpResponse.BodyHandlers.ofString());
+        assertThat(imported.statusCode()).as("import %s", imported.body()).isEqualTo(200);
+        var result = mapper.readTree(imported.body());
+        assertThat(result.path("theAssessmentItemsGenerated").asInt()).isPositive();
+        assertThat(result.path("assessmentReady").asBoolean()).isTrue();
+        assertThat(result.path("sourceId").asText()).isEqualTo(saved);
+        assertThat(result.has("assessmentWarning")).isFalse();
+        var ready = http.send(assessment, HttpResponse.BodyHandlers.ofString());
+        assertThat(ready.statusCode()).as("recovered %s", ready.body()).isEqualTo(200);
+        assertThat(mapper.readTree(ready.body()).path("items").size()).isPositive();
+
+        var list = HttpRequest.newBuilder(URI.create(base).resolve(workspace + "/claims"))
+                .timeout(Duration.ofSeconds(10)).GET().build();
+        var claims = http.send(list, HttpResponse.BodyHandlers.ofString());
+        assertThat(claims.statusCode()).isEqualTo(200);
+        var original = mapper.readTree(claims.body()).get(0);
+        assertThat(original.path("proposition").asText()).isEqualTo(first);
+        var change = java.util.Map.of("conceptId", original.get("conceptId").asText(),
+                "supersededClaimId", original.get("id").asText(), "proposition", next,
+                "status", "SUPPORTED", "sourceKind", "HUMAN_ASSERTION", "sourceExcerpt", next,
+                "sourceTitle", "Revised observation", "revisionKind", "CORRECTION");
+        var update = HttpRequest.newBuilder(URI.create(base).resolve(workspace + "/refine"))
+                .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString(mapper.writeValueAsString(change))).build();
+        var changed = http.send(update, HttpResponse.BodyHandlers.ofString());
+        assertThat(changed.statusCode()).as("refine %s", changed.body()).isEqualTo(200);
+
+        var query = HttpRequest.newBuilder(URI.create(base).resolve(workspace + "/reports"))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString("""
+                        {"question":"What do paleomagnetic measurements of cooling lava reveal about the field?",
+                         "consent":true,"level":"INTRODUCTORY","idempotencyKey":"native-corrected"}
+                        """)).build();
+        var response = http.send(query, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).as("report %s", response.body()).isEqualTo(201);
+        var report = mapper.readTree(response.body());
+        assertThat(report.path("epistemicDisposition").asText()).isEqualTo("ANSWERED");
+        assertThat(report.at("/evidence/0/proposition").asText()).isEqualTo(next);
+        String markdown = Files.readString(reports.resolve(report.get("artifactName").asText()));
+        assertThat(markdown.split("## Supported claims", 2)[0]).contains(next).doesNotContain(first);
+    }
 }
