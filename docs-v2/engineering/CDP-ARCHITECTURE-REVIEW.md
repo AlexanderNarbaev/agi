@@ -86,14 +86,12 @@ column names a concrete way a stronger assertion could fail.
   RESOURCE_LIMITED. Both profiles executed Bellman-Ford and returned 1.0
   in each of three repetitions. This shows execution after an unfavorable
   estimate. It does not show a 250 ms wall-time overrun.
-* **World change.** [Control 2](CDP-LEVEL2-STATUS.md) remains **FAIL** under
-  the preregistered seven probes. The final P2 is the only discriminating
-  reading after the switch. The startup instrument rejects it. Some rows in
-  controls 3 and 10 remain **NOT_EXECUTED**. A separate, eight-probe follow-up
-  permits a charged repeat. The contemporaneous synthetic witness reaches
-  epoch e2 after restart. The startup snapshot and no-reading controls stay
-  in e1. This addresses contradictory readings at different times and leaves
-  the original verdict intact.
+* **World change.** [Control 2](CDP-LEVEL2-STATUS.md) remains **FAIL**
+  after seven probes. The final P2 is the only discriminating reading after
+  the switch. The startup instrument rejects it. An eighth, authorized
+  reading in a separate experiment lets a contemporaneous synthetic
+  witness establish a change at P2. The [follow-up](#what-can-establish-a-change)
+  also checks a discrepancy that directs the investigation to another point.
 * **Infrastructure.** PostgreSQL backs the reactive readiness check, audit,
   event and guardrail repositories. Redis is a separate cache. The tests
   exercise loss and restoration of the database. Local Kafka replay and
@@ -106,6 +104,68 @@ column names a concrete way a stronger assertion could fail.
   single-owner review. Neither is an independent sealed oracle. CPU reference,
   native, GPU and FPGA are explicit backend options. Building an executable
   does not measure a cognitive speedup.
+
+### What can establish a change?
+
+On 28 December the owner defined the evidence needed to infer a new epoch
+in the hypothesis formation experiment. At one assignment the kernel must
+have an earlier observation, a different value and a repeat of that value.
+Every act must have its own applicable admission. The experiment charges
+each probe even when evidence is missing. This rule concerns inferred
+change. The separate policy for trusted announcements is unchanged.
+
+In the EXCLUDED arm P5 prompted an investigation at P3. All three modes
+produced the same primary observations. Before the fix all advanced to e2
+and recorded P5 as the boundary. The [measurements and XML digests](evidence/cdp-level2/control-followups.json)
+include the failing regression, the follow-up rows and the native checks.
+
+| Independent readings at P3 | Epoch after reopening | Cost through the decision |
+|---|---|---|
+| Three admissions | e2 from the first changed P3 | Six probes, two for the investigation |
+| One admission, two rejections | e1, insufficient evidence | Six probes, two for the investigation |
+| Channel absent | e1, insufficient evidence | Six probes, two for the investigation |
+
+Withholding any single admission also kept e1. In the longer stale-channel
+arm three investigation probes exhausted the allowance. The ledger recorded
+exhaustion once. A separate validation attempt lacked P7 and wrote no
+successor. Synthetic channels leave independence in the field unproved.
+
+**Control 3.** The historical P3 fault elicited no verdict and remains
+`NOT_EXECUTED`. The follow-up fault at P2 produced a rejected reading.
+The chain committed predictions, validated at P6 and P7, and activated two
+candidates on probe seven. The test reconstructed v3 using the cold-start
+reader. Both candidates agreed with the later correction at probe eight.
+Inverting that correction would refute both. This checks one constructed
+case and the reader used by the test.
+
+**Control 10.** Original exact replay passed. Its supplemental keyless
+row has the label `NOT_EXECUTED` but measured ten probes against eight
+planned. Each unnamed request starts a new episode. With a serial test
+issuer limited to eight durable grants, replay of five keyed requests
+left five observations. Changing a keyed payload returned 409. Five
+fresh keyless calls returned 200, 200, 200, 409 and 409 across restarts.
+This limit belongs to the test issuer. Concurrent admission remains open.
+
+**Reproduction.** Set `CRJ01_HF_CHAIN_A_EVIDENCE_PATH` and
+`CRJ01_HF_STAGE2_CONTROLS_ROWS_PATH` to a fresh absolute directory. Run
+
+```sh
+./gradlew --max-workers=1 :matrix-core:test --rerun \
+  --tests 'io.matrix.cognitive.HypothesisFormation*Test' \
+  --tests 'io.matrix.cognitive.DynamicWorldAdaptationServedTest' \
+  --tests 'io.matrix.cognitive.WorldModelRevisionServedTest' \
+  --tests 'io.matrix.crj.hf.*'
+```
+
+JUnit recorded 151 passes and one opt-in negative control skipped.
+The original control verdicts stand independently of JUnit success.
+The rebuilt Quarkus executable passed 10 smoke cases and 12 database
+checks including outage and recovery. The standalone CLI passed 25
+binary checks. JVM configuration checks passed 79 and two respectively.
+The Quarkus service needs Redis even to start with `--help` in this setup.
+The first standalone invocation without services failed. Running with
+disposable Redis and PostgreSQL succeeded. Earlier full-suite counts
+remain attached to their original snapshot.
 
 ### Source identity and scoring in DEV
 

@@ -512,28 +512,45 @@ public final class WorldAdaptationMechanism {
         return nextWitnessAssignment(remembered, open.get());
     }
 
-    /** The last pre-discrepancy observation, the discrepancy and its first
-     * repeat at the same assignment. A case shared across acts is insufficient. */
-    List<WorldAdaptationEvent> repeatedContrast(WorldAdaptationEvent discrepancy) {
+    /**
+     * Bind a repeat to its own pre-discrepancy reading and first changed reading.
+     * The open discrepancy may only have prompted an investigation elsewhere.
+     * In that case the candidate at the witness marks the first change there.
+     */
+    List<WorldAdaptationEvent> repeatedContrast(WorldAdaptationEvent discrepancy,
+                                                 WorldAdaptationEvent change) {
         long boundary = parseBoundary(discrepancy.epochBoundarySequence());
-        if (boundary <= 0 || !currentEpoch().equals(discrepancy.epoch())) return List.of();
+        boolean witness = !discrepancy.assignmentKey().equals(change.assignmentKey());
+        if (boundary <= 0 || boundary >= discrepancy.sequence()
+                || !currentEpoch().equals(discrepancy.epoch())
+                || !environmentId().equals(discrepancy.environmentId())
+                || !discrepancy.epoch().equals(change.epoch())
+                || !discrepancy.environmentId().equals(change.environmentId())
+                || (witness && (!WorldAdaptationEvent.KIND_CANDIDATE_CHANGE.equals(change.kind())
+                        || change.sequence() <= discrepancy.sequence()))
+                || (!witness && !discrepancy.equals(change))) {
+            return List.of();
+        }
         List<WorldAdaptationEvent> rows = events().stream()
                 .filter(e -> WorldAdaptationEvent.KIND_OBSERVATION.equals(e.kind())
-                        && discrepancy.epoch().equals(e.epoch())
-                        && discrepancy.environmentId().equals(e.environmentId())
-                        && discrepancy.assignmentKey().equals(e.assignmentKey()))
+                        && change.epoch().equals(e.epoch())
+                        && change.environmentId().equals(e.environmentId())
+                        && change.assignmentKey().equals(e.assignmentKey()))
                 .toList();
         if (rows.size() < 3) return List.of();
         List<WorldAdaptationEvent> triple = rows.subList(rows.size() - 3, rows.size());
         var before = triple.getFirst();
         var first = triple.get(1);
         var repeat = triple.getLast();
-        if (before.sequence() >= boundary || first.sequence() >= discrepancy.sequence()
-                || repeat.sequence() <= discrepancy.sequence()
-                || !discrepancy.epochBoundarySequence().equals(first.epochBoundarySequence())
-                || !discrepancy.predictedValue().equals(before.observedValue())
-                || !discrepancy.observedValue().equals(first.observedValue())
+        long firstBoundary = parseBoundary(first.epochBoundarySequence());
+        if (before.sequence() >= boundary || first.sequence() >= change.sequence()
+                || repeat.sequence() <= change.sequence() || firstBoundary >= first.sequence()
+                || (witness ? firstBoundary <= discrepancy.sequence() : firstBoundary != boundary)
+                || !change.predictedValue().equals(before.observedValue())
+                || before.observedValue().equals(first.observedValue())
+                || !change.observedValue().equals(first.observedValue())
                 || !first.observedValue().equals(repeat.observedValue())
+                || triple.stream().anyMatch(e -> e.observationId() == null || e.observationId().isBlank())
                 || triple.stream().map(WorldAdaptationEvent::observationId).distinct().count() != 3) {
             return List.of();
         }
