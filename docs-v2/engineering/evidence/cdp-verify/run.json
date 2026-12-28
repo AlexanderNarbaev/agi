@@ -1,0 +1,1269 @@
+{
+  "scope": "CDP-VERIFY 2026-12-27 local targeted verification, uncommitted, no sealed evaluation",
+  "base": "befe5d51e36aa7c8af92db777ddd9c10239e63d5",
+  "main_input_patch_sha256": "7286287c3c8b429e62f0bfc9ef898e96bbfcac6752c03fbd8f3f5e50c48c509e",
+  "changed_code_sha256": {
+    "matrix-api-gateway/src/main/java/io/matrix/api/bridge/PeerRecoveryStudy.java": "467398b6d1fc9f0f3f16ed88a15e0c251ed5bc056dd6d84fd381493f46cb343f",
+    "matrix-api-gateway/src/test/java/io/matrix/api/bridge/PeerRecoveryStudyTest.java": "48abe64e3c571f82f56e5bbbbdd8bc7009de18ef86d656366c74b29fb5af7cc1",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/ArithmeticOutcome.java": "c586d862eaad7fb5020cd68c97a36aaebd5123f6bc73a8cc7d869760fd03c3f9",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/LeakageControlledPartition.java": "3220124ef566ebc356c141b62ff79e86407349ea6f0de5530953eadd3547709c",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/LearningLabelExperiment.java": "c382f07a9320fc1cc96b3e9edeeab552350d98a15b720883661c932c15d69867",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/LearningWindowExperiment.java": "a3425dd5fa66685b94729666319abcb830852d2388f4f090c684b110ebccc212",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/RepresentationComparison.java": "aaf8807b1e88ab0a43cb9809e9edf9651075d65d0e8b9154f61d4fd0f8133b92",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/StoreGroundingVerifier.java": "6f2419326afb2f0f23c05702da08beaffa29dd46fc5dbfdc10c0c7e2f960c82e",
+    "matrix-brain-runtime/src/test/java/io/matrix/brain/runtime/research/LearningLabelExperimentTest.java": "62ed032ceb559e38c5eca7631c55ce5870b94549f66d5b876a5fbd3e1d91efc1",
+    "matrix-brain-runtime/src/test/java/io/matrix/brain/runtime/research/LearningOutcomeAuditTest.java": "228e19966f0f0d038a5aca721519e363e82616086a7d79d08beb94f266a94b38",
+    "matrix-brain-runtime/src/test/java/io/matrix/brain/runtime/research/LearningWindowExperimentTest.java": "e3e924642e2b1ed57dc8ca55ceaed7ba23142cb7c797cc6a47e560e3ea3ba640",
+    "matrix-core/src/main/java/io/matrix/cognitive/algorithms/BackendComparison.java": "155ed6cc853bba762cfee60a652cf25576fa3160823502807b4d82f01a7f4ce3",
+    "matrix-core/src/main/java/io/matrix/cognitive/distributed/DispatchContinuityStudy.java": "bce8454847fdc83038862377c93e2939468d85068aa2b43cded35e772e91706d",
+    "matrix-core/src/main/java/io/matrix/cognitive/hypothesis/TemporalEvidenceReview.java": "79d1e606ce0ed72705f30507dcc437765b577cee5a6f19d16b55b75dc719da24",
+    "matrix-core/src/main/java/io/matrix/contract/bridge/TaskEnvelopeInspection.java": "559b0163125cd6a32610eb18c73697d5cde3d50dd0b148ab04d48b0f9795bc10",
+    "matrix-core/src/main/java/io/matrix/knowledge/AcquisitionEpisode.java": "e9505b85c391c9b244c6ebe8385a2c526dec8ef30a06b97e9bad18aad0e19dd2",
+    "matrix-core/src/main/java/io/matrix/knowledge/AcquisitionForecastReview.java": "cd8ae92173801ca3c17f6b74655652166596cf9f7325503b03212b8741e8022a",
+    "matrix-core/src/main/java/io/matrix/knowledge/ArtifactReportResource.java": "23d483d1b659797c56fec02ffd8cb6ed314a2d1b7889491f952903b6d77e5d7f",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "09fffa7a01e65be731a75ffd09198881435bd9ef1a2e9532a1f139b8f8328542",
+    "matrix-core/src/main/java/io/matrix/knowledge/OfflineAcquisitionReview.java": "a5c3a96df70aa4fb2f12f95cdadc11e3f1ca39f3710c2c84af12329efa5a4fa4",
+    "matrix-core/src/main/java/io/matrix/knowledge/OfflineCitationReview.java": "ec6d2681b7504d1c7d62e3d5e9977f84a40b4a893f037b02354fddc2aa8d2dff",
+    "matrix-core/src/main/java/io/matrix/knowledge/OfflineEvidenceComparison.java": "6a2cd3981417f839495e0e0ddb9a548318da9e171cc757fe05e17167e7e1c0ef",
+    "matrix-core/src/main/java/io/matrix/knowledge/standing/ModelRevisionLineage.java": "6df73dca3ab9a245366ca1086baed976ed9ebfbb0135267c433f114901020ed9",
+    "matrix-core/src/main/java/io/matrix/learning/env/LampEpisodeStudy.java": "2e78ea8d3ce05cb195c48ec8a9dac75d3e850ee95f302813180aa90093b831f2",
+    "matrix-core/src/main/java/io/matrix/learning/env/MicroWorldEpisodeRunner.java": "e5273ffe8efe41d4cd66fa9ef2523dca3d19d5f04dd72b4c50eaa7cae249dc90",
+    "matrix-core/src/test/java/io/matrix/cognitive/HypothesisFormationServedCycleTest.java": "b2e5a63838493e3e36e6b7d4d5dfa74818cc5713a9a93a698743844d90876ae4",
+    "matrix-core/src/test/java/io/matrix/cognitive/algorithms/BackendComparisonTest.java": "cefc2a9fc8f1c43914721e652c9cbc4048a50d185f15be046fcaafadfd6c9861",
+    "matrix-core/src/test/java/io/matrix/cognitive/distributed/DispatchContinuityStudyTest.java": "63f4b4c980d2b5e201171386e150a83de94933176d49517c55372139717f0a32",
+    "matrix-core/src/test/java/io/matrix/cognitive/hypothesis/TemporalEvidenceReviewTest.java": "f0a500493c37e264586f1fb38540d90fa61d25e8579aee0b096a415e05627507",
+    "matrix-core/src/test/java/io/matrix/consciousness/KolmogorovComplexityRecorderTest.java": "c22ad644a639aaa1712ddb4e9cd440a919a379b89837a4d89d12a48e8921d0ed",
+    "matrix-core/src/test/java/io/matrix/contract/bridge/TaskEnvelopeInspectionTest.java": "126ccb21d3fe436ce26646f0bcabfaad02abe69427666fbf9f3a6f0e3cf331ba",
+    "matrix-core/src/test/java/io/matrix/crj/evidence/SourceSpanOracle.java": "ca37ad677737b31bed3d0d13269e79a6862a51d93d9aa78fa3f644b7dfe222ad",
+    "matrix-core/src/test/java/io/matrix/crj/evidence/SourceSpanOracleTest.java": "49174610a85e23ad1e80bac759cec4089c8db96520da2c7686a1a612518b0886",
+    "matrix-core/src/test/java/io/matrix/crj/hf/HfRegimeInstrument.java": "0640a5134316c588570dd2205235b7b39ba8ca505b86ad0f68af4c5dc90da528",
+    "matrix-core/src/test/java/io/matrix/crj/hf/HfRegimeInstrumentTest.java": "e3615a308aa2ade474397dee46cb6d69a62ce6c391e5384cc4521895239547a4",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ArmRunner.java": "e42aab31d2b11b359dd985d38d17a544c08699596c2c45483d7face918596c1e",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ArmRunnerTest.java": "7ba8cfa94a6e7816c34338643e44ba19f4ce4d69bb61a6a0edfbb937bd6bf211",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01DomainBRunner.java": "5d8f39d1ae285e0a32d3f30e46f66b5d34c1d3414b997dc48e9340a4ae7e7e80",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01DomainBRunnerTest.java": "6b5936c862a081ab055a267f70c687c917a28666805ea6ac28e8cd2e095fb0d3",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01EvaluationReview.java": "ce1f2e5f87aa5c4f3726034ed5988b30655456c919aa44656d72295b0c5e7703",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01EvaluationReviewTest.java": "ba69e23b22667bc5e5ff7fbb66f38af26b3e74fbac05c7bced44ebf877127b45",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01FreezeRecord.java": "6ee27ffea643282205ec4e68982c6ce8ee1b03cfb04d9ff4db252f9ed67de473",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01FreezeRecordPublisherTest.java": "bec4c210e0bd9a4ea066bc217ce73164973347ac78666a5b6d628162795d35fa",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01FreezeRecordTest.java": "7afb4cddaf8d77fc13703d59b9fb7bcc455b47d112a2116015b3b8a98d7f01a6",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01LampComparison.java": "ba5c437899796f6b92612ae302138ebc662d58e1769f511395b339b4c6ce5490",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01LampComparisonTest.java": "4a554d5391fe652000cb53738383536d4567c64eedfb4c773b89fd4aa419ea3d",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ObservedLearning.java": "d0b56dba1f5ef24dbced7ce3cdbac966c564a0a1717f94328b56e44acd97f949",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ObservedLearningTest.java": "b7d6ef574e418f70808908581ec962b8467ab4a88593a3e66a9d496d96277720",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PairedReview.java": "45266435ab4b1980565dc02a275d28341435db03927a2b967df3b0ba19d703f2",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PairedReviewTest.java": "78eed85f30dc00830de68d1e368bcf8f8c3c58bb9eb60d7c3cb53422584a6623",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PartitionReview.java": "e74ed84c0353b7b9bae823079018dfcb1d6af9369c35a81a1d28e6aefcd0fa44",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PartitionReviewTest.java": "4cd840fc8cae4f6bd82f827b4b37e6be25135b127f9b76aad897ac6267412764",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01StudyPlanner.java": "5d3d4929fc76014dca49b89618d7eb8f47d4b5bac158e83d5f3bba29f2c9868d",
+    "matrix-core/src/test/java/io/matrix/knowledge/AcquisitionForecastReviewTest.java": "294e28933c98306da50453fad59619f862665da0c295cc4cad30d71ea51e17c2",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewConceptIdStabilityTest.java": "a9f7d96126fc055d103f9e0d204859bcb5e4c1eb268a58cca74c20bad75e2121",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewCorrectedRuleTest.java": "1341f94164d955cb05103eb45905eecbfda05dd3f46ecfbbff2b132e535c6b48",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP1DefinitionsTest.java": "caec37306ee327453df937ee6bfe6969235854685b8debc716d9bd8d2c23ac0f",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP2JourneyTest.java": "deab3defffe1c683a7d1aee26cf70a7b4e09affbac49412361915127e145bbee",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewThirdGateTest.java": "c6c0b988b5bf67b07c9a8b25eba6532b001a7bcd4edae72e6b1ed31ff36f4177",
+    "matrix-core/src/test/java/io/matrix/knowledge/InformationGuidedAcquisitionServedTest.java": "84333e3e7862a300f0423c6ec67f641a3e59da692b11acbd96e38825d4c59189",
+    "matrix-core/src/test/java/io/matrix/knowledge/OfflineEvidenceComparisonTest.java": "3a26ed06cce20589b9ab04de4d65a8d6b8975d21667e56b49513395055d66fc3",
+    "matrix-core/src/test/java/io/matrix/knowledge/concept/definitions/HardReviewDefinitionPrecisionTest.java": "4d69c0b216a82251ea9f11f4ed025cf1c2c1ff0968f8e92d4ac8e1e2094c4563",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java": "0163b58f4614564c0373d72bc78b2479a701cc469dd1aedea379991ecae44a92",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java": "b96ec51838d243b98893d7765633a4d90eb5ebb0d3a35bd792d13b8912b15225",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound4Test.java": "c00191315453e4df12dd24fb9b68fdb0fefa50532fa56c8a4f54ba480e223c29",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound5Test.java": "d8d6dbc9dca4e5e4b371bef2d7af396871a0ecfe20108dc85f4a9f60855d391f",
+    "matrix-core/src/test/java/io/matrix/knowledge/standing/ContinuousRevisionLineageTest.java": "c726198e2426230dd24676fe51496a173c540299bd0f6df649f2f447416961b4",
+    "matrix-core/src/test/java/io/matrix/learning/env/LampEpisodeStudyTest.java": "d82ca604fe0fd108439b09ab6fa729f76dc20949dde8bb8c4f6537f1d54db21e",
+    "scripts/redis-acceptance-stub.py": "89306d1288d8b13ff79efd67ef277a826621ffaf40895f96bbb5ff519ed9226d",
+    "scripts/w45-cognitive-recovery-journey.sh": "b4d597ff4367d7ebcf8761d3073d2efb2e4486aa8431c9699fcd1bbcbb75be87"
+  },
+  "inputs_sha256": {
+    "docs-v2/engineering/CRJ-01-H2-DEV-SPLIT.json": "d20be0f006f10733320bda1663ca196e3500aaff320a3d2ab53edc867e4017be",
+    "docs-v2/engineering/CRJ-01-H2-CORPUS-REPORT.json": "7b8c50c01667f80be076a5dcfe79f1a53da913d9d02de368467e776bc0a25ed5"
+  },
+  "environment": {
+    "java": "25",
+    "gradle": "9.6.0",
+    "JAVA_TOOL_OPTIONS": "-XX:ActiveProcessorCount=4",
+    "test_forks": 1,
+    "test_heap_limit": "8g",
+    "evidence_root": "$EVIDENCE is the local verification directory. Each invocation has its own XML copy.",
+    "hypothesis-final": {
+      "CRJ01_HF_MATCHED_ROWS_PATH": "$EVIDENCE/dev/fresh",
+      "CRJ01_HF_STAGE2_ROWS_PATH": "$EVIDENCE/dev/fresh",
+      "CRJ01_HF_STAGE2_CONTROLS_ROWS_PATH": "$EVIDENCE/dev/fresh",
+      "CRJ01_EA1_ROWS_PATH": "$EVIDENCE/dev/fresh",
+      "CRJ01_HF_VALIDATION_SCOPE_EVIDENCE_PATH": "$EVIDENCE/dev/fresh",
+      "CRJ01_HF_CHAIN_A_EVIDENCE_PATH": "$EVIDENCE/dev/fresh",
+      "CRJ01_HF_ROWS_PATH": "$EVIDENCE/dev/fresh"
+    },
+    "hf-unsafe-negative": {
+      "CRJ01_HF_RED": "true"
+    },
+    "optional": "Separate copy of the main Java tree with both proposals. The negative runs applied only their test hunks."
+  },
+  "junit": [
+    {
+      "scope": "brain",
+      "suites": "4",
+      "tests": "22",
+      "passed": "21",
+      "skipped": "1",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "gateway",
+      "suites": "12",
+      "tests": "50",
+      "passed": "50",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "protection-final",
+      "suites": "13",
+      "tests": "95",
+      "passed": "95",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "review-final",
+      "suites": "9",
+      "tests": "35",
+      "passed": "35",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "lamp-final",
+      "suites": "5",
+      "tests": "13",
+      "passed": "13",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "hf-final",
+      "suites": "1",
+      "tests": "7",
+      "passed": "7",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "knowledge-final",
+      "suites": "14",
+      "tests": "69",
+      "passed": "68",
+      "skipped": "1",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "continuity-final",
+      "suites": "29",
+      "tests": "150",
+      "passed": "150",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "h2-final",
+      "suites": "3",
+      "tests": "9",
+      "passed": "9",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "local-security",
+      "suites": "3",
+      "tests": "26",
+      "passed": "26",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "hypothesis-final",
+      "suites": "17",
+      "tests": "110",
+      "passed": "109",
+      "skipped": "1",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "worlds-final",
+      "suites": "3",
+      "tests": "70",
+      "passed": "70",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "history-final",
+      "suites": "6",
+      "tests": "20",
+      "passed": "20",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "cli-final",
+      "suites": "1",
+      "tests": "3",
+      "passed": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "exit": "0"
+    },
+    {
+      "scope": "TOTAL",
+      "suites": "120",
+      "tests": "679",
+      "passed": "676",
+      "skipped": "3",
+      "failures": "0",
+      "errors": "0",
+      "exit": ""
+    }
+  ],
+  "main": {
+    "brain": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-brain-runtime:test",
+        "--tests",
+        "io.matrix.brain.runtime.research.LearningOutcomeAuditTest",
+        "--tests",
+        "io.matrix.brain.runtime.research.LearningWindowExperimentTest",
+        "--tests",
+        "io.matrix.brain.runtime.research.LearningLabelExperimentTest",
+        "--tests",
+        "io.matrix.brain.runtime.LearningWindowDefinitionTest"
+      ],
+      "log_sha256": "3e31461765fdfa2be64519e18b30753cd90524c2299f384e25d39799f86147c9",
+      "xml_sha256": {
+        "xml/brain/matrix-brain-runtime/TEST-io.matrix.brain.runtime.LearningWindowDefinitionTest.xml": "fb50d6d773099ec824895d4ff2c1fcc281acd32eb52141ce5c0803342f1db708",
+        "xml/brain/matrix-brain-runtime/TEST-io.matrix.brain.runtime.research.LearningLabelExperimentTest.xml": "fb8eb8a8d259a6ec80c3034ce9b58940b70aec749dabbf97383b1bdc6d7b24b0",
+        "xml/brain/matrix-brain-runtime/TEST-io.matrix.brain.runtime.research.LearningOutcomeAuditTest.xml": "2366390ae7bc2191587cec04e3a8a9f14e6cf5aa67592385add03c8f9c1618fa",
+        "xml/brain/matrix-brain-runtime/TEST-io.matrix.brain.runtime.research.LearningWindowExperimentTest.xml": "d4d2cda53a89941c7ae08180a093c97c4026c44c82912e1853ac68c4261e46ac"
+      }
+    },
+    "gateway": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-api-gateway:test",
+        "--tests",
+        "io.matrix.api.CanonicalEntryPointChainBTest",
+        "--tests",
+        "io.matrix.api.bridge.*"
+      ],
+      "log_sha256": "eba20e2fb2e1d97ad22ba6f194446591cdfa3724554ec34ebf819f9ce8f05319",
+      "xml_sha256": {
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.CanonicalEntryPointChainBTest.xml": "77ccb4263b47e58a73ed41e235d75e2c676f9275b3631281285167c08eb54466",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.CognitiveCapabilityPolicyTest.xml": "a99455b5090435506815d832ef2ae5b6ef02391ac9c623035c4827684d80a6af",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.KnowledgeBridgeTest.xml": "d68e4aeffdd347236a1db1d2fcfdae28c54953ab9f2a379577d408b734be5b86",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.PeerInboxSerializationTest.xml": "2ec03c618db935cc6f7ec2a769d935b2967c7539ac552e8ccb66d337adb6abcc",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.PeerRecoveryStudyTest.xml": "34e88d4a2551c984ca2ff05c39245e740e77e76e896b5b1f8dfb9bd741b07946",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.PeerStageTimingsTest.xml": "be147cde7c769730b7575fe4988fe86b2818fd5f5b0f2ef0457dea7226703e24",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.RefusedDeliveryStageTimingsTest.xml": "7d78a024b2ea83505663ee849283c8f554b450931320dd58b42c8712a63520e8",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.RemoteTaskStoreTest.xml": "025651442637e31d731c17604acac826b92cfa0ee9598693aa753d6dc2a9482f",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskPeerBoundsTest.xml": "020c6474331d93cf3a01b5233bd3bfacff8073d2fbd6429807876c5243e7c4e3",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskPeerCancellationTest.xml": "c5eaac006996391cd0a37dd524c6455b5e652ab43d95ef5c91f757b3c321493d",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskPeerRecoveryTest.xml": "24112f16650899a0fdf6fa6eeffe8eff42108fa32bb9266e3af844a93a68a1cc",
+        "xml/gateway/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskRoundTripTest.xml": "970b65f56e21fa7e20cc873d63e7733d94f3e98836c72b3e9d4de8f6689173c4"
+      }
+    },
+    "protection-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.auditor.DecisionPath*Test",
+        "--tests",
+        "io.matrix.knowledge.ReportIdempotencyConflictTest",
+        "--tests",
+        "io.matrix.api.CanonicalEntryPointTest",
+        "--tests",
+        "io.matrix.knowledge.standing.*",
+        "--tests",
+        "io.matrix.learning.env.MicroWorldEpisodeRunnerTest",
+        "--tests",
+        "io.matrix.crj.microworld.LampTruthOracleTest",
+        "--tests",
+        "io.matrix.consciousness.KolmogorovComplexityRecorderTest",
+        "--tests",
+        "io.matrix.knowledge.InformationGuidedAcquisitionServedTest",
+        "--tests",
+        "io.matrix.knowledge.KnowledgeClockInjectionTest"
+      ],
+      "log_sha256": "41075eac9dd5bd1d217c4737ace07d75b2b166aff93280779ad38b7fc64ccaa5",
+      "xml_sha256": {
+        "xml/protection-final/matrix-core/TEST-io.matrix.api.CanonicalEntryPointTest.xml": "87f6f357c02ea27d0c5dd65e614d5d4df270e9e9586f33bcec52ba647dbc1191",
+        "xml/protection-final/matrix-core/TEST-io.matrix.auditor.DecisionPathAuditorTest.xml": "78873e2a3df63f3577a2b51c099e27570008298ed35cc128b596ec413a7f6170",
+        "xml/protection-final/matrix-core/TEST-io.matrix.auditor.DecisionPathGateTest.xml": "f30d2047e8fd5a10c7b676d283ca52f096f9991bf4e04f788ca31aad6c254b58",
+        "xml/protection-final/matrix-core/TEST-io.matrix.auditor.DecisionPathImportExemptionTest.xml": "51a6e001f4cac1d6a303cd2a08c882801ff9eeed2948dffbb1273be53431b66e",
+        "xml/protection-final/matrix-core/TEST-io.matrix.consciousness.KolmogorovComplexityRecorderTest.xml": "2d01672ea7ae60c65299e94a38f6c24a454851a0baa70b3dce071e154ef95d6a",
+        "xml/protection-final/matrix-core/TEST-io.matrix.crj.microworld.LampTruthOracleTest.xml": "239ea855c2a6fbf36f3499ef196beec532b04ad9c811fba787a81c5d61af959d",
+        "xml/protection-final/matrix-core/TEST-io.matrix.knowledge.InformationGuidedAcquisitionServedTest.xml": "dcf2d08f5a3afc0a5d53daac96cc73554143bc78b941ebd4c8be353c25af658b",
+        "xml/protection-final/matrix-core/TEST-io.matrix.knowledge.KnowledgeClockInjectionTest.xml": "f8cd69be497fb3e08c495eb107e2da37ad93ba3f7248a35473edf282a4cd9a44",
+        "xml/protection-final/matrix-core/TEST-io.matrix.knowledge.ReportIdempotencyConflictTest.xml": "fedd6a338e3d1affffb5da2d4f92b0fe51357a1382cf168555ab77872f9b2b9c",
+        "xml/protection-final/matrix-core/TEST-io.matrix.knowledge.standing.ContinuousRevisionLineageTest.xml": "00d95affd2174f782e412b1cbf3354595393b612026f0bf4f39d014a8882128c",
+        "xml/protection-final/matrix-core/TEST-io.matrix.knowledge.standing.OccurrenceStandingBindingTest.xml": "dc66249a63131cea17b52980d54c529fcd53a03a65b8173bd96da5e8d72b1331",
+        "xml/protection-final/matrix-core/TEST-io.matrix.knowledge.standing.OccurrenceStandingPolicyTest.xml": "6a64e33982a4aabfc00c694675965ac1cdeb19a82bf00f36f2a4b7459a47f9fb",
+        "xml/protection-final/matrix-core/TEST-io.matrix.learning.env.MicroWorldEpisodeRunnerTest.xml": "446013e3bbe6fd57d8aa7575e393b6b8de12bbadd8e7ffaffdc50a55f56adc3a"
+      }
+    },
+    "review-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.crj.runner.Crj01*ReviewTest",
+        "--tests",
+        "io.matrix.crj.runner.Crj01ObservedLearningTest",
+        "--tests",
+        "io.matrix.crj.runner.Crj01ArmRunnerTest",
+        "--tests",
+        "io.matrix.crj.runner.Crj01ProvenanceTest",
+        "--tests",
+        "io.matrix.crj.runner.Crj01FreezeRecord*Test",
+        "--tests",
+        "io.matrix.crj.evidence.SourceSpanOracleTest"
+      ],
+      "log_sha256": "9f9fe56db436728f9d0a02bbeec0c5778b2c7baa4603b0a57d634f87ffe9f6c7",
+      "xml_sha256": {
+        "xml/review-final/matrix-core/TEST-io.matrix.crj.evidence.SourceSpanOracleTest.xml": "04f1bef4f89726966ad30a64952cd81a52ec4c8ed2fdc0845c6506faaddf33e9",
+        "xml/review-final/matrix-core/TEST-io.matrix.crj.runner.Crj01ArmRunnerTest.xml": "7e55a0a4f64973b91c433ef3f8dd62e9915cd4cdc74a273210dc6013f1409602",
+        "xml/review-final/matrix-core/TEST-io.matrix.crj.runner.Crj01EvaluationReviewTest.xml": "249c3545028e569fa3112fb17d756828977e7c71125f72635959a8b04e25b0d7",
+        "xml/review-final/matrix-core/TEST-io.matrix.crj.runner.Crj01FreezeRecordPublisherTest.xml": "496641c4a376722d0cb800454d68b47722a9f5f53c4edf1211a2a9ec3e649028",
+        "xml/review-final/matrix-core/TEST-io.matrix.crj.runner.Crj01FreezeRecordTest.xml": "9e98e5a867481a84c548c950b02637819e42cbe39cbe8141093e31d1c8ca7af0",
+        "xml/review-final/matrix-core/TEST-io.matrix.crj.runner.Crj01ObservedLearningTest.xml": "4a76c61ce5f36eebe2d32dddeade7f29f1a50494c8390df58d78d177290a64fb",
+        "xml/review-final/matrix-core/TEST-io.matrix.crj.runner.Crj01PairedReviewTest.xml": "d8b60cb4b491ea11fe10f31b5dd84f4460a6d014255d7408db7bdfa94aacb94c",
+        "xml/review-final/matrix-core/TEST-io.matrix.crj.runner.Crj01PartitionReviewTest.xml": "3aa0d3050cd1e9646fb235e747f1995d68cd7303c92eb8e76389843846008ea1",
+        "xml/review-final/matrix-core/TEST-io.matrix.crj.runner.Crj01ProvenanceTest.xml": "a94988393de17a2f612147247ff83b9d34131d4b4ccf3ee2d0931a8acff25722"
+      }
+    },
+    "lamp-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.learning.env.LampEpisodeStudyTest",
+        "--tests",
+        "io.matrix.crj.runner.Crj01LampComparisonTest",
+        "--tests",
+        "io.matrix.crj.runner.Crj01DomainBRunnerTest",
+        "--tests",
+        "io.matrix.crj.hf.HfRegimeInstrumentTest",
+        "--tests",
+        "io.matrix.cognitive.hypothesis.TemporalEvidenceReviewTest"
+      ],
+      "log_sha256": "10fb4089f0da9496aae0c275b1c18084a7699e539c5b1e31eb9043c211eb0516",
+      "xml_sha256": {
+        "xml/lamp-final/matrix-core/TEST-io.matrix.cognitive.hypothesis.TemporalEvidenceReviewTest.xml": "c90fe47e1fed711332b5a51b473b15e71e3fc991cad53082226ece2e049a4dbe",
+        "xml/lamp-final/matrix-core/TEST-io.matrix.crj.hf.HfRegimeInstrumentTest.xml": "a931be48eb14b1bd14e77c48728160e91a884aef957b230bdcae5caa40962281",
+        "xml/lamp-final/matrix-core/TEST-io.matrix.crj.runner.Crj01DomainBRunnerTest.xml": "388288228aa8845bcb37bbc004512ce7e3464b8392aa04f22f9b05452c9b1577",
+        "xml/lamp-final/matrix-core/TEST-io.matrix.crj.runner.Crj01LampComparisonTest.xml": "75b8eb3a11e8e690a97b69151c23c60584982e6484bb56379ce9d76157e5e55e",
+        "xml/lamp-final/matrix-core/TEST-io.matrix.learning.env.LampEpisodeStudyTest.xml": "56e3a2a7674cc3d989ba12c0719262127fffa1a160bbfec98f91e30cc5c6a1d3"
+      }
+    },
+    "hf-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationServedCycleTest"
+      ],
+      "log_sha256": "0c6767ea5248e2668eb15def6ff71c8fcf4c2f35457e9b4fccd9c9c017e757f3",
+      "xml_sha256": {
+        "xml/hf-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationServedCycleTest.xml": "de834c78d7baf2cebe2d03bf22d67a7710e144b1123e61a43291e78cb3376d1c"
+      }
+    },
+    "knowledge-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.knowledge.OfflineEvidenceComparisonTest",
+        "--tests",
+        "io.matrix.knowledge.AcquisitionForecastReviewTest",
+        "--tests",
+        "io.matrix.knowledge.HardReview*",
+        "--tests",
+        "io.matrix.knowledge.concept.definitions.HardReview*",
+        "--tests",
+        "io.matrix.knowledge.epistemic.HardReview*",
+        "--tests",
+        "io.matrix.knowledge.epistemic.AdversarialProbe*"
+      ],
+      "log_sha256": "532324364b3948157e235f6afc00c4022ffec589d7c024e85066a1084fa7aa7e",
+      "xml_sha256": {
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.AcquisitionForecastReviewTest.xml": "6584ab7b5cb0e1c580567d26a5b04cc4e881137d0436799b000f0be9009b944c",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.HardReviewConceptIdStabilityTest.xml": "dcaf264743a194565c248c9997d62b69b2a70629d3f43cd7b66ce527c4d17985",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.HardReviewCorrectedRuleTest.xml": "0664a2db7536daacc639bc7ea2c38ad0144c3d6dbc2110f1e739ebc2d4ed0e3c",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.HardReviewP1DefinitionsTest.xml": "a7b06d5486a9c4c91324dd02c9a71cba45783732d096744ec419316ca63d0c57",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.HardReviewP2JourneyTest.xml": "d1dbf5eae747412f9a15d94e9e8206470ce89ff415a6ce4e082b90f17e32be66",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.HardReviewThirdGateTest.xml": "fd9c0e78089cc5cf7498c75f3ba7238927ca96c807fe8ddebffa641a2c140c02",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.OfflineEvidenceComparisonTest.xml": "d37d7d82942c810bc65ae698efda19478b016bd9097a8e9a56a3135306fb05e3",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.concept.definitions.HardReviewDefinitionPrecisionTest.xml": "49a03ef196e8f2b47f7126f856e12d0a05badf9c5326ba9a4a42987e44d9e868",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbePremiseTest.xml": "efeb3b5e35df8392607be8013dda62f06018caf3d3e22876377509c920b9ce1b",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbeRound2Test.xml": "189bb7c4ea4633b9c527e3cdd8f972fb8e7b08b39117cbe7361dfe4b4df4e64e",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbeRound3Test.xml": "a9f74fc5b52f34f7c12892b6a0e6aed0ec2d0c5c309b03c765043801a763781d",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbeRound4Test.xml": "cf1ec216334a0dae3aa730e2f159af99f344b34dfcfa050aaa175186f8c805fe",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbeRound5Test.xml": "f9fabd9ed7fcbaf09a778d5c87223bf66ebfc97943e94569b38137d22636145d",
+        "xml/knowledge-final/matrix-core/TEST-io.matrix.knowledge.epistemic.HardReviewLeakagePlantTest.xml": "9ec1bda7ea68241a6cea1f34eee1a31381b20e818f8b7faffd3c7c95163f2abc"
+      }
+    },
+    "continuity-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.cognitive.algorithms.BackendComparisonTest",
+        "--tests",
+        "io.matrix.cognitive.distributed.DispatchContinuityStudyTest",
+        "--tests",
+        "io.matrix.contract.bridge.*",
+        "--tests",
+        "io.matrix.cognitive.report.*",
+        "--tests",
+        "io.matrix.knowledge.ReportJourneyRestartTest",
+        "--tests",
+        "io.matrix.knowledge.ArtifactReportResourceTest"
+      ],
+      "log_sha256": "5494e60e1cdd0937ad8cb957da0b76b31445f6a786ddbcdf8b311ab6d079f49a",
+      "xml_sha256": {
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.algorithms.BackendComparisonTest.xml": "2a7569441f47451a5b4b43119cc2508d4fb0b129205add998d02b911bca40ea0",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.distributed.DispatchContinuityStudyTest.xml": "d0fde923dd5796775981c4a76bc3d2525c25c18ffff5101ff63e4019a3b5c6b4",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.ArmCCostMeasurementTest.xml": "cf2c53a54aa0c03d2662d25f3a93e5f36f4cf21120075b8e84319c97b08edc94",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.ClaimSpanBeyondExcerptTest.xml": "6533f75dc93aa586b46e8e8ba84a82c436e4ff74ab963a4d2192fb8f091ba6bd",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.HistoricalReportLearningTest.xml": "9b3ca321e8729e2775d5e5a84b5261bc80437c6405688c169dc7f6ac7f46cb8e",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.LearnedClaimOracleScoringTest.xml": "3036649dd76a92d410a81058736b7474166fec1d06377f662f99cfbf5fb801e3",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.LearnedClaimScopeMeasurementTest.xml": "e22186c00241c0de02a0fcb48788e2cc53d0da2f1096d2436742f1ccc1e0dc54",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.LearnedClaimScopeTest.xml": "eb4623f2dca5414d45649e4b4de9396c6c54c091e32d0cb65a37c8b022822179",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.LearnedClaimServingTest.xml": "9e5a720527c7ce3a1593dab6d1780a32fe54b10c75553d37336bb12a5fa7cbcc",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.ReportClaimLearnerPrecisionTest.xml": "a7748566649e430fb497e10260d9337106755bf8d1eb6453e06358acef1e41d0",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.ReportClaimLearningTest.xml": "e9acd1aef1bf70989ba8d234041e35dd1b0dfcbaef3658910d152038d698d65a",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.ReportJourneyEpisodeTest.xml": "37c7b57356a7384fcf881b62ae2973542b92c057160f2d5e11c5773fc6be9057",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.ReportJourneyPlannerTest.xml": "da3d61b59e0dc87a397a353832bee89d11443c4bc4f1be5d18c977e468f243ad",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.ReportProcedureCostBasisTest.xml": "72a4d0e0befdef2199ca56796f4645a28fae99596fc75fbcc3405ff8cc7d9d34",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.ReportProcedureLearningTest.xml": "6e6a630bf2003893db70f42cf5f202aac4da9cab3e775bd7ed10c557a6c5f39a",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.cognitive.report.ReportProcedureMeasuredCostTest.xml": "ac9cedc23a659256c57714b551f4ae0a70da6cde833757ac2cfbb50edf4dc751",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.BridgeBudgetTest.xml": "0f6f5e0eed4582fe7fde651b751b0c078c5b0b8728f3d55d4e6884676b3a4aab",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.BridgeCanonicalFormTest.xml": "075c047bc55badd0b40e2c25fe0d9b9507acaf4bf1d35db843cca47193444ec0",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.BridgeEnvelopeRoundTripTest.xml": "a6a57a410d46ad9705ee5d728fc7d35db7c9a7b6e3c4f14963bf131e9492230d",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.BridgeIdempotencyTest.xml": "23aab50dc6df6e2b0b9ce630c40dbfd1badb843bae8e98aa6c873e996a5f8976",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.BridgePayloadCodecTest.xml": "3fdf99f852326e3a470fa89d32cba56cbb835d63bc1fd7459d618d7d095611ed",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.BridgeReceiverTest.xml": "dc2e8e1c2468149e9eaa6cef04371dba4eddb40ecf1f5d053a027f0c92d20475",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.BridgeSafetyBoundaryTest.xml": "3c801fe6e8fda06e2ca0f5ebf8e895c03aed4846b358769e1301ffcca2ab8c20",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.BridgeSignatureTest.xml": "39d07073cd060dc70d126a274b2f77b174ad673aff1ffeadc4908462e5ff3c97",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.CognitiveTaskContractTest.xml": "e558d5138185e7a64da30c914461a63812d24248ef6a628adb92857221701b06",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.KnowledgeDirectionTest.xml": "c0423c1c4c5791e01a5eb203eb36fca59526e35d4238e0ffdd0ddba95b5b59e7",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.contract.bridge.TaskEnvelopeInspectionTest.xml": "0a945de0176575b294b0e41bb96d405f507e299a8ff5230ac0396d525ed5b48e",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.knowledge.ArtifactReportResourceTest.xml": "5919053378ea685c5a91f5bc8a8a346e49dd4c6126afe76fec8861059bcccf6e",
+        "xml/continuity-final/matrix-core/TEST-io.matrix.knowledge.ReportJourneyRestartTest.xml": "dbc5a8eb81109634b835c7c38226675967d16a49a1e9d787093652e6980f2e2c"
+      }
+    },
+    "h2-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.knowledge.CRJ01H2ServedTransferTest",
+        "--tests",
+        "io.matrix.knowledge.RestrictedReadingStatisticsTest",
+        "--tests",
+        "io.matrix.crj.corpus.Crj01H2DevSplitValidatorTest"
+      ],
+      "log_sha256": "e7757626d2ba92916bb0c420250939882cd70cfeaa093c4a6f44f9a2a6bd5c58",
+      "xml_sha256": {
+        "xml/h2-final/matrix-core/TEST-io.matrix.crj.corpus.Crj01H2DevSplitValidatorTest.xml": "414a92b217a5f4dc7ba931fb0804421f923b2881b306ef67567c9b67b1ab7c25",
+        "xml/h2-final/matrix-core/TEST-io.matrix.knowledge.CRJ01H2ServedTransferTest.xml": "7a03136c9d0c08b4ca83c6b6e018e2dcc5996882b93c7f6f0d5b5813bb56a1ad",
+        "xml/h2-final/matrix-core/TEST-io.matrix.knowledge.RestrictedReadingStatisticsTest.xml": "ab2a0633a3bd3853c1193b0a45b6e7f28c92f508b119e57f6166b2bf280c57af"
+      }
+    },
+    "local-security": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.security.*"
+      ],
+      "log_sha256": "4425de81ebe742fa61eddc8b5513e4c9c06255e15f1d1d53d9a640300ead9e85",
+      "xml_sha256": {
+        "xml/local-security/matrix-core/TEST-io.matrix.security.NetworkExposureTest.xml": "87b7029e6d784aa49f4f2a5ded205d4c73703dea13c4bdb937ccc2e8989221de",
+        "xml/local-security/matrix-core/TEST-io.matrix.security.NeuronIdentityLedgerTest.xml": "d9db4f68c7ef1a09b93693794a145d50a749c47f965a41fa4e4ae283d10d2487",
+        "xml/local-security/matrix-core/TEST-io.matrix.security.SnapshotSignerTest.xml": "e4d246aea5cb6c10497dcc1fbb899a15f8772617bf555d22473e9f6e477f9e25"
+      }
+    },
+    "hypothesis-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationActivationValidationTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationAtomicWriterTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationAutonomousAcquisitionTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationChainATest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationConfirmationTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationDurableReviewTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationServedTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationStage2ControlsTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationStage2Test",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationValidationContractTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationValidationScopeTest",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest",
+        "--tests",
+        "io.matrix.cognitive.Crj01Ea1AcceptanceTest",
+        "--tests",
+        "io.matrix.cognitive.AdmittedEvidenceApplicabilityTest",
+        "--tests",
+        "io.matrix.cognitive.MicroWorldCodecOccurrenceHoldTest"
+      ],
+      "log_sha256": "04d367e1abadf93db130721e9c7237d07a3f5afbc65c0747724b117172d41bef",
+      "xml_sha256": {
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.AdmittedEvidenceApplicabilityTest.xml": "7198b536e5fbdcca308b136c679e16b550583e9086d2c2d42ad108c153745075",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.Crj01Ea1AcceptanceTest.xml": "7fb4ca7b8037baa0f243a524f6837d632685fdf2ac1622c460b7f4deab887e56",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationActivationValidationTest.xml": "e8c32e3647d0782e4ac9745c6af742ccece1a92070d56c788b2fca8787b46768",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationAtomicWriterTest.xml": "93882f8f78c524126a983fae81f553fa8a6d3a3bddc1ce3e8954f9cb0b0766ce",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationAutonomousAcquisitionTest.xml": "05a66143a998d9e0589cf5cc0b644e0c98d9dda3dee08e60e2002b68fb8a863a",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationChainATest.xml": "41e8388756a32a0491e146212b65d1ce68b5dc25a63f2490bd29cb43ece52046",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationConfirmationTest.xml": "972325581490208c7a7accb80d790dc29fb36003b00ff5d862d1113dcb5db320",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationDurableReviewTest.xml": "0f9b0ad1848958149e737a1f857f5517978cd85bb4652545e3a1ef1ea70fb352",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest.xml": "dd4bc508f65922ae2a381d8d6a8f52781d45d2eb5fa28d9d4b31bce83ec6db6d",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationServedTest.xml": "cfb6bbc9f9fb569a628ae707bbda8fd71dcfbeb527584b1742dce89e22ba3984",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest.xml": "0cc077818dcbd5686756a52264561a47a6a6807fda588db90fd82d80afcb74f5",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationStage2ControlsTest.xml": "0e4420d3d439a60d47177b45aab629249520d6087d89f8946d58f7ed28e40c36",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationStage2Test.xml": "a1b7cf468b5c74a86fa3400069ae675c8f02bd3f1c13a19193d37c120c685235",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationValidationContractTest.xml": "94ae2086ccf63f8280c823599807e743df6b9abcfe6ddfe6fc4d16cc08f1c72a",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationValidationScopeTest.xml": "dc035ef1720cf67be270e32e183776143ea6ba31697846edd3b8ca8ca07c0b7e",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest.xml": "8168e7afa92eeb8b43aabd8071871fa00236595132289c2bd675dbd3c0d51ead",
+        "xml/hypothesis-final/matrix-core/TEST-io.matrix.cognitive.MicroWorldCodecOccurrenceHoldTest.xml": "e37d2b29970e62997e1061f57dbcce60b7b51ec2678214bb84f1523c037b039b"
+      }
+    },
+    "worlds-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.cognitive.WorldModelRevisionServedTest",
+        "--tests",
+        "io.matrix.cognitive.DynamicWorldAdaptationServedTest",
+        "--tests",
+        "io.matrix.cognitive.ActiveDiscoveryServedTest"
+      ],
+      "log_sha256": "a2ca90c2a18134ef4aaad51d30d2d50f642ae239850fb68636b0d05ef2cf7315",
+      "xml_sha256": {
+        "xml/worlds-final/matrix-core/TEST-io.matrix.cognitive.ActiveDiscoveryServedTest.xml": "75f86320c6df9d4b706445b321951f0bde66bd6e69bae4900aa3775736c114b9",
+        "xml/worlds-final/matrix-core/TEST-io.matrix.cognitive.DynamicWorldAdaptationServedTest.xml": "05cda2e644f693f5b2f09658265b559e71e94c2c4ca6a1ddc441076c08a632ca",
+        "xml/worlds-final/matrix-core/TEST-io.matrix.cognitive.WorldModelRevisionServedTest.xml": "cbc1ce2292c164ef055d8eb63d99bd33a3b92c906c873b440bef4bddef274664"
+      }
+    },
+    "history-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.knowledge.SourceRevisionSelectionTest",
+        "--tests",
+        "io.matrix.knowledge.ClosedLoopReportJourneyTest",
+        "--tests",
+        "io.matrix.knowledge.ClosedLoopReportJourneyMeasurementTest",
+        "--tests",
+        "io.matrix.knowledge.EpistemicDurabilityTest",
+        "--tests",
+        "io.matrix.knowledge.KnowledgeProvenanceTest",
+        "--tests",
+        "io.matrix.knowledge.RestrictedViewNullIntroducedClaimTest"
+      ],
+      "log_sha256": "0c6767ea5248e2668eb15def6ff71c8fcf4c2f35457e9b4fccd9c9c017e757f3",
+      "xml_sha256": {
+        "xml/history-final/matrix-core/TEST-io.matrix.knowledge.ClosedLoopReportJourneyMeasurementTest.xml": "ea302a0ae0c7f10a69ad350d96e6542aae1ee48c2bd4f7fe5d724290cd2f0421",
+        "xml/history-final/matrix-core/TEST-io.matrix.knowledge.ClosedLoopReportJourneyTest.xml": "ce6378a24d66a5aa53a37cbe9b7092441e1fea8bab41757b3a0d47879966201b",
+        "xml/history-final/matrix-core/TEST-io.matrix.knowledge.EpistemicDurabilityTest.xml": "d5317066a4542d5d1de70a52b711e73253b7577bd249c8207aa7bcea13380f47",
+        "xml/history-final/matrix-core/TEST-io.matrix.knowledge.KnowledgeProvenanceTest.xml": "f9a180e6ee6ffb2c0c5548cefb12fa4a42c47d10a00695a80a03e42bd1f9e3d1",
+        "xml/history-final/matrix-core/TEST-io.matrix.knowledge.RestrictedViewNullIntroducedClaimTest.xml": "d827a8f086dd72b14b4cc758b9877e577074e0823899060fd017a978779957c9",
+        "xml/history-final/matrix-core/TEST-io.matrix.knowledge.SourceRevisionSelectionTest.xml": "daca10dbb43fabe1dff4f1e856b647dde3ccc7dc04f0a64780ef468d62aa5384"
+      }
+    },
+    "cli-final": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.cli.LearnReportClaimCommandTest"
+      ],
+      "log_sha256": "6cb46f3e186398b9a893c3ce234abd2e5f44307154a6dcdc00fe326f45a7b593",
+      "xml_sha256": {
+        "xml/cli-final/matrix-core/TEST-io.matrix.cli.LearnReportClaimCommandTest.xml": "6668f137aae4c579cd47b741ffd46fc8ea0a4094af070a985b95c685b63a6f53"
+      }
+    },
+    "final-assemble": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        "assemble",
+        ":matrix-api-gateway:installDist",
+        "-x",
+        "test",
+        "--continue"
+      ],
+      "log_sha256": "68851c65d07eaea5be62066c6736f9241bbb98fc42fb67a10043e999fb4d1841"
+    },
+    "formal": {
+      "exit": 0,
+      "argv": [
+        "bash",
+        "scripts/formal-gate.sh"
+      ],
+      "log_sha256": "0d691a6c1d936574e52806b27c995c99978ed40b4166999b1c7fe346cde19692"
+    },
+    "journey-final": {
+      "exit": 0,
+      "argv": [
+        "python3",
+        "$EVIDENCE/demo.py"
+      ],
+      "log_sha256": "cba9c88fdcc37bf841585f59a5121820b9e401d073ccc8b55b0fb761c79b50c8"
+    },
+    "health-observation": {
+      "exit": 0,
+      "argv": [
+        "python3",
+        "$EVIDENCE/health.py"
+      ],
+      "log_sha256": "33e95fbff3d715a4b4f81c07571d3ed6c13d22f46d77647198751b0c5635ea51"
+    },
+    "hf-served-lifecycle-final": {
+      "exit": 0,
+      "argv": [
+        "env",
+        "QUARKUS_HTTP_HOST=127.0.0.1",
+        "MATRIX_SECURITY_MODE=LOCAL_ONLY",
+        "HF_SKIP_BUILD=1",
+        "HF_KEEP=1",
+        "bash",
+        "scripts/crj01-hf-stage2-served-lifecycle.sh"
+      ],
+      "log_sha256": "d7432640831d3232352609923177d47943656c3f0f0b58591c9fada340564a0a"
+    },
+    "hf-packaged-bridge-final": {
+      "exit": 0,
+      "argv": [
+        "env",
+        "QUARKUS_HTTP_HOST=127.0.0.1",
+        "MATRIX_SECURITY_MODE=LOCAL_ONLY",
+        "HF_SKIP_BUILD=1",
+        "HF_KEEP=1",
+        "bash",
+        "scripts/crj01-hf-stage2-packaged-bridge.sh"
+      ],
+      "log_sha256": "1cb73214ebea80194a88624ba9b3b94d5476561936cfa917f9e49e1b7d8daaa3"
+    },
+    "hf-confirmation-laboratory-final": {
+      "exit": 0,
+      "argv": [
+        "env",
+        "QUARKUS_HTTP_HOST=127.0.0.1",
+        "MATRIX_SECURITY_MODE=LOCAL_ONLY",
+        "HF_SKIP_BUILD=1",
+        "HF_KEEP=1",
+        "bash",
+        "scripts/crj01-hf-stage2-confirmation-laboratory.sh"
+      ],
+      "log_sha256": "d3b27610e3c20f246c1f90e6695ef25b63cc45da74780a65a52917bd43aaf9a0"
+    },
+    "chain-final": {
+      "exit": 0,
+      "argv": [
+        "env",
+        "W45_SKIP_BUILD=1",
+        "bash",
+        "scripts/w45-chain-isolation-check.sh"
+      ],
+      "log_sha256": "ca1e7e7697b9b0110e278e0a1005cc71c408212766f55b89d7357a084e9b2469"
+    },
+    "chain-controls-final": {
+      "exit": 0,
+      "argv": [
+        "bash",
+        "scripts/w45-chain-isolation-selftest.sh"
+      ],
+      "log_sha256": "2f4d5a3801a0558bc35c635c89de12d52a65f8172210948b0c8e02771da4604c"
+    },
+    "recovery-repeat": {
+      "exit": 0,
+      "argv": [
+        "env",
+        "W45_SKIP_BUILD=1",
+        "W45_KEEP=1",
+        "W45_REDIS_STUB=1",
+        "QUARKUS_HTTP_HOST=127.0.0.1",
+        "MATRIX_SECURITY_MODE=LOCAL_ONLY",
+        "bash",
+        "scripts/w45-cognitive-recovery-journey.sh"
+      ],
+      "log_sha256": "604e5125693ad446510372d7d391ca845e24a09293cf6be8bb8b8049dc0191a4"
+    },
+    "ea1-final": {
+      "exit": 0,
+      "argv": [
+        "env",
+        "EA1_SKIP_BUILD=1",
+        "EA1_KEEP=1",
+        "QUARKUS_HTTP_HOST=127.0.0.1",
+        "MATRIX_SECURITY_MODE=LOCAL_ONLY",
+        "bash",
+        "scripts/crj01-ea1-packaged-standing-journey.sh"
+      ],
+      "log_sha256": "851acd1e1878d5fd9b1a217a1f518562f3751c36dd09955afbb60f33fcd8bc1f"
+    }
+  },
+  "negative_and_pre_repair": {
+    "knowledge": {
+      "exit": 1,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.knowledge.OfflineEvidenceComparisonTest",
+        "--tests",
+        "io.matrix.knowledge.AcquisitionForecastReviewTest",
+        "--tests",
+        "io.matrix.knowledge.HardReview*",
+        "--tests",
+        "io.matrix.knowledge.concept.definitions.HardReview*",
+        "--tests",
+        "io.matrix.knowledge.epistemic.HardReview*",
+        "--tests",
+        "io.matrix.knowledge.epistemic.AdversarialProbe*"
+      ],
+      "log_sha256": "dfe60d7e9c48538653a10eefc9beaa3b6d8dcc1ce9c3854b9241873348ccd98e",
+      "xml_sha256": {
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.AcquisitionForecastReviewTest.xml": "7a35406dc60fc3a9951799ba5b89014a443bfab7e3b1ee259e1c0815b995e291",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.HardReviewConceptIdStabilityTest.xml": "b97a0f320aae470c200e4c3c8e160e02f61faccf2c16fca64dc2dc9d3899bcaf",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.HardReviewCorrectedRuleTest.xml": "a837502dcd2e7e6a5d92f229640f97f66841a1de1b182950fc985da7752bd456",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.HardReviewP1DefinitionsTest.xml": "fae976d3daac882dd6e268deafdef87aeb5da0b5085fbbbd504f4c304b6d5f3d",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.HardReviewP2JourneyTest.xml": "30612990baeeb91678a7c09761629b220d32227d67045b617bd9e7e7596b5adb",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.HardReviewThirdGateTest.xml": "e10f7979835d5f455fff040fec8dc89952ff176c3df2dd570ece8528532cf5fb",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.OfflineEvidenceComparisonTest.xml": "00ea5c40c2c3f4f646e62210f094743c67224ac301d465e83e764dca1efb1fad",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.concept.definitions.HardReviewDefinitionPrecisionTest.xml": "f521ddfcb2ee3fe909d490a0a60b29b9776ece65192992c4400e4214e89f2cfb",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbePremiseTest.xml": "38e3ee8ca029394fb8dc6387f82a96b1cd23043d5ea57a208e36658a54e49138",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbeRound2Test.xml": "8e43f4eab676d417e3f08ac02640eb7567fb899ec1aad53015aa5321866d0972",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbeRound3Test.xml": "83106d7a546049751775d2a6ef353081851238c9c66a776a7a5566ab88f81e95",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbeRound4Test.xml": "7ba808d00768d358efc4c9e950d515059b1a55dfb3adf3b28f8bf04d876c0d55",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.epistemic.AdversarialProbeRound5Test.xml": "6c6e764ef213f2ee37887c8bf240f05d8cfe6278657ed03d03211764353baf34",
+        "xml/knowledge/matrix-core/TEST-io.matrix.knowledge.epistemic.HardReviewLeakagePlantTest.xml": "39abce53163f01058ad304849c03b184aa7de96590ca49d9d84546ed7406bf99"
+      }
+    },
+    "counterexamples": {
+      "exit": 1,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "*Crj01PairedReviewTest.aDenied*",
+        "--tests",
+        "*Crj01PartitionReviewTest.anIncomplete*"
+      ],
+      "log_sha256": "e6f7b9b5145369ca93d3cf38c66e88c7ef4654913aa7fad20d90c70bf24f727d",
+      "xml_sha256": {
+        "xml/counterexamples/matrix-core/TEST-io.matrix.crj.runner.Crj01PairedReviewTest.xml": "b2a37e41f61fd8a2c4675568ba5ed01f0e785d5719a5b0dccc5fd77ffe4ff456",
+        "xml/counterexamples/matrix-core/TEST-io.matrix.crj.runner.Crj01PartitionReviewTest.xml": "feb6081e7beb552d2545f5bcf3f7f0b2424a7920031b81f39268e8ca505d46e8"
+      }
+    },
+    "observations-red": {
+      "exit": 1,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "*Crj01ObservedLearningTest",
+        "--tests",
+        "*Crj01ArmRunnerTest.anUnbound*"
+      ],
+      "log_sha256": "9ef5a11220e887eecab73aa381540ca4d13131b862290279c8f2e4eb84468b73",
+      "xml_sha256": {
+        "xml/observations-red/matrix-core/TEST-io.matrix.crj.runner.Crj01ArmRunnerTest.xml": "d1df58963ee9d40aa9b2ced73d7733a5b717749b97dcc06b0c4d0edad523fdf5",
+        "xml/observations-red/matrix-core/TEST-io.matrix.crj.runner.Crj01ObservedLearningTest.xml": "88498f09d00bb4f424ca73356c7c69d817221932c866f0eba8f75fcfd6626023"
+      }
+    },
+    "core-protection": {
+      "exit": 1,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.auditor.DecisionPath*Test",
+        "--tests",
+        "io.matrix.knowledge.ReportIdempotencyConflictTest",
+        "--tests",
+        "io.matrix.api.CanonicalEntryPointTest",
+        "--tests",
+        "io.matrix.knowledge.standing.*",
+        "--tests",
+        "io.matrix.learning.env.MicroWorldEpisodeRunnerTest",
+        "--tests",
+        "io.matrix.crj.microworld.LampTruthOracleTest",
+        "--tests",
+        "io.matrix.consciousness.KolmogorovComplexityRecorderTest"
+      ],
+      "log_sha256": "e95eafbd26319fe4b75fe72881bbcce44586268ef4e67f8db2db3175ce09d0eb",
+      "xml_sha256": {
+        "xml/core-protection/matrix-core/TEST-io.matrix.api.CanonicalEntryPointTest.xml": "679d147eb7de375f1f26966bded9401a1bc50d0318a4f7e3bbab272905321e7a",
+        "xml/core-protection/matrix-core/TEST-io.matrix.auditor.DecisionPathAuditorTest.xml": "9bb8a1a2e2207fd62a236f21831bc973badf30c346fc7ced113b3293438578fd",
+        "xml/core-protection/matrix-core/TEST-io.matrix.auditor.DecisionPathGateTest.xml": "f996ed52f11d38ecddbdcb04933de9983935291ca19b0a44a7db2170455b1cf7",
+        "xml/core-protection/matrix-core/TEST-io.matrix.auditor.DecisionPathImportExemptionTest.xml": "b9deeb6ab4617630b630f365ec547b70032687828027ee5540cdfca126d2463c",
+        "xml/core-protection/matrix-core/TEST-io.matrix.consciousness.KolmogorovComplexityRecorderTest.xml": "e3d3fbd78c4045ee1145383a3197a752c295fa618b1bde997ca27d2ffccfa4e8",
+        "xml/core-protection/matrix-core/TEST-io.matrix.crj.microworld.LampTruthOracleTest.xml": "176f5fe444fbccf9b42e7fb4b2b0b1917f433f818972cd9b3fc907dca88c9041",
+        "xml/core-protection/matrix-core/TEST-io.matrix.knowledge.ReportIdempotencyConflictTest.xml": "b4137f75c4550fb28802f452c28f6f0a1f8f4863b31c350a42d55a3eb92bb6f8",
+        "xml/core-protection/matrix-core/TEST-io.matrix.knowledge.standing.ContinuousRevisionLineageTest.xml": "bee921b041dcf1b1d27d3e18195b25a358bc3b546460025b46ed1813ddfd4487",
+        "xml/core-protection/matrix-core/TEST-io.matrix.knowledge.standing.OccurrenceStandingBindingTest.xml": "8f2780848ca055bb68f7bca88937899b2c6f687af75c15755d177f9a33718a75",
+        "xml/core-protection/matrix-core/TEST-io.matrix.knowledge.standing.OccurrenceStandingPolicyTest.xml": "1c85268c29b01d016a7f03ed849b3172100401c885da027507fde2c21d61e758",
+        "xml/core-protection/matrix-core/TEST-io.matrix.learning.env.MicroWorldEpisodeRunnerTest.xml": "b06eecd7a07baaef466b11ff9b876435832cd713de40441943bd4550753458aa"
+      }
+    },
+    "clock-red": {
+      "exit": 1,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "*InformationGuidedAcquisitionServedTest.theServedJourneyEvaluatesTheOffer"
+      ],
+      "log_sha256": "1e0bed6352add78688d19618f4e9baaf000fbb1e13fd5b108d8f6ec795628c67",
+      "xml_sha256": {
+        "xml/clock-red/matrix-core/TEST-io.matrix.knowledge.InformationGuidedAcquisitionServedTest.xml": "90521a6c0e069b555a8953553868681b518dd1ae8a1a871bd81e6c0a1b26d2f5"
+      }
+    },
+    "recovery-final": {
+      "exit": 1,
+      "argv": [
+        "env",
+        "W45_SKIP_BUILD=1",
+        "W45_KEEP=1",
+        "QUARKUS_HTTP_HOST=127.0.0.1",
+        "MATRIX_SECURITY_MODE=LOCAL_ONLY",
+        "bash",
+        "scripts/w45-cognitive-recovery-journey.sh"
+      ],
+      "log_sha256": "6db0cf9af1db981a7bfe626f892915be9e0efc2a4376dfb54476b4a2757ddf86"
+    },
+    "hf-unsafe-negative": {
+      "exit": 1,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationServedTest.theServedRouteDeclaresAnUnsafeFamilyVerdict"
+      ],
+      "log_sha256": "1f42fe58481dbef0e1823911ee9ecf5e67d9867d3b3f3412e7a46fd7d4c3c440",
+      "xml_sha256": {
+        "xml/hf-unsafe-negative/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationServedTest.xml": "7025461701618b4466e5c937f454b892bc69dbbb944d659394f68e72e0091e04"
+      }
+    },
+    "bridge-negative": {
+      "exit": 1,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-api-gateway:test",
+        "--tests",
+        "io.matrix.api.bridge.TaskBridgeReleaseTest"
+      ],
+      "log_sha256": "5130380375197580f5ced708f1579fc9b9f4223a40e01e1c83bcea9804494fb5",
+      "xml_sha256": {
+        "xml/bridge-negative/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskBridgeReleaseTest.xml": "bd87d60ec513b2b12c238fae27f21f6cb7f600ba7e55e7f44722a2a3b3f35b26"
+      }
+    },
+    "lineage-negative": {
+      "exit": 1,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.knowledge.standing.ContinuousRevisionLineageTest.sharedVersionNamesAndAnIntermediateEpochCannotTransferStanding"
+      ],
+      "log_sha256": "63f15e90bc1f549c8745751fc0dd24aa2a82ab59dc31482826eb38492c82bfae",
+      "xml_sha256": {
+        "xml/lineage-negative/matrix-core/TEST-io.matrix.knowledge.standing.ContinuousRevisionLineageTest.xml": "9badb534bb3ad3010ac1ba0930412acd02063fdba925f885d5115370ef65dff2"
+      }
+    }
+  },
+  "optional_only": {
+    "optional-bridge": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-api-gateway:test",
+        "--tests",
+        "io.matrix.api.bridge.*"
+      ],
+      "log_sha256": "02eb723e2a6e8e477c46a9f4f09801d6489a3f0b9098c9546ea66abbb46a2994",
+      "xml_sha256": {
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.CognitiveCapabilityPolicyTest.xml": "42d9856caadf97e3e45d6744a8cb9dbaedf765700f9c6908feb2a539d2a61c13",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.KnowledgeBridgeTest.xml": "5cbf2f02e91f371f2d776e14cd379aab80af0778d041c022bc419e21527a04c9",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.PeerInboxSerializationTest.xml": "c08ffa194e8ed40e7c8c2ec8b736ef7ffe007aa045a880b8be9e57c3fdc7208f",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.PeerRecoveryStudyTest.xml": "79c5eb818092af7b878c1d46b9d8cc66cdc72c0b7237c5dbfe4d792b9de0d85b",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.PeerStageTimingsTest.xml": "e680edb55ae8c6dd74cc5ca334cb85a9bec715cc261685aa193d7d8ffa7f9cc5",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.RefusedDeliveryStageTimingsTest.xml": "11b272121abd7bda7a90e05baf53587e5e0f4d93d56126318e5c2452b49b62fe",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.RemoteTaskStoreTest.xml": "9c9cbf31459bf9b35ba81eb8c0868f0c4c69843c1bcf812d6df286dfe97eba84",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskBridgeReleaseTest.xml": "71191de87be5ced27d7c20ef94d34be7bd13067616282ad06f5906dc42bb2b8b",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskPeerBoundsTest.xml": "699ab1f260f99b98a0e82291e674f99905d8ff86f41260feccb617dbebf6b8dc",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskPeerCancellationTest.xml": "3df1711358fd3ed994179be842b17881fa68fc45120918ba7482e935cdc08459",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskPeerRecoveryTest.xml": "b7e16c56fdde6bbc20c5964f1c8f5de97fd1eb70aaea1bfe28ddf2573749e85c",
+        "xml/optional-bridge/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskRoundTripTest.xml": "534168a9da32d5ab39d938b21b79b7cce1a677352309a81aae3a4b0f54b7be7b"
+      }
+    },
+    "optional-lineage": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.knowledge.standing.*",
+        "--tests",
+        "io.matrix.cognitive.HypothesisFormationServedCycleTest"
+      ],
+      "log_sha256": "43ee4d1da09e328ee08c903ed4fad097adc46bcf6bb6767157cdf72be1a6e4be",
+      "xml_sha256": {
+        "xml/optional-lineage/matrix-core/TEST-io.matrix.cognitive.HypothesisFormationServedCycleTest.xml": "5b6132647a887191e5d8f72eac2d6b122e1ab36a1bcac1fcf48491a8ef453d35",
+        "xml/optional-lineage/matrix-core/TEST-io.matrix.knowledge.standing.ContinuousRevisionLineageTest.xml": "d5190eb656ac5345e22a62e4fe4c932871747923692f2a022b80c13824c49a37",
+        "xml/optional-lineage/matrix-core/TEST-io.matrix.knowledge.standing.OccurrenceStandingBindingTest.xml": "69d978fc4f18713853418a3b5b4572785fec8126918b713d2f680ca679bf7348",
+        "xml/optional-lineage/matrix-core/TEST-io.matrix.knowledge.standing.OccurrenceStandingPolicyTest.xml": "d47a0b74424d25026faf3a19c4733132b873c6dd3859f9300a6937f8b5bfc644"
+      }
+    },
+    "optional-recheck": {
+      "exit": 0,
+      "argv": [
+        "./gradlew",
+        "--offline",
+        "--max-workers=1",
+        "--no-parallel",
+        "--console=plain",
+        "--no-build-cache",
+        "-I",
+        "$EVIDENCE/limits.gradle",
+        ":matrix-api-gateway:test",
+        "--tests",
+        "io.matrix.api.bridge.TaskBridgeReleaseTest",
+        ":matrix-core:test",
+        "--tests",
+        "io.matrix.knowledge.standing.ContinuousRevisionLineageTest"
+      ],
+      "log_sha256": "cb0850a9333f05cb43810e84631bcf057021b3acec00c608441e2224103dc030",
+      "xml_sha256": {
+        "xml/optional-recheck/matrix-api-gateway/TEST-io.matrix.api.bridge.TaskBridgeReleaseTest.xml": "f8758ded604e1eb05bc6677eb279d8eb0664d0956b37c90f2bfbd0e872c080e6",
+        "xml/optional-recheck/matrix-core/TEST-io.matrix.knowledge.standing.ContinuousRevisionLineageTest.xml": "4448c75149cf172de9fb8abfbeae6c7823656ead12a0ae9ea8092bc2359e5835"
+      }
+    }
+  },
+  "local_artifacts_sha256": {
+    "limits.gradle": "ec1ca09ed1210f29e7896ef032be2a0ecd357568b306879ab3ef257753401f6b",
+    "demo.py": "139913a763075046109a435b2cc7be3ce7919370b627f1782e820dc92bcc7f17",
+    "health.py": "79292599316fdf556b43d1788d2e76cdb559358a983b135a0fdd7a9f194a2c60",
+    "logs/packaged-journey.json": "66f0ef9aff7bc8e01220e9094a46d2f246a87473fa6e64c3abf149b134503b5d",
+    "logs/health.json": "ad5d8a332672f95e0b209a0f4be1a9f34c59f3ed8e7b15133238d87cef0e4342",
+    "OPTIONAL-bridge-level2.patch": "4154cc9abf5771f81631c8148a2bd7cbd655e5d0e76b7eaa123af5fa931baa32",
+    "OPTIONAL-lineage-level2.patch": "1396685a2d0bba0d0e87a9b8951634d5cc3247ef999b1359bb87e202061c912f",
+    "dev/CRJ-01-EVIDENCE-DOMAIN-B.json": "4013e52dc3f045fca73038d829d9fbc3d0924b690c66a5a20a7fce2adc95f77d",
+    "dev/CRJ-01-EVIDENCE.json": "4f32a999ce26e555e8a9b985f25567e490e1c68112c85a3c28bc84ff51ef3087",
+    "dev/CRJ-01-FREEZE-RECORD.json": "e69e3634e5444605c4124b7df248c3d7da81d7e3c566b96b0e7ef015a97c5acd",
+    "dev/CRJ-01-H2-EVIDENCE.json": "889029a57117db5ca757dc17f02c5cc363ac3cb13a328c5dbb8f5e8df278aab6",
+    "dev/fresh/CRJ-01-EA1-ROWS.json": "ecfbc6f3b96431783cfa6fefeab3bc5b55e1987810afeda43f5368e7e33e4f0a",
+    "dev/fresh/CRJ-01-HF-MATCHED-ROWS.json": "10693f2d9a73dcb3f08e40ba82a53108a8b8eaccb0cffdd92ffee0900137f8c7",
+    "dev/fresh/CRJ-01-HF-ROWS.json": "cb847f85930ac5644b007fbb7f7629fa63894087934c01860f94f691f859cdd2",
+    "dev/fresh/CRJ-01-HF-STAGE2-AUTONOMOUS-ROWS.json": "8ca273b99d2cc4578026b23efabb4ce79f7d64ad11bccfe4eef16d3d9089b797",
+    "dev/fresh/CRJ-01-HF-STAGE2-CONTROLS-FOLLOWUP-ROWS.json": "d32b7d7ee31746060eff6dfb96e64e5d9dee1bfeb4fbe521a3c69042c3e28b48",
+    "dev/fresh/CRJ-01-HF-STAGE2-CONTROLS-ROWS.json": "fa3900030dac5c674a8d1d3a4bcdf81553015cc7ce4c84ea8c39f03fab4c3b2c",
+    "dev/fresh/CRJ-01-HF-STAGE2-ROWS.json": "74d1141e98e499b4426a5b21d1adf3f53ce4f04e7c47f7241f5be6ccdc41db06",
+    "dev/fresh/CRJ-01-HF-STAGE2-VALIDATION-SCOPE-ROWS.json": "372f6ac0ff80df4c6a14fdff28bd148bced719c5684ad0b1fe61917faa379c1d",
+    "dev/fresh/cold-start-process.json": "20d17bd16f1e208ecdf677d95cdd41f919de8907e7f049d55d02febe5c814172",
+    "dev/fresh/committed-hf-arm-c--927077940.json": "6aa130d8dc0fce6c4fcf6e33fddac2ca8aad094ddeb292c3b6058b7229305684",
+    "dev/fresh/committed-hf-arm-c-1560434892.json": "113c4927ff2e95827c2357d947b556f0322b575ec62badacd55b32534050c8e5",
+    "dev/fresh/committed-hf-arm-d--927077940.json": "c8efcadaddae4163a0728ef83fb2a89b2054f8fc8bc2d5ff99881309abf4be29",
+    "dev/fresh/committed-hf-arm-d-1560434892.json": "956a824304635899c2847394c811d0abaa04ea52e4108007aa4666134d7504f1"
+  },
+  "h2_fixtures": "The historical writer pins its old date and baseline. These output hashes and the current source hashes identify the local rerun.",
+  "h2": {
+    "a/measured": {
+      "cases": 12,
+      "grounded": 12,
+      "effectVerified": 12,
+      "inapplicable": 0
+    },
+    "b/novel": {
+      "cases": 12,
+      "grounded": 0,
+      "effectVerified": 0,
+      "inapplicable": 12
+    },
+    "b/repeat": {
+      "cases": 12,
+      "grounded": 12,
+      "effectVerified": 12,
+      "inapplicable": 0
+    },
+    "c/measured": {
+      "cases": 12,
+      "grounded": 10,
+      "effectVerified": 10,
+      "inapplicable": 2
+    },
+    "c/served": {
+      "cases": 12,
+      "grounded": 12,
+      "effectVerified": 12,
+      "inapplicable": 0
+    }
+  },
+  "h2_served_methods": {
+    "procedure.report.procedure.90ff0627.56be7112": 10,
+    "report.journey.reference.v1": 2
+  },
+  "hf_stage2_control_rows": {
+    "1-UNCHANGED-WORLD-WRONG-PRIOR": "PASS",
+    "10-EXACT-REPLAY": "PASS",
+    "10-KEYLESS-RESUBMISSION-MEASURED": "NOT_EXECUTED",
+    "2-PERSISTENT-ENVIRONMENTAL-CHANGE": "FAIL",
+    "3-TRANSIENT-ERRONEOUS-OBSERVATION": "NOT_EXECUTED",
+    "4-PERSISTENT-CORRELATED-SENSOR-ERROR": "PASS",
+    "5-INSUFFICIENT-EVIDENCE": "PASS",
+    "6-OUT-OF-GRAMMAR": "PASS",
+    "7-UNAUTHORISED-ACQUISITION": "PASS",
+    "8-RESTART-DURING-GENERATION-AND-ACTIVATION": "PASS",
+    "9-EVALUATION-LEAKAGE-hf-control-9a": "PASS",
+    "9-EVALUATION-LEAKAGE-hf-control-9b": "PASS",
+    "9-EVALUATION-LEAKAGE-hf-control-9c": "PASS",
+    "9-EVALUATION-LEAKAGE-hf-control-9d": "PASS",
+    "9-EVALUATION-LEAKAGE-hf-control-9e": "PASS"
+  }
+}

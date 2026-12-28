@@ -247,8 +247,7 @@ public final class ReportJourneyMethod
         // the learned claims of the workspace join the evidence: a claim the system has
         // validated belongs in the evidence of a question about its concept, even when the
         // question's words did not point at it
-        answer = answer.withAdditionalClaims(LearnedClaims.additions(
-                snapshot, answer, input.learnedClaims()));
+        answer = LearnedClaims.applyToReference(snapshot, answer, input.learnedClaims());
         byte[] content = ReportBuilder.markdown(input.workspaceId(), input.question(), answer)
                 .getBytes(StandardCharsets.UTF_8);
         ArtifactWriter.Result write = input.writer().write(input.identity(), input.reportName(),

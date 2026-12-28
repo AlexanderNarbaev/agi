@@ -1,17 +1,14 @@
 package io.matrix.imports;
 
 import io.matrix.neuron.TruthTable;
-import io.matrix.bir.TtForm;
 
 import java.nio.channels.FileChannel;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Wave I: layer-agnostic, full 24-block boolean chain. Reads ALL
@@ -29,8 +26,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class FullChainLoader {
 
-    private static final Map<String, BooleanChainRunner> CACHE = new ConcurrentHashMap<>();
-
     /**
      * Load ALL transformer-block tensors from a safetensors file.
      *
@@ -39,14 +34,13 @@ public final class FullChainLoader {
      *                    is the Wave-7 default; raise for higher fidelity)
      * @param prefix tensor-name prefix (e.g. "model" for Qwen, "transformer" for GPT-Neo)
      * @return a chain with one layer per transformer block; empty if no layers found
+     * @throws SafetensorsReader.DuplicateTensorName if the model contains conflicting tensor keys
      */
     public static BooleanChainRunner loadAll(Path safetensors, int budgetEntries, String prefix) {
         Objects.requireNonNull(safetensors, "safetensors");
         Objects.requireNonNull(prefix, "prefix");
-        String key = safetensors + ":" + budgetEntries + ":" + prefix;
-        BooleanChainRunner cached = CACHE.get(key);
-        if (cached != null) return cached;
-
+        // A reload may replace the bytes at the same path without changing file
+        // length or timestamp. Each request must read its own header and weights.
         try {
             SafetensorsReader reader = new SafetensorsReader();
             TensorProjector projector = new TensorProjector(budgetEntries);
@@ -83,9 +77,9 @@ public final class FullChainLoader {
                 layers.add(new TruthTableLayer(neurons, maxK));
             }
             String modelName = safetensors.getFileName().toString();
-            BooleanChainRunner runner = new BooleanChainRunner(modelName, safetensors.toString(), layers);
-            CACHE.put(key, runner);
-            return runner;
+            return new BooleanChainRunner(modelName, safetensors.toString(), layers);
+        } catch (SafetensorsReader.DuplicateTensorName duplicate) {
+            throw duplicate;
         } catch (Exception ex) {
             return BooleanChainRunner.empty();
         }

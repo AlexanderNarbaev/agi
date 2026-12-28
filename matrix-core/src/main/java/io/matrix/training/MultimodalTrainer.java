@@ -52,7 +52,12 @@ public class MultimodalTrainer {
     private final AtomicLong totalVideo = new AtomicLong();
     private final AtomicLong totalGraphics = new AtomicLong();
 
+    @jakarta.inject.Inject
+    @io.quarkus.runtime.annotations.CommandLineArguments
+    String[] launchArguments;
+
     void onStart(@Observes StartupEvent ev) {
+        if (io.matrix.MatrixTopCommand.isTrainingCommand(launchArguments)) return;
         try {
             Files.createDirectories(Path.of(indexFile).getParent());
             log.info("MultimodalTrainer: index at {}", Path.of(indexFile).toAbsolutePath());

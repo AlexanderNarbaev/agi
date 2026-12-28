@@ -1,0 +1,864 @@
+{
+  "scope": "COG-02 · local development controls with synthetic documents",
+  "base": "4f414fb19c0cdea8a36d16a3931a307304e72711",
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/cognitive/report/LearnedClaims.java": "90ff5dd0524a0ba0b4d374c74c18f9106c03ad6d0fc2a2e30ee39f4d89aad73f",
+    "matrix-core/src/main/java/io/matrix/cognitive/report/ReportJourneyMethod.java": "322990ed32d0f535cbc113a5eb6c50ce63505854ee2051126d31076829ccc674",
+    "matrix-core/src/main/java/io/matrix/cognitive/report/ReportProcedureMethod.java": "221e4413b638c927a4f3cb6874bb2c83af79591b2ed00df57eee7d9d3a08ade3",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeRetriever.java": "e79b05de1aa3afc5821f19e598f06eff81c3873d2b35c85656e7f92b1ece51ad",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "bb8241a1798581b0548eaae6fe137020822793f13ada76dc276e05c27fe9f4d4",
+    "matrix-core/src/main/java/io/matrix/knowledge/SourceRevisionView.java": "f48210410e81844984673d93c1c6fa580f6ac1ef121e13e4c831d04c458af8d0",
+    "matrix-core/src/test/java/io/matrix/cognitive/report/LearnedClaimScopeTest.java": "a6dc6218a32238d2d9e7e88a0f868eebc497f4f88ca6822cf403717376e1b9e8",
+    "matrix-core/src/test/java/io/matrix/knowledge/EpistemicClosureRedReproduction.java": "d6762828514bcaac9edd2cd943c1630e394b35e0e581b351441f3a134b635435",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "e0c4a27df61cdc7b500d200d58a01e7aae17c60796366a8a33db98f74877337a"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/cognitive/report/LearnedClaims.java": "6bc38e488d030b9ad4f1912cbd08399663af26fcc525def4e876740dfe32012c",
+    "matrix-core/src/main/java/io/matrix/cognitive/report/ReportJourneyMethod.java": "d4324d8c3a79a94e754b2d4d60cf4d884b76761b253de76a6cd3526350a5fe3d",
+    "matrix-core/src/main/java/io/matrix/cognitive/report/ReportProcedureMethod.java": "e6c9bc9211f71a18029fd5a15ba74aedfee1e7d88e4603469ad8e905a0c4474a",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeRetriever.java": "e7d3e5be3d7f74fa573b0d2a7e4aee042316e169cf51d9443d593809e2b8c782",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "b93e3ff487db2528629c4d85212484ab6cdb221e6f705bb09e9eaaa86b132a68",
+    "matrix-core/src/main/java/io/matrix/knowledge/SourceRevisionView.java": "a43a62fd2c7ec544e0010997cfb79122203c42843dc76a44360f9756135a4977",
+    "matrix-core/src/test/java/io/matrix/cognitive/report/LearnedClaimScopeTest.java": "083a8cbf3a4a658fbf7040607d1334838b2def5e2a7ad3b164c20404fa74935a",
+    "matrix-core/src/test/java/io/matrix/knowledge/EpistemicClosureRedReproduction.java": "cc93d6bd40bec1266ffa2165778d907959d6f419de2b7842e4ec88577bccd874",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "91224e9d9c18f96852e0acc19822a5f091e32a2d8ca724dc716e005698b6a0df"
+  },
+  "coreTree": "3481dcb861f7de6536e3864d6a66141adda96b38",
+  "productionTree": "605d29eae135c092eb1d00b6ff8fa6ebdc6d1ada",
+  "focused": {
+    "correctionRed": {
+      "tests": 15,
+      "passed": 12,
+      "failed": [
+        "aCorrectionKeepsAnotherCompleteProof(Path)",
+        "aCorrectionWithdrawsTheOnlyPremiseWithUnchangedDocument(Path)",
+        "aCorrectionWithdrawsTheOnlyPremiseWithoutDocumentHistory(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "1344c7b38f1d676fbc85ed4dd22ca76ebc0d30ea3b0a8eba0d87925c4bfe0297"
+    },
+    "siblingRed": {
+      "tests": 1,
+      "passed": 0,
+      "failed": [
+        "learnedEvidenceCannotReintroduceACorrectedClaimOnTheSameConcept(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "69fdf527c12bb57df00dc576de6f98d45be19cbca3e0a3bfe0ac23d2bf1cce3b"
+    },
+    "legacyRed": {
+      "tests": 1,
+      "passed": 0,
+      "failed": [
+        "aRestrictedReaderMustHaveThePremisesEvenWithoutARevisionLog(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "e370a059dc8f3c3c5fc68cec63edc9ab9451279887b222c6bf5dde4158b36769"
+    },
+    "checkedRed": {
+      "tests": 1,
+      "passed": 0,
+      "failed": [
+        "aCorrectionWithdrawsTheOnlyPremiseWithoutDocumentHistory(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "20aa05f607bbbf10f69ccbdc8174864ded1a113c5987031d57253c4689f7b98e"
+    },
+    "noticeRed": {
+      "tests": 19,
+      "passed": 18,
+      "failed": [
+        "aJointlyValidatedClaimNamesTheSourceOutsideTheProcedureAfterRestart(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "813ba5f7047e38b3ada65b0f29a3abecd58ada85b990de928b275eae63e13b0a"
+    },
+    "referenceRed": {
+      "tests": 24,
+      "passed": 23,
+      "failed": [
+        "aJointlyValidatedClaimNamesTheSourceOutsideTheProcedureAfterRestart(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "62093e0a1ac8e870079c5692cb2a7f44c03cc57c993fba7805f72db40d090fbc"
+    },
+    "combined39": {
+      "tests": 24,
+      "passed": 24,
+      "failed": [],
+      "exit": 0,
+      "xmlSha256": "1c08e05d99f623221a1db7d92e709eb78af2634af5c433a5830eb6b1822a350e"
+    },
+    "closure40": {
+      "tests": 1,
+      "passed": 1,
+      "failed": [],
+      "exit": 0,
+      "xmlSha256": "a73a02dad080fb3252709e361e871df8f4814f450ec4f5d34132a0f7ba6285c8"
+    },
+    "closureRed40": {
+      "tests": 1,
+      "passed": 0,
+      "failed": [
+        "theScopeIsRefusedOnceThePremiseHasBeenWithdrawn()"
+      ],
+      "exit": 1,
+      "xmlSha256": "852a6ad095cbd68df1ba3fc05f7dd06100d6974c969c8d89419f356b33ccfa8d"
+    },
+    "historicalRed40": {
+      "tests": 1,
+      "passed": 0,
+      "failed": [
+        "theScopeIsRefusedOnceThePremiseHasBeenWithdrawn()"
+      ],
+      "exit": 1,
+      "xmlSha256": "fd0aadadc70757f991b148d0d60fc81c705c1e4b287810484378ddb817216ff0"
+    }
+  },
+  "binaries": {
+    "quarkus34": "1794effe93d99157315d3b61b6a917095f156eddc74b462f3a4c9be8bd3f388a",
+    "quarkus37": "472c367e4253647e990c4e7f695d896d97bbc9c6812bf19550d7ed4717aa6ac8",
+    "quarkus38": "0806c67c2340e5b95088cb9f9459b6d3d301183903c784c4377a9257be85a85f",
+    "quarkus39": "f3f0ff4cffea453e1e0b5602a88169d8e6328ce252fe1f593483c9a13ef6ba2c"
+  },
+  "withdrawal": {
+    "before": [
+      {
+        "mode": "control",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "control",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "plain",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "plain",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "selection",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "selection",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "checked",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "checked",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "alternative",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "alternative",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      }
+    ],
+    "after": [
+      {
+        "mode": "control",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "control",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "plain",
+        "view": "current",
+        "status": 201,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "plain",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "selection",
+        "view": "current",
+        "status": 201,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "selection",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "checked",
+        "view": "current",
+        "status": 201,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "checked",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "alternative",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "alternative",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      }
+    ]
+  },
+  "joint": {
+    "before": [
+      {
+        "mode": "joint",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          null
+        ]
+      },
+      {
+        "mode": "joint",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          null
+        ]
+      },
+      {
+        "mode": "unrelated",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "unrelated",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "corrected",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "corrected",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "reference",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          null
+        ]
+      },
+      {
+        "mode": "reference",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          null
+        ]
+      }
+    ],
+    "intermediate": [
+      {
+        "mode": "joint",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": true,
+        "fileNotice": 1,
+        "responseNotice": 1,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          "original"
+        ]
+      },
+      {
+        "mode": "joint",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": true,
+        "fileNotice": 1,
+        "responseNotice": 1,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          "original"
+        ]
+      },
+      {
+        "mode": "unrelated",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "unrelated",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "corrected",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "corrected",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "reference",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          null
+        ]
+      },
+      {
+        "mode": "reference",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          null
+        ]
+      }
+    ],
+    "after": [
+      {
+        "mode": "joint",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": true,
+        "fileNotice": 1,
+        "responseNotice": 1,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          "original"
+        ]
+      },
+      {
+        "mode": "joint",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": true,
+        "fileNotice": 1,
+        "responseNotice": 1,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          "original"
+        ]
+      },
+      {
+        "mode": "unrelated",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "unrelated",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "corrected",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "corrected",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling"
+        ],
+        "fileClaim": false,
+        "sourceListed": false,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other"
+        ]
+      },
+      {
+        "mode": "reference",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": true,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          "original"
+        ]
+      },
+      {
+        "mode": "reference",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "sibling",
+          "root"
+        ],
+        "fileClaim": true,
+        "sourceListed": true,
+        "fileNotice": 0,
+        "responseNotice": 0,
+        "digestMatched": true,
+        "sourceTitles": [
+          "other",
+          "original"
+        ]
+      }
+    ]
+  },
+  "imageCoreTrees": {
+    "37": "59a368e34aea9297aaadd9a21d2cc5d7d9f7dc1b",
+    "38": "e92a08a09b8a9fcfca43eb5cb12e13e6c87a0705",
+    "39": "2d8a025b4e672949da0a563fd5be3e248ee56b4e"
+  },
+  "diagnostics": {
+    "matrix-core": "bfc822f5b6f99c8a92a26a90550849a18bfa42f569ad9fc7f60aa3f865a99242",
+    "libmanagement_ext.so": "f6dc15d01bca2126465bfa0d169014199e8de61f3c22fa640a2cd0e33ca4a7fa"
+  },
+  "runs": {
+    "smoke37": {
+      "files": 4,
+      "tests": 96,
+      "pass": 96,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "4419102c6ed00fee9dfe59d2d9bbbe7030e268067b67cdf139c7ecad387f783b"
+    },
+    "smoke38": {
+      "files": 4,
+      "tests": 96,
+      "pass": 96,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "982e7bdcf3ec99f7e3f5806fcbfec8a9627c99434cb7b2f175930357a3fa36bf"
+    },
+    "smoke39": {
+      "files": 4,
+      "tests": 96,
+      "pass": 96,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "53fe875c39599eaecce3366d28d1a1360bf6a4d558270d3e5153f3fbe2460ed1"
+    },
+    "confirm40": {
+      "files": 1490,
+      "tests": 10564,
+      "pass": 10370,
+      "skips": 194,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "5208bb782cc81dd263b20072056238b33d9d850fcd5a82b7fddaab0f9272004e",
+      "gradle": {
+        "tests": 10560,
+        "passed": 10370,
+        "skips": 190
+      }
+    },
+    "clitests39-nativeBinaryTest": {
+      "files": 8,
+      "tests": 25,
+      "pass": 25,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "09f164ede58bb9cd2003ffc2ecf603786dcbc1de13d6cbd7deaeb7cede15ec31"
+    },
+    "clitests39-nativeBuildConfigTest": {
+      "files": 1,
+      "tests": 2,
+      "pass": 2,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "03eec6121f8bda5fa47270ab2cf1157c3999316e58eb54d03bc2599c658075a6"
+    }
+  },
+  "beforeControlIsolation": {
+    "files": 1490,
+    "tests": 10564,
+    "pass": 10369,
+    "skips": 194,
+    "failures": 1,
+    "errors": 0,
+    "exit": 1,
+    "xmlManifest": "461efccf0b8f0df719fee2167011d9e95b9f73f3ab01da13dd6f6d7e849082e1"
+  }
+}

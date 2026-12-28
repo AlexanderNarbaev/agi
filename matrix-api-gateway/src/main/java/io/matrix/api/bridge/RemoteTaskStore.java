@@ -480,7 +480,17 @@ public final class RemoteTaskStore implements AutoCloseable {
      * @throws SQLException when the inbox cannot be written
      */
     public synchronized void markRunning(String requestId, String now) throws SQLException {
-        update(requestId, "state = ?", State.RUNNING.name(), now);
+        // Cancellation can win between admission and execution. Only the caller
+        // that changes ACCEPTED to RUNNING owns the right to execute.
+        try (PreparedStatement ps = connection.prepareStatement(
+                "UPDATE remote_task SET state = 'RUNNING', updated_at = ? "
+                        + "WHERE request_id = ? AND state = 'ACCEPTED'")) {
+            ps.setString(1, now);
+            ps.setString(2, requestId);
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("the task is no longer available to start");
+            }
+        }
     }
 
     /**
@@ -497,14 +507,19 @@ public final class RemoteTaskStore implements AutoCloseable {
                                boolean effectCommitted, String now) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(
                 "UPDATE remote_task SET state = ?, result_json = ?, trace_reference = ?, "
-                        + "effect_committed = ?, updated_at = ? WHERE request_id = ?")) {
+                        + "effect_committed = ?, updated_at = ? WHERE request_id = ? "
+                        + "AND state IN ('ACCEPTED','RUNNING') "
+                        + "AND (cancel_requested_at IS NULL OR ? = 1)")) {
             ps.setString(1, State.COMPLETED.name());
             ps.setString(2, resultJson);
             ps.setString(3, traceReference);
             ps.setInt(4, effectCommitted ? 1 : 0);
             ps.setString(5, now);
             ps.setString(6, requestId);
-            ps.executeUpdate();
+            ps.setInt(7, effectCommitted ? 1 : 0);
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("the task is no longer available to complete");
+            }
         }
     }
 
@@ -542,13 +557,19 @@ public final class RemoteTaskStore implements AutoCloseable {
         }
         try (PreparedStatement ps = connection.prepareStatement(
                 "UPDATE remote_task SET state = ?, refusal_reason = ?, result_json = ?, "
-                        + "updated_at = ? WHERE request_id = ?")) {
+                        + "updated_at = ? WHERE request_id = ? "
+                        + "AND (state IN ('ACCEPTED','RUNNING') OR "
+                        + "(state = 'REFUSED' AND ? = 'REFUSED' AND result_json IS NULL))")) {
+            // A full inbox inserts a REFUSED row before the refusal body is available.
             ps.setString(1, state.name());
             ps.setString(2, reason);
             ps.setString(3, resultJson);
             ps.setString(4, now);
             ps.setString(5, requestId);
-            ps.executeUpdate();
+            ps.setString(6, state.name());
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("the task already has a terminal state");
+            }
         }
     }
 

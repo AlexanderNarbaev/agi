@@ -147,9 +147,8 @@ public final class LeakageControlledPartition {
      * input appears on both sides.
      *
      * <p><b>Why this partition exists.</b> An input-ordered split can hand one half a
-     * degenerate class balance — and a degenerate half makes every metric on it
-     * meaningless (the balanced accuracy of a half with no positives is 0.5 whatever the
-     * learner does). The class balance of every half is therefore REPORTED with every
+     * degenerate class balance. Balanced accuracy is undefined when either class
+     * is missing. The class balance of every half is therefore REPORTED with every
      * row, and this partition exists so a measurement can be made on a half that has
      * both classes at all.</p>
      *

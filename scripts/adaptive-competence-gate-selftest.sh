@@ -47,14 +47,14 @@ run_mutation() {
   # given its own gate script.
   mkdir -p "$copy/docs-v2/engineering/evidence" "$copy/docs-v2/engineering" \
            "$copy/matrix-core/src/test/resources/crj01-adaptive" "$copy/scripts"
-  cp -r "$REPO/docs-v2/engineering/evidence/crj01-adaptive-competence" \
+  cp -R "$REPO/docs-v2/engineering/evidence/crj01-adaptive-competence" \
         "$copy/docs-v2/engineering/evidence/"
-  cp -r "$REPO/docs-v2/engineering/evidence/crj01-h2-served-transfer" \
+  cp -R "$REPO/docs-v2/engineering/evidence/crj01-h2-served-transfer" \
         "$copy/docs-v2/engineering/evidence/"
   cp "$REPO"/docs-v2/engineering/CRJ-01-ADAPTIVE-*.json \
         "$REPO"/docs-v2/engineering/CRJ-01-ADAPTIVE-*.md \
         "$copy/docs-v2/engineering/" 2>/dev/null || true
-  cp -r "$REPO/matrix-core/src/test/resources/crj01-adaptive/." \
+  cp -R "$REPO/matrix-core/src/test/resources/crj01-adaptive/." \
         "$copy/matrix-core/src/test/resources/crj01-adaptive/"
   cp "$HERE/adaptive-competence-gate.py" "$copy/scripts/"
 
@@ -66,7 +66,7 @@ run_mutation() {
   if [ "$status" -eq 0 ]; then
     note "FAIL  $name — the gate ACCEPTED the mutated evidence (exit 0): a gate that cannot go red is not a gate"
     FAILED=$((FAILED + 1))
-  elif ! printf '%s\n' "$output" | grep -q "^FAIL $expected"; then
+  elif ! printf '%s\n' "$output" | grep "^FAIL $expected" >/dev/null; then
     note "FAIL  $name — the gate refused the evidence, but NOT with the check that belongs to it:"
     printf '%s\n' "$output" | grep '^FAIL' | sed 's/^/        /' | cut -c1-130
     note "        the check that must fire: $expected"

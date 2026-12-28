@@ -12,9 +12,15 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class BrainLoopServiceFreezeIntegrationTest {
 
+    private final BrainLoopService svc = new BrainLoopService();
+
+    @org.junit.jupiter.api.AfterEach
+    void releaseLoop() {
+        svc.close();
+    }
+
     @Test
     void tickWithoutFreezeManagerRunsNormally() {
-        BrainLoopService svc = new BrainLoopService();
         var trace = svc.tick(new BitSet());
         assertThat(trace.tickId()).isGreaterThan(0);
         assertThat(trace.phasePath()).isNotEqualTo("frozen");
@@ -22,7 +28,6 @@ class BrainLoopServiceFreezeIntegrationTest {
 
     @Test
     void tickIsBlockedDuringFreeze() {
-        BrainLoopService svc = new BrainLoopService();
         FreezeRecoveryManager freeze = new FreezeRecoveryManager(10_000L);  // 10s freeze
         svc.setFreezeManager(freeze);
 
@@ -38,7 +43,6 @@ class BrainLoopServiceFreezeIntegrationTest {
 
     @Test
     void tickResumesAfterCooldown() throws InterruptedException {
-        BrainLoopService svc = new BrainLoopService();
         FreezeRecoveryManager freeze = new FreezeRecoveryManager(50L);
         svc.setFreezeManager(freeze);
 
@@ -57,7 +61,6 @@ class BrainLoopServiceFreezeIntegrationTest {
 
     @Test
     void reportViolationForwardsToManager() {
-        BrainLoopService svc = new BrainLoopService();
         FreezeRecoveryManager freeze = new FreezeRecoveryManager();
         svc.setFreezeManager(freeze);
         boolean result = svc.reportViolation("src", "reason");
@@ -67,7 +70,6 @@ class BrainLoopServiceFreezeIntegrationTest {
 
     @Test
     void reportViolationWithoutManagerReturnsFalse() {
-        BrainLoopService svc = new BrainLoopService();
         // No freeze manager set.
         boolean result = svc.reportViolation("src", "reason");
         assertThat(result).isFalse();
@@ -75,7 +77,6 @@ class BrainLoopServiceFreezeIntegrationTest {
 
     @Test
     void getFreezeManagerReturnsCurrentManager() {
-        BrainLoopService svc = new BrainLoopService();
         assertThat(svc.getFreezeManager()).isNull();
         FreezeRecoveryManager freeze = new FreezeRecoveryManager();
         svc.setFreezeManager(freeze);

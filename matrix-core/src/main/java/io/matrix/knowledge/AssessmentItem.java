@@ -15,6 +15,7 @@ import java.util.List;
  * it must never be used to build the knowledge model or to tune the
  * learning process (owner directive §26).
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public record AssessmentItem(
         String id,
         String conceptId,

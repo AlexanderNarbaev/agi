@@ -92,4 +92,51 @@ class TeachBackGateTest {
                     experiment.structuredAccuracy());
         }
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"logic", "photosynthesis"})
+    void onlyMeasuredPairsCanMeetTheGainThreshold(String name, @TempDir Path dir) {
+        String path = dir.resolve("scores.sqlite").toString();
+        try (var bench = KnowledgeWorkbench.at(path)) {
+            bench.loadBundledPackage(name);
+        }
+        for (int attempt = 0; attempt < 2; attempt++) try (var bench = KnowledgeWorkbench.at(path)) {
+            int missing = 0;
+            int partial = 0;
+            int paired = 0;
+            for (var concept : bench.workspace(name).concepts()) {
+                var experiment = bench.teachBackExperiment(name, concept.id(), 0);
+                var pre = phase(experiment, "pre");
+                var post = phase(experiment, "post");
+                boolean measured = pre.itemsMeasured() > 0 && post.itemsMeasured() > 0;
+                assertThat(experiment.probes()).isEqualTo(experiment.forecasts().size())
+                        .isEqualTo(experiment.calibration().count())
+                        .isEqualTo(experiment.phases().stream().mapToInt(TeachBackExperiment.Phase::itemsMeasured).sum());
+                assertThat(experiment.metExpectation()).isEqualTo(measured && post.accuracy() >= pre.accuracy());
+                var state = bench.capabilityState(name, concept.id(), true);
+                if (measured) {
+                    paired++;
+                    assertThat(state.teachBackMet()).isEqualTo(
+                            post.accuracy() - pre.accuracy() >= CapabilityEvaluator.DEFAULT_EXPECTED_GAIN);
+                    continue;
+                }
+                assertThat(state.teachBackMet()).isFalse();
+                assertThat(state.teachBackConclusion()).contains("Insufficient data");
+                assertThat(experiment.conclusion()).contains("Insufficient data").doesNotContain("chose correctly");
+                if (experiment.probes() > 0) partial++;
+                else missing++;
+            }
+            if (name.equals("logic")) {
+                assertThat(missing).isEqualTo(11);
+            } else {
+                assertThat(missing).isEqualTo(2);
+                assertThat(partial).isEqualTo(4);
+                assertThat(paired).isEqualTo(2);
+            }
+        }
+    }
+
+    private static TeachBackExperiment.Phase phase(TeachBackExperiment.Result result, String name) {
+        return result.phases().stream().filter(p -> name.equals(p.name())).findFirst().orElseThrow();
+    }
 }

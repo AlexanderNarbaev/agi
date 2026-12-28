@@ -8,11 +8,12 @@ set -euo pipefail
 #   status – check which services are running
 # ─────────────────────────────────────────────────────────────────────────────
 
-readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly SCRIPT_DIR
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+readonly PROJECT_DIR
 readonly PID_FILE="$PROJECT_DIR/.matrix-full.pids"
 readonly COMPOSE_FILE="$PROJECT_DIR/infra/docker-compose.yml"
-readonly JAR_GLOB="$PROJECT_DIR/matrix-core/build/matrix-core-*-runner.jar"
 readonly NATIVE_BINARY="$PROJECT_DIR/matrix-core/build/matrix-core-1.0.0-runner"
 readonly MC_SERVER_DIR="$PROJECT_DIR/minecraft-server"
 readonly AUTH_MOCK="$HOME/.local/share/matrix-auth/yggdrasil-mock.py"
@@ -39,7 +40,7 @@ declare -A PORT_MAP=(
 )
 MC_PORT=25565  AUTH_PORT=25567  CORE_PORT=9091
 
-check_port() { ss -tln 2>/dev/null | grep -q ":$1 " && return 0 || return 1; }
+check_port() { ss -tln 2>/dev/null | grep ":$1 " >/dev/null && return 0 || return 1; }
 
 assign_port() {
   local default=$1
@@ -199,12 +200,12 @@ wait_infra() {
   local elapsed=0
   while [ "$elapsed" -lt 60 ]; do
     if command -v redis-cli &>/dev/null; then
-      if redis-cli ping 2>/dev/null | grep -q PONG; then
+      if redis-cli ping 2>/dev/null | grep PONG >/dev/null; then
         log_ok "Redis is ready"
         return 0
       fi
     else
-      if timeout 2 bash -c "echo 'ping' | nc -w1 localhost ${PORT_MAP[REDIS]}" 2>/dev/null | grep -qi '+PONG'; then
+      if timeout 2 bash -c "echo 'ping' | nc -w1 localhost ${PORT_MAP[REDIS]}" 2>/dev/null | grep -i '+PONG' >/dev/null; then
         log_ok "Redis is ready"
         return 0
       fi
@@ -242,7 +243,11 @@ build_matrix_core() {
 
   info "Building uber-jar (force clean)..."
   (cd "$PROJECT_DIR" && ./gradlew :matrix-core:clean :matrix-core:quarkusBuild -Dquarkus.package.jar.type=uber-jar --no-build-cache) >/dev/null
-  jar=$(ls $JAR_GLOB 2>/dev/null | tail -1 || true)
+  jar=
+  local candidate
+  for candidate in "$PROJECT_DIR"/matrix-core/build/matrix-core-*-runner.jar; do
+    if [[ -f "$candidate" ]]; then jar=$candidate; fi
+  done
   [ -z "$jar" ] && log_err "Build failed: no binary or jar" && return 1
   log_ok "Built: $(basename "$jar")"
   echo "$jar"
@@ -275,7 +280,7 @@ start_matrix_core() {
   info "Waiting for health check (port $CORE_PORT)..."
   local elapsed=0
   while [ "$elapsed" -lt 120 ]; do
-    if curl -sf http://localhost:$CORE_PORT/q/health/ready &>/dev/null; then
+    if curl -sf http://localhost:"$CORE_PORT"/q/health/ready &>/dev/null; then
       log_ok "matrix-core is healthy (ready)"
       return 0
     fi
@@ -289,7 +294,7 @@ start_matrix_core() {
 # ─── Start Paper Minecraft Server ────────────────────────────────────────────
 start_minecraft() {
   stage_hdr "5/6: Minecraft Server"
-  if ! lsof -i:$MC_PORT &>/dev/null; then
+  if ! lsof -i:"$MC_PORT" &>/dev/null; then
     info "Starting Paper server..."
     cd "$MC_SERVER_DIR"
     java -Xmx2G -Xms1G -jar paper.jar --nogui > /dev/null 2>&1 &
@@ -300,7 +305,7 @@ start_minecraft() {
     info "Waiting for server (port $MC_PORT)..."
     local elapsed=0
     while [ "$elapsed" -lt 60 ]; do
-      lsof -i:$MC_PORT &>/dev/null && break
+      lsof -i:"$MC_PORT" &>/dev/null && break
       sleep 2
       ((elapsed+=2))
     done
@@ -319,9 +324,9 @@ start_minecraft() {
 start_auth() {
   stage_hdr "6/6: Auth Mock + Client"
   # Kill any previous auth mock on port $AUTH_PORT
-  kill "$(lsof -ti:$AUTH_PORT)" 2>/dev/null || true
+  kill "$(lsof -ti:"$AUTH_PORT")" 2>/dev/null || true
   info "Starting Yggdrasil auth mock (port $AUTH_PORT)..."
-  python3 "$AUTH_MOCK" $AUTH_PORT &
+  python3 "$AUTH_MOCK" "$AUTH_PORT" &
   local auth_pid=$!
   echo "auth-mock:$auth_pid" >> "$PID_FILE"
   sleep 1

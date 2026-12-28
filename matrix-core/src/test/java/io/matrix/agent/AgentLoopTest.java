@@ -42,6 +42,26 @@ class AgentLoopTest {
     // ── Construction ──
 
     @Test
+    void safetyUsesTheConfiguredDriverOrderAndSnapshot() {
+        var safety = DriverState.withDefaults(DriverType.SAFETY);
+        var other = DriverState.withDefaults(DriverType.CURIOSITY);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                AgentLoop.highSafetyLevel(new DriverState[]{safety}, new double[0]))
+                .isInstanceOf(IllegalArgumentException.class);
+        var loop = new AgentLoop(brain, sensor, effector, new DriverState[]{safety, other},
+                scheduler);
+        boolean[] thought = {true, true, true, true, true};
+        assertThat(loop.selectAction(thought, new double[]{0.9, 0.1}).parameters())
+                .containsEntry("reason", "safety_driver_high");
+        assertThat(loop.selectAction(thought, new double[]{0.7, 0.9}).parameters())
+                .doesNotContainEntry("reason", "safety_driver_high");
+        var single = new AgentLoop(brain, sensor, effector, new DriverState[]{safety},
+                scheduler);
+        assertThat(single.selectAction(thought, new double[]{0.9}).type())
+                .isEqualTo(AgentAction.ActionType.WAIT);
+    }
+
+    @Test
     void shouldCreateWithValidDependencies() {
         var loop = new AgentLoop(brain, sensor, effector, drivers, scheduler);
 
@@ -341,7 +361,6 @@ class AgentLoopTest {
 
     @Test
     void selectActionShouldPreferWaitWhenSafetyHigh() {
-        // SAFETY ordinal is 1, so we need at least 2 elements with SAFETY at index 1
         var safetyDrivers = new DriverState[]{
                 DriverState.withDefaults(DriverType.ENERGY),
                 new DriverState(DriverType.SAFETY, 0.9, 0.05, 0.05, 0.01, 0.7, 0.1),

@@ -16,7 +16,7 @@ import io.quarkus.runtime.Application;
  */
 public class ApplicationImpl extends Application {
     private static final String VERSION = "2.0.0";
-    private static final String BUILD_DATE = "2026-09-17";
+    private static final String BUILD_DATE = "unspecified";
     private static final long START_TIME_MS = System.currentTimeMillis();
 
     public ApplicationImpl() {
@@ -28,8 +28,17 @@ public class ApplicationImpl extends Application {
         return "io.quarkus.runner.ApplicationImpl";
     }
 
+    /** Entry point for nativeCompile. No augmented Quarkus runtime exists in this binary. */
+    public static void main(String[] args) {
+        dispatch(args);
+    }
+
     @Override
     protected void doStart(String[] args) {
+        dispatch(args);
+    }
+
+    private static void dispatch(String[] args) {
         if (args.length == 0) {
             printBanner();
         } else if (args.length == 1) {
@@ -39,7 +48,7 @@ public class ApplicationImpl extends Application {
         }
     }
 
-    private void handleCommand(String flag) {
+    private static void handleCommand(String flag) {
         switch (flag) {
             case "--version":
                 System.out.println("MATRIX v" + VERSION + " (native image, build " + BUILD_DATE + ")");
@@ -77,7 +86,7 @@ public class ApplicationImpl extends Application {
 
     private static void printBanner() {
         System.out.println("MATRIX v" + VERSION + " — native image started");
-        System.out.println("Size: 126MB, GC: epsilon, build: " + BUILD_DATE);
+        System.out.println("GC: " + garbageCollectorName());
         System.out.println("For full Quarkus features use: ./gradlew :matrix-core:quarkusRun");
         System.out.println("Try --help for native CLI options");
     }

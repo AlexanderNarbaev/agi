@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -47,6 +48,32 @@ class ReActAgentLoopTest {
     }
 
     // ── Construction ──
+
+    @Test
+    void safetyUsesTheConfiguredDriverOrderAndSnapshot() {
+        var safety = DriverState.withDefaults(DriverType.SAFETY);
+        var other = DriverState.withDefaults(DriverType.CURIOSITY);
+        var loop = new ReActAgentLoop(brain, sensor, effector, new DriverState[]{safety, other},
+                scheduler, reflexionMemory);
+        boolean[] thought = {true, true, true, true, true};
+        assertThat(loop.selectAction(thought, new double[]{0.9, 0.1}).parameters())
+                .containsEntry("reason", "safety_driver_high");
+        assertThat(loop.selectAction(thought, new double[]{0.7, 0.9}).parameters())
+                .doesNotContainEntry("reason", "safety_driver_high");
+        var single = new ReActAgentLoop(brain, sensor, effector, new DriverState[]{safety},
+                scheduler, reflexionMemory);
+        assertThat(single.selectAction(thought, new double[]{0.9}).type())
+                .isEqualTo(AgentAction.ActionType.WAIT);
+    }
+
+    @Test
+    void sparseDriverHasTheSameIdentityInTheTraceAndAction() {
+        var high = new DriverState(DriverType.SAFETY, 0.9, 0.05, 0.05, 0.01, 0.7, 0.1);
+        var loop = new ReActAgentLoop(brain, sensor, effector, new DriverState[]{high},
+                scheduler, reflexionMemory);
+        assertThat(loop.tick().actionType()).isEqualTo(AgentAction.ActionType.WAIT);
+        assertThat(loop.currentTrace().thought()).contains("SAFETY=0.90").doesNotContain("ENERGY=");
+    }
 
     @Test
     void shouldCreateWithValidDependencies() {
@@ -225,36 +252,63 @@ class ReActAgentLoopTest {
     // ── Manual Stop ──
 
     @Test
-    void stopShouldTerminateLoop() {
-        var loop = new ReActAgentLoop(brain, sensor, effector, drivers, scheduler,
+    void stopShouldTerminateLoop() throws Exception {
+        var firstTick = new FirstTickSensor();
+        var loop = new ReActAgentLoop(brain, firstTick, effector, drivers, scheduler,
                 reflexionMemory, 100, 10);
 
-        CompletableFuture<List<AgentState>> future = loop.runAsync(10000);
-        loop.stop();
-
+        var future = loop.runAsync(3);
         try {
-            future.get(5, TimeUnit.SECONDS);
-            assertThat(loop.isConverged()).isTrue();
-            assertThat(loop.convergenceReason()).isEqualTo(AgentLoop.ConvergenceReason.MANUAL_STOP);
-        } catch (Exception e) {
-            // May have already completed
+            assertThat(firstTick.entered.await(5, TimeUnit.SECONDS)).isTrue();
+            loop.stop();
+        } finally {
+            firstTick.release.countDown();
         }
+
+        assertThat(future.get(5, TimeUnit.SECONDS)).hasSize(1);
+        assertThat(loop.isConverged()).isTrue();
+        assertThat(loop.convergenceReason()).isEqualTo(AgentLoop.ConvergenceReason.MANUAL_STOP);
     }
 
     @Test
-    void runShouldNotAllowConcurrentExecution() {
-        var loop = new ReActAgentLoop(brain, sensor, effector, drivers, scheduler,
+    void runShouldNotAllowConcurrentExecution() throws Exception {
+        var firstTick = new FirstTickSensor();
+        var loop = new ReActAgentLoop(brain, firstTick, effector, drivers, scheduler,
                 reflexionMemory, 100, 10);
 
-        CompletableFuture<List<AgentState>> f1 = loop.runAsync(100);
-
-        assertThatThrownBy(() -> loop.run(10))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("already running");
-
+        var future = loop.runAsync(1);
         try {
-            f1.get(5, TimeUnit.SECONDS);
-        } catch (Exception ignored) {
+            assertThat(firstTick.entered.await(5, TimeUnit.SECONDS)).isTrue();
+            assertThatThrownBy(() -> loop.run(1))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("already running");
+        } finally {
+            firstTick.release.countDown();
+        }
+
+        assertThat(future.get(5, TimeUnit.SECONDS)).hasSize(1);
+        assertThat(loop.isRunning()).isFalse();
+    }
+
+    // Hold the worker inside run(), after it acquired the running flag.
+    private static final class FirstTickSensor implements AgentLoop.Sensor {
+        private final CountDownLatch entered = new CountDownLatch(1);
+        private final CountDownLatch release = new CountDownLatch(1);
+
+        @Override
+        public long read() {
+            if (entered.getCount() > 0) {
+                entered.countDown();
+                try {
+                    if (!release.await(10, TimeUnit.SECONDS)) {
+                        throw new AssertionError("Timed out waiting for the first tick to resume");
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new AssertionError("Interrupted during the first tick", e);
+                }
+            }
+            return 0xABCDEL;
         }
     }
 

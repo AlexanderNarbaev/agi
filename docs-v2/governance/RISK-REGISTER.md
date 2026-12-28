@@ -833,6 +833,20 @@ evidence is a suspicion, and it is marked as such.
 
 ### R-EPIS-11 — the wave's own probe family reports a measurement and asserts nothing
 
+- **Paired controls, 2026-12-28.** The [current census](../engineering/CDP-NATIVE-STATUS.md#sensitivity-of-the-review-probes)
+  covers 54 cases in twelve classes across eleven files. One of the
+  original controls missed an incorrect printed count after reimport.
+  The count and the content now come from the same checked list. All
+  53 runnable methods passed with their original inputs and failed on
+  one selected perturbation each. Other faults remain possible. The
+  owner-store migration is still untested here.
+
+- **Local mitigation, 2026-12-27.** [CDP-LOCAL](../engineering/CDP-LOCAL-STATUS.md)
+  adds assertions to the DEV review and adversarial probes while retaining diagnostic
+  output. The [local rerun](../engineering/CDP-VERIFY-STATUS.md) includes a negative
+  control for mixed measurements. One owner-store probe was skipped. The historical
+  counts below predate this work. Full discriminating coverage remains open.
+
 - **the finding**: the `HardReview*` and `AdversarialProbe*` classes of this wave (41 methods in 24
   files) **print** their measurement and assert nothing. That is a legitimate **instrument** — a
   probe that reports what it sees — but it is **not a gate**, and a reader who takes "the printed
@@ -926,6 +940,12 @@ evidence is a suspicion, and it is marked as such.
   implements no arm.
 
 ### R-EPIS-16 — a learned claim is a claim about this workspace, and its applicability is the concept alone
+
+- **Follow-up, 2026-12-28.** The owner permits a learned claim from another source
+  when validation includes that source and a document already cited by the procedure.
+  The [served comparison](../engineering/CDP-NATIVE-STATUS.md#corrections-and-joint-validation)
+  checks source attribution, explicit disclosure, correction and replay. A newly
+  added document cannot authorize the next addition. Independent accuracy remains open.
 
 - **the finding**: the learned claim's serving role is to join the answer's evidence when the question resolved to
   the claim's **concept**. That is the workspace's own semantic anchor rather than the question's tokens — a token

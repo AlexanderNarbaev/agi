@@ -115,6 +115,13 @@ public final class DocumentImporter {
              */
             int definitionsWritten) {
 
+        public ImportResult withWarning(String warning) {
+            List<String> warnings = new ArrayList<>(skipped);
+            warnings.add(warning);
+            return new ImportResult(workspaceId, source, segments, claimsProposed, claimsAdded,
+                    conceptsCreated, representationsCreated, warnings, validation, definitionsWritten);
+        }
+
         public ImportResult {
             skipped = List.copyOf(skipped == null ? List.of() : skipped);
         }
@@ -152,6 +159,12 @@ public final class DocumentImporter {
      */
     public ImportResult importDocument(String workspaceId, Path path, String filename,
                                        String declaredLanguage) throws IOException {
+        return importDocument(workspaceId, path, filename, declaredLanguage, false);
+    }
+
+    /** Bind the required preparation to the document commit for workbench imports. */
+    public ImportResult importDocument(String workspaceId, Path path, String filename,
+                                       String declaredLanguage, boolean prepareAssessment) throws IOException {
         DocumentFormat format = DocumentFormat.of(filename);
         if (format == null) {
             throw new IOException("the format of " + path.getFileName() + " is not one this "
@@ -277,7 +290,7 @@ public final class DocumentImporter {
                     ClaimStatus.CANDIDATE, 0.0, 1, record.sourceId(),
                     "document extraction", "not validated", null, null,
                     record.importedAt(), record.importedAt()));
-            evidence.add(new Evidence(Ids.digest(claimId + "|evidence|" + record.sourceId()),
+            evidence.add(new Evidence(Ids.documentEvidence(claimId, record.sourceId()),
                     workspaceId, claimId, record.sourceId(), EvidenceRelation.SUPPORTS,
                     proposal.proposition(), qualityOf(document), record.importedAt()));
         }
@@ -322,7 +335,7 @@ public final class DocumentImporter {
 
         store.applyChanges(workspaceId, new KnowledgeChanges(List.of(storeSource), claims,
                 evidence, representations, List.of()),
-                new ArrayList<>(conceptsById.values()));
+                new ArrayList<>(conceptsById.values()), prepareAssessment);
 
         // EPISTEMIC-INTEGRITY P1 — THE DEFINITION IS DERIVED FROM THE SOURCE SPAN.
         //
@@ -474,7 +487,7 @@ public final class DocumentImporter {
      * @param name the concept's name
      * @return the id
      */
-    static String conceptId(String workspaceId, String name) {
+    public static String conceptId(String workspaceId, String name) {
         return io.matrix.knowledge.Ids.digest(workspaceId + "|concept|"
                 + name.strip().toLowerCase(java.util.Locale.ROOT));
     }

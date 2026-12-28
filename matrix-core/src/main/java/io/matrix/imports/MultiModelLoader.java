@@ -1,6 +1,5 @@
 package io.matrix.imports;
 
-import io.matrix.imports.BooleanChainRunner.ChainResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -9,11 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.TreeMap;
 
 /**
  * Multi-model chain loader (Phase 1+3 of the "Distilled weights = MATRIX
@@ -25,8 +21,7 @@ import java.util.TreeMap;
  *
  * <p>The result is one matrix instance: the chat pipeline sees a
  * single chain whose neuron pool is the union of all loaded models'
- * neurons. Layer count is the max across models (per-layer), and
- * total neurons is the sum of per-model neuron counts.
+ * neurons. Layer and neuron counts are sums across the selected models.
  */
 public final class MultiModelLoader {
 
@@ -59,8 +54,11 @@ public final class MultiModelLoader {
     }
 
     /**
-     * Build a chain from an explicit list of safetensors. Each file
-     * contributes its own layers; we concatenate them into one chain.
+     * Each file in this list is an independent model. Tensor names can
+     * recur in different models. A conflict inside any model invalidates
+     * the joint chain, including layers already prepared for this request.
+     *
+     * @throws SafetensorsReader.DuplicateTensorName if any model has a duplicate key
      */
     public static LoadResult loadAll(List<Path> safetensors) {
         if (safetensors.isEmpty()) {
@@ -78,6 +76,8 @@ public final class MultiModelLoader {
                         : p.getFileName().toString();
                 entries.add(new ModelEntry(name, p, chain.layerCount(), chain.totalNeurons()));
                 log.info("Loaded {} — {} layers, {} neurons", name, chain.layerCount(), chain.totalNeurons());
+            } catch (SafetensorsReader.DuplicateTensorName duplicate) {
+                throw duplicate;
             } catch (Exception e) {
                 log.warn("Failed to load {}: {}", p, e.getMessage());
             }
@@ -95,19 +95,9 @@ public final class MultiModelLoader {
      */
     static LoadResult combine(List<BooleanChainRunner> perModel, List<ModelEntry> entries) {
         // concatenate all layers from all models
-        List<io.matrix.imports.TruthTableLayer> allLayers = new ArrayList<>();
+        List<TruthTableLayer> allLayers = new ArrayList<>();
         for (BooleanChainRunner chain : perModel) {
-            // reflectively read the private 'layers' list — we know it's a List<TruthTableLayer>
-            try {
-                var f = BooleanChainRunner.class.getDeclaredField("layers");
-                f.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                List<io.matrix.imports.TruthTableLayer> chainLayers =
-                        (List<io.matrix.imports.TruthTableLayer>) f.get(chain);
-                allLayers.addAll(chainLayers);
-            } catch (Exception e) {
-                throw new IllegalStateException("cannot read layers from BooleanChainRunner", e);
-            }
+            allLayers.addAll(chain.layers());
         }
         String combinedName = "MultiModel[" + String.join("+",
                 entries.stream().map(ModelEntry::name).toList()) + "]";

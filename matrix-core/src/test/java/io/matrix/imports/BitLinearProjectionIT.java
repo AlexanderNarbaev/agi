@@ -3,7 +3,6 @@ package io.matrix.imports;
 import io.matrix.bir.TtForm;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -18,31 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class BitLinearProjectionIT {
 
-    private static final List<Path> CANDIDATES = List.of(
-            Path.of("/tmp/opencode/matrix-import/models--Qwen--Qwen2.5-0.5B/snapshots"),
-            Path.of("/tmp/opencode/matrix-import/models--HuggingFaceTB--SmolLM2-360M-Instruct/snapshots"));
-
-    private static Path findSafetensors() {
-        for (Path root : CANDIDATES) {
-            if (!Files.isDirectory(root)) continue;
-            try {
-                return Files.walk(root, 3)
-                        .filter(p -> p.toString().endsWith(".safetensors"))
-                        .filter(Files::isRegularFile)
-                        .findFirst().orElse(null);
-            } catch (Exception ignored) {
-            }
-        }
-        return null;
-    }
-
     @Test
     void bitLinearProjectionProducesAbsmeanPreservingNeurons() throws Exception {
-        Path safetensors = findSafetensors();
-        if (safetensors == null) {
-            System.out.println("[Wave D] no safetensors — skipping");
-            return;
-        }
+        Path safetensors = ImportFixtures.projectionModel();
         BitLinearProjector projector = new BitLinearProjector(1 << 14);
 
         System.out.println("[Wave D] =======================================");
@@ -50,7 +27,7 @@ class BitLinearProjectionIT {
 
         long t0 = System.currentTimeMillis();
         Map<Integer, List<BitLinearProjector.Projection>> byLayer =
-                projector.projectByLayer(safetensors, "model", 40);  // cap for fast iteration
+                projector.projectByLayer(safetensors, "model");
         long ms = System.currentTimeMillis() - t0;
 
         int totalNeurons = 0;
@@ -85,13 +62,22 @@ class BitLinearProjectionIT {
         // layer has absmean in [0.005, 0.5] for fp16 weights
         assertThat(maxAbsmean).isGreaterThan(0.001f);
         assertThat(minAbsmean).isGreaterThan(0f);
+        // Check the full shard, including the tails of short tensors.
+        // A partial best-effort projection cannot satisfy this comparison.
+        var header = new SafetensorsReader().readHeader(safetensors);
+        long expected = 0;
+        for (String name : header.tensorNames()) {
+            if (BooleanChainRunner.extractLayerIndex(name, "model") < 0
+                    || name.contains("embed_tokens") || name.contains("lm_head")) continue;
+            expected += (header.tensors().get(name).elementCount() + 13) / 14;
+        }
+        assertThat(totalNeurons).isEqualTo(expected);
         assertThat(totalNeurons).isGreaterThan(100);
     }
 
     @Test
     void bitLinearNeuronIsQueryable() throws Exception {
-        Path safetensors = findSafetensors();
-        if (safetensors == null) return;
+        Path safetensors = ImportFixtures.projectionModel();
 
         BitLinearProjector projector = new BitLinearProjector(1 << 12);
         Map<Integer, List<BitLinearProjector.Projection>> byLayer =

@@ -27,7 +27,7 @@ done
 echo ""
 
 echo "Checking for Liquid syntax issues in published docs..."
-liquid_errors=$(grep -rn "{{" docs-v2/ --include="*.md" 2>/dev/null | grep -v "_raw/" | grep -v "_drafts/" | wc -l)
+liquid_errors=$(grep -rn "{{" docs-v2/ --include="*.md" 2>/dev/null | grep -v "_raw/" | awk '!/_drafts\// {n++} END {print n+0}')
 if [ "$liquid_errors" -gt 0 ]; then
   echo "  ISSUES: Found $liquid_errors potential Liquid syntax issues"
 else
@@ -73,7 +73,7 @@ fi
 echo ""
 
 echo "=== Validation Summary ==="
-if [ $missing -eq 0 ] && [ $liquid_errors -eq 0 ]; then
+if [ "$missing" -eq 0 ] && [ "$liquid_errors" -eq 0 ]; then
   echo "OK All checks passed!"
   exit 0
 else

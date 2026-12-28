@@ -1,5 +1,6 @@
 package io.matrix.explainability;
 
+import io.matrix.postgres.PostgresSchema;
 import io.smallrye.mutiny.Uni;
 import io.vertx.mutiny.pgclient.PgPool;
 import io.vertx.mutiny.sqlclient.Row;
@@ -12,6 +13,7 @@ import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,24 +55,10 @@ public final class AuditLogger {
     @Inject
     PgPool pgPool;
 
-    private volatile boolean initialized;
-
     /** Default retention period: 90 days. */
     private volatile Duration retentionPeriod = Duration.ofDays(90);
 
-    private void ensureInitialized() {
-        if (!initialized) {
-            synchronized (this) {
-                if (!initialized) {
-                    pgPool.query(DDL + "; " + INDEX_DDL)
-                            .execute()
-                            .await()
-                            .indefinitely();
-                    initialized = true;
-                }
-            }
-        }
-    }
+    private final PostgresSchema schema = new PostgresSchema(DDL + "; " + INDEX_DDL);
 
     /**
      * Sets the retention period for audit logs.
@@ -98,13 +86,11 @@ public final class AuditLogger {
      * @return Uni that completes when the record is persisted
      */
     public Uni<Void> log(DecisionProvenance provenance) {
-        ensureInitialized();
-
         String provenanceJson = provenance.toJson();
         Tuple params = Tuple.tuple(List.of(
                 provenance.decisionId(),
                 provenance.neuronId(),
-                provenance.timestamp(),
+                provenance.timestamp().atOffset(ZoneOffset.UTC),
                 provenance.inputK(),
                 provenance.output(),
                 provenance.confidence(),
@@ -112,14 +98,14 @@ public final class AuditLogger {
                 provenance.explanationPrimitives().size()
         ));
 
-        return pgPool.preparedQuery("""
+        return schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
                 INSERT INTO decision_audit_log
                     (decision_id, neuron_id, decision_timestamp,
                      input_k, output, confidence, provenance_json, explanation_count)
                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                 ON CONFLICT (decision_id) DO NOTHING
                 """)
-                .execute(params)
+                .execute(params))
                 .replaceWithVoid()
                 .onFailure().invoke(error ->
                         log.error("Failed to log decision {}: {}",
@@ -134,14 +120,13 @@ public final class AuditLogger {
      * @return list of provenance records
      */
     public Uni<List<DecisionProvenance>> findByNeuronId(String neuronId, int limit) {
-        ensureInitialized();
-        return pgPool.preparedQuery("""
+        return schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
                 SELECT provenance_json FROM decision_audit_log
                 WHERE neuron_id = $1
                 ORDER BY decision_timestamp DESC
                 LIMIT $2
                 """)
-                .execute(Tuple.of(neuronId, limit))
+                .execute(Tuple.of(neuronId, limit)))
                 .map(this::toProvenanceList);
     }
 
@@ -154,14 +139,13 @@ public final class AuditLogger {
      * @return list of provenance records
      */
     public Uni<List<DecisionProvenance>> findByTimeRange(Instant from, Instant to, int limit) {
-        ensureInitialized();
-        return pgPool.preparedQuery("""
+        return schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
                 SELECT provenance_json FROM decision_audit_log
                 WHERE decision_timestamp BETWEEN $1 AND $2
                 ORDER BY decision_timestamp DESC
                 LIMIT $3
                 """)
-                .execute(Tuple.of(from, to, limit))
+                .execute(Tuple.of(from.atOffset(ZoneOffset.UTC), to.atOffset(ZoneOffset.UTC), limit)))
                 .map(this::toProvenanceList);
     }
 
@@ -173,14 +157,13 @@ public final class AuditLogger {
      * @return list of provenance records
      */
     public Uni<List<DecisionProvenance>> findByOutput(boolean output, int limit) {
-        ensureInitialized();
-        return pgPool.preparedQuery("""
+        return schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
                 SELECT provenance_json FROM decision_audit_log
                 WHERE output = $1
                 ORDER BY decision_timestamp DESC
                 LIMIT $2
                 """)
-                .execute(Tuple.of(output, limit))
+                .execute(Tuple.of(output, limit)))
                 .map(this::toProvenanceList);
     }
 
@@ -191,12 +174,11 @@ public final class AuditLogger {
      * @return the provenance record, or null if not found
      */
     public Uni<DecisionProvenance> findById(String decisionId) {
-        ensureInitialized();
-        return pgPool.preparedQuery("""
+        return schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
                 SELECT provenance_json FROM decision_audit_log
                 WHERE decision_id = $1
                 """)
-                .execute(Tuple.of(decisionId))
+                .execute(Tuple.of(decisionId)))
                 .map(rows -> {
                     if (rows.rowCount() == 0) return null;
                     return DecisionProvenance.fromJson(
@@ -208,9 +190,8 @@ public final class AuditLogger {
      * Returns the total number of audit log entries.
      */
     public Uni<Long> count() {
-        ensureInitialized();
-        return pgPool.preparedQuery("SELECT COUNT(*) AS cnt FROM decision_audit_log")
-                .execute()
+        return schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("SELECT COUNT(*) AS cnt FROM decision_audit_log")
+                .execute())
                 .map(rows -> {
                     if (rows.rowCount() == 0) return 0L;
                     return rows.iterator().next().getLong("cnt");
@@ -223,13 +204,12 @@ public final class AuditLogger {
      * @return Uni that completes with the number of deleted records
      */
     public Uni<Long> applyRetentionPolicy() {
-        ensureInitialized();
         Instant cutoff = Instant.now().minus(retentionPeriod);
-        return pgPool.preparedQuery("""
+        return schema.ensure(pgPool).chain(() -> pgPool.preparedQuery("""
                 DELETE FROM decision_audit_log
                 WHERE decision_timestamp < $1
                 """)
-                .execute(Tuple.of(cutoff))
+                .execute(Tuple.of(cutoff.atOffset(ZoneOffset.UTC))))
                 .map(rows -> (long) rows.rowCount())
                 .onItem().invoke(count ->
                         log.info("Retention policy removed {} audit records older than {}",
@@ -240,9 +220,8 @@ public final class AuditLogger {
      * Truncates all audit log entries (for testing).
      */
     public Uni<Void> truncate() {
-        ensureInitialized();
-        return pgPool.query("TRUNCATE TABLE decision_audit_log")
-                .execute()
+        return schema.ensure(pgPool).chain(() -> pgPool.query("TRUNCATE TABLE decision_audit_log")
+                .execute())
                 .replaceWithVoid();
     }
 

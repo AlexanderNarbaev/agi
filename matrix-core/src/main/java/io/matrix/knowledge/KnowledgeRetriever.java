@@ -91,6 +91,7 @@ public final class KnowledgeRetriever {
      */
     private final Map<String, float[]> weakenedBindings;
 
+    private final Set<String> revisedConcepts = new HashSet<>();
     private final Map<String, Concept> conceptsById = new LinkedHashMap<>();
     private final Map<String, Claim> claimsById = new LinkedHashMap<>();
     private final Map<String, List<Representation>> representationsByConcept = new LinkedHashMap<>();
@@ -249,10 +250,20 @@ public final class KnowledgeRetriever {
         }
         for (Claim claim : snapshot.claims()) {
             claimsById.put(claim.id(), claim);
+            if (claim.status() == ClaimStatus.SUPERSEDED) revisedConcepts.add(claim.conceptId());
+        }
+        // Restricted views can omit the earlier claim but retain the correction.
+        // Only this view can say what was known at the selected revision.
+        for (KnowledgeRevision revision : snapshot.revisions()) {
+            if ("concept".equals(revision.targetType())
+                    && (revision.kind() == RevisionKind.CORRECTION || revision.kind() == RevisionKind.SUPERSESSION)) {
+                revisedConcepts.add(revision.targetId());
+            }
         }
         this.claimTerms = retrievalStatistics.terms();
         this.claimLemmas = retrievalStatistics.lemmas();
         for (Representation representation : snapshot.representations()) {
+            if (revisedConcepts.contains(representation.conceptId())) continue;
             representationsByConcept
                     .computeIfAbsent(representation.conceptId(), k -> new ArrayList<>())
                     .add(representation);
@@ -297,7 +308,6 @@ public final class KnowledgeRetriever {
     }
 
     /** Answer a question at a requested abstraction level. */
-    /** Answer a question at a requested abstraction level. */
     public Answer answer(String question, AbstractionLevel level) {
         AbstractionLevel wanted = level == null ? AbstractionLevel.INTRODUCTORY : level;
         Query query = prepare(question);
@@ -322,7 +332,26 @@ public final class KnowledgeRetriever {
         List<ScoredClaim> relevant = scoring.relevant();
         long unestablished = scoring.unestablished();
         List<Claim> withdrawn = scoring.withdrawn();
-        Map<String, Double> representationCoverages = scoring.representationCoverages();
+        boolean corrected = !revisedConcepts.isEmpty() && scored.stream()
+                .anyMatch(s -> s.coverage() >= minimumCoverage && revisedConcepts.contains(s.claim().conceptId()));
+        // A concept description is useful for search. After correction its
+        // prose cannot supply either the evidence or the text of a reply.
+        Map<String, Double> representationCoverages = corrected ? Map.of() : scoring.representationCoverages();
+
+        // A weaker lexical hit or concept bridge must not substitute an
+        // answer when the best matching statement awaits a revision review.
+        if (unestablished > 0) {
+            double best = scored.getFirst().coverage();
+            for (ScoredClaim match : scored) {
+                if (match.coverage() >= minimumCoverage && match.coverage() == best
+                        && SourceRevisionView.awaitingRevalidation(match.claim())) {
+                    String reason = match.claim().validationMethod();
+                    return new Answer(question, wanted, false, reason, "", 0.0, SupportScore.none(),
+                            List.of(), List.of(), List.of(), List.of(reason),
+                            List.copyOf(unmatched), List.copyOf(unmatched));
+                }
+            }
+        }
 
         // The concepts that the representations reach, and that the
         // claims alone did not.
@@ -359,6 +388,9 @@ public final class KnowledgeRetriever {
                             + "but none of them is established: a claim the workspace has not "
                             + "validated is not evidence, and the question is not answered from one."
                     : "No claim in this workspace covers enough of the question to answer it.";
+            if (corrected) {
+                reason = "The earlier account was superseded. No current claim directly answers this question.";
+            }
             return new Answer(question, wanted, false,
                     ResponseFrame.in(TextProfiles.detect(question), reason),
                     "", 0.0, SupportScore.none(), List.of(), List.of(), List.of(),
@@ -419,27 +451,32 @@ public final class KnowledgeRetriever {
         List<String> statements = new ArrayList<>();
         List<String> limitations = new ArrayList<>();
         AbstractionLevel used = wanted;
-        boolean primarySeen = false;
-        for (Concept concept : concepts) {
-            List<Representation> available = representationsByConcept.getOrDefault(concept.id(), List.of());
-            if (available.isEmpty()) {
-                continue;
-            }
-            Representation chosen = Representations.forLevel(available, wanted);
-            if (chosen != null) {
-                statements.add(chosen.statement());
-                limitations.addAll(chosen.validityConditions());
-                // The level the answer was rendered at is the level of the
-                // PRIMARY concept's account. A secondary concept that has no
-                // account at the requested level must not redefine it.
-                if (!primarySeen) {
-                    primarySeen = true;
-                    used = chosen.level();
+        if (corrected) {
+            claims.stream().map(Claim::proposition).distinct().forEach(statements::add);
+            limitations.add("A previous account was superseded. Only current matching claims are shown.");
+        } else {
+            boolean primarySeen = false;
+            for (Concept concept : concepts) {
+                List<Representation> available = representationsByConcept.getOrDefault(concept.id(), List.of());
+                if (available.isEmpty()) {
+                    continue;
                 }
-                if (chosen.level() != wanted) {
-                    limitations.add("This workspace has no " + wanted.name().toLowerCase(java.util.Locale.ROOT)
-                            + " account of " + concept.name() + "; the answer uses the "
-                            + chosen.level().name().toLowerCase(java.util.Locale.ROOT) + " one.");
+                Representation chosen = Representations.forLevel(available, wanted);
+                if (chosen != null) {
+                    statements.add(chosen.statement());
+                    limitations.addAll(chosen.validityConditions());
+                    // The level the answer was rendered at is the level of the
+                    // PRIMARY concept's account. A secondary concept that has no
+                    // account at the requested level must not redefine it.
+                    if (!primarySeen) {
+                        primarySeen = true;
+                        used = chosen.level();
+                    }
+                    if (chosen.level() != wanted) {
+                        limitations.add("This workspace has no " + wanted.name().toLowerCase(java.util.Locale.ROOT)
+                                + " account of " + concept.name() + "; the answer uses the "
+                                + chosen.level().name().toLowerCase(java.util.Locale.ROOT) + " one.");
+                    }
                 }
             }
         }
@@ -464,7 +501,8 @@ public final class KnowledgeRetriever {
         // the consequent is the QUESTION's own text: nothing is invented
         // here, and a workspace that holds no rule is not licensed to
         // apply one.
-        RuleApplication.Application application = RuleApplication.apply(question, snapshot.claims());
+        RuleApplication.Application application = RuleApplication.apply(question,
+                corrected ? claims : snapshot.claims());
         if (application != null) {
             statements.add(0, RuleApplication.statementOf(application));
             limitations.add("The rule applied is stated by the workspace: "
@@ -535,6 +573,7 @@ public final class KnowledgeRetriever {
                     + "not established, and are therefore not cited as evidence.");
         }
         for (Claim claim : withdrawn) {
+            if (corrected && revisedConcepts.contains(claim.conceptId())) continue;
             limitations.add((claim.status() == ClaimStatus.REFUTED
                     ? "The workspace holds a refuted claim about this, which is not evidence: "
                     : "The workspace superseded a claim about this, which is not evidence: ")
@@ -765,6 +804,12 @@ public final class KnowledgeRetriever {
             }
             Set<String> terms = claimTerms.get(claim.id());
             Set<String> lemmas = claimLemmas.get(claim.id());
+            if (revisedConcepts.contains(claim.conceptId())) {
+                // Use the existing IDF, morphology and coverage threshold, but
+                // require the proposition itself to carry the matching terms.
+                terms = new LinkedHashSet<>(TextFeatures.tokens(claim.proposition()));
+                lemmas = EnglishLemma.lemmasOf(claim.proposition());
+            }
             if (terms == null || lemmas == null) {
                 // a claim the statistics do not index carries no term the question could
                 // reach, so it matches nothing and contributes nothing

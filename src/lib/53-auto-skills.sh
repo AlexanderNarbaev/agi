@@ -19,7 +19,9 @@ set -euo pipefail
 # _dedupe <word ...> — remove duplicate words, preserving first-seen order.
 _dedupe() {
   local out="" w
-  for w in $*; do
+  local -a words
+  read -r -a words <<< "$*"
+  for w in "${words[@]}"; do
     case " $out " in
       *" $w "*) : ;;
       *) out="$out $w" ;;
@@ -127,7 +129,7 @@ _detect_file_skills() {
         out="$out matrix-document-integrity" ;;
     esac
   done
-  echo "$(_dedupe $out)"
+  _dedupe "$out"
 }
 
 # _auto_load_skills [text ...] — resolve the minimal set of SKILL.md paths for

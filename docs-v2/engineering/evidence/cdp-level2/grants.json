@@ -1,0 +1,169 @@
+{
+  "base": "3591376458d3c8be6b1c777109bd476e173f8320",
+  "productionTree": "fcb36eddb6e4e6b8bf77ff8b475a9f361a915a86",
+  "coreTree": "f61fae8638c2aab8e8887325881d5af16dca96e5",
+  "issuer": "DEV_FIXTURE_ONLY",
+  "sourceSha256": {
+    "matrix-core/src/test/java/io/matrix/cognitive/HypothesisFormationStage2ControlsFollowupTest.java": "224ae823545884ecd0ace1ab91b63189f67856030d57ed8315e99c35e0a4ab58",
+    "matrix-core/src/test/java/io/matrix/cognitive/CognitiveWriterLockTest.java": "a9fd06b385101e7a719377a1e8fc25a2b2a032ef17eb09157bfb7401dcf56852"
+  },
+  "focused": {
+    "prior50": {
+      "tests": 4,
+      "errors": [],
+      "passed": 2,
+      "failed": [
+        "aLostDecisionCannotRefundAnIssuedAuthority()",
+        "twoServicesCannotSpendTheLastGrantTwice()"
+      ],
+      "exit": 1,
+      "xmlSha256": "06d2f79005ac24118bb010c9bc2b1ad674b05d577a3ba4b02340fa8d9a4a2e4a"
+    },
+    "links50": {
+      "tests": 4,
+      "errors": [],
+      "passed": 4,
+      "failed": [],
+      "exit": 0,
+      "xmlSha256": "4b26bd43b255a3ddf5b4bf8709b72e971e184255e074fcd7a32ee3b5abfc2a16"
+    },
+    "unsafe50": {
+      "tests": 1,
+      "errors": [],
+      "passed": 0,
+      "failed": [
+        "theServedRouteDeclaresAnUnsafeFamilyVerdict()"
+      ],
+      "exit": 1,
+      "xmlSha256": "f8b55ea7c83c783af007fba85ca76dbaa78b585deed780c1e4d1ef4d8bdbf52d"
+    },
+    "pair50a": {
+      "tests": 12,
+      "errors": [],
+      "passed": 12,
+      "failed": [],
+      "exit": 0,
+      "xmlSha256": "a4f6b6deb90bd4d0c0fb353537e54418fd68dbe23214ae5a6b8145260f251c08"
+    },
+    "pair50b": {
+      "tests": 12,
+      "errors": [],
+      "passed": 12,
+      "failed": [],
+      "exit": 0,
+      "xmlSha256": "83a8647b1f441e7ac2415d349c91c6682aa1a73179c9a9c1700b23db7882c354"
+    },
+    "pair50c": {
+      "tests": 12,
+      "errors": [],
+      "passed": 12,
+      "failed": [],
+      "exit": 0,
+      "xmlSha256": "06a4ab1e7b67c6828641c4f8932b974bd89b9159742b048044c5232ae710796d"
+    }
+  },
+  "before": {
+    "overlap": {
+      "first": 200,
+      "second": 200,
+      "probes": 9,
+      "granted": 9,
+      "observations": 9
+    },
+    "interrupted": {
+      "second": 200,
+      "probes": 8,
+      "granted": 8,
+      "observations": 8
+    }
+  },
+  "after": {
+    "overlap": {
+      "first": 200,
+      "second": 409,
+      "probes": 8,
+      "granted": 8,
+      "observations": 8
+    },
+    "interrupted": {
+      "second": 409,
+      "probes": 7,
+      "granted": 7,
+      "observations": 7
+    }
+  },
+  "rows": [
+    {
+      "control": "10-COMPETING-KEYS",
+      "probes_spent": 8,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=1,beta=0,gamma=1",
+        "alpha=1,beta=1,gamma=0",
+        "alpha=0,beta=0,gamma=1"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 8,
+      "witness_attestations": 8,
+      "issued": 8,
+      "permitted": 8,
+      "refused": 1
+    },
+    {
+      "control": "10-INTERRUPTED-GRANT",
+      "probes_spent": 7,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=1,beta=0,gamma=1",
+        "alpha=1,beta=1,gamma=0"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 7,
+      "witness_attestations": 7,
+      "issued": 8,
+      "permitted": 7,
+      "refused": 1
+    },
+    {
+      "control": "10-OVERLAPPING-GRANTS",
+      "probes_spent": 8,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=1,beta=0,gamma=1",
+        "alpha=1,beta=1,gamma=0",
+        "alpha=0,beta=0,gamma=1"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 8,
+      "witness_attestations": 8,
+      "issued": 8,
+      "permitted": 8,
+      "refused": 1
+    }
+  ],
+  "retainedRows": 7,
+  "draftSha256": "2f1b3985336726f91f76a7c10960d3a13879a3ec3f2e52b4169cd0034bc25640",
+  "historicalSha256": "9f10b7c0745c32eed30b3097a70b18df265026f1e41596beedb0147b874cedd8",
+  "run": {
+    "files": 25,
+    "tests": 218,
+    "pass": 217,
+    "skips": 1,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "8b15af1ab522251fbfd36b48dbbc7c9418505fe0e9146460ab24ac7342f560c8"
+  }
+}

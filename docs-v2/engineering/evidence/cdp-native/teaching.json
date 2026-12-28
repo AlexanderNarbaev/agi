@@ -1,0 +1,813 @@
+{
+  "decisions": [
+    "OD-089",
+    "OD-090"
+  ],
+  "base": "71a4ed2e9f2540c02787e77a214fb076d4baf3bc",
+  "productionTree": "a2b7b70f081e84fa2d02882cacec438ab851489d",
+  "coreTree": "7ecda2eb89f7f17b2c7c1e6614a77597d4933778",
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/Answer.java": "2a2c41f2d225a5d9e9d516fb47d7afd5be3f9fccf8bb4df2617b23b089b4fefe",
+    "matrix-core/src/main/java/io/matrix/knowledge/AskedQuestion.java": "d9a437ad8ef2284555ec09ce431dd2402fac33f00b84aecde5df141621e7d957",
+    "matrix-core/src/main/java/io/matrix/knowledge/Calibration.java": "8e857970ac6afd64d25fb68cadb16f61a2796b901d9070fe004b62e411e2c76f",
+    "matrix-core/src/main/java/io/matrix/knowledge/CapabilityState.java": "3015f4dfb6545e2abac2197cc6baf79667e1a1ba2aae29739b318dfe761f689d",
+    "matrix-core/src/main/java/io/matrix/knowledge/ClaimAssessment.java": "e3265d4ba7e2ea4d9726fcaa71b18cd0d6c82264a65cce6479f5eebf626b99ff",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachBackEvaluator.java": "30e5bb8a034ecb3bec25c8628435f324d12b426f22011f11d615ed9268879d6b",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachBackExperiment.java": "fc4d6e8d850a268f22c5e6373d6db5972d348e1d6ecf4082e99e66d19f8aaea6",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachingComposer.java": "5e43df975937bed8a90c926dad3ce38f06d58da2d6d47e2b4f94c8af0157eb2e",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachingPlan.java": "c8ab1d509744cb2332a139d66bb096aa4fea433cc1bb204b5f0eff903c059869",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachingStep.java": "f92f6d73bd3f8ead9d9b299dc09d020eab429eb01a6fbfdc95a6430841c2a222",
+    "matrix-core/src/main/resources/META-INF/resources/workbench/index.html": "02ccc5223d8f7a1d6e253e87e704601d772ce3755d394d16d3dafe1774153a06",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "e319fff8a15c1c5121b8dc88258f5f0c58d153fc5696bc8b31895f8ee8da57ef",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "0620bce4dcb4efbe9dc65bb7c75457dcef6d0082ddd67199065cd7be58476a54",
+    "matrix-core/src/test/java/io/matrix/knowledge/TeachBackGateTest.java": "0b7e23631b095449a102509fb6d325ea31c3ef5a7624b9242c6e19247811c0ae",
+    "scripts/tests/workbench-assessment.test.mjs": "7016f5785c81bc870dbb64d89762be62a383f6503027818acde9cd5bd93a45a7"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/Answer.java": "fa5badab438d2cd6c7b6e96bc89a6aafea3ca8fca97e8ee0ccda1d574f1001ff",
+    "matrix-core/src/main/java/io/matrix/knowledge/AskedQuestion.java": "12cf14ccaba2390d3901eb06067cd75849d2022d8870abf8b292dc622d69cd91",
+    "matrix-core/src/main/java/io/matrix/knowledge/Calibration.java": "189759f11fd8f34a879a34bc8fe6759ae7d022961318dfaee675e86d0ce7f5c2",
+    "matrix-core/src/main/java/io/matrix/knowledge/CapabilityState.java": "819260381c23238a6fe61897c2796fa962532490e1134101dd04ce0d0ebb9907",
+    "matrix-core/src/main/java/io/matrix/knowledge/ClaimAssessment.java": "70a835d7bc36b18d50945a6d1fb466aebacefa1d2307ff4a3f8a692d69dbe857",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachBackEvaluator.java": "5a1755316b7afde6fcbc929f7b3ea4ae09e5f10619fd2d65796ab1b86c3f8f95",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachBackExperiment.java": "481ef6fa2c60f88a37b9cfb3e4c831dfc3f144c28cbe8bc1b50b9690e904db85",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachingComposer.java": "c15f7ad5394631fb09c1555c68c36f0d3811a3f710f468d12c1533e07beb5753",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachingPlan.java": "f4df19df6a08755f02d6b1c01f67708bfda66196168bacf759fea401cca5c845",
+    "matrix-core/src/main/java/io/matrix/knowledge/TeachingStep.java": "0afb360306895e866ad1102ad6b32e401f69f195ea428d471ca8631335b8d5a9",
+    "matrix-core/src/main/resources/META-INF/resources/workbench/index.html": "224bcfa222bea68fce8e2a9ba4a5bd1ffb6fc9006cceaa9c8861585bb32d798a",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "36d2879cc33e616df8cacba87ded30a728052188509f1ecfcbaea62b5a39f470",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "98739961ad3ebd24b5e254948ca7d81a488ae7bb4b8ec46e5784fe6d207f8184",
+    "matrix-core/src/test/java/io/matrix/knowledge/TeachBackGateTest.java": "f26a06cba9f3351d6e446c1f0fe359bb5cf9b0f1e63be67f4fe8db0c311cc042",
+    "scripts/tests/workbench-assessment.test.mjs": "85a9676b2ce8bd7fd7bb7f4dffeb23b97d62a9c4d84af72088143bfed89f33a0"
+  },
+  "focused": {
+    "lessonsRed": {
+      "tests": 39,
+      "pass": 33,
+      "failures": 6,
+      "errors": 0,
+      "skips": 0,
+      "exit": 1,
+      "sha256": "a5711a74cb3c1e86c4f5ec0d37ca760f4f94cb168a8dfb144ecd5334bc6fbd23"
+    },
+    "gainRed": {
+      "tests": 5,
+      "pass": 3,
+      "failures": 2,
+      "errors": 0,
+      "skips": 0,
+      "exit": 1,
+      "sha256": "a12751c47ae6f1918b810762b1767dcf77f56b8df5f8ff4eed7f081f83ab8a86"
+    },
+    "staleRed": {
+      "tests": 66,
+      "pass": 61,
+      "failures": 5,
+      "errors": 0,
+      "skips": 0,
+      "exit": 1,
+      "sha256": "cd9a3b19f38a376b7f04f539271b6cde3b84f51f8dd184a4740ad3f51a04889e"
+    },
+    "green2": {
+      "tests": 66,
+      "pass": 66,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit": 0,
+      "sha256": "786b187a199f20f34f7b24d54bcff25390889f43fd1a97067161341c3f02fd8e"
+    },
+    "nativeRed": {
+      "tests": 2,
+      "pass": 0,
+      "failures": 2,
+      "errors": 0,
+      "skips": 0,
+      "exit": 1,
+      "sha256": "a3a37e9f22a432412cd482992ef7f0fedf33d0d2c19d34569b00d05bb4d333db"
+    },
+    "nativeGreen": {
+      "tests": 2,
+      "pass": 2,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit": 0,
+      "sha256": "d7c0e52e9058ec55825e35763081ba3a3949b1bf769447028086381d45f8230d"
+    }
+  },
+  "web": {
+    "red": {
+      "trace": "a1b77b1412a2a9d24d952b6f10ce8f680e53514b3b8b6aaedcd3e787ef5883a9",
+      "tests": 9,
+      "pass": 5,
+      "fail": 4,
+      "skipped": 0
+    },
+    "final": {
+      "trace": "4d7fbe8c5796aa1134ead4d7164df753ea88e0a9cb629c4ae73e36adc50dbf34",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "runner": "9591d2de764189b0d4817b847f62cea12b6578a398c4bd2861ad9e4117d88e8f",
+  "http": "4e6bf6eb727454a96af9800f426813b9612c8caf70dc57c705d76cd4cdbd0a3a",
+  "postgres": "66106d158a36c777e1375524c408ea520d30ae13a47166004b8eb1696d6d07aa",
+  "smoke56": {
+    "files": 4,
+    "tests": 101,
+    "pass": 101,
+    "skips": 0,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "6b56e64b44ae6ddfffe21e4454e427fbfd58cb9d9dc0e1ed94c1df47073e4093"
+  },
+  "original": {
+    "trace": "7637271f9396178e17bc6b176e858e2e495564970f75d02cdd0f52510ad144c9",
+    "binary": "e492e875ef0b6876418ebb1b8ffcd0249aa684081b1e32e54665fa62f2e7b099",
+    "calls": 94,
+    "errors": 14
+  },
+  "repaired": {
+    "trace": "40ab5ccaaa61384ac49ff389835fe769584f87a1bd0acdddb65a063f7b076cc7",
+    "binary": "9591d2de764189b0d4817b847f62cea12b6578a398c4bd2861ad9e4117d88e8f",
+    "calls": 94,
+    "errors": 0
+  },
+  "initial": {
+    "trace": "186d004101e31c85d4aceaf6cd51ab1f79529791c9ffffea5f93d3b18adce1d5",
+    "binary": "38d343a521f289001ae7f95432acb3e2570d9e995cfd96c872c29cbe34648bf1",
+    "calls": 82,
+    "errors": 0
+  },
+  "measurements": [
+    {
+      "id": "c-cellular-respiration-70762885",
+      "probes": [
+        0,
+        1,
+        2
+      ],
+      "forecasts": "e33addf1eacecf92a94944095b8408c9712b85db7c0858a1b069943e494a1f06",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-co2-concentrating-mechanisms-492c094d",
+      "probes": [
+        0,
+        0,
+        1
+      ],
+      "forecasts": "5314f220eb95f64a5059d6f67a679c7e56af0a66181132cae098930d61b95844",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-consequence-875087a8",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-equivalence-2f40d401",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-light-dependent-reactions-405f2a01",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-material-conditional-4c015e2",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-modus-ponens-e3ead8a4",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-modus-tollens-1311b042",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-photorespiration-ebfa5d3",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-photosynthesis-4d4bb673",
+      "probes": [
+        2,
+        1,
+        6
+      ],
+      "forecasts": "774247660eb37499b9d9f6580eab83e1f9c6494e7143d0338c7d328cd45bd0cd",
+      "earlier": [
+        true,
+        true
+      ],
+      "now": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "c-propositional-connective-9a666808",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-propositional-logic-9457073a",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-propositional-variable-666aaecc",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-rubisco-e708f828",
+      "probes": [
+        1,
+        1,
+        2
+      ],
+      "forecasts": "65c245ad5e095763f9093d0635eb7d0e0252527fff50817695d54275cb964ded",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        true,
+        false
+      ]
+    },
+    {
+      "id": "c-satisfiability-34cf22da",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-stomatal-conductance-279be16d",
+      "probes": [
+        0,
+        0,
+        1
+      ],
+      "forecasts": "3ff124a6153979e18951fc7f87cb2f53262949111c0231a29802abe447363c89",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-the-calvin-benson-cycle-c8143681",
+      "probes": [
+        0,
+        1,
+        1
+      ],
+      "forecasts": "114612461e0ce65cc90e010ca32eff08606567451156f5a66aeaf948b55054c5",
+      "earlier": [
+        true,
+        true
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-truth-table-76b09824",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "c-validity-58964155",
+      "probes": [
+        0,
+        0,
+        0
+      ],
+      "forecasts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "earlier": [
+        true,
+        false
+      ],
+      "now": [
+        false,
+        false
+      ]
+    }
+  ],
+  "finalPairs": {
+    "trace": "edefcb116eb0b532d58c210a56791e13cafe51653f6022911f8a6fb4b5750753",
+    "binary": "9591d2de764189b0d4817b847f62cea12b6578a398c4bd2861ad9e4117d88e8f",
+    "calls": 120,
+    "errors": 0
+  },
+  "proofs": [
+    {
+      "mode": "missing",
+      "runs": [
+        {
+          "target": [
+            200,
+            0,
+            false,
+            null
+          ],
+          "stable": [
+            200,
+            1,
+            false,
+            null
+          ],
+          "absent": [
+            404,
+            0,
+            false,
+            "No concept absent"
+          ],
+          "ask": [
+            200,
+            false,
+            false
+          ],
+          "items": [
+            200,
+            0
+          ],
+          "teach-back": [
+            200,
+            false,
+            null,
+            0,
+            "Insufficient data. The lesson or its answer keys need revalidation. Nothing"
+          ],
+          "teach-back-experiment": [
+            200,
+            false,
+            0,
+            0,
+            "Assessment suspended pending revalidation of the concept's support."
+          ],
+          "answer": [
+            201,
+            "ABSTAINED"
+          ],
+          "outcomes": [
+            200,
+            0
+          ]
+        },
+        {
+          "target": [
+            200,
+            0,
+            false,
+            null
+          ],
+          "stable": [
+            200,
+            1,
+            false,
+            null
+          ],
+          "absent": [
+            404,
+            0,
+            false,
+            "No concept absent"
+          ],
+          "ask": [
+            200,
+            false,
+            false
+          ],
+          "items": [
+            200,
+            0
+          ],
+          "teach-back": [
+            200,
+            false,
+            null,
+            0,
+            "Insufficient data. The lesson or its answer keys need revalidation. Nothing"
+          ],
+          "teach-back-experiment": [
+            200,
+            false,
+            0,
+            0,
+            "Assessment suspended pending revalidation of the concept's support."
+          ],
+          "answer": [
+            200,
+            "ABSTAINED"
+          ],
+          "outcomes": [
+            200,
+            0
+          ]
+        }
+      ],
+      "trace": "3066d3bc2a80873894ac4acbb8433335a265beadea27083fc2cd08b7c250939b"
+    },
+    {
+      "mode": "dependent",
+      "runs": [
+        {
+          "target": [
+            200,
+            0,
+            false,
+            null
+          ],
+          "stable": [
+            200,
+            1,
+            false,
+            null
+          ],
+          "absent": [
+            404,
+            0,
+            false,
+            "No concept absent"
+          ],
+          "ask": [
+            200,
+            false,
+            false
+          ],
+          "items": [
+            200,
+            0
+          ],
+          "teach-back": [
+            200,
+            false,
+            null,
+            0,
+            "Insufficient data. The lesson or its answer keys need revalidation. Nothing"
+          ],
+          "teach-back-experiment": [
+            200,
+            false,
+            0,
+            0,
+            "Assessment suspended pending revalidation of the concept's support."
+          ],
+          "answer": [
+            201,
+            "ABSTAINED"
+          ],
+          "outcomes": [
+            200,
+            0
+          ]
+        },
+        {
+          "target": [
+            200,
+            0,
+            false,
+            null
+          ],
+          "stable": [
+            200,
+            1,
+            false,
+            null
+          ],
+          "absent": [
+            404,
+            0,
+            false,
+            "No concept absent"
+          ],
+          "ask": [
+            200,
+            false,
+            false
+          ],
+          "items": [
+            200,
+            0
+          ],
+          "teach-back": [
+            200,
+            false,
+            null,
+            0,
+            "Insufficient data. The lesson or its answer keys need revalidation. Nothing"
+          ],
+          "teach-back-experiment": [
+            200,
+            false,
+            0,
+            0,
+            "Assessment suspended pending revalidation of the concept's support."
+          ],
+          "answer": [
+            200,
+            "ABSTAINED"
+          ],
+          "outcomes": [
+            200,
+            0
+          ]
+        }
+      ],
+      "trace": "0fc99e1f50abbd7bdb271b079e4ce7cd8ae1152cd1d02cafb2c5d07e516f8c66"
+    },
+    {
+      "mode": "alternate",
+      "runs": [
+        {
+          "target": [
+            200,
+            1,
+            true,
+            null
+          ],
+          "stable": [
+            200,
+            1,
+            false,
+            null
+          ],
+          "absent": [
+            404,
+            0,
+            false,
+            "No concept absent"
+          ],
+          "ask": [
+            200,
+            true,
+            true
+          ],
+          "items": [
+            200,
+            6
+          ],
+          "teach-back": [
+            200,
+            true,
+            null,
+            3,
+            "The lesson moved the held-out score by 0.8, which met the declared expectat"
+          ],
+          "teach-back-experiment": [
+            200,
+            false,
+            0,
+            0,
+            "Insufficient data. Measuring gain requires observations before and after th"
+          ],
+          "answer": [
+            201,
+            "ANSWERED"
+          ],
+          "outcomes": [
+            200,
+            0
+          ]
+        },
+        {
+          "target": [
+            200,
+            1,
+            true,
+            null
+          ],
+          "stable": [
+            200,
+            1,
+            false,
+            null
+          ],
+          "absent": [
+            404,
+            0,
+            false,
+            "No concept absent"
+          ],
+          "ask": [
+            200,
+            true,
+            true
+          ],
+          "items": [
+            200,
+            6
+          ],
+          "teach-back": [
+            200,
+            true,
+            null,
+            3,
+            "The lesson moved the held-out score by 0.8, which met the declared expectat"
+          ],
+          "teach-back-experiment": [
+            200,
+            false,
+            0,
+            0,
+            "Insufficient data. Measuring gain requires observations before and after th"
+          ],
+          "answer": [
+            200,
+            "ANSWERED"
+          ],
+          "outcomes": [
+            200,
+            0
+          ]
+        }
+      ],
+      "trace": "9d8e510494754700ef362ce163ee818a2c36978b0f2cb24d020eae83a27eeefb"
+    }
+  ],
+  "confirm56": {
+    "files": 1495,
+    "tests": 10640,
+    "pass": 10441,
+    "skips": 199,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "57b8d143cf44aaacd4a019b364d78f1210b7a271df75c2cc98be704afa5ab55f"
+  }
+}

@@ -1,5 +1,10 @@
 package io.matrix.imports;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -14,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Minimal hand-written Safetensors reader.
+ * Safetensors reader with decoded, unique tensor names.
  *
  * <p>Safetensors file format (per HuggingFace spec):
  * <ol>
@@ -24,8 +29,8 @@ import java.util.Map;
  *   <li>Remaining bytes: raw tensor data in the order listed by {@code data_offsets}.</li>
  * </ol>
  *
- * <p>This implementation deliberately avoids heavy NLP libraries — only
- * {@link java.nio} + {@link java.util.Map}. It supports F32/F16/BF16/I8/U8/I16/I32/I64
+ * <p>Jackson reads one entry at a time so a repeated key cannot be lost when
+ * materialising a map. The reader supports F32/F16/BF16/I8/U8/I16/I32/I64
  * tensor decoding into a {@link Tensor}. Multi-GB files are read via {@link FileChannel}
  * with positional access for the header (so we don't load the entire file into memory).
  *
@@ -63,7 +68,7 @@ public final class SafetensorsReader {
             if (read != 8) throw new IOException("Could not read header length");
             ch.position(0);
             long headerLen = ByteBuffer.wrap(lenBuf.array()).order(ByteOrder.LITTLE_ENDIAN).getLong();
-            if (headerLen <= 0 || headerLen > fileSize) {
+            if (headerLen <= 0 || headerLen > fileSize - Long.BYTES || headerLen > Integer.MAX_VALUE) {
                 throw new IOException("Invalid safetensors header length: " + headerLen);
             }
 
@@ -74,7 +79,14 @@ public final class SafetensorsReader {
                 if (n < 0) throw new IOException("Unexpected EOF reading header");
                 off += n;
             }
-            String headerJson = StandardCharsets.UTF_8.decode(headerBuf.flip()).toString();
+            // Older local writers stored the entire UTF-8 encoder buffer,
+            // including unused trailing zeros. Keep the declared payload
+            // offset and remove only that terminal padding from the JSON.
+            headerBuf.flip();
+            while (headerBuf.hasRemaining() && headerBuf.get(headerBuf.limit() - 1) == 0) {
+                headerBuf.limit(headerBuf.limit() - 1);
+            }
+            String headerJson = StandardCharsets.UTF_8.newDecoder().decode(headerBuf).toString();
 
             long payloadStart = 8 + headerLen;
             Map<String, TensorMeta> tensors = parseHeader(headerJson, payloadStart);
@@ -112,7 +124,7 @@ public final class SafetensorsReader {
             pos += n;
         }
         raw.flip();
-        return decodeTensor(meta, raw);
+        return new Tensor(name, meta.dtype(), meta.shape(), decode(raw, meta.dtype(), Math.toIntExact(meta.elementCount())));
     }
 
     /**
@@ -156,113 +168,48 @@ public final class SafetensorsReader {
         return Float.intBitsToFloat(bits << 16);
     }
 
-    /** Decode raw tensor bytes into float values (existing helper). */
-    private Tensor decodeTensor(TensorMeta meta, ByteBuffer raw) {
-        float[] data = decode(raw, meta.dtype(), (int) meta.elementCount());
-        return new Tensor(meta.dtype(), meta.dtype(), meta.shape(), data);
+    /** A duplicate invalidates the import, including projections already prepared for this model. */
+    public static final class DuplicateTensorName extends IllegalArgumentException {
+        public DuplicateTensorName(String name) {
+            super("Duplicate tensor name: " + name);
+        }
     }
 
-    /** Parses the JSON header into typed metadata. */
-    private Map<String, TensorMeta> parseHeader(String json, long payloadStart) {
+    private static final ObjectMapper HEADER_JSON = new ObjectMapper();
+
+    private Map<String, TensorMeta> parseHeader(String json, long payloadStart) throws IOException {
         Map<String, TensorMeta> out = new LinkedHashMap<>();
-        int idx = 0;
-        while (idx < json.length()) {
-            // Find next quoted key
-            int keyStart = json.indexOf('"', idx);
-            if (keyStart < 0) break;
-            int keyEnd = json.indexOf('"', keyStart + 1);
-            if (keyEnd < 0) break;
-            String key = json.substring(keyStart + 1, keyEnd);
-            idx = keyEnd + 1;
-
-            // Skip "__metadata__" pseudo-section
-            if ("__metadata__".equals(key)) {
-                int braceEnd = skipBalanced(json, idx, '{', '}');
-                if (braceEnd < 0) break;
-                idx = braceEnd + 1;
-                continue;
+        try (JsonParser parser = HEADER_JSON.createParser(json)) {
+            if (parser.nextToken() != JsonToken.START_OBJECT) throw new IOException("Expected a tensor header");
+            while (parser.nextToken() != JsonToken.END_OBJECT) {
+                if (parser.currentToken() != JsonToken.FIELD_NAME) throw new IOException("Expected a tensor name");
+                String key = parser.currentName();
+                if (out.containsKey(key)) throw new DuplicateTensorName(key);
+                parser.nextToken();
+                if ("__metadata__".equals(key)) {
+                    parser.skipChildren();
+                    continue;
+                }
+                JsonNode value = HEADER_JSON.readTree(parser);
+                if (value == null || !value.path("dtype").isTextual() || !value.path("shape").isArray()
+                        || !value.path("data_offsets").isArray() || value.path("data_offsets").size() != 2) {
+                    throw new IOException("Invalid tensor metadata for " + key);
+                }
+                int[] shape = HEADER_JSON.treeToValue(value.get("shape"), int[].class);
+                long[] offsets = HEADER_JSON.treeToValue(value.get("data_offsets"), long[].class);
+                long elements = 1;
+                for (int dim : shape) {
+                    if (dim < 0) throw new IOException("Negative dimension for " + key);
+                    elements = Math.multiplyExact(elements, dim);
+                }
+                if (offsets[0] < 0 || offsets[1] < offsets[0]) throw new IOException("Invalid offsets for " + key);
+                out.put(key, new TensorMeta(value.get("dtype").textValue(), shape,
+                        Math.addExact(payloadStart, offsets[0]), Math.addExact(payloadStart, offsets[1]), elements));
             }
-            // Locate value block
-            int valStart = json.indexOf('{', idx);
-            if (valStart < 0) break;
-            int valEnd = skipBalanced(json, valStart, '{', '}');
-            if (valEnd < 0) break;
-            String block = json.substring(valStart + 1, valEnd);
-            idx = valEnd + 1;
-
-            String dtype = extractJsonString(block, "dtype");
-            int[] shape = extractJsonIntArray(block, "shape");
-            long[] offsets = extractJsonLongArray(block, "data_offsets");
-            if (dtype == null || shape == null || offsets == null || offsets.length != 2) {
-                continue;  // malformed entry — skip rather than fail
-            }
-            long elements = 1;
-            for (int s : shape) elements *= Math.max(1, s);
-            out.put(key, new TensorMeta(dtype, shape,
-                    payloadStart + offsets[0], payloadStart + offsets[1],
-                    Math.max(1, elements)));
+            if (parser.nextToken() != null) throw new IOException("Unexpected data following tensor header");
+        } catch (ArithmeticException overflow) {
+            throw new IOException("Tensor size or offset out of range", overflow);
         }
-        return out;
-    }
-
-    /** Skips forward past a balanced delimiter scope. */
-    private int skipBalanced(String s, int from, char open, char close) {
-        int depth = 0;
-        boolean inString = false;
-        for (int i = from; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (inString) {
-                if (c == '"' && s.charAt(i - 1) != '\\') inString = false;
-                continue;
-            }
-            if (c == '"') inString = true;
-            else if (c == open) depth++;
-            else if (c == close) {
-                depth--;
-                if (depth == 0) return i;
-            }
-        }
-        return -1;
-    }
-
-    /** Extracts a JSON string value for {@code key} in a flat object substring. */
-    private String extractJsonString(String obj, String key) {
-        String qk = "\"" + key + "\"";
-        int p = obj.indexOf(qk);
-        if (p < 0) return null;
-        int colon = obj.indexOf(':', p + qk.length());
-        if (colon < 0) return null;
-        int s = obj.indexOf('"', colon + 1);
-        if (s < 0) return null;
-        int e = obj.indexOf('"', s + 1);
-        if (e < 0) return null;
-        return obj.substring(s + 1, e);
-    }
-
-    /** Extracts {@code key: [a, b, c, ...]} as an int[]. */
-    private int[] extractJsonIntArray(String obj, String key) {
-        String qk = "\"" + key + "\"";
-        int p = obj.indexOf(qk);
-        if (p < 0) return null;
-        int colon = obj.indexOf(':', p + qk.length());
-        if (colon < 0) return null;
-        int lb = obj.indexOf('[', colon + 1);
-        if (lb < 0) return null;
-        int rb = obj.indexOf(']', lb + 1);
-        if (rb < 0) return null;
-        String[] parts = obj.substring(lb + 1, rb).split(",");
-        int[] out = new int[parts.length];
-        for (int i = 0; i < parts.length; i++) {
-            try { out[i] = Integer.parseInt(parts[i].trim()); } catch (NumberFormatException e) { return null; }
-        }
-        return out;
-    }
-
-    private long[] extractJsonLongArray(String obj, String key) {
-        int[] ia = extractJsonIntArray(obj, key);
-        if (ia == null) return null;
-        long[] out = new long[ia.length];
-        for (int i = 0; i < ia.length; i++) out[i] = ia[i];
         return out;
     }
 

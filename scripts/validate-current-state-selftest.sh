@@ -46,7 +46,7 @@ expect "clean copy: no contradiction" "-" "$(run "$WORK/clean" --release-subject
 
 echo ""
 echo "=== 2. a stale release claim is caught (positive control)"
-cp -r "$WORK/clean" "$WORK/stale-release"
+cp -R "$WORK/clean" "$WORK/stale-release"
 sed -i "s/released into main\./open, the merge is the owner's release decision./; s/pull request #${FIXTURE_PR} is released into main (#${FIXTURE_PR})//" \
   "$WORK/stale-release/docs-v2/governance/PROJECT-STATE.md"
 printf "\n**The wave\x27s pull request #%s is open** (develop → main).\n" "$FIXTURE_PR" >> "$WORK/stale-release/docs-v2/governance/PROJECT-STATE.md"
@@ -55,7 +55,7 @@ expect "stale release claim: RELEASE_CLAIM" "RELEASE_CLAIM" \
 
 echo ""
 echo "=== 3. a topology that denies the crossing is caught (positive control)"
-cp -r "$WORK/clean" "$WORK/denial"
+cp -R "$WORK/clean" "$WORK/denial"
 mkdir -p "$WORK/denial/matrix-core/src/main/java/io/matrix/contract/bridge"
 printf 'class CognitiveTaskRequest {}\n' > "$WORK/denial/matrix-core/src/main/java/io/matrix/contract/bridge/CognitiveTaskRequest.java"
 printf '\n## 1. The two serving chains\n\n**They do not meet.** The isolation is not a convention.\n' \
@@ -65,14 +65,14 @@ expect "topology denial: TOPOLOGY_CROSSING" "TOPOLOGY_CROSSING" \
 
 echo ""
 echo "=== 4. a citation that does not resolve is caught (positive control)"
-cp -r "$WORK/clean" "$WORK/stale-evidence"
+cp -R "$WORK/clean" "$WORK/stale-evidence"
 printf '### R-Y\n\n- **evidence**: ThereIsNoSuchFile.java:5 is cited.\n' >> "$WORK/stale-evidence/docs-v2/governance/RISK-REGISTER.md"
 expect "unresolved citation: STALE_EVIDENCE" "STALE_EVIDENCE" \
   "$(run "$WORK/stale-evidence" --release-subjects-file "$WORK/subjects.txt")"
 
 echo ""
 echo "=== 5. a citation beyond the end of its file is caught (positive control)"
-cp -r "$WORK/clean" "$WORK/stale-line"
+cp -R "$WORK/clean" "$WORK/stale-line"
 printf '### R-Z\n\n- **evidence**: scripts/validate-current-state.py:99999 is cited.\n' >> "$WORK/stale-line/docs-v2/governance/RISK-REGISTER.md"
 expect "line beyond EOF: STALE_EVIDENCE" "STALE_EVIDENCE" \
   "$(run "$WORK/stale-line" --release-subjects-file "$WORK/subjects.txt")"

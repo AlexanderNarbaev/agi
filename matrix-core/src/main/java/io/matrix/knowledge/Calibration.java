@@ -31,6 +31,7 @@ import java.util.List;
  * confidence that is not calibrated shows up as a reliability that does not
  * vanish.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public final class Calibration {
 
     /** The number of bins the confidences are grouped into. */

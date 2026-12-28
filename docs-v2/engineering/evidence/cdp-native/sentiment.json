@@ -1,0 +1,44 @@
+{
+  "previous": "0f95b9ab73f8c332676c033a3812b7cb95492759",
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/api/ChatPipelineEnricher.java": "04b8e061dc080b7291fbb75f17365045d2becc73dfeadd1bacd9226ac203026c",
+    "matrix-core/src/main/java/io/matrix/api/ModelRegistryResource.java": "06b05878dccc2d8e298c5eb373140492e88fd84f8140e4c8cadebe3d78df9c06",
+    "matrix-core/src/main/java/io/matrix/api/OpenAIChatResource.java": "236eeb2d8ab12e9026c4d82d3c3617f0d1162e043965a7ca11db3b8b6d54ca3c",
+    "matrix-core/src/main/java/io/matrix/model/ModelRegistry.java": "2a41f3528e1ba314ec1e816010082461bbcbbc806a7dece9f6260538b8c4476f",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "9aa740a8e7b26dc799fba4dfd3f95789d71e70464c6e1c0a30e4b4298bcb7722",
+    "matrix-core/src/test/java/io/matrix/api/SentimentBoundaryTest.java": "88a16953c6e0f7466889e465073331a6f18c38105524f70e4f42ab024cfb1b02",
+    "matrix-core/src/test/java/io/matrix/model/ModelRegistryTest.java": "2941667798ec1b1b032a41319cfb98f58c4ba5fe8619d85341e89cb82c8b958b"
+  },
+  "archive": "matrix-core/src/main/resources/distilled-models/sentiment-classifier.json",
+  "archiveSha256": "226f57851bd24f9f1cd9c916fd74fe8221d05dc831ff0ac5ea00bb1eec09c1f6",
+  "parityMatches": 65536,
+  "approval": "WITHHELD",
+  "mode": "parity-demo",
+  "sentiment": "unknown",
+  "runs": {
+    "sentRed": {
+      "tests": 4,
+      "failures": 4,
+      "errors": 0,
+      "skips": 0,
+      "xml": "d1e4af2c9e4b993ee8d63c494d67be48fe9f480782bc34dd626667b50262f54c",
+      "exit": 1
+    },
+    "sentFinal": {
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "xml": "4d70828dd737b707eaf2e0f5d7426998a0e95071af9708d4e671865be62f374b",
+      "exit": 0
+    },
+    "smoke24": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "xml": "202ba008581db055632c2c42bb55d8456e21e0c59cc67fae169bd9a69eb2e6db",
+      "exit": 0
+    }
+  }
+}

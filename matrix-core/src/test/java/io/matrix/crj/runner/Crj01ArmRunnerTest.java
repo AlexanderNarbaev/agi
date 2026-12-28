@@ -1,5 +1,7 @@
 package io.matrix.crj.runner;
 
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.matrix.cognitive.algorithms.ComputeBudget;
 import io.matrix.knowledge.Answer;
 import io.matrix.knowledge.KnowledgeWorkbench;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * CRJ-01 — the arm runner, exercised on the dev split.
@@ -111,6 +114,8 @@ class Crj01ArmRunnerTest {
         evidence.put("dataset", cases.name());
         evidence.put("datasetVersion", cases.version());
         evidence.put("domain", "A");
+        evidence.put("evidenceFormat", Crj01PairedReview.OBSERVED);
+        evidence.put("instrument", Crj01FreezeRecord.domainAInstrumentRecord(RepositoryPaths.root()));
         evidence.put("arms", List.of("A", "B", "C"));
         evidence.put("budget", Map.of("maxWallClockMillis", BUDGET.maxWallClockMillis(),
                 "maxCpuMillis", BUDGET.maxCpuMillis()));
@@ -130,6 +135,7 @@ class Crj01ArmRunnerTest {
             entry.put("oracleOutcome", row.oracleOutcome());
             entry.put("oracleReason", row.oracleReason());
             entry.put("citedClaimIds", row.citedClaimIds());
+            entry.put("served", row.served());
             entry.put("citations", row.citations());
             entry.put("goldPropositionsMatched", row.goldPropositionsMatched());
             entry.put("wallNanos", row.wallNanos());
@@ -148,13 +154,72 @@ class Crj01ArmRunnerTest {
 
         String json = com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
                 .writerWithDefaultPrettyPrinter().writeValueAsString(evidence);
-        Path artefact = RepositoryPaths.root().resolve("docs-v2/engineering")
-                .resolve("CRJ-01-EVIDENCE.json");
+        Path artefact = Crj01FreezeRecord.draft(RepositoryPaths.root(), "CRJ-01-EVIDENCE.json");
+        Files.createDirectories(artefact.getParent());
         Files.writeString(artefact, json, StandardCharsets.UTF_8);
         assertThat(Files.readString(artefact, StandardCharsets.UTF_8)).isEqualTo(json);
+        var reviewed = Crj01PairedReview.read(cases, artefact, 17L);
+        assertThat(reviewed.rows()).containsExactlyElementsOf(run.rows());
+        assertThat(reviewed.issues()).isEmpty();
+        assertThat(reviewed.status()).isEqualTo(Crj01PairedReview.Status.DESCRIPTIVE_ONLY);
+        assertThat(reviewed.notInstrumented()).doesNotContain("opposed source provenance");
+        // Keep all summary fields and claim IDs unchanged, mutate only what the oracle saw.
+        var mapper = JsonMapper.builder().build();
+        Path altered = temporary.resolve("altered.json");
+        int index = 0;
+        while (run.rows().get(index).goldPropositionsMatched() == 0) index++;
+        for (String field : List.of("sourceId", "proposition")) {
+            var copy = mapper.readTree(json);
+            var cited = copy.path("rows").get(index).path("served").path("cited");
+            for (var citation : cited) ((ObjectNode) citation).put(field, "changed");
+            mapper.writeValue(altered.toFile(), copy);
+            var refused = Crj01PairedReview.read(cases, altered, 17L);
+            assertThat(refused.status()).isEqualTo(Crj01PairedReview.Status.INVALID_EVIDENCE);
+            assertThat(refused.summaries()).isEmpty();
+        }
+        var incomplete = mapper.readTree(json);
+        ((ObjectNode) incomplete.get("rows").get(index)).remove("served");
+        mapper.writeValue(altered.toFile(), incomplete);
+        assertThatThrownBy(() -> Crj01PairedReview.read(cases, altered, 17L))
+                .isInstanceOf(java.io.IOException.class).hasMessage("Missing served evidence");
+        var unknown = (ObjectNode) mapper.readTree(json);
+        unknown.put("evidenceFormat", "unknown");
+        mapper.writeValue(altered.toFile(), unknown);
+        assertThatThrownBy(() -> Crj01PairedReview.read(cases, altered, 17L))
+                .isInstanceOf(java.io.IOException.class).hasMessage("Unknown evidence format");
         System.out.println("[CRJ-01] the evidence " + artefact + " (" + rows.size() + " rows)");
         for (Map.Entry<String, Map<String, Object>> entry : run.summary().entrySet()) {
             System.out.println("[CRJ-01] " + entry.getKey() + " " + entry.getValue());
         }
+    }
+
+    @Test
+    void theInProcessRunnerRejectsOtherSplitsAndReusedCases() throws Exception {
+        var dev = Crj01ArmRunner.readSplit(RepositoryPaths.root().resolve(DATASET));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> Crj01ArmRunner.requireDev(new Crj01ArmRunner.Split("sealed", dev.version(), dev.cases())));
+        var first = dev.cases().get(0);
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> Crj01ArmRunner.requireDev(new Crj01ArmRunner.Split(dev.name(), dev.version(),
+                        List.of(first, first))));
+    }
+
+    @Test
+    void anUnboundImportVoidsAllAffectedObservationsWithoutDiscardingTheSchedule(@TempDir Path dir)
+            throws Exception {
+        var dev = Crj01ArmRunner.readSplit(RepositoryPaths.root().resolve(DATASET));
+        var c = dev.cases().stream().filter(Crj01ArmRunner.Case::positive).findFirst().orElseThrow();
+        var changed = new Crj01ArmRunner.Case(c.id(), c.caseClass(), c.level(), c.question(),
+                c.expectedDisposition(), c.corpusFile(), "0".repeat(64), c.goldPropositions(),
+                c.goldClaimIds(), c.idempotencyKey(), true, c.expectedField(), c.expectedProvenance());
+        var split = new Crj01ArmRunner.Split(dev.name(), dev.version(), List.of(changed));
+        var run = new Crj01ArmRunner(dir.resolve("corpus")).run(split, dir.resolve("trial"), BUDGET);
+        assertThat(run.rows()).hasSize(4).allSatisfy(row -> {
+            assertThat(row.oracleOutcome()).isEqualTo("CORPUS_CHANGED");
+            assertThat(row.effectVerified()).isFalse();
+            assertThat(row.error()).isNotBlank();
+        });
+        assertThat(Crj01PairedReview.review(split, run.rows(), 17L).status())
+                .isEqualTo(Crj01PairedReview.Status.INVALID_EVIDENCE);
     }
 }

@@ -10,6 +10,7 @@ import java.util.List;
  * FALLS and the transition is explained in the note - a regression must be
  * observable, not hidden behind a stale mastery label.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public record LearningState(
         String conceptId,
         LearningDimension dimension,
@@ -22,6 +23,9 @@ public record LearningState(
         List<String> evidenceItemIds,
         String note) {
 
+    static final String RETENTION_PENDING =
+            "Insufficient data. Try this concept again in a later session to measure retention.";
+
     public LearningState {
         evidenceItemIds = List.copyOf(evidenceItemIds == null ? List.of() : evidenceItemIds);
     }
@@ -30,6 +34,8 @@ public record LearningState(
     public static LearningState unknown(String conceptId, LearningDimension dimension) {
         return new LearningState(conceptId, dimension, LearningStage.UNKNOWN, 0.0,
                 0, 0, 0, 0, List.of(),
-                "No assessment has been recorded for this dimension.");
+                dimension == LearningDimension.RETENTION
+                        ? RETENTION_PENDING
+                        : "No assessment has been recorded for this dimension.");
     }
 }

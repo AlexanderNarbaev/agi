@@ -96,10 +96,6 @@ digest_of() {
     sha256sum "$1" | cut -d' ' -f1
 }
 
-digest_line() {
-    printf '%s  %s\n' "$(digest_of "$1")" "$1"
-}
-
 run_probe() {
     "$JAVA" --enable-native-access=ALL-UNNAMED -cp "$PROBE_CLASSPATH" "$PROBE_CLASS" "$@"
 }
@@ -218,6 +214,7 @@ fi
 mkdir -p "$WORKDIR" || fail "the working directory could not be created: $WORKDIR"
 WORKDIR_ABS="$(cd "$WORKDIR" && pwd)"
 
+# shellcheck disable=SC2329  # Invoked indirectly by trap cleanup EXIT.
 cleanup() {
     # The drill removes only a directory it created, and only one that sits
     # strictly inside the temporary root. The temporary root itself is never

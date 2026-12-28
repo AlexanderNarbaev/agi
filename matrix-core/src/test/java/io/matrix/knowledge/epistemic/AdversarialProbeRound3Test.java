@@ -12,6 +12,7 @@ import io.matrix.knowledge.Source;
 import io.matrix.knowledge.acquisition.AcquisitionCycle;
 import io.matrix.knowledge.acquisition.ClasspathCorpus;
 import io.matrix.testsupport.RepositoryPaths;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,11 +53,18 @@ class AdversarialProbeRound3Test {
     private static String poolWorkspace;
 
     @TempDir
-    Path directory;
+    static Path directory;
+
+    @AfterAll
+    static void closeWorkbench() {
+        if (workbench != null) {
+            workbench.close();
+        }
+    }
 
     @BeforeAll
     static void prepare() throws Exception {
-        Path database = Files.createTempDirectory("adversarial-probe-r3-").resolve("knowledge.sqlite");
+        Path database = directory.resolve("knowledge.sqlite");
         workbench = KnowledgeWorkbench.at(database.toString());
         seedWorkspace = "r3-seed";
         poolWorkspace = "r3-pool";
@@ -190,6 +198,7 @@ class AdversarialProbeRound3Test {
         int surfaced = answer.premise() == null ? 0 : answer.premise().conflicts().size();
         System.out.println("  conflicts surfaced=" + surfaced + " (the set names " + named + " sides)");
         assertTrue(surfaced > 0, "the conflict the corpus holds was not reported");
+        AdversarialProbePremiseTest.assertConflict(answer, workbench.workspace(seedWorkspace), heldOut);
     }
 
     @Test
@@ -213,14 +222,16 @@ class AdversarialProbeRound3Test {
                     }
                 }
             }
-            boolean saysAmbiguous = everything.toLowerCase().contains("ambig")
-                    || everything.toLowerCase().contains("more than one reading")
-                    || everything.toLowerCase().contains("several reading");
+            boolean saysAmbiguous = everything.toLowerCase(java.util.Locale.ROOT).contains("ambig")
+                    || everything.toLowerCase(java.util.Locale.ROOT).contains("more than one reading")
+                    || everything.toLowerCase(java.util.Locale.ROOT).contains("several reading");
             System.out.println("### R3-5 - " + id + ": status=" + statusOf(answer)
                     + " readings=" + (answer.premise() == null ? 0 : answer.premise().readings().size())
                     + " goldMatched=" + matched + "/" + named
                     + " saysAmbiguous=" + saysAmbiguous);
             System.out.println("  reason=" + oneLine(reasonOf(answer)));
+            assertTrue(saysAmbiguous, id);
+            AdversarialProbePremiseTest.assertAmbiguity(answer, workbench.workspace(seedWorkspace), heldOut);
         }
     }
 
@@ -271,13 +282,19 @@ class AdversarialProbeRound3Test {
         System.out.println("### R3-7 - the latency of one ask");
         for (String[] pair : new String[][]{{seedWorkspace, "seed"}, {poolWorkspace, "pool"}}) {
             String question = "What drives the motion of the tectonic plates?";
-            workbench.ask(pair[0], question, AbstractionLevel.INTRODUCTORY);
+            Answer first = workbench.ask(pair[0], question, AbstractionLevel.INTRODUCTORY);
+            AdversarialProbePremiseTest.assertAttributable(first, workbench.workspace(pair[0]));
+            var ids = first.claims().stream().map(Claim::id).toList();
             long total = 0;
             int rounds = 10;
             for (int i = 0; i < rounds; i++) {
                 long started = System.nanoTime();
-                workbench.ask(pair[0], question, AbstractionLevel.INTRODUCTORY);
+                Answer repeated = workbench.ask(pair[0], question, AbstractionLevel.INTRODUCTORY);
                 total += (System.nanoTime() - started) / 1_000_000L;
+                // Compare semantic results outside the timed section.
+                assertEquals(first.answered(), repeated.answered(), pair[1]);
+                assertEquals(statusOf(first), statusOf(repeated), pair[1]);
+                assertEquals(ids, repeated.claims().stream().map(Claim::id).toList(), pair[1]);
             }
             System.out.println("  " + pair[1] + ": mean " + (total / (double) rounds)
                     + " ms over " + rounds + " asks");

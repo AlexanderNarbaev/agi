@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * EPISTEMIC-INTEGRITY P3 — the experiment: does any representation predict an
@@ -45,6 +46,9 @@ public final class LearningLabelExperiment {
     /** The production label rule, quoted so the two targets cannot drift apart. */
     public static final double PRODUCTION_LABEL_CONFIDENCE = 0.7;
 
+    /** A deliberately collected, non-admitted comparison cohort, kept apart from log reads. */
+    static final String SCRATCH_CONTROL = "SCRATCH_CONTROL";
+
     /** One designed input of the fresh collection. */
     public record Work(String family, String input, String expectation) {
     }
@@ -60,6 +64,20 @@ public final class LearningLabelExperiment {
     }
 
     private LearningLabelExperiment() {
+    }
+
+    /** Compare every window and width policy on the same immutable organic snapshot. */
+    public static List<LearningWindowExperiment.Result> compareWindows(
+            Path logCopy, Set<String> heldOutIds, LearningWindowExperiment.Target target,
+            LearningWindowExperiment.Feature feature) {
+        var study = new LearningWindowExperiment(logCopy, heldOutIds);
+        List<LearningWindowExperiment.Result> results = new ArrayList<>();
+        for (var window : LearningWindowExperiment.Window.values()) {
+            for (var fold : LearningWindowExperiment.Fold.values()) {
+                results.add(study.run(new LearningWindowExperiment.Mode(window, fold, target, feature)));
+            }
+        }
+        return List.copyOf(results);
     }
 
     /**
@@ -111,7 +129,8 @@ public final class LearningLabelExperiment {
             PromotionGate.Decision decision = log.append(retrievalForm, result.reply(),
                     result.confidence(), result.accepted(), result.modulatorsFired(),
                     EpisodeRole.EXPERIMENT);
-            boolean refused = !decision.promoted();
+            boolean recordedControl = decision.written() && !decision.promoted()
+                    && decision.reason() == PromotionGate.Reason.NON_ORGANIC_PROVENANCE;
             signals.add(new OutcomeSignal(
                     "fresh-" + (index++), work.family(), original, result.reply(),
                     result.confidence(), result.accepted(),
@@ -120,7 +139,7 @@ public final class LearningLabelExperiment {
                     OutcomeSignal.Provenance.LEARNING,
                     OutcomeSignal.Provenance.EVALUATION,
                     OutcomeSignal.Outcome.UNKNOWN,
-                    "pending", "", refused ? "EXCLUDED" : "ADMITTED",
+                    "pending", "", recordedControl ? SCRATCH_CONTROL : "EXCLUDED",
                     acquisitionNanos, 0L, work.expectation(), false));
         }
         return signals;
@@ -137,8 +156,7 @@ public final class LearningLabelExperiment {
                                              StoreGroundingVerifier verifier) {
         List<OutcomeSignal> out = new ArrayList<>();
         for (OutcomeSignal signal : raw) {
-            boolean refused = "REFUSED".equals(signal.learningDisposition())
-                    || signal.reply() == null || signal.reply().isBlank();
+            boolean refused = PromotionGate.isRefusal(signal.reply());
             StoreGroundingVerifier.Verdict verdict =
                     verifier.verify(signal.input(), signal.reply(), refused);
             out.add(new OutcomeSignal(
@@ -168,9 +186,10 @@ public final class LearningLabelExperiment {
         List<EpisodicLog.Entry> entries = log.readAll();
         for (int i = 0; i < entries.size(); i++) {
             EpisodicLog.Entry entry = entries.get(i);
-            boolean refused = entry.role() == null || entry.role().nonOrganic();
+            // Provenance governs admission only. Use the same response evidence as for fresh controls.
+            boolean excluded = entry.role() == null || entry.role().nonOrganic();
             StoreGroundingVerifier.Verdict verdict =
-                    verifier.verify(entry.input(), entry.reply(), refused);
+                    verifier.verify(entry.input(), entry.reply(), PromotionGate.isRefusal(entry.reply()));
             signals.add(new OutcomeSignal(
                     entry.id(), "machine-log", entry.input(), entry.reply(),
                     entry.confidence(), entry.accepted(),
@@ -179,14 +198,16 @@ public final class LearningLabelExperiment {
                     OutcomeSignal.Provenance.LEARNING,
                     OutcomeSignal.Provenance.EVALUATION,
                     verdict.outcome(), "store-grounding", verdict.evidence(),
-                    quarantine.disposition(entry.id()),
+                    excluded ? "EXCLUDED" : quarantine.disposition(entry.id()),
                     0L, verdict.nanos(), "", false));
         }
         return signals;
     }
 
     /**
-     * Builds the report: the comparison rows, the controls and the facts.
+     * Keeps all signals in the audit. A comparison uses admitted observations or
+     * its own scratch cohort. Reading a non-organic record back from the log can
+     * never turn it into a fresh control.
      *
      * @param signals    the verified observations
      * @param seed       the seed of the trainer
@@ -195,8 +216,18 @@ public final class LearningLabelExperiment {
      */
     public static Report report(List<OutcomeSignal> signals, long seed, int factCount) {
         List<OutcomeSignal> labelled = new ArrayList<>();
+        List<OutcomeSignal> controls = new ArrayList<>();
         for (OutcomeSignal signal : signals) {
-            if (signal.labelled()) labelled.add(signal);
+            if (learningEligible(signal)) labelled.add(signal);
+            else if (signal.labelled() && SCRATCH_CONTROL.equals(signal.learningDisposition())) {
+                controls.add(signal);
+            }
+        }
+        if (!controls.isEmpty()) {
+            if (!labelled.isEmpty()) {
+                throw new IllegalArgumentException("Report scratch controls separately from admitted observations");
+            }
+            labelled.addAll(controls);
         }
         LeakageControlledPartition byFamily =
                 LeakageControlledPartition.byFamily(labelled, 0.3);
@@ -226,6 +257,7 @@ public final class LearningLabelExperiment {
         facts.put("storeFacts", factCount);
         facts.put("observations", signals.size());
         facts.put("labelled", labelled.size());
+        facts.put("scratchControls", controls.size());
         facts.put("grounded", count(labelled, true));
         facts.put("notGrounded", count(labelled, false));
         facts.put("refused", countOutcome(signals, OutcomeSignal.Outcome.REFUSED));
@@ -282,7 +314,9 @@ public final class LearningLabelExperiment {
         static EpisodeQuarantineState of(EpisodicLog log) {
             io.matrix.brain.runtime.EpisodeQuarantine quarantine =
                     log.quarantine();
-            return new EpisodeQuarantineState(quarantine.quarantinedIds());
+            var ids = quarantine.quarantinedIds();
+            if (!quarantine.readable()) throw new IllegalStateException("Malformed quarantine ledger");
+            return new EpisodeQuarantineState(ids);
         }
 
         String disposition(String id) {
@@ -290,9 +324,9 @@ public final class LearningLabelExperiment {
         }
     }
 
-    /** Whether the production learning path would admit the observation. */
+    /** A labelled research row also needs an explicit admission to be eligible for learning. */
     public static boolean learningEligible(OutcomeSignal signal) {
-        return signal.labelled();
+        return signal.labelled() && "ADMITTED".equals(signal.learningDisposition());
     }
 
     /** The number of records the admission gate would admit, for the report. */

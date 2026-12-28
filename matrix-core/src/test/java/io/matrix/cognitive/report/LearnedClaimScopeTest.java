@@ -3,7 +3,11 @@ package io.matrix.cognitive.report;
 import io.matrix.knowledge.AbstractionLevel;
 import io.matrix.knowledge.Answer;
 import io.matrix.knowledge.Claim;
+import io.matrix.knowledge.ClaimStatus;
+import io.matrix.knowledge.ClaimWarrant;
 import io.matrix.knowledge.Concept;
+import io.matrix.knowledge.DerivationStatus;
+import io.matrix.knowledge.KnowledgeSnapshot;
 import io.matrix.knowledge.Source;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -131,5 +135,63 @@ class LearnedClaimScopeTest {
         return new LearnedClaim(id, LearnedClaim.FIRST_VERSION, "ws", "clm-1", "the proposition",
                 conceptId, sourceId, support, 5, 1.0, null, "episode-1", "the note",
                 "2026-11-21T00:00:00Z");
+    }
+
+    @Test
+    void aMatchingIdentifierCannotReplaceTheStatementThatWasValidated() {
+        var answer = answerWith(SHARED_CONCEPT, List.of("src-a", "src-b"));
+        var learned = learnedClaim("learned-claim.a", "c-plate", "src-a", Set.of("src-a"));
+        String at = "2026-12-28T00:00:00Z";
+        var original = new Claim("clm-1", "ws", "c-plate", "the proposition", null, null,
+                ClaimStatus.VERIFIED, 1, 1, "src-a", "fixture", "fixture", ClaimWarrant.TESTIMONY,
+                DerivationStatus.NOT_DERIVED, at, at);
+        var snapshot = new KnowledgeSnapshot("ws", "example", answer.concepts(), answer.sources(),
+                List.of(original), List.of(), List.of(), List.of(), List.of(), at);
+        assertThat(LearnedClaims.additions(snapshot, answer, List.of(learned))).containsExactly(original);
+        for (var changed : List.of(
+                LearnedClaim.of("elsewhere", "clm-1", "the proposition", "c-plate", "src-a", Set.of("src-a"),
+                        5, 1.0, "episode", "fixture", at),
+                LearnedClaim.of("ws", "clm-1", "another text", "c-plate", "src-a", Set.of("src-a"),
+                        5, 1.0, "episode", "fixture", at),
+                learnedClaim("learned-claim.b", "c-plate", "src-b", Set.of("src-b")))) {
+            assertThat(LearnedClaims.additions(snapshot, answer, List.of(changed))).as(changed.id()).isEmpty();
+        }
+        var refusal = new Answer("question", AbstractionLevel.INTRODUCTORY, false, "missing evidence", "",
+                0.0, null, answer.concepts(), List.of(), answer.sources(), List.of(), List.of(), List.of(), null);
+        assertThat(LearnedClaims.additions(snapshot, refusal, List.of(learned))).isEmpty();
+    }
+
+    @Test
+    void anAddedDocumentCannotEnableAnotherExtensionOrInflateTheScore() {
+        Answer base = answerWith(SHARED_CONCEPT, List.of("src-b"));
+        var sources = answerWith(SHARED_CONCEPT, List.of("src-a", "src-b", "src-c")).sources();
+        String at = "2026-12-28T00:00:00Z";
+        var claims = List.of(
+                new Claim("clm-1", "ws", "c-plate", "the proposition", null, null,
+                        ClaimStatus.VERIFIED, 1, 1, "src-a", "fixture", "fixture", ClaimWarrant.TESTIMONY,
+                        DerivationStatus.NOT_DERIVED, at, at),
+                new Claim("clm-2", "ws", "c-plate", "other statement", null, null,
+                        ClaimStatus.VERIFIED, 1, 1, "src-c", "fixture", "fixture", ClaimWarrant.TESTIMONY,
+                        DerivationStatus.NOT_DERIVED, at, at));
+        var snapshot = new KnowledgeSnapshot("ws", "example", base.concepts(), sources, claims,
+                List.of(), List.of(), List.of(), List.of(), at);
+        var ab = learnedClaim("learned-claim.ab", "c-plate", "src-a", Set.of("src-a", "src-b"));
+        var ac = LearnedClaim.of("ws", "clm-2", "other statement", "c-plate", "src-c",
+                Set.of("src-a", "src-c"), 5, 1.0, "episode", "fixture", at);
+        var missingOrigin = learnedClaim("unbound", "c-plate", "src-a", Set.of("src-b"));
+        var support = Set.of("src-b");
+        assertThat(LearnedClaims.applyInScope(snapshot, base, List.of(missingOrigin, ac), support))
+                .isSameAs(base);
+        var result = LearnedClaims.applyInScope(snapshot, base, List.of(ab, ac, ab), support);
+        assertThat(result.claims()).containsExactly(claims.getFirst());
+        assertThat(result.sources()).extracting(Source::id).containsExactly("src-b", "src-a");
+        assertThat(result.limitations()).hasSize(1);
+        assertThat(result.supportScore()).isEqualTo(base.supportScore());
+        assertThat(result.support()).isEqualTo(base.support());
+        assertThat(result.statement()).isEqualTo(base.statement());
+        assertThat(LearnedClaims.applyInScope(snapshot, base, List.of(ac, ab), support)).isEqualTo(result);
+        var inside = LearnedClaims.applyInScope(snapshot, base, List.of(ab), Set.of("src-b", "src-a"));
+        assertThat(inside.claims()).containsExactlyElementsOf(result.claims());
+        assertThat(inside.limitations()).isEmpty();
     }
 }

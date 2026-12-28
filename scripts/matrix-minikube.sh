@@ -43,7 +43,7 @@ cmd_start() {
 
   # 1. Start minikube
   echo -e "${BOLD}=== Stage 1/8: Start minikube ===${NC}"
-  if minikube status 2>/dev/null | grep -q "Running"; then
+  if minikube status 2>/dev/null | grep "Running" >/dev/null; then
     log_ok "minikube already running"
   else
     info "Starting minikube (4 CPUs, 8GB RAM)..."

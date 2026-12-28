@@ -47,6 +47,19 @@ check_prerequisites() {
     fi
 }
 
+# Select only the final Quarkus executable. Staged and standalone CLI images
+# have different entry points and must never satisfy this check.
+find_runner() {
+    local -a images
+    shopt -s nullglob
+    images=("$PROJECT_ROOT/$MODULE/build/"*-runner)
+    if (( ${#images[@]} != 1 )) || [[ ! -x "${images[0]}" || ! -f "${images[0]}" ]]; then
+        err "Expected one executable *-runner in $MODULE/build"
+        return 1
+    fi
+    printf '%s\n' "${images[0]}"
+}
+
 # ─── Build native image ───
 build_native() {
     log "Building native image for $MODULE..."
@@ -54,18 +67,13 @@ build_native() {
 
     cd "$PROJECT_ROOT"
 
-    # Step 1: Compile and run tests (JVM mode)
-    log "Step 1/3: Compiling and running JVM tests..."
-    ./gradlew :$MODULE:compileJava :$MODULE:test --no-daemon -q
+    ./gradlew ":$MODULE:quarkusBuild" -Dquarkus.native.enabled=true \
+        -Dquarkus.package.jar.enabled=false --no-daemon --max-workers=1 \
+        "-Dquarkus.native.native-image-xmx=${MATRIX_NATIVE_XMX:-18g}" \
+        "-Dquarkus.native.additional-build-args-append=--parallelism=${MATRIX_NATIVE_THREADS:-4}"
 
-    # Step 2: Build native image via Quarkus
-    log "Step 2/3: Building native image (this may take several minutes)..."
-    ./gradlew :$MODULE:build -Dquarkus.package.type=native --no-daemon
-
-    # Step 3: Measure binary size
     local binary_path
-    binary_path=$(find "$PROJECT_ROOT/$MODULE/build" -name "matrix-core-runner" -o -name "$MODULE-*-runner" 2>/dev/null | head -1)
-
+    binary_path=$(find_runner)
     if [[ -n "$binary_path" && -f "$binary_path" ]]; then
         local size_bytes
         size_bytes=$(stat -c%s "$binary_path" 2>/dev/null || stat -f%z "$binary_path" 2>/dev/null || echo 0)
@@ -88,37 +96,14 @@ test_native() {
 
     cd "$PROJECT_ROOT"
 
-    # Find the native binary
     local binary_path
-    binary_path=$(find "$PROJECT_ROOT/$MODULE/build" -name "matrix-core-runner" -o -name "$MODULE-*-runner" 2>/dev/null | head -1)
-
-    if [[ -z "$binary_path" || ! -f "$binary_path" ]]; then
-        err "Native binary not found. Run with --build first."
-        exit 1
-    fi
-
-    log "Testing binary: $binary_path"
-
-    # Test 1: Health check (startup time measurement)
-    log "Test 1: Health check + startup time..."
-    local health_start=$SECONDS
-    local health_result
-    health_result=$("$binary_path" --help 2>&1 || true)
-    local health_time=$((SECONDS - health_start))
-
-    if echo "$health_result" | grep -q "matrix\|MATRIX"; then
-        log "✓ Health check passed (${health_time}s startup)"
-    else
-        err "✗ Health check failed"
-        echo "$health_result"
-        exit 1
-    fi
-
-    # Test 2: Run native reflection tests via Gradle
-    log "Test 2: Running native reflection tests..."
-    ./gradlew :$MODULE:test --tests "io.matrix.nativeimage.*" --no-daemon -q || {
-        warn "Some native reflection tests failed (may require full infrastructure)"
-    }
+    binary_path=$(find_runner)
+    : "${MATRIX_TEST_REDIS_URI:?provide a disposable Redis URI}"
+    : "${DB_HOST:?provide a disposable PostgreSQL host}"
+    : "${DB_PORT:?provide its port}"
+    : "${DB_PASS:?provide its password}"
+    MATRIX_TEST_NATIVE_RUNNER="$binary_path" ./gradlew ":$MODULE:nativeSmokeTest" ":$MODULE:test" --rerun \
+        --tests 'io.matrix.nativeimage.*' --no-daemon --max-workers=1
 
     local elapsed=$((SECONDS - start_time))
     log "Tests completed in ${elapsed}s"
@@ -142,9 +127,8 @@ main() {
         esac
     done
 
-    check_prerequisites
-
     if $do_build; then
+        check_prerequisites
         build_native
     fi
 

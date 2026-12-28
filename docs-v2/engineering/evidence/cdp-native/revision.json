@@ -1,0 +1,26 @@
+[
+  {
+    "view": "current",
+    "status": 201,
+    "disposition": "ABSTAINED",
+    "citations": 0,
+    "reason": true,
+    "digestMatched": true
+  },
+  {
+    "view": "earlier",
+    "status": 201,
+    "disposition": "ANSWERED",
+    "citations": 1,
+    "reason": false,
+    "digestMatched": true
+  },
+  {
+    "view": "current-repeat",
+    "status": 200,
+    "disposition": "ABSTAINED",
+    "citations": 0,
+    "reason": true,
+    "digestMatched": true
+  }
+]

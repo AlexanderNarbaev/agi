@@ -11,7 +11,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$REPO"
+cd "$REPO" || exit 1
 
 LEDGER="data/DISK-LEDGER.ndjson"
 ARCHIVE_DIR="data/mind/archive"
@@ -38,7 +38,7 @@ echo "=== DISK HYGIENE (free=${FREE}G tier=${TIER}) ==="
 # DELETE-CACHE = regenerable (build outputs, untracked clones, gradle caches)
 if [ "$TIER" != "HEALTHY" ] || [ "$AUDIT_ONLY" -eq 1 ]; then
   echo "--- top consumers (audit) ---"
-  du -xsh data/* */build ~/.gradle 2>/dev/null | sort -rh | head -20 | while read -r sz p; do
+  du -xsh data/* ./*/build ~/.gradle 2>/dev/null | sort -rh | head -20 | while read -r sz p; do
     case "$p" in
       data/mind/*|data/knowledge*|data/exports*|data/models*|data/DISK-LEDGER*|data/mind)
         cls=KEEP ;;

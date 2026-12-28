@@ -1,0 +1,176 @@
+[
+  {
+    "run": "bitnet2",
+    "rc": 0,
+    "xml": 11,
+    "records": 32,
+    "PASS": 32
+  },
+  {
+    "run": "model1",
+    "rc": 0,
+    "xml": 11,
+    "records": 27,
+    "PASS": 26,
+    "SKIP": 1
+  },
+  {
+    "run": "model2",
+    "rc": 0,
+    "xml": 2,
+    "records": 7,
+    "PASS": 7
+  },
+  {
+    "run": "onnx1",
+    "rc": 0,
+    "xml": 23,
+    "records": 82,
+    "PASS": 82
+  },
+  {
+    "run": "sourceGates11",
+    "rc": 0,
+    "xml": 12,
+    "records": 70,
+    "PASS": 65,
+    "SKIP": 5
+  },
+  {
+    "run": "teacher3",
+    "rc": 0,
+    "xml": 1,
+    "records": 2,
+    "PASS": 2
+  },
+  {
+    "run": "support3",
+    "rc": 0,
+    "xml": 13,
+    "records": 61,
+    "PASS": 61
+  },
+  {
+    "run": "load3",
+    "rc": 0,
+    "xml": 1,
+    "records": 1,
+    "PASS": 1
+  },
+  {
+    "run": "red1",
+    "rc": 1,
+    "xml": 2,
+    "records": 9,
+    "PASS": 7,
+    "FAIL": 2
+  },
+  {
+    "run": "archive1",
+    "rc": 1,
+    "xml": 3,
+    "records": 23,
+    "PASS": 16,
+    "FAIL": 7
+  },
+  {
+    "run": "optout28",
+    "rc": 0,
+    "xml": 16,
+    "records": 114,
+    "PASS": 112,
+    "SKIP": 2
+  },
+  {
+    "run": "optin28",
+    "rc": 0,
+    "xml": 1,
+    "records": 4,
+    "PASS": 4
+  },
+  {
+    "run": "effectRed2",
+    "rc": 1,
+    "xml": 1,
+    "records": 12,
+    "PASS": 8,
+    "FAIL": 4
+  },
+  {
+    "run": "effectGreen",
+    "rc": 0,
+    "xml": 31,
+    "records": 152,
+    "PASS": 152
+  },
+  {
+    "run": "interrupted9",
+    "rc": 0,
+    "xml": 3,
+    "records": 30,
+    "PASS": 30
+  },
+  {
+    "run": "revisionRed",
+    "rc": 1,
+    "xml": 1,
+    "records": 1,
+    "FAIL": 1
+  },
+  {
+    "run": "revisionGreen",
+    "rc": 0,
+    "xml": 17,
+    "records": 55,
+    "PASS": 55
+  },
+  {
+    "run": "revisionFinal",
+    "rc": 0,
+    "xml": 7,
+    "records": 62,
+    "PASS": 62
+  },
+  {
+    "run": "historyRed",
+    "rc": 1,
+    "xml": 1,
+    "records": 1,
+    "FAIL": 1
+  },
+  {
+    "run": "historyGreen",
+    "rc": 0,
+    "xml": 17,
+    "records": 117,
+    "PASS": 117
+  },
+  {
+    "run": "cost11",
+    "rc": 0,
+    "xml": 4,
+    "records": 34,
+    "PASS": 34
+  },
+  {
+    "run": "smoke11",
+    "rc": 0,
+    "xml": 4,
+    "records": 89,
+    "PASS": 89
+  },
+  {
+    "run": "clitests11-nativeBinaryTest",
+    "rc": 0,
+    "xml": 8,
+    "records": 25,
+    "PASS": 25
+  },
+  {
+    "run": "clitests11-nativeBuildConfigTest",
+    "rc": 0,
+    "xml": 1,
+    "records": 2,
+    "PASS": 2
+  }
+]

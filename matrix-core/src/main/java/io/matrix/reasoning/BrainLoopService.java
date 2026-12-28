@@ -43,7 +43,7 @@ import java.util.function.Supplier;
  */
 @ApplicationScoped
 @Startup
-public class BrainLoopService {
+public class BrainLoopService implements AutoCloseable {
 
     private static final Logger log = LoggerFactory.getLogger(BrainLoopService.class);
 
@@ -71,6 +71,7 @@ public class BrainLoopService {
         }
     }
 
+    private final ActionArena arena;
     private final ConsciousnessLoop loop;
     private final Holder perception;
     private final AtomicLong totalTicks = new AtomicLong();
@@ -95,7 +96,7 @@ public class BrainLoopService {
         this.perception = new Holder();
         // Empty chain: input is pass-through (matches ConsciousnessLoopTest pattern).
         BrcChain chain = new BrcChain(List.of(), 0, true, SchemaDescriptor.scalar(8));
-        ActionArena arena = ActionArena.defaults();
+        this.arena = ActionArena.defaults();
         ConsolidationCycle consolidation = new ConsolidationCycle();
         ConjugateBudgeter budgeter = new ConjugateBudgeter();
         this.loop = new ConsciousnessLoop(
@@ -105,6 +106,13 @@ public class BrainLoopService {
                 budgeter,
                 ConsciousnessLoop.uniform(),
                 this.perception);
+    }
+
+    /** Release the executor owned by this loop in both CDI and standalone runs. */
+    @Override
+    @jakarta.annotation.PreDestroy
+    public void close() {
+        arena.close();
     }
 
     /**

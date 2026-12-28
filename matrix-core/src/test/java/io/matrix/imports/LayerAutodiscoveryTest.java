@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Wave I-layer-autodiscovery: verify that
@@ -38,17 +39,14 @@ class LayerAutodiscoveryTest {
     void autoDiscoveryMatchesPublishedSpecs() throws Exception {
         // scan every downloaded model in models/external
         Path externalDir = REPO_ROOT.resolve("models/external");
-        if (!Files.isDirectory(externalDir)) {
-            System.out.println("[Wave I] models/external missing — skipping");
-            return;
-        }
+        assumeTrue(!Files.notExists(externalDir), "models/external missing");
         int tested = 0;
         try (var stream = Files.list(externalDir)) {
             for (Path modelDir : stream.filter(Files::isDirectory).toList()) {
                 String name = modelDir.getFileName().toString();
                 Integer expected = EXPECTED_LAYERS.get(name);
                 if (expected == null) continue;  // skip unverified models
-                Path safetensors = findSafetensors(modelDir);
+                Path safetensors = ImportFixtures.find(java.util.List.of(modelDir)).orElse(null);
                 if (safetensors == null) continue;
                 int discovered = maxLayerIndex(safetensors);
                 System.out.printf("[Wave I] %s: discovered %d layers, expected %d%n",
@@ -59,11 +57,7 @@ class LayerAutodiscoveryTest {
                 tested++;
             }
         }
-        // we should have tested at least one model; if none available,
-        // skip without failing (CI may not have downloaded models)
-        if (tested == 0) {
-            System.out.println("[Wave I] no downloaded models to test against");
-        }
+        assumeTrue(tested > 0, "No model with a published layer count available");
     }
 
     @Test
@@ -91,27 +85,12 @@ class LayerAutodiscoveryTest {
 
     @Test
     void runOnQwenSafetensorsIfPresent() throws Exception {
-        Path qwenSafetensors = findSafetensors(REPO_ROOT.resolve("models/external/qwen2.5-0.5b"));
-        if (qwenSafetensors == null) {
-            System.out.println("[Wave I] Qwen safetensors not present");
-            return;
-        }
+        Path qwenSafetensors = ImportFixtures.qwen();
         int maxLayer = maxLayerIndex(qwenSafetensors);
         // Qwen2.5-0.5B has 24 hidden layers + 0 input embed
         assertThat(maxLayer)
                 .as("Qwen2.5-0.5B should have 24 transformer blocks (0..23)")
                 .isEqualTo(23);
-    }
-
-    private static Path findSafetensors(Path dir) {
-        try {
-            return Files.walk(dir, 4)
-                    .filter(p -> p.toString().endsWith(".safetensors"))
-                    .filter(Files::isRegularFile)
-                    .findFirst().orElse(null);
-        } catch (IOException e) {
-            return null;
-        }
     }
 
     private static int maxLayerIndex(Path safetensors) throws IOException {

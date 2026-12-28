@@ -22,7 +22,8 @@
 # Exit status: 0 when every specification holds, 1 when any does not.
 set -u
 
-readonly ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+readonly ROOT
 readonly SPEC_DIR="$ROOT/formal"
 readonly JAR="$ROOT/tools/tla2tools.jar"
 readonly TIMEOUT_SECONDS=300

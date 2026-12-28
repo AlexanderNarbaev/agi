@@ -18,6 +18,7 @@ import java.util.List;
  * whether it happened. An experiment whose outcome is decided after the fact
  * is not an experiment.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public final class TeachBackEvaluator {
 
     /** The outcome of one held-out item. */
@@ -40,6 +41,11 @@ public final class TeachBackEvaluator {
             List<ItemOutcome> outcomes,
             String conclusion) {
 
+        @com.fasterxml.jackson.annotation.JsonProperty("gainMeasured")
+        public boolean gainMeasured() {
+            return itemsMeasured > 0;
+        }
+
         public TeachBackResult {
             outcomes = List.copyOf(outcomes == null ? List.of() : outcomes);
         }
@@ -56,13 +62,27 @@ public final class TeachBackEvaluator {
         List<AssessmentItem> heldOut = dataset.heldOutItems().stream()
                 .filter(item -> item.conceptId().equals(plan.conceptId()))
                 .toList();
-        if (heldOut.isEmpty()) {
+        // A caller can retain both an earlier plan and its answer keys.
+        // Recheck their authority against the current graph, even when that
+        // earlier plan carried no warning.
+        var current = SourceRevisionView.project(snapshot, null);
+        var affected = AssessmentGenerator.affectedConcepts(snapshot, current);
+        boolean changed = affected.contains(plan.conceptId());
+        if (changed && !heldOut.isEmpty()) {
+            var lesson = new TeachingComposer(snapshot, dataset).compose(plan.conceptId(), plan.targetLevel());
+            if (!lesson.steps().equals(plan.steps())) {
+                heldOut = List.of();
+            } else {
+                var keys = AssessmentGenerator.generateCurrent(current, java.util.Set.of(), affected).items();
+                heldOut = heldOut.stream().filter(keys::contains).toList();
+            }
+        }
+        if (heldOut.isEmpty() || plan.steps().isEmpty()) {
+            String reason = changed ? "The lesson or its answer keys need revalidation."
+                    : "A confirmed lesson and held-out measurements are required.";
             return new TeachBackResult(plan.conceptId(), dataset.id(), dataset.version(),
-                    plan.targetLevel().name(), 0, 0.0, 0.0, 0.0, false,
-                    "no held-out item measures this concept",
-                    List.of(),
-                    "The experiment could not be run: the evaluation set holds no item for "
-                            + plan.conceptName() + ". Nothing is claimed.");
+                    plan.targetLevel().name(), 0, 0.0, 0.0, 0.0, false, reason,
+                    List.of(), "Insufficient data. " + reason + " Nothing is claimed.");
         }
 
         SyntheticLearner before = new SyntheticLearner();

@@ -1,0 +1,88 @@
+{
+  "importReview": "8ca9c7c2fbb6efc3f4661f38492d88ddf528800e",
+  "prior": {
+    "matrix-core/src/main/java/io/matrix/cli/TrainOnAllCommand.java": "33a8d3df143f593eb0eb477249d9dfcb12026a6f28828985a4fcdda984827e9d",
+    "matrix-core/src/main/java/io/matrix/imports/WeightImporter.java": "cb3578ef844f232637e1d817dc74de839bb78cc35144d2db18bd16dba2a0dc82",
+    "matrix-core/src/test/java/io/matrix/cli/TrainOnAllDuplicateTest.java": "2fbca81bc7d7331e27833c707350a0d65cdeda510077b372ca28814538ba4f97",
+    "matrix-core/src/test/java/io/matrix/imports/WeightIdentityTest.java": "41f70aaf3c0de01c397d8bd5d7d7231cdc2851e1a7e74e244f319e6033efb36a"
+  },
+  "sources": {
+    "matrix-core/src/main/java/io/matrix/MatrixTopCommand.java": "f6cae75236d136d27367fd6a2a8f1446d844740786f9f3598140ae493a2cbcab",
+    "matrix-core/src/main/java/io/matrix/api/ChainReloadResource.java": "18567617085fb0c9979175053a3776e6f1db40d79e0833a370c2f4536cc05de8",
+    "matrix-core/src/main/java/io/matrix/chat/ChatDrivenTrainer.java": "d1e1bf0ba6b490a19a275dd0bebe0d70457e927d7588ddf8304af0c621d947ed",
+    "matrix-core/src/main/java/io/matrix/chat/ChatTrainingPairGenerator.java": "d91cd94abb39d8eb9b3fbd2021de706b2973cfed0908921e5a7eeb71e61211da",
+    "matrix-core/src/main/java/io/matrix/chat/ConversationRecord.java": "6d556e236e430fb1e198555aa4e27a818c1d916bed0e85f269cb18bb9034fcc9",
+    "matrix-core/src/main/java/io/matrix/chat/ConversationRecorder.java": "d606def247544a5702bffca99c26eafea24d6ad41a2345b9b85d1f278bee27e4",
+    "matrix-core/src/main/java/io/matrix/cli/TrainOnAllCommand.java": "046dc1630cc771b07ae1bf154d4e50fea96989a25c6ed8314f9331bc976c04f9",
+    "matrix-core/src/main/java/io/matrix/imports/AutoTrainer.java": "3601b946ef2ed7a51b2dc295865719d4f1368dacec14c0cfe0c04b630b582812",
+    "matrix-core/src/main/java/io/matrix/imports/BooleanChainProducer.java": "1064a2a4adc265ee054a5ff771345b87885ff8089377e4ce3b57ccc2026e6d58",
+    "matrix-core/src/main/java/io/matrix/imports/BooleanChainRunner.java": "a609e427922d88d0db82a22ced074b427d0a3789dc93d9a11307f32a0bb02e4d",
+    "matrix-core/src/main/java/io/matrix/imports/FullChainLoader.java": "8ccd30f3d78ccf6ebb6b5e6a28ec0b5d16771790509efc33676f1c281ebb32b5",
+    "matrix-core/src/main/java/io/matrix/imports/MultiModelLoader.java": "a91e4f4aa4bbb3a89de70865b087a39ad6f7053c5d10eec31e28832add5e094e",
+    "matrix-core/src/main/java/io/matrix/imports/WeightImporter.java": "562534070e2a902a789310320895012969cc54927da3a8f217b0e206a0f63c9f",
+    "matrix-core/src/test/java/io/matrix/NativeSmokeTest.java": "51bf1fe55fc8c971497a9c61fc6df824cf6fa5869af146b0f0836dcb5624d334",
+    "matrix-core/src/test/java/io/matrix/chat/ChatTrainingPairGeneratorTest.java": "58570e94348ff26583a793a7661188e3baf9638a3fccffa5c9229d8db8ae3713",
+    "matrix-core/src/test/java/io/matrix/chat/ConversationRecorderTest.java": "269fcf001af763dcf4498c71aea346653a83ca5ae627d0b736c2e61dcdad64c6",
+    "matrix-core/src/test/java/io/matrix/cli/TrainOnAllDuplicateTest.java": "5a8febc189541cd9e406ae41b484761e55203c4dafb1e12a4d9aab55f2a915d5",
+    "matrix-core/src/test/java/io/matrix/cli/TrainOnAllPermissionsTest.java": "5142b59927bccb21b86e0c7092372b640bf5bfc5bb75803e3e1ee350901920e4",
+    "matrix-core/src/test/java/io/matrix/imports/ChainIdentityTest.java": "3589a8370a8e5f536ddcef15e6e98287a3a42424288b24e5bf2b5d468fbae296",
+    "matrix-core/src/test/java/io/matrix/imports/WeightIdentityTest.java": "93d6e2ea2cbfe908d2b1702062a7df87abe9e3ab156c300c75154b9bf1556e40"
+  },
+  "runs": {
+    "chainRed": {
+      "xml": "94d289827c737e7156947355ec3b73156bd4ce55ed9da9fafac3d42b553763c7",
+      "exit": 1,
+      "classes": {
+        "ChainIdentityTest": {
+          "failure": 6
+        }
+      }
+    },
+    "chainFinal": {
+      "xml": "e38932661d15b43fe50d9dd9953af3db41ab966b7d6720f243219420199fdb6c",
+      "exit": 0,
+      "classes": {
+        "ChainIdentityTest": {
+          "pass": 9
+        },
+        "MultiModelLoaderTest": {
+          "pass": 2,
+          "skipped": 2
+        },
+        "FullChainLoaderIT": {
+          "skipped": 1
+        }
+      }
+    },
+    "cliRed": {
+      "xml": "7e8e0f8eba486dcc92be800a78da2faed647780a2cf3b07710fedd2298985ed9",
+      "exit": 1,
+      "classes": {
+        "TrainOnAllPermissionsTest": {
+          "failure": 4
+        }
+      }
+    },
+    "cliFinal": {
+      "xml": "97790453b00180227f14694dc160926626a2ea74dca19d0c2c7ee98b943cc620",
+      "exit": 0,
+      "classes": {
+        "ChatTrainingPairGeneratorTest": {
+          "pass": 8
+        },
+        "WeightIdentityTest": {
+          "pass": 7
+        },
+        "ConversationRecorderTest": {
+          "pass": 4
+        },
+        "TrainOnAllPermissionsTest": {
+          "pass": 4
+        },
+        "TrainOnAllDuplicateTest": {
+          "pass": 1
+        }
+      }
+    }
+  }
+}

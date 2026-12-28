@@ -139,6 +139,14 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 | OD-082 | **Arm C is built on a new `Procedure` family for domain A** — beside the portfolio's existing procedure mechanism — and it reads **both** promoted procedures and **validated learned claims**; the thinnest missing links are (a) a candidate proposed from an independently observed organic episode, (b) a **validation rule with a held-out-case rule** for learned claims, and (c) a promotion with a version and provenance | owner | 2026-11-20 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-PROTOCOL.md` §10.5; `docs-v2/engineering/CRJ-01-REACHABILITY.md` §6 | this is a **Level-2/3 boundary**: it reaches a serving path and changes what the kernel may consult. **No new global conductor, knowledge database, skills directory, agent framework or duplicate registry** — the promotion reuses `ProcedureStore` and `ProcedureValidator`, and the family is registered in the **existing** `AlgorithmRegistry` | the owner's answer to the CRJ.1.2 item of 2026-11-20 (**option B** — the larger surface, chosen over the protocol's recommended reuse). **The risk the owner accepted, named here so it is not lost:** a new family means a new type the registry must know, a new validation rule and a new promotion contract — **built before any measurement says it is needed**. The mitigation is binding: the held-out-case rule must be written and frozen with the sealed split, and the evaluation traffic stays quarantined (R-EPIS-04's rule), so a synthetic-only promotion cannot enter the durable stream |
 | OD-083 | Adopt the versioned `SINGLE_OWNER_AI_ASSISTED` procedure for internal CRJ-01 review and evaluation | owner | 2026-11-22 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-PROTOCOL.md` §5.5a | Implementation, case and oracle authorship, and freezing review require independent roles as specified in the protocol. The solver stays blind to hidden evaluation material before the frozen run | Owner authorization of 2026-11-22. The pre-amendment protocol is retained at `0549d27ee561afdf94214cbabe661c2532e08bae`. The split still requires an auditable freeze. Report AI-assisted internal evidence separately from independent human validation and retain historical DEV results under their original evidence status |
 | OD-084 | Apply the single-owner review exception only on the protected development branch | owner | 2026-11-22 | ACCEPTED | — | GitHub rulesets 27854496 and 20469548 | Develop requires a pull request, squash history, resolved review threads and all six up-to-date technical status checks. Independent AI review is recorded in the PR before integration | The original ruleset selects main with the same effective rules. The develop-only ruleset has no bypass actors. Its approval count is zero and the code-owner, last-push and extra-approval requirements are removed because they need another human reviewer. Creation, deletion and non-fast-forward restrictions remain. The develop-only ruleset was activated and verified before develop was excluded from the original rule |
+| OD-085 | Treat a forecast above budget as advisory and disclose any launch when no admitted estimate fits | owner | 2026-12-28 | ACCEPTED | — | [When no estimate fits](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-no-estimate-fits) | The graph solver and report planner retain selection and identify the method that ran | The owner approved launch disclosure. Execution limits, evidence requirements and consent remain in force. |
+| OD-086 | Suspend exercises whose evidence has been withdrawn or awaits revalidation | owner | 2026-12-28 | ACCEPTED | — | [Practice after withdrawal](../engineering/CDP-ARCHITECTURE-REVIEW.md#practice-after-withdrawal) | Exclude affected practice and evaluation items, including direct submissions and teach-back. Keep unrelated items, alternative proofs and history. | A provisional correction cannot provide an answer key. A checked replacement gets its own identifier. |
+| OD-087 | Keep an imported inference in the archive but withhold it from answers and practice when its rule is missing | owner | 2026-12-28 | ACCEPTED | — | [Inference without a rule](../engineering/CDP-ARCHITECTURE-REVIEW.md#inference-without-a-rule) | A stored verdict or a citation alone cannot stand in for premises. A checked, complete alternative remains available. | Includes held-out evaluation, dependent conclusions and reopening the archive. |
+| OD-088 | Transfer source-bound definitions with new references and preserve search behavior | owner | 2026-12-28 | ACCEPTED | — | [How definitions travel](../engineering/CDP-ARCHITECTURE-REVIEW.md#how-definitions-travel) | Reject an ambiguous binding before writing the recipient. Keep definitions separate from searchable text under OD-060. | Local workspace transfer. The portable export and existing records are unchanged. |
+| OD-089 | Publish only confirmed steps after a loss of support | owner | 2026-12-28 | ACCEPTED | — | [When a teaching step loses support](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-teaching-step-loses-support) | Warn when omitting material. Return an empty plan with a reason if no step remains. | Exclude suspended material from both evaluations. Preserve the archive and independent proofs. |
+| OD-090 | Require measurements before and after a lesson to confirm gain | owner | 2026-12-28 | ACCEPTED | — | [What counts as measured gain](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-counts-as-measured-gain) | Show insufficient data and withhold credit for gain and capability if either phase is absent. | Keep partial observations, forecasts, delayed and transfer results. |
+| OD-091 | Count only attempts on the same concept in later sessions for retention | owner | 2026-12-28 | ACCEPTED | — | [What a later attempt measures](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-a-later-attempt-measures) | Use the first eligible session as the baseline. Until a later attempt, show insufficient data. | Keep the thresholds, earlier outcomes and transition history. |
+| OD-092 | Compare retention over concepts measured by both policies | owner | 2026-12-28 | ACCEPTED | — | [Shared concepts](../engineering/CDP-ARCHITECTURE-REVIEW.md#comparing-retention-across-concepts) | Show each concept, coverage and total later attempts per policy. Weight each common concept once. | Include measured zeroes. With no shared measurements report insufficient data. |
 | CD-048 | The domain-A procedure of CRJ-01's arm C is a **validated support set**: its definition is the set of sources its validation covered, carried in the portfolio's own `Procedure` record (**the applicability field**, which is exactly "the domain it may be used in"), and the path it stands for answers the question **from that set** — a narrower reading of the same asking path, not a second asking path. The producer is an **operator's command that runs alone**, and the admission gate is **fail-closed** on the quarantine list the caller supplies | coordinator | 2026-11-20 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-ARM-C.md` | the procedure's durable home is the cognitive store's **existing** `cognitive_procedure` table — **no column is added, no table is created, no registry is duplicated**; the selection path is the existing registry and selector; the trace, the writer, the consent and the local-only gate are untouched. The asking path gains **one optional narrower snapshot**, and the three-argument overload behaves exactly as before | the alternatives: a **new column** for the procedure's payload (rejected — a schema change needs the owner's decision, and the applicability field already means "the domain it may be used in"); a **new table** (rejected — a second store for the same thing); a **cached answer** instead of a support set (rejected — a cached answer is reusable only for equivalent conditions, and the contract asks for a transfer to a *different* task); the producer as an **HTTP route** (rejected — a promotion is a durable write and the store has one writer, so an operator's command keeps the one-writer rule without a new network surface). **The measured result is honest and mixed**: the mechanism works end to end over the packaged route (20/20 checks, the promoted procedure answering a *different* question after a restart), and the **saving is 2.7 %** on a 17-claim workspace — the mechanism is right, the workload is too small for it to matter |
 | CD-049 | The knowledge store's **read-then-write** is ONE transaction, and the transaction **begins IMMEDIATE**. The asked-question fold reads a count and writes back one more; in autocommit mode the `SELECT` left a read snapshot open across the `UPDATE`, and this store shares its file with the cognitive store that writes the journey's trace — so another connection's commit invalidated the snapshot and the write could not be upgraded. SQLite answers `SQLITE_BUSY` at once in that case and the busy timeout does not apply, because waiting cannot make a stale snapshot fresh. The route's own catch then reported it as `output_root_unavailable`, which is a wrong name for a busy database | coordinator | 2026-11-20 | ACCEPTED | — | `docs-v2/governance/RISK-REGISTER.md` (R-EPIS-13); `matrix-core/src/test/java/io/matrix/knowledge/ConcurrentReportJourneyTest.java` | the alternatives: a **retry** on `SQLITE_BUSY` (rejected — a retry cannot fix a stale snapshot, and the busy timeout already does the waiting where waiting helps); a **wider busy timeout** (rejected — it does not apply to an upgrade failure at all, which is the whole defect); **serialising the journey in the route** (rejected — the defect is in the store's own write, and the route is not the only caller); the **cognitive store writing elsewhere** (rejected — the two stores sharing one file is a decided design, and the fix belongs where the read-then-write is). **The defect is PRE-EXISTING and was NOT caused by arm C**: the control tree (the commit before arm C) fails the same probe at the same rate — 32 of 40 rounds refused against 33 of 40 on the arm C tree | the fix is proven RED (one failure, the retained XML) and GREEN, and the route's own concurrent test is green again |
 | CD-058 | The CRJ-01 work continues to land in `develop` under the merge authorisation of 2026-11-21 and the administrative path of CD-057; the pull request opened for the round's work (#68) was merged the same way | owner | 2026-11-21 | ACCEPTED | — | `docs-v2/engineering/CRJ-01-ARM-C.md` §13–§15 | what was merged: R-EPIS-16 closed (the learned claim's applicability is the concept **and** a common document), the learned claim's contribution scored (20 citations, 20 grounded, 0 ungrounded, 0 out of scope, **14** added by the claim), and the freeze record made computable and re-derivable, with its roles binding | **the same bypass as CD-057, under the same authorisation**: the repository's ruleset requires a code-owner review that no one can give (no `CODEOWNERS` file, and the only collaborator is the pull request's own author). The requirement remains **bypassed, not satisfied**, and the owner may revert the merge | the owner's authorisation of 2026-11-21 was given for pull requests #65 and #66 and is read here as the programme's standing authorisation for the same operation, with the same gate and the same CI requirement. The wide targeted regression before the merge: 249 suites / 1462 tests / 0 failures; CI green on the branch |
@@ -258,6 +266,82 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 
 These are the decisions whose effect is visible in the running system. Each row names the
 contract, not the reasoning.
+
+### COG-02 · citing a jointly validated source · 2026-12-28
+
+The owner permits a report procedure to cite a current learned statement
+from an additional source when the original validation covered both that
+source and one the procedure already cited. The report must disclose the
+extension. [Scope and limits](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-can-a-procedure-cite-another-document)
+and [file and HTTP controls](../engineering/CDP-NATIVE-STATUS.md#corrections-and-joint-validation)
+cover the current and replayed responses.
+
+### COG-02 · model cache on service startup · 2026-12-28
+
+The owner chose local cache inspection by default. This applies to
+`HuggingFaceFetcher` on HTTP server startup. An explicit server setting
+may authorize a missing-model download. Child output stays out of logs.
+Command invocations retain their independent grants.
+[Configuration and limits](../engineering/CDP-NATIVE-STATUS.md#model-cache-at-startup).
+
+### COG-02 · incomplete exercise generation · 2026-12-28
+
+The owner requires the workbench to preserve a committed document when
+assessment preparation fails. Report the incomplete preparation and block
+learning from that set until recovery. Earlier reports and evidence remain
+available. [Import and recovery contract](../engineering/CDP-NATIVE-STATUS.md#when-exercise-preparation-fails).
+
+### COG-02 · preserving knowledge on transfer · 2026-12-28
+
+The owner chose to keep source versions and complete proof chains with new
+identifiers. Refuse before writing if links would be lost. A question about
+a selected revision cannot overwrite historical premises.
+[Transfer and assessment controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary).
+
+### Corrections with the original document retained · 2026-12-28
+
+The owner requires the reply to leave out superseded explanations. Present
+a relevant current claim or abstain with a reason. Preserve the earlier
+report and knowledge history. [Served controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-if-the-document-stays-and-a-claim-changes).
+
+### Chat response provenance and failure handling · 2026-12-28
+
+The owner chose an explicit response source and an unknown topic. On a
+generation failure both modes return 503 before transmission and produce
+no training answer. A repeated reply can warn within the conversation.
+It cannot trigger a model reset. [Contract and controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-path-supplied-the-chat-reply).
+
+### Sentiment and parity · 2026-12-28
+
+The owner withheld sentiment pending independent validation. Retain the
+archived table and expose parity only through an explicit demonstration.
+[Scope and verification](../engineering/CDP-ARCHITECTURE-REVIEW.md#can-a-bit-label-a-conversation).
+
+### Model loading and command permissions · 2026-12-28
+
+The owner chose to disable only the affected chain on a tensor name
+conflict, with a visible diagnostic and no partial model set. In the
+application CLI, downloading weights and appending approved pairs require
+independent explicit grants. [Checks and invocation](../engineering/CDP-NATIVE-STATUS.md#what-train-all-can-do).
+
+### Weight import · tensor identity · 2026-12-28
+
+The owner requires the original tensor name in new imports. Reject a repeated
+name within the same model, including across shards. Preserve historical
+records. [Implementation and controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-tensor-did-the-projection-come-from).
+
+### COG-04 · report procedure cost · 2026-12-28
+
+The owner chose [a fixed cost per procedure version](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-did-each-episode-contribute).
+A separate calibration is required to change it. Routine timings remain
+available for observation.
+
+### COG-02 · source revision and dependent answers · 2026-12-28
+
+The owner approved [withholding a conclusion when its proof fails](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears).
+Another complete current proof can preserve it. The
+[earlier rule for a repeated statement](../engineering/CDP-NATIVE-STATUS.md#document-replacement-and-restart)
+continues to apply.
 
 ### OD-001 — the canonical entry point per serving application
 

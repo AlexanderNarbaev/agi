@@ -152,7 +152,8 @@ public final class ModelToMatrix {
             // passed the other way round here exactly as in TrueDistillationFactory, so this
             // writer reported a byte total of "token count" and a count of "byte count".
             source, (int) inputsBytes, tokens.size(), hdcPromoted, birClauses,
-            tsetlinLiterals, 0.0, durationMs, System.currentTimeMillis(), artifactHash));
+            tsetlinLiterals, null, durationMs, System.currentTimeMillis(), artifactHash,
+            new DistillationLedger.Evaluation("NOT_EVALUATED", 0, 0, List.of())));
         return r;
     }
 

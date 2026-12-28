@@ -38,10 +38,7 @@ class ExpMatrix0BaselineBenchmarkTest {
     @Test
     void baselineBenchmarkReportsLatencyHonestly() throws Exception {
         Path modelPath = locateTeacherModel();
-        if (modelPath == null) {
-            System.out.println("[EXP-MATRIX.0] no teacher model; skipping");
-            return;
-        }
+        org.junit.jupiter.api.Assumptions.assumeTrue(modelPath != null, "FFN16 teacher missing");
         try (OnnxActivationTeacher teacher = new OnnxActivationTeacher(modelPath)) {
             // 1. measure ONNX batch inference latency
             float[][] batch = new float[BATCH_SIZE][INPUT_BITS];
@@ -79,7 +76,7 @@ class ExpMatrix0BaselineBenchmarkTest {
 
             System.out.printf("[EXP-MATRIX.0] ONNX batch=%d in %dns → per-call %dns%n",
                     BATCH_SIZE, batchNs, batchPerCallNs);
-            System.out.printf("[EXP-MATRIX.0] MATRIX BIR per-call %dns (median over %d)%n",
+            System.out.printf("[EXP-MATRIX.0] MATRIX BIR per-call %dns (mean over %d)%n",
                     birPerCallNs, PER_CALL_ITERATIONS);
             System.out.printf("[EXP-MATRIX.0] ratio (BIR / ONNX) per-call=%.3f%n", ratio);
 

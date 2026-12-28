@@ -1,200 +1,116 @@
 package io.matrix.cli;
 
 import io.matrix.chat.ChatTrainingPairGenerator;
-import io.matrix.chat.ConversationRecorder;
 import io.matrix.imports.AdaptiveSelector;
 import io.matrix.imports.HuggingFaceHubSource;
-import io.matrix.imports.ModelCatalog;
 import io.matrix.imports.SafetensorsReader;
 import io.matrix.imports.TensorProjector;
 import io.matrix.imports.WeightImporter;
 import io.matrix.imports.WeightSource;
-import io.matrix.neuron.TruthTable;
-import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.Callable;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * CLI orchestrator for the "train on all available weights" loop.
- *
- * <p>Pipeline:
- * <ol>
- *   <li>Load all safetensors/GGUF models from the configured model directory</li>
- *   <li>Pick a free-space-budget-bounded subset via {@link AdaptiveSelector}</li>
- *   <li>Convert every tensor into MPDT {@link TruthTable} neurons</li>
- *   <li>Merge with the offline training corpus
- *       ({@code models/training_data/*.json})</li>
- *   <li>Convert any recorded {@link ConversationRecorder} dialogs into
- *       (input → response) pairs and merge</li>
- *   <li>Run a deterministic online-training pass over the merged set</li>
- *   <li>Print a final report so the operator can verify what happened</li>
- * </ol>
- *
- * <p>Usage:
- * <pre>{@code
- *   ./gradlew :matrix-core:quarkusRun -- --matrix train-all \
- *       --model-dir models --budget-mb 4096
- * }</pre>
- *
- * <p>Ref: Wave 35 — autonomous training pipeline.
+ * Prepare inputs for training. Each selected operation requires its own
+ * permission for this invocation. Validation precedes any download or append.
+ * Importing projections does not promote them or start the background trainer.
  */
-@Command(
-        name = "train-all",
-        mixinStandardHelpOptions = true,
-        description = "Ingest all available weights + training data and run a full training cycle")
+// Picocli resolves the handler programmatically after Quarkus augmentation.
+@io.quarkus.arc.Unremovable
+@Dependent
+@Command(name = "train-all", mixinStandardHelpOptions = true,
+        description = "Import catalog weights and append approved training pairs. "
+                + "Both stages are selected unless a single stage is specified.")
 public class TrainOnAllCommand implements Callable<Integer> {
-
     private static final Logger log = LoggerFactory.getLogger(TrainOnAllCommand.class);
 
-    @Option(names = {"--model-dir"}, description = "Directory containing model subfolders",
-            defaultValue = "models")
+    @Option(names = "--model-dir", defaultValue = "models",
+            description = "Parent of a fresh download directory. Existing models are preserved.")
     String modelDir;
 
-    @Option(names = {"--budget-mb"}, description = "Free-space budget for downloading shards (MB)",
-            defaultValue = "4096")
+    @Option(names = "--budget-mb", defaultValue = "4096",
+            description = "Selection budget in MiB, based on catalog estimates")
     long budgetMb;
 
-    @Option(names = {"--weights-only"}, description = "Skip recorded-conversation training pairs",
-            defaultValue = "false")
+    @Option(names = "--weights-only", defaultValue = "false", description = "Only import weights")
     boolean weightsOnly;
 
-    @Option(names = {"--pairs-only"}, description = "Skip weight ingestion, use existing data",
-            defaultValue = "false")
+    @Option(names = "--pairs-only", defaultValue = "false", description = "Only prepare training pairs")
     boolean pairsOnly;
 
-    @Inject
-    ConversationRecorder recorder;
+    @Option(names = "--allow-download", defaultValue = "false",
+            description = "Allow network access and catalog downloads for this invocation")
+    boolean allowDownload;
 
-    @Inject
-    ChatTrainingPairGenerator pairGenerator;
+    @Option(names = "--allow-write-pairs", defaultValue = "false",
+            description = "Allow reading recorded chats and appending approved pairs for this invocation")
+    boolean allowWritePairs;
 
-    @ConfigProperty(name = "matrix.chat.output-file",
-            defaultValue = "models/training_data/auto_generated.jsonl")
-    String pairsFile;
+    @Inject ChatTrainingPairGenerator pairGenerator;
 
-    @ConfigProperty(name = "matrix.training-service.enabled",
-            defaultValue = "true")
-    boolean backgroundTrainingEnabled;
-
-    private final AtomicInteger modelsScanned = new AtomicInteger();
-    private final AtomicInteger modelsIngested = new AtomicInteger();
-    private final AtomicInteger neuronsProduced = new AtomicInteger();
-    private final AtomicInteger pairsFromWeights = new AtomicInteger();
-    private final AtomicInteger pairsFromChats = new AtomicInteger();
-    private final AtomicLong bytesConsumed = new AtomicLong();
-    private final AtomicLong durationMs = new AtomicLong();
-
-    /** ApplicationScoped bridge — needed because the @Command is invoked by picocli. */
     @ApplicationScoped
     public static class Bridge {
         @Inject TrainOnAllCommand command;
         public TrainOnAllCommand get() { return command; }
     }
 
-    void onStart(@Observes StartupEvent event) {
-        log.info("TrainOnAllCommand initialised; background-training={}, weights-only={}, pairs-only={}",
-                backgroundTrainingEnabled, weightsOnly, pairsOnly);
-    }
-
     @Override
     public Integer call() {
-        long t0 = System.currentTimeMillis();
-        log.info("==== TRAIN-ALL START ====");
-        log.info("model-dir={}, budget={}MB, weights-only={}, pairs-only={}",
-                modelDir, budgetMb, weightsOnly, pairsOnly);
-
+        if (weightsOnly && pairsOnly) return refused("Choose at most one of --weights-only and --pairs-only");
+        if (!pairsOnly && !allowDownload) return refused("Weight import requires --allow-download");
+        if (!weightsOnly && !allowWritePairs) return refused("Pair generation requires --allow-write-pairs");
         try {
             if (!pairsOnly) {
-                runWeightIngestion();
+                if (budgetMb <= 0) return refused("Expected a positive --budget-mb");
+                ingest(Math.multiplyExact(budgetMb, 1024L * 1024L));
             }
-            if (!weightsOnly) {
-                runChatPairGeneration();
-            }
-            long totalPairs = pairGenerator.totalGenerated();
-            log.info("Final pair corpus size: {} entries → {}", totalPairs, pairsFile);
-        } catch (Throwable t) {
-            log.error("train-all failed", t);
+            if (!weightsOnly) log.info("Appended {} training pairs", appendPairs());
+            return 0;
+        } catch (SafetensorsReader.DuplicateTensorName conflict) {
+            return refused("duplicate_tensor_name");
+        } catch (IOException | RuntimeException failure) {
+            log.error("train-all stopped after {}", failure.getClass().getSimpleName());
             return 2;
-        } finally {
-            durationMs.set(System.currentTimeMillis() - t0);
-            log.info("==== TRAIN-ALL SUMMARY ====");
-            log.info("modelsScanned={}, modelsIngested={}, neuronsProduced={}",
-                    modelsScanned.get(), modelsIngested.get(), neuronsProduced.get());
-            log.info("pairsFromWeights={}, pairsFromChats={}, bytesConsumed={}",
-                    pairsFromWeights.get(), pairsFromChats.get(), bytesConsumed.get());
-            log.info("durationMs={}", durationMs.get());
-        }
-        return 0;
-    }
-
-    /**
-     * Walks the model directory, selects entries within budget, and ingests
-     * each via {@link WeightImporter}. Counts models + neurons for the summary.
-     */
-    private void runWeightIngestion() {
-        Path root = Path.of(modelDir);
-        if (!Files.exists(root)) {
-            log.warn("model-dir does not exist: {}", root.toAbsolutePath());
-            return;
-        }
-        long bytesBudget = budgetMb * 1024L * 1024L;
-        AdaptiveSelector selector = new AdaptiveSelector(bytesBudget, true);
-        AdaptiveSelector.Selection selection = selector.select();
-        java.util.Set<ModelCatalog.Entry> catalogEntries = ModelCatalog.allEntries();
-        modelsScanned.set(catalogEntries.size());
-        modelsIngested.set(selection.selected().size());
-        log.info("Catalog: {} models, accepting {} within {} MB budget",
-                catalogEntries.size(), selection.selected().size(), budgetMb);
-
-        HuggingFaceHubSource source = new HuggingFaceHubSource();
-        SafetensorsReader reader = new SafetensorsReader();
-        TensorProjector projector = new TensorProjector();
-        WeightImporter importer = new WeightImporter(source, selector, reader, projector,
-                Path.of("data/imports"));
-
-        // Simple ingest for the whole selection; ingestAll() iterates every entry internally
-        try {
-            WeightImporter.IngestReport report = importer.ingestAll();
-            neuronsProduced.addAndGet((int) report.totalNeurons());
-            bytesConsumed.addAndGet(report.totalBytes());
-            log.info("Aggregate ingest: {} neurons across {} models ({} tensors, {} bytes)",
-                    report.totalNeurons(), report.byModel().size(),
-                    report.totalTensors(), report.totalBytes());
-        } catch (Throwable t) {
-            log.error("Aggregate ingest failed: {}", t.getMessage());
-        }
-        // Also walk per-entry for fine-grained logging
-        for (ModelCatalog.Entry entry : selection.selected()) {
-            try {
-                WeightSource.ProbeResult probe = source.probe(entry.modelId());
-                log.info("Probe for {}: {}", entry.modelId(),
-                        probe == null ? "FAILED" : "OK");
-            } catch (Throwable t) {
-                log.warn("Probe failed for {}: {}", entry.modelId(), t.getMessage());
-            }
         }
     }
 
-    /**
-     * Converts any recorded conversations into training pairs and merges them
-     * into the offline corpus. Calls into {@link ChatTrainingPairGenerator}
-     * which already handles idempotency + ethical + feedback filters.
-     */
-    private void runChatPairGeneration() {
-        int written = pairGenerator.generateAndAppend();
-        pairsFromChats.set(written);
-        log.info("Chat training pairs generated: {}", written);
+    private static int refused(String reason) {
+        log.error("train-all stopped. {}", reason);
+        return 2;
+    }
+
+    WeightSource weightSource() {
+        return new HuggingFaceHubSource();
+    }
+
+    int appendPairs() throws IOException {
+        return pairGenerator.generateAndAppendChecked();
+    }
+
+    private void ingest(long bytes) throws IOException {
+        var selector = new AdaptiveSelector(bytes, true);
+        if (selector.select().isEmpty()) throw new IllegalArgumentException("No model fits the selection budget");
+        Path root = Files.createDirectories(Path.of(modelDir));
+        // A fresh directory isolates filesystem output. Its name has no role in selection or projection.
+        Path target = Files.createTempDirectory(root, "train-all-");
+        log.info("Download directory {}", target);
+        var report = new WeightImporter(weightSource(), selector, new SafetensorsReader(),
+                new TensorProjector(), target).ingestAll();
+        if (report.byModel().isEmpty() || report.byModel().values().stream()
+                .anyMatch(model -> !model.isOk() || model.tensorCount() == 0)) {
+            throw new IllegalStateException("Incomplete weight import");
+        }
+        log.info("Imported {} tensors across {} models, {} neurons, {} bytes",
+                report.totalTensors(), report.byModel().size(), report.totalNeurons(), report.totalBytes());
     }
 }

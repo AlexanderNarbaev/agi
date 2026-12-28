@@ -1,5 +1,138 @@
 # MATRIX — PROJECT STATE
 
+> **COG-04 · 2026-12-28.** [OD-092](../engineering/CDP-ARCHITECTURE-REVIEW.md#comparing-retention-across-concepts)
+> compares policies on the same measured concepts. The [native replay](../engineering/CDP-NATIVE-STATUS.md#shared-concepts-in-the-retention-experiment)
+> counted 38 and 41 later attempts across five concepts on photosynthesis.
+> The order of the means changed with the session limit. The learner is scripted.
+
+> **COG-04 · 2026-12-28.** [OD-091](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-a-later-attempt-measures)
+> measures retention on later attempts for the same concept. A later session
+> on another topic leaves the original concept unmeasured. [Native replay](../engineering/CDP-NATIVE-STATUS.md#retention-after-a-session-change)
+> kept the earlier outcomes and transitions in six copies of existing test databases.
+
+> **COG-02 · 2026-12-28.** [First read remains open](../engineering/CDP-ARCHITECTURE-REVIEW.md#where-a-proof-starts).
+> Two mutually dependent claims produced a report and six exercises without
+> a finite proof. The [recovery check](../engineering/CDP-NATIVE-STATUS.md#first-read-and-withdrawal)
+> succeeded after withdrawal. A passing recovery test cannot certify first read.
+
+> **COG-02 · 2026-12-28.** [OD-089](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-teaching-step-loses-support)
+> excludes suspended material from teaching and both evaluations.
+> [OD-090](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-counts-as-measured-gain)
+> requires measured pre and post phases. The [native checks](../engineering/CDP-NATIVE-STATUS.md#lessons-and-measurements)
+> preserve partial observations without assigning credit for gain.
+
+> **COG-02 · 2026-12-28.** The [native package check](../engineering/CDP-NATIVE-STATUS.md#native-package-loading)
+> covers initial loading of both curated workspaces and preservation of
+> their contents after an unapproved replacement request and restart.
+
+> **COG-02 · 2026-12-28.** [OD-088](../engineering/CDP-ARCHITECTURE-REVIEW.md#how-definitions-travel)
+> preserves source-bound definitions across workspaces. The [native controls](../engineering/CDP-NATIVE-STATUS.md#transfer-of-source-definitions)
+> distinguish refusal before insertion from rollback. Search still follows OD-060.
+
+> **COG-02 · 2026-12-28.** [Local document transfer](../engineering/CDP-NATIVE-STATUS.md#document-transfer-and-replay)
+> now preserves the observation behind a refutation and returns a native
+> receipt. Reimport keeps the recipient's keys. The separate question
+> of exact citation ranges remains open.
+
+> **COG-02 · 2026-12-28.** [OD-087](../engineering/CDP-ARCHITECTURE-REVIEW.md#inference-without-a-rule)
+> preserves an inference in the archive while withholding it from active use
+> if it lacks a checked rule. The [controls](../engineering/CDP-NATIVE-STATUS.md#missing-inference-rules)
+> include a dependent conclusion and an independent alternative.
+
+> **COG-02 · 2026-12-28.** [OD-086](../engineering/CDP-ARCHITECTURE-REVIEW.md#practice-after-withdrawal)
+> extends withdrawal to practice and assessment. [Native checks](../engineering/CDP-NATIVE-STATUS.md#assessments-after-withdrawal)
+> distinguish a refused submission from a saved outcome followed by a serialization failure.
+
+> **Solver and reports · 2026-12-28.** [OD-085](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-no-estimate-fits)
+> preserves advisory cost estimates and records dispatch separately.
+> This decision leaves the evaluation budgets and permission checks in place.
+
+> **Control 10 · 2026-12-28.** [Concurrent requests in one JVM](../engineering/CDP-LEVEL2-STATUS.md#the-eighth-grant-in-control-10)
+> exposed a ninth probe in a test limited to eight. The test issuer now
+> reserves the slot before the decision. The historical labels stand.
+
+> **COG-01 · 2026-12-28.** [Rechecking saved observations](../engineering/CDP-EVALUATION-STATUS.md)
+> rejected 54 substitutions on copies of public evidence. The offline input check
+> used synthetic cases. No sealed comparison has run in this work.
+> The [public H2 reimport](../engineering/CDP-EVALUATION-STATUS.md#can-the-reader-locate-a-cited-sentence)
+> found 22 of 59 stored ranges beyond the text. The original four files
+> contain all 59 phrases. The location issue remains open.
+
+> **Native observation · 2026-12-28.** The [caller probe](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-requests-reach-the-cognitive-kernel)
+> separates chat traces from explicit observations. The [native replay check](../engineering/CDP-NATIVE-STATUS.md#replaying-a-native-observation)
+> covers identical delivery and changed content across a restart.
+
+> **Document intake · 2026-12-28.** A committed source remains readable if
+> [exercise generation fails](../engineering/CDP-NATIVE-STATUS.md#when-exercise-preparation-fails).
+> The workspace reports the interruption and blocks use of the incomplete
+> assessment across restarts. A successful retry restores access.
+
+> **COG-02 proof withdrawal · 2026-12-28.** The [native controls](../engineering/CDP-NATIVE-STATUS.md#corrections-and-joint-validation)
+> cover an in-place correction and a surviving alternate proof. A procedure
+> that adds jointly validated evidence names the additional source and why it applies.
+
+> **COG-02 correction · 2026-12-28.** With the document retained, the
+> [current report](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-if-the-document-stays-and-a-claim-changes)
+> uses the matching replacement or abstains. The earlier report remains readable.
+
+> **CDP verification · 2026-12-28.** [Full core, native products and CI](../engineering/CDP-NATIVE-STATUS.md#full-core-and-native-verification)
+> on the [tested module](../engineering/evidence/cdp-native/withdrawal.json)
+> recorded 10,370 core passes, 194 skips and zero failures
+> or errors in JUnit XML. Separate runs preserve the original skip accounting.
+> [Server startup](../engineering/CDP-NATIVE-STATUS.md#model-cache-at-startup)
+> reads the local model cache by default. Download requires its own grant.
+
+> **Chat · 2026-12-28.** [Source and error handling](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-path-supplied-the-chat-reply)
+> distinguish the actual reply path, unknown topic and generation failure.
+
+> **Sentiment · 2026-12-28.** The [archived table](../engineering/CDP-ARCHITECTURE-REVIEW.md#can-a-bit-label-a-conversation)
+> encodes parity. Chat returns `unknown` until independent validation.
+
+> **COG-02 · 2026-12-28.** [Local workspace transfer](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary)
+> keeps the proof graph and source history. Assessments use the selected
+> sources. The recipient acquires no new external authority.
+
+> **Weight import · 2026-12-28.** New projections retain their [source tensor](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-tensor-did-the-projection-come-from).
+> A duplicate name invalidates the import and disables the affected
+> chain during loading. Historical records remain unchanged. The
+> [application command](../engineering/CDP-NATIVE-STATUS.md#what-train-all-can-do)
+> checks two permissions before starting either operation.
+
+> **COG-04 follow-up · 2026-12-28.** [Admission to learning](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-did-each-episode-contribute)
+> changed the route on the open H2 cases. The reference tied the procedure.
+> Each report procedure version keeps its own calibration across restarts.
+>
+> The [first request in a fresh database](../engineering/CDP-ARCHITECTURE-REVIEW.md#first-request-after-restart)
+> confirmed the route change. The ordinary reports also contained paragraphs
+> with no exact match among the cited claims. Text coverage remains open.
+>
+> **COG-02 follow-up · 2026-12-28.** [Loss of a premise](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears)
+> propagates through explicit derivations. An independent complete proof can
+> preserve the answer. Repeated text still requires a separate review.
+>
+> **Proposal through `52b73090` · 2026-12-28.** The [developmental control](../engineering/CDP-ARCHITECTURE-REVIEW.md#can-practice-look-like-progress)
+> distinguishes rehearsal from transfer. [Teacher evaluation](../research/DISTILLATION-LEDGER.md)
+> now holds out distinct inputs for each output and preserves the previous scores.
+> A single key supplies no evidence of transfer. The [CPU recheck](../research/reports/EXP-009-report.md)
+> tied a constant predictor. This does not advance a capability level.
+>
+> **Earlier verification on `29684c9f` · 2026-12-28.** Branch `feat/cdp-verification-20261227`
+> tracks the verified GitHub branch in [PR #112](https://github.com/AlexanderNarbaev/agi/pull/112).
+> See the [architecture review](../engineering/CDP-ARCHITECTURE-REVIEW.md) for the program and
+> [native verification](../engineering/CDP-NATIVE-STATUS.md) for the conditional tests and CI.
+> The proposal includes [CDP verification](../engineering/CDP-VERIFY-STATUS.md)
+> on the GitHub develop base. See the [initial implementation](../engineering/CDP-LOCAL-STATUS.md)
+> for the modes and preconditions. The [Level 2 follow-up](../engineering/CDP-LEVEL2-STATUS.md)
+> supersedes the local split between optional and integrated patches. Audit, event
+> and guardrail storage use PostgreSQL. Readiness tracks the reactive connection.
+> The release snapshot below retains its original commit, dates and scope. Registry
+> row W48 now records two local executables as implemented and tested. Deployment,
+> independent evaluation and the frozen zones remain outside this change.
+> The owner approved a 503 on report verification mismatch and a warning with
+> exclusion from learning if the written report loses its trace. A repeated
+> statement in a replacement document must await separate revalidation.
+> The historical view stays accessible and the old procedure is ineligible.
+
 **Status:** `CANONICAL` · **This document is a SNAPSHOT, not a history.** It describes the
 project at one commit and is replaced, not appended to, when the state moves.
 **Snapshot of:** `b7bd1be4` · **Date:** 2026-11-20
@@ -235,7 +368,7 @@ the full suite is still not run here.
 
 - **The total test population is unknown.** The W44 archaeology measured 9816 executions with
   24 failures during the W44 run; that is a **floor**, not a total, and it is a year old.
-- **The native-image classes are neither passing nor failing.** Eight classes (23 failures)
+- **At the W44 snapshot the native-image classes could not run.** Eight classes (23 failures)
   depend on GraalVM, which is **absent on this host** — `matrix-core/build/native` <!-- no-link: a build artefact, not a repository file --> has never
   existed here. **They are never counted as passing.** The true W44 split is 8 native-image
   classes / 23 failures **plus 1 ordinary JVM failure**
@@ -262,7 +395,7 @@ the full suite is still not run here.
 | the **quality gates are not blocking** — they live in a CI job named *«Quality gates (can fail)»*, and `STANDARDS-MATRIX.md` does not say so | a documentation and process defect | the trust a gate carries | the owner |
 | ~~the packaged application could not open the SQLite store on this host~~ — **CLOSED 2026-11-15**, and the earlier diagnosis was **wrong**: the driver's resource lookup succeeds; the failure was its **write into the extraction target** (the application's scratch directory under a tmpfs whose per-user quota the project had already measured exhausting, R48/NR-034). The need for `-Dorg.sqlite.lib.path` is **not reproducible** in the JVM packaging — the packaged application opens its store with no property, from a directory outside the repository. The packaging now verifies that the driver carries the native library, the demonstration's workaround is deleted, and a mutation proof shows the guard failing when the library is removed | a packaging defect — **fixed and measured 2026-11-15** | nothing that is still open; the native-image path remains unverified because that build is red on this host (OOM) | closed (`docs-v2/engineering/EPISTEMIC-SQLITE-PACKAGING.md`) |
 | the **Docker Hub publication has no credentials** — the repository holds **zero** secrets (`gh api repos/AlexanderNarbaev/agi/actions/secrets` → `total_count: 0`), so the publication step cannot authenticate and the aggregate `ci` job stays red on that step alone | an operational blocker | the container images | **the owner** (the values must be added as repository secrets — never pasted into a chat) |
-| the **readiness probe is permanently 503** — the reactive PostgreSQL datasource gates it and **no production code reads it** | an operational blocker | the CI smoke test; every deployment manifest | the coordinator |
+| historical readiness failure without PostgreSQL. [Local correction](../engineering/CDP-LEVEL2-STATUS.md) verifies 200 with a database and 503 during outage. PgPool has production consumers | an operational blocker | the CI smoke test; every deployment manifest | the coordinator |
 | the **static analysis produces no evidence** — the pinned SpotBugs plugin 6.1.7 resolves the engine 4.9.3, whose ASM 9.7.1 reads class-file major 68 and the code is major 69; the run yields **6 645** `Unsupported class file major version` lines and **no** findings | an inherited infrastructure limitation, **measured 2026-11-09** | nothing in the cognitive architecture — the gate is not a prerequisite of the deliverable | the owner (Q-W49-06) |
 | the **secret scan is green on the released branches** — TruffleHog finishes with **0 verified secrets**, and the job **passed** on the release commit `bb46fc41` (CI run `43573097294`) and on `main`'s squash `bcdd1a0a` (CI run `43574788457`). **Measured 2026-11-13** on the wave's own push (CI run `43366273512`, the `develop` push at `9f9948e7`): the action scans the commits the push carried, and **exactly one** of its findings lay in that range — the line of `docs-v2/engineering/W53-STATUS.md` that quoted chain B's inbox URL verbatim (the driver prefix `jdbc:sqlite:` followed by the relative path `data/mind/tasks.sqlite`): a **relative local path with no credentials**, so a false positive. A scan of the whole history gives **44 findings — 30 JDBC and 14 Postgres — and 0 verified**; the exit code 183 is the action's own convention for "unverified findings remain", so the job is red on that code and not on a secret. **The finding itself is answered by the narrowest change**: the documentation lines that quoted the URL verbatim now name the driver prefix and the path separately, so the files carry the same fact without the literal — no scanner disabled, no wide exception. **What the scanner still reports over a long range, measured 2026-11-14**: the pull-request event scans the whole branch and finds **9 unverified results and 0 verified**, all of them attached to **historical** commits — the W51 infrastructure plugin's placeholder URLs, the placeholder URLs in the owner-protected `.veai/skills` files, and the wave's own historical commit — so the current tree is clean and the job is green on a push that carries only the new commits | the history of the literals, not a secret in the tree | the job's green state on a push, not the absence of literals in the old commits | the coordinator |
 | the **ShellCheck job is red on the repository's other scripts** — **182** findings at the wave's head, where the base commit `a098f283` had **210**; the wave's own four scripts have **zero**. The job is red on `main` at `67b3410d`, `79045c57` and `7a0ed0cc` as well | an inherited infrastructure limitation, **measured 2026-11-09** | the job's green state, not the wave's scripts | the coordinator |

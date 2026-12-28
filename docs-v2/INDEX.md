@@ -1,5 +1,23 @@
 # INDEX — MATRIX Docs v2
 
+[Architecture review](engineering/CDP-ARCHITECTURE-REVIEW.md) maps the seven program contracts,
+the three horizons and the next decisions. [Native and skipped-test verification](engineering/CDP-NATIVE-STATUS.md)
+records the follow-up for [PR #112](https://github.com/AlexanderNarbaev/agi/pull/112).
+
+[Checking saved citations](engineering/CDP-EVALUATION-STATUS.md) covers the public DEV
+record and synthetic evaluator inputs. [Cost forecasts](engineering/CDP-ARCHITECTURE-REVIEW.md#when-no-estimate-fits)
+explain how to distinguish an estimate from execution.
+
+[Practice and transfer](engineering/CDP-ARCHITECTURE-REVIEW.md#can-practice-look-like-progress)
+links the developmental loop to [teacher evaluation](research/DISTILLATION-LEDGER.md).
+Use the [offline evidence reader](../scripts/check_cdp_evidence.py) to check the recorded results.
+
+[Level 2 integration and regression](engineering/CDP-LEVEL2-STATUS.md) covers
+the authorized Bridge and lineage changes, PostgreSQL and the separate control 2 recheck.
+The earlier [local verification and architecture review](engineering/CDP-VERIFY-STATUS.md)
+covers the [implementation handoff](engineering/CDP-LOCAL-STATUS.md), measured limits
+and outstanding program dependencies. No capability status has changed.
+
 **Статус:** `ACTIVE` · **Дата:** 2026-11-04 · **Волна:** W46.2 (задача T2)
 **Что это:** оглавление **разделов** дерева `docs-v2`, а не второй реестр документов. Перечисление
 всех 849 документов здесь было бы вторым реестром — и таким, который разойдётся с деревом.

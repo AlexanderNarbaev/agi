@@ -1,7 +1,5 @@
 package io.matrix.model;
 
-import io.matrix.bir.Bir;
-import io.matrix.bir.BooleanRuntime;
 import io.matrix.bir.TtForm;
 import org.junit.jupiter.api.Test;
 
@@ -16,26 +14,27 @@ class ModelRegistryTest {
     @Test
     void defaultsAreRegistered() {
         ModelRegistry reg = new ModelRegistry();
-        assertThat(reg.names()).contains("sentiment-classifier", "topic-router");
+        assertThat(reg.names()).containsExactlyInAnyOrder("parity-demo");
     }
 
     @Test
-    void sentimentClassifierProducesBit() {
+    void sentimentWithholdsPredictionWithoutRunningTheDemo() {
         ModelRegistry reg = new ModelRegistry();
         long[] input = new long[1];
         input[0] = 0b1010_1010_1010_1010_1010L;
         int sentiment = reg.predictSentiment(input);
-        assertThat(sentiment).isIn(0, 1);
-        assertThat(reg.totalEvaluations()).isEqualTo(1L);
+        assertThat(sentiment).isEqualTo(ModelRegistry.UNKNOWN_SENTIMENT);
+        assertThat(reg.totalEvaluations()).isZero();
     }
 
     @Test
-    void topicRouterReturnsCode() {
+    void topicIsUnavailableWithoutValidation() {
         ModelRegistry reg = new ModelRegistry();
         long[] input = new long[1];
         input[0] = 0b0101L;
         int topic = reg.routeTopic(input);
-        assertThat(topic).isIn(0, 1, 2, 3);
+        assertThat(topic).isEqualTo(ModelRegistry.UNKNOWN_TOPIC);
+        assertThat(reg.totalEvaluations()).isZero();
     }
 
     @Test
@@ -43,7 +42,8 @@ class ModelRegistryTest {
         ModelRegistry reg = new ModelRegistry();
         var desc = reg.describe();
         assertThat(desc).containsKey("totalEvaluations");
-        assertThat(((java.util.List<?>) desc.get("models"))).hasSize(2);
+        assertThat(((java.util.List<?>) desc.get("models"))).hasSize(1);
+        assertThat(desc).containsKeys("topic", "sentiment");
     }
 
     @Test

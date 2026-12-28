@@ -1,0 +1,805 @@
+{
+  "splitSha256" : "bbb3d2ad630ec610df3dbaae3ec10978d6cbbe740e13604dfd827b56b6872d77",
+  "questions" : 38,
+  "negativeAbstentions" : 6,
+  "coverageFloor" : 0.25,
+  "reviewBudget" : 1,
+  "rows" : [ {
+    "caseId" : "H-P01",
+    "claimId" : "clm-b9c3dddf",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.4880671194499404,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 64,
+    "defaultClaims" : 4,
+    "servedClaims" : 4
+  }, {
+    "caseId" : "H-P02",
+    "claimId" : "clm-4d007bba",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.4538144921488916,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 72,
+    "defaultClaims" : 2,
+    "servedClaims" : 2
+  }, {
+    "caseId" : "H-P03",
+    "claimId" : "clm-eab92f6d",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.3911874544042416,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 38,
+    "defaultClaims" : 1,
+    "servedClaims" : 1
+  }, {
+    "caseId" : "H-P04",
+    "claimId" : "clm-ca066917",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.5010928549578488,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 143,
+    "defaultClaims" : 6,
+    "servedClaims" : 6
+  }, {
+    "caseId" : "H-P04",
+    "claimId" : "clm-60f8290e",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 3,
+    "defaultRank" : 3,
+    "coverage" : 0.3968412684107697,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 143,
+    "defaultClaims" : 6,
+    "servedClaims" : 6
+  }, {
+    "caseId" : "H-P04",
+    "claimId" : "clm-9c5dee0c",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 4,
+    "defaultRank" : 4,
+    "coverage" : 0.3947631723725371,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 143,
+    "defaultClaims" : 6,
+    "servedClaims" : 6
+  }, {
+    "caseId" : "H-P05",
+    "claimId" : "clm-e4764d23",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.38529139208898155,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 96,
+    "defaultClaims" : 1,
+    "servedClaims" : 1
+  }, {
+    "caseId" : "H-P05",
+    "claimId" : "clm-12919f33",
+    "answered" : true,
+    "cited" : false,
+    "zeroFloorRank" : 8,
+    "defaultRank" : 0,
+    "coverage" : 0.16078282251957962,
+    "stage" : "BELOW_FLOOR",
+    "zeroFloorClaims" : 96,
+    "defaultClaims" : 1,
+    "servedClaims" : 1
+  }, {
+    "caseId" : "H-P06",
+    "claimId" : "clm-a21090f2",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 4,
+    "defaultRank" : 4,
+    "coverage" : 0.2769989389240103,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 219,
+    "defaultClaims" : 4,
+    "servedClaims" : 4
+  }, {
+    "caseId" : "H-P06",
+    "claimId" : "clm-620c1889",
+    "answered" : true,
+    "cited" : false,
+    "zeroFloorRank" : 134,
+    "defaultRank" : 0,
+    "coverage" : 0.062126823054645494,
+    "stage" : "BELOW_FLOOR",
+    "zeroFloorClaims" : 219,
+    "defaultClaims" : 4,
+    "servedClaims" : 4
+  }, {
+    "caseId" : "H-P07",
+    "claimId" : "clm-1b4277ed",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 4,
+    "defaultRank" : 4,
+    "coverage" : 0.28078652762622464,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 94,
+    "defaultClaims" : 4,
+    "servedClaims" : 4
+  }, {
+    "caseId" : "H-P07",
+    "claimId" : "clm-890e6ed4",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.40626722339925436,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 94,
+    "defaultClaims" : 4,
+    "servedClaims" : 4
+  }, {
+    "caseId" : "H-P08",
+    "claimId" : "clm-2242f7e1",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.6514559364938861,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 123,
+    "defaultClaims" : 2,
+    "servedClaims" : 2
+  }, {
+    "caseId" : "H-P08",
+    "claimId" : "clm-62001d69",
+    "answered" : true,
+    "cited" : false,
+    "zeroFloorRank" : 17,
+    "defaultRank" : 0,
+    "coverage" : 0.11799062708786251,
+    "stage" : "BELOW_FLOOR",
+    "zeroFloorClaims" : 123,
+    "defaultClaims" : 2,
+    "servedClaims" : 2
+  }, {
+    "caseId" : "H-P09",
+    "claimId" : "clm-15b10a7a",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.6305223786167751,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 65,
+    "defaultClaims" : 3,
+    "servedClaims" : 3
+  }, {
+    "caseId" : "H-P09",
+    "claimId" : "clm-50ace676",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 2,
+    "defaultRank" : 2,
+    "coverage" : 0.2925565670101333,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 65,
+    "defaultClaims" : 3,
+    "servedClaims" : 3
+  }, {
+    "caseId" : "H-P10",
+    "claimId" : "clm-ee43e1d1",
+    "answered" : true,
+    "cited" : false,
+    "zeroFloorRank" : 117,
+    "defaultRank" : 0,
+    "coverage" : 0.07332660738778023,
+    "stage" : "BELOW_FLOOR",
+    "zeroFloorClaims" : 118,
+    "defaultClaims" : 8,
+    "servedClaims" : 8
+  }, {
+    "caseId" : "H-P10",
+    "claimId" : "clm-3f374a52",
+    "answered" : true,
+    "cited" : false,
+    "zeroFloorRank" : 0,
+    "defaultRank" : 0,
+    "coverage" : null,
+    "stage" : "NO_DIRECT_MATCH",
+    "zeroFloorClaims" : 118,
+    "defaultClaims" : 8,
+    "servedClaims" : 8
+  }, {
+    "caseId" : "H-P10",
+    "claimId" : "clm-fec87d45",
+    "answered" : true,
+    "cited" : false,
+    "zeroFloorRank" : 11,
+    "defaultRank" : 0,
+    "coverage" : 0.2146024509272358,
+    "stage" : "BELOW_FLOOR",
+    "zeroFloorClaims" : 118,
+    "defaultClaims" : 8,
+    "servedClaims" : 8
+  }, {
+    "caseId" : "H-P11",
+    "claimId" : "clm-45a8e080",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.822211325091425,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 106,
+    "defaultClaims" : 57,
+    "servedClaims" : 57
+  }, {
+    "caseId" : "H-P11",
+    "claimId" : "clm-7c5ae2c1",
+    "answered" : true,
+    "cited" : false,
+    "zeroFloorRank" : 0,
+    "defaultRank" : 0,
+    "coverage" : null,
+    "stage" : "NO_DIRECT_MATCH",
+    "zeroFloorClaims" : 106,
+    "defaultClaims" : 57,
+    "servedClaims" : 57
+  }, {
+    "caseId" : "H-P12",
+    "claimId" : "clm-dd2ff42e",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.6441096738549692,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 123,
+    "defaultClaims" : 1,
+    "servedClaims" : 1
+  }, {
+    "caseId" : "H-P13",
+    "claimId" : "clm-57e0d3aa",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.48893131186256694,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 114,
+    "defaultClaims" : 1,
+    "servedClaims" : 1
+  }, {
+    "caseId" : "H-P13",
+    "claimId" : "clm-4a189df9",
+    "answered" : true,
+    "cited" : false,
+    "zeroFloorRank" : 0,
+    "defaultRank" : 0,
+    "coverage" : null,
+    "stage" : "NO_DIRECT_MATCH",
+    "zeroFloorClaims" : 114,
+    "defaultClaims" : 1,
+    "servedClaims" : 1
+  }, {
+    "caseId" : "H-P14",
+    "claimId" : "clm-95a6795e",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 2,
+    "defaultRank" : 2,
+    "coverage" : 0.3265132134245253,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 67,
+    "defaultClaims" : 5,
+    "servedClaims" : 5
+  }, {
+    "caseId" : "H-P15",
+    "claimId" : "clm-63c39432",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.42168758418126645,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 39,
+    "defaultClaims" : 1,
+    "servedClaims" : 1
+  }, {
+    "caseId" : "H-P16",
+    "claimId" : "clm-a3e687d7",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 2,
+    "defaultRank" : 2,
+    "coverage" : 0.26269130138461944,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 167,
+    "defaultClaims" : 2,
+    "servedClaims" : 2
+  }, {
+    "caseId" : "H-P17",
+    "claimId" : "clm-a19b2313",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.35576204015800983,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 165,
+    "defaultClaims" : 3,
+    "servedClaims" : 3
+  }, {
+    "caseId" : "H-P17",
+    "claimId" : "clm-3e3fc5ff",
+    "answered" : true,
+    "cited" : false,
+    "zeroFloorRank" : 26,
+    "defaultRank" : 0,
+    "coverage" : 0.14618367542558158,
+    "stage" : "BELOW_FLOOR",
+    "zeroFloorClaims" : 165,
+    "defaultClaims" : 3,
+    "servedClaims" : 3
+  }, {
+    "caseId" : "H-P18",
+    "claimId" : "clm-9a35933c",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.632658685966455,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 64,
+    "defaultClaims" : 1,
+    "servedClaims" : 1
+  }, {
+    "caseId" : "H-P19",
+    "claimId" : "clm-1df56d5d",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 5,
+    "defaultRank" : 5,
+    "coverage" : 0.3655274896928664,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 171,
+    "defaultClaims" : 18,
+    "servedClaims" : 18
+  }, {
+    "caseId" : "H-P19",
+    "claimId" : "clm-662b90",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 1,
+    "defaultRank" : 1,
+    "coverage" : 0.5278093007329664,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 171,
+    "defaultClaims" : 18,
+    "servedClaims" : 18
+  }, {
+    "caseId" : "H-P19",
+    "claimId" : "clm-1cd4bcc8",
+    "answered" : true,
+    "cited" : true,
+    "zeroFloorRank" : 7,
+    "defaultRank" : 7,
+    "coverage" : 0.36261996894116044,
+    "stage" : "CITED",
+    "zeroFloorClaims" : 171,
+    "defaultClaims" : 18,
+    "servedClaims" : 18
+  } ],
+  "reviews" : [ {
+    "caseId" : "H-P01",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-d77470aa" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-d77470aa" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-d77470aa" ]
+    } ]
+  }, {
+    "caseId" : "H-P02",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-927e6c1e" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-927e6c1e" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-927e6c1e" ]
+    } ]
+  }, {
+    "caseId" : "H-P03",
+    "eligible" : false,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ ]
+    } ]
+  }, {
+    "caseId" : "H-P04",
+    "eligible" : false,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ ]
+    } ]
+  }, {
+    "caseId" : "H-P05",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-649de4e3" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-649de4e3" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-649de4e3" ]
+    } ]
+  }, {
+    "caseId" : "H-P06",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-ad8944f3" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-ad8944f3" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-ad8944f3" ]
+    } ]
+  }, {
+    "caseId" : "H-P07",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-f9f1b504" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-f9f1b504" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-f9f1b504" ]
+    } ]
+  }, {
+    "caseId" : "H-P08",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-13a0df3b" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-13a0df3b" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-13a0df3b" ]
+    } ]
+  }, {
+    "caseId" : "H-P09",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-441d7788" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-441d7788" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-441d7788" ]
+    } ]
+  }, {
+    "caseId" : "H-P10",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-4dd2847c" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-4dd2847c" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-4dd2847c" ]
+    } ]
+  }, {
+    "caseId" : "H-P11",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-77fc6328" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-77fc6328" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-77fc6328" ]
+    } ]
+  }, {
+    "caseId" : "H-P12",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-702973c2" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-702973c2" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-702973c2" ]
+    } ]
+  }, {
+    "caseId" : "H-P13",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-bce26844" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-bce26844" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-bce26844" ]
+    } ]
+  }, {
+    "caseId" : "H-P14",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-a4a669fb" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-a4a669fb" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-a4a669fb" ]
+    } ]
+  }, {
+    "caseId" : "H-P15",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-730aa0ef" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-730aa0ef" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-730aa0ef" ]
+    } ]
+  }, {
+    "caseId" : "H-P16",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-81900690" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-81900690" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-81900690" ]
+    } ]
+  }, {
+    "caseId" : "H-P17",
+    "eligible" : false,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ ]
+    } ]
+  }, {
+    "caseId" : "H-P18",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-eff0fe69" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-eff0fe69" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-eff0fe69" ]
+    } ]
+  }, {
+    "caseId" : "H-P19",
+    "eligible" : true,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ "clm-a9fe1471" ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ "clm-a9fe1471" ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ "clm-a9fe1471" ]
+    } ]
+  }, {
+    "caseId" : "H-N01",
+    "eligible" : false,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ ]
+    } ]
+  }, {
+    "caseId" : "H-N02",
+    "eligible" : false,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ ]
+    } ]
+  }, {
+    "caseId" : "H-N03",
+    "eligible" : false,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ ]
+    } ]
+  }, {
+    "caseId" : "H-N04",
+    "eligible" : false,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ ]
+    } ]
+  }, {
+    "caseId" : "H-N05",
+    "eligible" : false,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ ]
+    } ]
+  }, {
+    "caseId" : "H-N06",
+    "eligible" : false,
+    "selections" : [ {
+      "mode" : "REFERENCE",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_RANKED",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_VALID_PREMISES_FIRST",
+      "additionalReviewIds" : [ ]
+    }, {
+      "mode" : "ADD_SAME_SEGMENT_FIRST",
+      "additionalReviewIds" : [ ]
+    } ]
+  } ]
+}

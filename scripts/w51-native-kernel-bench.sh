@@ -46,8 +46,8 @@ readonly JDK_HOME="${JAVA_HOME:-${HOME}/jdk25}"
 readonly JAVAC="${JDK_HOME}/bin/javac"
 readonly JAVA="${JDK_HOME}/bin/java"
 readonly FFM_FINAL_SINCE="JDK 22"
-readonly MODE="all"
-readonly USE_GRADLE=0
+MODE="all"
+USE_GRADLE=0
 
 for argument in "$@"; do
     case "$argument" in
@@ -61,6 +61,7 @@ for argument in "$@"; do
             ;;
     esac
 done
+readonly MODE USE_GRADLE
 
 say() {
     printf '%s\n' "$*"

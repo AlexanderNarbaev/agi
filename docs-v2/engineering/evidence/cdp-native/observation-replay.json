@@ -1,0 +1,251 @@
+{
+  "scope": "Local native HTTP DEV with a process restart and a private SQLite database",
+  "base": "fca4d2aa63d8a071007b77c4b20e97908686ee83",
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/cognitive/OutcomeSnapshot.java": "9d3cf82beb25cf59ff8ca84dc31f67fd9c913130c9ea1b0ff1ee3fd8c240a237",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "9d7da9d688b3f2bc4aee7a274d3395cd94dfd3494f6618e16c23fb7cfdf076c3"
+  },
+  "runs": {
+    "observeRed": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 1
+    },
+    "registry28": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "smoke28": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    }
+  },
+  "sequence": [
+    "first",
+    "repeat",
+    "changed",
+    "reopen",
+    "repeat",
+    "changed"
+  ],
+  "before": {
+    "binary": "424dc391ba619b8dd1e08c2db8cc8534eb7f3ec7bc70af1ca8c807fef670a682",
+    "steps": [
+      "start",
+      "infer",
+      "ordinary",
+      "stream",
+      "document",
+      "report",
+      "observe",
+      "repeat",
+      "changed",
+      "start",
+      "infer",
+      "ordinary",
+      "stream",
+      "observe",
+      "repeat",
+      "changed"
+    ],
+    "before": {
+      "claims": 0,
+      "evidence": 0,
+      "predictions": 0,
+      "errors": 0,
+      "procedures": 0,
+      "tasks": 0
+    },
+    "observed": {
+      "claims": 1,
+      "evidence": 1,
+      "predictions": 2,
+      "errors": 0,
+      "procedures": 0,
+      "tasks": 1
+    },
+    "unchangedThroughRestart": true,
+    "ordinary": "pure-bir",
+    "ordinaryTrace": true,
+    "stream": "brain-decision",
+    "streamTrace": false,
+    "switch": [
+      {
+        "status": 500,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      }
+    ],
+    "otherDomain": [
+      {
+        "status": 500,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      }
+    ]
+  },
+  "after": {
+    "binary": "41c1a22d20814da1614e5fdd41dabb80ba0e1ddb54faa37970fb1f46f959cc54",
+    "steps": [
+      "start",
+      "infer",
+      "ordinary",
+      "stream",
+      "document",
+      "report",
+      "observe",
+      "repeat",
+      "changed",
+      "start",
+      "infer",
+      "ordinary",
+      "stream",
+      "observe",
+      "repeat",
+      "changed"
+    ],
+    "before": {
+      "claims": 0,
+      "evidence": 0,
+      "predictions": 0,
+      "errors": 0,
+      "procedures": 0,
+      "tasks": 0
+    },
+    "observed": {
+      "claims": 1,
+      "evidence": 1,
+      "predictions": 2,
+      "errors": 0,
+      "procedures": 0,
+      "tasks": 1
+    },
+    "unchangedThroughRestart": true,
+    "ordinary": "pure-bir",
+    "ordinaryTrace": true,
+    "stream": "brain-decision",
+    "streamTrace": false,
+    "switch": [
+      {
+        "status": 200,
+        "outcome": "COMPLETED",
+        "sameEpisode": true
+      },
+      {
+        "status": 200,
+        "outcome": "COMPLETED",
+        "sameEpisode": true
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 200,
+        "outcome": "COMPLETED",
+        "sameEpisode": true
+      },
+      {
+        "status": 200,
+        "outcome": "COMPLETED",
+        "sameEpisode": true
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      }
+    ],
+    "otherDomain": [
+      {
+        "status": 409,
+        "outcome": "REFUSED",
+        "sameEpisode": true
+      },
+      {
+        "status": 409,
+        "outcome": "REFUSED",
+        "sameEpisode": true
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      },
+      {
+        "status": 409,
+        "outcome": "REFUSED",
+        "sameEpisode": true
+      },
+      {
+        "status": 409,
+        "outcome": "REFUSED",
+        "sameEpisode": true
+      },
+      {
+        "status": 409,
+        "outcome": null,
+        "sameEpisode": false
+      }
+    ]
+  }
+}

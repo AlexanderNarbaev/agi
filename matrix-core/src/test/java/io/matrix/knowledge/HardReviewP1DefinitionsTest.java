@@ -41,29 +41,35 @@ class HardReviewP1DefinitionsTest {
     @DisplayName("P1-a: the definitions the rule produced on the seed corpus")
     void theDefinitionsOnTheSeedCorpus() throws Exception {
         Path database = directory.resolve("knowledge.sqlite");
-        KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString());
-        ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
-        int written = 0;
-        for (ClasspathCorpus.Entry entry : seed.entries()) {
-            DocumentImporter.ImportResult result =
-                    bench.importDocument(SEED, entry.path(), entry.file(), entry.language());
-            written += result.definitionsWritten();
-        }
-        List<Concept> concepts = bench.store().concepts(SEED);
-        List<ConceptDefinition> definitions = bench.store().conceptDefinitions(SEED);
-        Map<String, String> names = new HashMap<>();
-        for (Concept concept : concepts) {
-            names.put(concept.id(), concept.name());
-        }
-        System.out.println("### P1-a - the seed corpus");
-        System.out.println("  concepts=" + concepts.size() + " definitions=" + definitions.size()
-                + " claims=" + bench.store().claims(SEED).size() + " written=" + written);
-        System.out.println("  coverage=" + (100.0 * definitions.size() / concepts.size()) + " %");
-        int index = 0;
-        for (ConceptDefinition definition : definitions) {
-            index++;
-            System.out.println("  [" + index + "] " + names.getOrDefault(definition.conceptId(),
-                    definition.conceptId()) + " :: " + definition.definition());
+        try (KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString())) {
+            ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
+            int written = 0;
+            for (ClasspathCorpus.Entry entry : seed.entries()) {
+                DocumentImporter.ImportResult result =
+                        bench.importDocument(SEED, entry.path(), entry.file(), entry.language());
+                written += result.definitionsWritten();
+            }
+            List<Concept> concepts = bench.store().concepts(SEED);
+            List<ConceptDefinition> definitions = bench.store().conceptDefinitions(SEED);
+            Map<String, String> names = new HashMap<>();
+            for (Concept concept : concepts) {
+                names.put(concept.id(), concept.name());
+            }
+            assertThat(definitions).isNotEmpty();
+            assertThat(written).isGreaterThanOrEqualTo(definitions.size());
+            assertThat(definitions).extracting(ConceptDefinition::conceptId).doesNotHaveDuplicates();
+            assertThat(concepts).allMatch(concept -> concept.definition() == null);
+            System.out.println("### P1-a - the seed corpus");
+            System.out.println("  concepts=" + concepts.size() + " definitions=" + definitions.size()
+                    + " claims=" + bench.store().claims(SEED).size() + " written=" + written);
+            System.out.println("  coverage=" + (100.0 * definitions.size() / concepts.size()) + " %");
+            int index = 0;
+            for (ConceptDefinition definition : definitions) {
+                assertThat(names).containsKey(definition.conceptId());
+                index++;
+                System.out.println("  [" + index + "] " + names.getOrDefault(definition.conceptId(),
+                        definition.conceptId()) + " :: " + definition.definition());
+            }
         }
     }
 
@@ -72,39 +78,66 @@ class HardReviewP1DefinitionsTest {
     @DisplayName("P1-b: the re-import and the touched concepts")
     void theReImportAndTheTouchedConcepts() throws Exception {
         Path database = directory.resolve("knowledge.sqlite");
-        KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString());
-        ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
-        List<ClasspathCorpus.Entry> entries = seed.entries();
-        DocumentImporter.ImportResult first =
-                bench.importDocument(SEED, entries.get(0).path(), entries.get(0).file(),
-                        entries.get(0).language());
-        int afterFirst = bench.store().conceptDefinitions(SEED).size();
-        DocumentImporter.ImportResult again =
-                bench.importDocument(SEED, entries.get(0).path(), entries.get(0).file(),
-                        entries.get(0).language());
-        int afterSecond = bench.store().conceptDefinitions(SEED).size();
-        System.out.println("### P1-b - the re-import");
-        System.out.println("  first import: definitionsWritten=" + first.definitionsWritten()
-                + " stored=" + afterFirst);
-        System.out.println("  second import: definitionsWritten=" + again.definitionsWritten()
-                + " stored=" + afterSecond);
-        // the second document: only the concepts IT touched may gain a definition
-        Map<String, Integer> before = new HashMap<>();
-        for (ConceptDefinition definition : bench.store().conceptDefinitions(SEED)) {
-            before.merge(definition.conceptId(), 1, Integer::sum);
+        try (KnowledgeWorkbench bench = KnowledgeWorkbench.at(database.toString())) {
+            ClasspathCorpus seed = ClasspathCorpus.extract(AcquisitionCycle.SEED_CORPUS);
+            List<ClasspathCorpus.Entry> entries = seed.entries();
+            DocumentImporter.ImportResult first =
+                    bench.importDocument(SEED, entries.get(0).path(), entries.get(0).file(),
+                            entries.get(0).language());
+            List<ConceptDefinition> initially = bench.store().conceptDefinitions(SEED);
+            int afterFirst = initially.size();
+            DocumentImporter.ImportResult again =
+                    bench.importDocument(SEED, entries.get(0).path(), entries.get(0).file(),
+                            entries.get(0).language());
+            List<ConceptDefinition> reimported = bench.store().conceptDefinitions(SEED);
+            int afterSecond = reimported.size();
+            assertThat(first.definitionsWritten()).isEqualTo(afterFirst);
+            assertThat(again.definitionsWritten()).isZero();
+            assertThat(afterSecond).isEqualTo(afterFirst);
+            assertThat(reimported).containsExactlyInAnyOrderElementsOf(initially);
+            System.out.println("### P1-b - the re-import");
+            System.out.println("  first import: definitionsWritten=" + first.definitionsWritten()
+                    + " stored=" + afterFirst);
+            System.out.println("  second import: definitionsWritten=" + again.definitionsWritten()
+                    + " stored=" + afterSecond);
+            // the second document: only the concepts IT touched may gain a definition
+            Map<String, Integer> before = new HashMap<>();
+            for (ConceptDefinition definition : reimported) {
+                before.merge(definition.conceptId(), 1, Integer::sum);
+            }
+            DocumentImporter.ImportResult second =
+                    bench.importDocument(SEED, entries.get(1).path(), entries.get(1).file(),
+                            entries.get(1).language());
+            Map<String, Integer> after = new HashMap<>();
+            for (ConceptDefinition definition : bench.store().conceptDefinitions(SEED)) {
+                after.merge(definition.conceptId(), 1, Integer::sum);
+            }
+            int gained = after.size() - before.size();
+            int touchedConcepts = second.conceptsCreated();
+            System.out.println("  second document: definitionsWritten=" + second.definitionsWritten()
+                    + " conceptsCreated=" + touchedConcepts + " definitionsStored=" + after.size());
+            System.out.println("  concepts that gained a definition=" + gained);
+            var touched = bench.store().claims(SEED).stream()
+                    .filter(claim -> second.source().sourceId().equals(claim.introducedBySourceId()))
+                    .map(Claim::conceptId).collect(java.util.stream.Collectors.toSet());
+            assertThat(touched).isNotEmpty();
+            assertThat(after.keySet()).containsAll(before.keySet());
+            assertThat(after.values()).containsOnly(1);
+            assertThat(second.definitionsWritten()).isGreaterThanOrEqualTo(gained);
+            for (var definition : bench.store().conceptDefinitions(SEED)) {
+                if (!initially.contains(definition)) {
+                    assertThat(touched).contains(definition.conceptId());
+                }
+            }
+            // Repeat after both sources so a seed with no first-document definitions
+            // cannot make the no-rewrite observation vacuous.
+            var both = bench.store().conceptDefinitions(SEED);
+            assertThat(both).isNotEmpty();
+            var repeat = bench.importDocument(SEED, entries.get(1).path(), entries.get(1).file(),
+                    entries.get(1).language());
+            assertThat(repeat.definitionsWritten()).isZero();
+            assertThat(bench.store().conceptDefinitions(SEED)).containsExactlyInAnyOrderElementsOf(both);
         }
-        DocumentImporter.ImportResult second =
-                bench.importDocument(SEED, entries.get(1).path(), entries.get(1).file(),
-                        entries.get(1).language());
-        Map<String, Integer> after = new HashMap<>();
-        for (ConceptDefinition definition : bench.store().conceptDefinitions(SEED)) {
-            after.merge(definition.conceptId(), 1, Integer::sum);
-        }
-        int gained = after.size() - before.size();
-        int touchedConcepts = second.conceptsCreated();
-        System.out.println("  second document: definitionsWritten=" + second.definitionsWritten()
-                + " conceptsCreated=" + touchedConcepts + " definitionsStored=" + after.size());
-        System.out.println("  concepts that gained a definition=" + gained);
     }
 
     /** The migration, rehearsed on a COPY of the owner's own store. */

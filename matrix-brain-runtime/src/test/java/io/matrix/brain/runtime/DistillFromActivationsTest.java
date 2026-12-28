@@ -55,7 +55,19 @@ class DistillFromActivationsTest {
         var result = pipeline.distillFromActivations("captured-a", nd.toString(), 8);
 
         assertThat(result.samplesUsed()).isEqualTo(4);
-        assertThat(result.distilledBir()).isNotNull();
+        assertThatThrownBy(result::distilledBir).isInstanceOf(IllegalStateException.class);
+        assertThat(result.assessment().outputs()).hasSize(8);
+        assertThat(result.assessment().unseenKeys()).isPositive();
+        assertThat(pipeline.registry().size()).isEqualTo(8);
+        for (var output : result.assessment().outputs()) {
+            var entry = pipeline.registry().get("distill-activations-captured-a-1234/split-v2/" + output.index());
+            assertThat(entry.bir()).isSameAs(output.table());
+            assertThat(entry.phi()).isEqualTo(output.score());
+            assertThat(entry.provenance()).contains("output=" + output.index());
+        }
+        // Channel one equals the threshold. Channel three is always positive.
+        assertThat(result.assessment().outputs().get(1).score()).isEqualTo(1.0);
+        assertThat(result.assessment().outputs().get(3).score()).isZero();
         assertThat(result.artifactHash()).isNotEmpty();
         // Article III: provenance must name the offline tool and the seed.
         assertThat(result.provenance())
@@ -68,25 +80,22 @@ class DistillFromActivationsTest {
     }
 
     @Test
-    void distilled_artifact_survives_a_restart(@TempDir Path dir) throws Exception {
+    void aNewPipelineCanReadAllOutputsWithoutReplacingThePreviousRun(@TempDir Path dir) throws Exception {
         Path nd = writeCapture(dir, "cap.ndjson",
-            record(0, "alpha one", 0.9f),
-            record(1, "bravo two", 0.4f),
+            record(0, "alpha one", 0.9f), record(1, "bravo two", 0.4f),
             record(2, "charlie three", 0.7f));
-
-        var first = new DistillationPipeline(77L, new BirRegistry());
-        var r1 = first.distillFromActivations("restart-check", nd.toString(), 8);
-        int sizeAfterFirst = first.registry().size();
-
-        // A brand-new pipeline over the same registry: the learned artifact must
-        // still be there. Restart-survival is the W15 persistence guarantee.
-        assertThat(r1.artifactHash()).isNotEmpty();
-        // The registry the pipeline wrote into still holds the learned artifact
-        // after the pipeline object is discarded — restart-survival (W15).
         var shared = new BirRegistry();
-        var p3 = new DistillationPipeline(77L, shared);
-        p3.distillFromActivations("restart-check-2", nd.toString(), 8);
-        assertThat(shared.size()).isEqualTo(1);
+        var first = new DistillationPipeline(77L, shared);
+        var result = first.distillFromActivations("restart-check", nd, 8);
+        var before = shared.listAll();
+        assertThat(before).hasSize(8);
+        var next = new DistillationPipeline(77L, shared);
+        assertThatThrownBy(() -> next.distillFromActivations("restart-check", nd, 8))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(next.registry().listAll()).containsExactlyInAnyOrderElementsOf(before);
+        var repeated = next.distillFromActivations("restart-check-2", nd, 8);
+        assertThat(repeated.artifactHash()).isEqualTo(result.artifactHash());
+        assertThat(shared.size()).isEqualTo(16);
     }
 
     @Test
@@ -172,5 +181,28 @@ class DistillFromActivationsTest {
         String h1 = p1.distillFromActivations("det", nd.toString(), 8).artifactHash();
         String h2 = p2.distillFromActivations("det", nd.toString(), 8).artifactHash();
         assertThat(h1).isEqualTo(h2);
+    }
+    @Test
+    void oneProjectedKeyCannotRegisterAValidatedRule(@TempDir Path dir) throws Exception {
+        Path nd = writeCapture(dir, "only.ndjson",
+                record(0, "alpha one", 0.9f), record(1, "alpha one", 0.9f));
+        var registry = new BirRegistry();
+        var result = new DistillationPipeline(42L, registry).distillFromActivations("one", nd, 8);
+        assertThat(registry.size()).isZero();
+        assertThat(result.fidelity()).isNull();
+        assertThatThrownBy(result::distilledBir).isInstanceOf(IllegalStateException.class);
+        assertThat(result.provenance()).contains("INSUFFICIENT").contains("registered=false");
+    }
+
+    @Test
+    void contradictoryLabelsOnOneInputWithholdTheWholeVector(@TempDir Path dir) throws Exception {
+        Path nd = writeCapture(dir, "cap.ndjson", record(0, "alpha one", 0.9f),
+                record(1, "alpha one", 0.4f), record(2, "other two", 0.7f));
+        var pipeline = new DistillationPipeline(new BirRegistry());
+        var result = pipeline.distillFromActivations("conflict", nd, 8);
+        assertThat(result.assessment().status()).isEqualTo("CONFLICTING_LABELS");
+        assertThat(result.assessment().outputs()).isEmpty();
+        assertThat(result.fidelity()).isNull();
+        assertThat(pipeline.registry().size()).isZero();
     }
 }

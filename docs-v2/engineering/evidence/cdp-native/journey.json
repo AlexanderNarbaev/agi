@@ -1,0 +1,119 @@
+{
+  "githubCommit": "29684c9f5522e737e6a723752045095733943760",
+  "tree": "be31106f18dbb8b14b9ca0e1fc544cd2bc17b723",
+  "environment": "Local Linux, GraalVM CE 25, isolated PostgreSQL 17 and Redis 7",
+  "binaries": [
+    {
+      "path": "libmanagement_ext.so",
+      "bytes": 33000,
+      "sha256": "f6dc15d01bca2126465bfa0d169014199e8de61f3c22fa640a2cd0e33ca4a7fa"
+    },
+    {
+      "path": "matrix-core",
+      "bytes": 91228416,
+      "sha256": "ab93c8ffbda2540972fadef052d629e4ca37efaf0520d2a7c266ac01b689f3c2"
+    },
+    {
+      "path": "matrix-core-1.0.0-runner",
+      "bytes": 154274120,
+      "sha256": "385a6175995d31d984e9ab4bd68b58111ae3d7b35828f08ce71ced0c7e9bfc10"
+    }
+  ],
+  "packagedJvm": {
+    "checks": [
+      {
+        "check": "the source-bearing corpus enters through the acquisition route",
+        "passed": true
+      },
+      {
+        "check": "the store holds claims that carry sources",
+        "passed": true
+      },
+      {
+        "check": "a request without consent is refused and writes nothing",
+        "passed": true
+      },
+      {
+        "check": "the question is answered by a bounded action",
+        "passed": true
+      },
+      {
+        "check": "every cited claim is a claim the store holds",
+        "passed": true
+      },
+      {
+        "check": "every citation names a source",
+        "passed": true
+      },
+      {
+        "check": "the artifact on disk carries the digest the response reported",
+        "passed": true
+      },
+      {
+        "check": "the index holds exactly one STAGED and one COMMITTED record for the identity",
+        "passed": true
+      },
+      {
+        "check": "the trace records the plan, the permission, the action and the observation",
+        "passed": true
+      },
+      {
+        "check": "the plan names the method that ran and why",
+        "passed": true
+      },
+      {
+        "check": "the exact replay stays a correct replay",
+        "passed": true
+      },
+      {
+        "check": "a reused key with a CHANGED question is refused, not answered with the earlier report",
+        "passed": true
+      },
+      {
+        "check": "the refused conflict wrote no second artifact",
+        "passed": true
+      },
+      {
+        "check": "the earlier artifact is untouched by the refused conflict",
+        "passed": true
+      },
+      {
+        "check": "the operator's command promotes the procedure from the observed journeys",
+        "passed": true
+      },
+      {
+        "check": "after a restart the repeated request is still a replay of the same artifact",
+        "passed": true
+      },
+      {
+        "check": "after a restart the changed-question conflict is still refused",
+        "passed": true
+      },
+      {
+        "check": "the later question is answered by the served route",
+        "passed": true
+      },
+      {
+        "check": "the kernel chose the PROMOTED PROCEDURE for the later question",
+        "passed": true
+      },
+      {
+        "check": "the answer cites evidence",
+        "passed": true
+      }
+    ],
+    "lateAppendAbort": {
+      "status": 201,
+      "warning": true,
+      "digestMatched": true,
+      "phases": [
+        "PLAN",
+        "PERMISSION",
+        "ACTION",
+        "OBSERVE",
+        "VERIFY",
+        "RESULT"
+      ]
+    }
+  }
+}

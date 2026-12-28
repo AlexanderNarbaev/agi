@@ -61,6 +61,10 @@ public final class KafkaEventJournal implements EventJournal, AutoCloseable {
 
     private static final int MAX_REPLAY_CACHE = 10_000;
 
+    // KafkaProducer.send can block the caller for metadata even with a
+    // callback. Limit that wait independently of asynchronous delivery.
+    private static final long MAX_PUBLISH_BLOCK_MS = java.time.Duration.ofSeconds(5).toMillis();
+
     private final String topic;
     private final KafkaProducer<String, byte[]> producer;
     private final LinkedList<byte[]> replayCache;
@@ -116,11 +120,16 @@ public final class KafkaEventJournal implements EventJournal, AutoCloseable {
     public long append(ClusterEvent event) {
         byte[] serialized = serialize(event);
 
+        // Allocate in replay order. Publication may wait for a broker, so
+        // the complete local append must become visible before calling send.
+        final long currentOffset;
         synchronized (replayCache) {
+            currentOffset = offset++;
             replayCache.addLast(serialized);
             if (replayCache.size() > MAX_REPLAY_CACHE) {
                 replayCache.removeFirst();
             }
+            if (drainEnabled) drainBuffer.addLast(serialized);
         }
 
         if (producer != null) {
@@ -137,15 +146,6 @@ public final class KafkaEventJournal implements EventJournal, AutoCloseable {
             });
         }
 
-        // Buffer events for drain-based publishing
-        if (drainEnabled) {
-            synchronized (drainBuffer) {
-                drainBuffer.addLast(serialized);
-            }
-        }
-
-        long currentOffset = offset;
-        offset++;
         return currentOffset;
     }
 
@@ -188,14 +188,11 @@ public final class KafkaEventJournal implements EventJournal, AutoCloseable {
     /**
      * Drains all buffered events as Avro-encoded byte arrays for external publishing.
      *
-     * <p>When the journal is configured with a Kafka producer (production mode),
-     * events are published on {@link #append} and this method returns an empty list.
-     *
-     * <p>When draining is enabled (events buffered via {@link #append}), this returns
-     * all accumulated events and clears the drain buffer atomically.
+     * <p>Producer-backed journals retain a local copy until drained, including
+     * when publication fails. The in-memory test journal only supports replay.
      */
     public List<byte[]> drainForPublish() {
-        synchronized (drainBuffer) {
+        synchronized (replayCache) {
             if (drainBuffer.isEmpty()) {
                 return List.of();
             }
@@ -237,6 +234,7 @@ public final class KafkaEventJournal implements EventJournal, AutoCloseable {
                 ProducerConfig.ACKS_CONFIG, "1",
                 ProducerConfig.COMPRESSION_TYPE_CONFIG, "snappy",
                 ProducerConfig.BATCH_SIZE_CONFIG, 16384,
+                ProducerConfig.MAX_BLOCK_MS_CONFIG, MAX_PUBLISH_BLOCK_MS,
                 ProducerConfig.LINGER_MS_CONFIG, 5
         );
         return new KafkaProducer<>(props);

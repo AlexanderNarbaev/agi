@@ -166,4 +166,33 @@ class DistillationLedgerRobustnessTest {
                 + "\"tsetlinLiterals\":4,\"fidelity\":0.9,\"durationMs\":5,"
                 + "\"timestampMs\":42,\"artifactHash\":\"abc\"}";
     }
+
+    @Test
+    void invalidPerChannelCountsCannotCreateEvidenceOrHideOlderRows(@TempDir Path dir) throws Exception {
+        Path f = dir.resolve("assessment.ndjson");
+        var ledger = new DistillationLedger(f);
+        ledger.record(new DistillationLedger.Entry("source", "p", 0, 2, 0, 2, 0, 0.5, 2, 1, "hash",
+                new DistillationLedger.Evaluation("MEASURED", 1, 1, List.of(1, 0))));
+        String measured = Files.readString(f).strip();
+        write(f, GOOD_LINE, measured.replace("[1,0]", "[1]"), measured.replace("[1,0]", "[2,0]"),
+                measured.replace("[1,0]", "[1.6,0]"), measured.replace("0.5", "0.9"), measured);
+        var reopened = new DistillationLedger(f);
+        assertThat(reopened.readAll()).hasSize(2);
+        assertThat(reopened.summary()).containsEntry("unparsed_lines", 4)
+                .containsEntry("held_out_runs", 1L).containsEntry("held_out_mean", 0.5)
+                .containsEntry("mean_eval_delta", 0.9);
+        assertThat(Files.readAllLines(f)).hasSize(6);
+    }
+
+    @Test
+    void usageOnlyHistoryCannotEnterAnAgreementMean(@TempDir Path dir) throws Exception {
+        Path f = dir.resolve("usage.ndjson");
+        write(f, "{\"sourceId\":\"a\",\"inputBits\":1024,\"samplesUsed\":4}", GOOD_LINE);
+        var ledger = new DistillationLedger(f);
+        assertThat(ledger.summary()).containsEntry("runs", 2).containsEntry("usage_only_runs", 1)
+                .containsEntry("total_inputs_bytes", 1034L).containsEntry("total_inputs_count", 6L)
+                .containsEntry("mean_eval_delta", 0.9).containsEntry("held_out_runs", 0L)
+                .doesNotContainKeys("held_out_mean", "partial");
+        assertThat(ledger.readAll()).singleElement().satisfies(row -> assertThat(row.sourceId()).isEqualTo("src"));
+    }
 }

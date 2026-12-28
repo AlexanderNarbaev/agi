@@ -1,0 +1,130 @@
+{
+  "base": "eca9fb0648624eb1a2add3e58d9e51d83da41cff",
+  "productionTree": "8985c6c3f6f93966877b2e60f288861eec7cf9bc",
+  "coreTree": "89d074ca2979163137e4a10e53f0ca422688903a",
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgePack.java": "a228f58bf5d43a930eb50f0a9eea896dff4002b7a0f7f78bf8baec5004760aba",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "40b4a592edc91cd42a9630906f5cdd5b98ca4c9c76185b28794afd26f924ea9f"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgePack.java": "2be880fb9eeea579008aeeac22590af191bff3af966a2670d716802fab6624d9",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "e319fff8a15c1c5121b8dc88258f5f0c58d153fc5696bc8b31895f8ee8da57ef"
+  },
+  "focused": {
+    "red": {
+      "tests": 1,
+      "pass": 0,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0,
+      "exit": 1,
+      "sha256": "5a1246058b7d385da808e1f76d60dfee224f2355fb1093661edc3aab34caf6da"
+    },
+    "green": {
+      "tests": 1,
+      "pass": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit": 0,
+      "sha256": "f91c5d5c8d45d99bfe388fc1a7d984c0acdefa0ea6c10ab9d1308cdda93b5886"
+    }
+  },
+  "former": {
+    "binary": "94cea69086e3afffcef628300d287862ea6826b72b754074066772fe140f61f3",
+    "counts": {},
+    "trace": "08ff5522e6acd4c0789347d3f73cb476dcd40209431a2bc956596266d73b38c0",
+    "status": [
+      500,
+      200,
+      500,
+      200,
+      500,
+      200,
+      500,
+      200
+    ]
+  },
+  "current": {
+    "binary": "e492e875ef0b6876418ebb1b8ffcd0249aa684081b1e32e54665fa62f2e7b099",
+    "counts": {
+      "photosynthesis": {
+        "concepts": 8,
+        "sources": 4,
+        "claims": 17,
+        "evidence": 18,
+        "representations": 13,
+        "revisions": 1,
+        "derivations": 0,
+        "assessment": 22
+      },
+      "logic": {
+        "concepts": 11,
+        "sources": 2,
+        "claims": 28,
+        "evidence": 28,
+        "representations": 8,
+        "revisions": 0,
+        "derivations": 3,
+        "assessment": 14
+      }
+    },
+    "trace": "9a88438ba7ede3568ce25d18e1896991290cc353206249f8686337eeb79bf739",
+    "status": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      409,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      409,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  "http": "4e6bf6eb727454a96af9800f426813b9612c8caf70dc57c705d76cd4cdbd0a3a",
+  "postgres": "66106d158a36c777e1375524c408ea520d30ae13a47166004b8eb1696d6d07aa",
+  "smoke55": {
+    "files": 4,
+    "tests": 99,
+    "pass": 99,
+    "skips": 0,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "0c3a36c797beca27116af3e413ab66dbaac05c09cc737a4aaf644744f3f74193"
+  },
+  "confirm55": {
+    "files": 1495,
+    "tests": 10628,
+    "pass": 10431,
+    "skips": 197,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "4dcf793b7e4199beea894957a9579ad98e16fff9d858d0d8c897d19f8e0f0cb4"
+  }
+}

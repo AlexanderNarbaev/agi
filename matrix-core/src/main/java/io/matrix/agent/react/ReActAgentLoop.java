@@ -257,11 +257,11 @@ public final class ReActAgentLoop {
 
     private String summarizeDrivers(double[] driverLevels) {
         StringBuilder sb = new StringBuilder();
-        DriverType[] types = DriverType.values();
-        for (int i = 0; i < Math.min(driverLevels.length, types.length); i++) {
+        for (int i = 0; i < driverLevels.length; i++) {
             if (driverLevels[i] > 0.6) {
                 if (sb.length() > 0) sb.append(",");
-                sb.append(types[i]).append("=").append(String.format("%.2f", driverLevels[i]));
+                sb.append(drivers[i].type()).append("=")
+                        .append(String.format(java.util.Locale.ROOT, "%.2f", driverLevels[i]));
             }
         }
         return sb.length() > 0 ? sb.toString() : "all nominal";
@@ -270,9 +270,7 @@ public final class ReActAgentLoop {
     // ── Action selection (delegates to AgentLoop logic) ──
 
     AgentAction selectAction(boolean[] thought, double[] driverLevels) {
-        // Safety check
-        if (driverLevels.length > DriverType.SAFETY.ordinal()
-                && driverLevels[DriverType.SAFETY.ordinal()] > 0.7) {
+        if (AgentLoop.highSafetyLevel(drivers, driverLevels)) {
             return new AgentAction(AgentAction.ActionType.WAIT,
                     Map.of("reason", "safety_driver_high"));
         }

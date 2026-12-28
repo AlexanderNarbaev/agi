@@ -300,7 +300,7 @@ log "Selection CLI: $CONTEXT_SELECTOR_DIR/select.sh"
 # ── Integrate with opencode.json (mirrors 36-model-router.sh) ────────────────
 OC_CONFIG="$HOME/.config/opencode/opencode.json"
 if [ -f "$OC_CONFIG" ]; then
-  python3 -c "
+  if python3 -c "
 import json
 with open('$OC_CONFIG') as f:
     cfg = json.load(f)
@@ -310,7 +310,11 @@ cfg['experimental']['context_selector_dir'] = '$CONTEXT_SELECTOR_DIR'
 with open('$OC_CONFIG', 'w') as f:
     json.dump(cfg, f, indent=2)
 print('opencode.json: context_selector_dir added')
-" 2>/dev/null && log "opencode.json updated with context_selector_dir" || warn "Failed to update opencode.json"
+" 2>/dev/null ; then
+    log "opencode.json updated with context_selector_dir"
+  else
+    warn "Failed to update opencode.json"
+  fi
 fi
 
 _step_done step_context_selector

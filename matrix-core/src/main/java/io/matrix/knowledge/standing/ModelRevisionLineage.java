@@ -1,7 +1,11 @@
 package io.matrix.knowledge.standing;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.TreeSet;
 import java.util.List;
 import java.util.Set;
 
@@ -31,6 +35,52 @@ public final class ModelRevisionLineage {
     }
 
     /**
+     * Shared applicability rule. A version name is local to a model. Every edge must
+     * remain in the same context, even when the two ends of a longer path match.
+     * Conflicting declarations are unusable regardless of their input order.
+     */
+    public static Set<String> continuousSuccessors(String originKey,
+            List<ModelRevisionBinding> revisions) {
+        if (originKey == null || revisions == null) {
+            return Set.of();
+        }
+        Map<String, ModelRevisionBinding> unique = new HashMap<>();
+        Set<String> ambiguous = new HashSet<>();
+        for (ModelRevisionBinding row : revisions) {
+            if (row == null) return Set.of();
+            ModelRevisionBinding old = unique.putIfAbsent(row.key(), row);
+            if (old != null && !old.equals(row)) {
+                ambiguous.add(row.key());
+            }
+        }
+        ambiguous.forEach(unique::remove);
+        ModelRevisionBinding origin = unique.get(originKey);
+        if (origin == null || origin.environmentId().isBlank()) {
+            return Set.of();
+        }
+        Map<String, List<String>> children = new HashMap<>();
+        for (ModelRevisionBinding row : unique.values()) {
+            if (origin.id().equals(row.id()) && origin.epoch().equals(row.epoch())
+                    && origin.environmentId().equals(row.environmentId())
+                    && row.parentVersion() != null && !row.parentVersion().isBlank()) {
+                children.computeIfAbsent(row.parentVersion(), k -> new ArrayList<>()).add(row.key());
+            }
+        }
+        var pending = new ArrayDeque<String>();
+        pending.add(originKey);
+        Set<String> found = new TreeSet<>();
+        while (!pending.isEmpty()) {
+            String key = pending.remove();
+            if (!found.add(key)) {
+                // Each distinct version has a single parent. A revisit implies a cycle.
+                return Set.of();
+            }
+            pending.addAll(children.getOrDefault(unique.get(key).version(), List.of()));
+        }
+        return java.util.Collections.unmodifiableSet(found);
+    }
+
+    /**
      * The revisions under which a measurement about the given occurrence may be made.
      *
      * @param occurrenceRevisionKey the key of the revision the occurrence was observed under
@@ -39,62 +89,6 @@ public final class ModelRevisionLineage {
      */
     public static Set<String> applicableTo(String occurrenceRevisionKey,
             List<ModelRevisionBinding> revisions) {
-        Set<String> applicable = new LinkedHashSet<>();
-        if (occurrenceRevisionKey == null || occurrenceRevisionKey.isBlank()
-                || revisions == null) {
-            return applicable;
-        }
-        ModelRevisionBinding origin = null;
-        for (ModelRevisionBinding revision : revisions) {
-            if (revision.key().equals(occurrenceRevisionKey)) {
-                origin = revision;
-                break;
-            }
-        }
-        if (origin == null) {
-            return applicable;
-        }
-        applicable.add(origin.key());
-        for (ModelRevisionBinding candidate : revisions) {
-            if (candidate.key().equals(origin.key())) {
-                continue;
-            }
-            if (!origin.epoch().equals(candidate.epoch())
-                    || !origin.environmentId().equals(candidate.environmentId())) {
-                continue;
-            }
-            if (descendsFrom(candidate, origin, revisions)) {
-                applicable.add(candidate.key());
-            }
-        }
-        return applicable;
-    }
-
-    /**
-     * Whether one revision descends from another through the chain of replacements.
-     *
-     * @param candidate  the revision that may be a descendant
-     * @param origin     the revision that may be an ancestor
-     * @param revisions  every revision of the model
-     * @return true when the chain of parents leads from the candidate to the origin
-     */
-    private static boolean descendsFrom(ModelRevisionBinding candidate,
-            ModelRevisionBinding origin, List<ModelRevisionBinding> revisions) {
-        List<String> seen = new ArrayList<>();
-        String parent = candidate.parentVersion();
-        while (parent != null && !parent.isBlank() && seen.add(parent)) {
-            if (parent.equals(origin.version())) {
-                return true;
-            }
-            String next = null;
-            for (ModelRevisionBinding revision : revisions) {
-                if (revision.version().equals(parent) && revision.id().equals(candidate.id())) {
-                    next = revision.parentVersion();
-                    break;
-                }
-            }
-            parent = next;
-        }
-        return false;
+        return continuousSuccessors(occurrenceRevisionKey, revisions);
     }
 }

@@ -1,7 +1,8 @@
 package io.matrix.knowledge;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -22,13 +23,11 @@ import java.util.Set;
  */
 public final class LearningStateEvaluator {
 
-    private final List<AssessmentItem> items;
-    private final Set<String> itemIds = new HashSet<>();
+    private final Map<String, AssessmentItem> itemsById = new HashMap<>();
 
     public LearningStateEvaluator(List<AssessmentItem> items) {
-        this.items = List.copyOf(items);
-        for (AssessmentItem item : this.items) {
-            if (!itemIds.add(item.id())) {
+        for (AssessmentItem item : items) {
+            if (itemsById.putIfAbsent(item.id(), item) != null) {
                 throw new IllegalArgumentException("duplicate assessment item id: " + item.id());
             }
         }
@@ -46,35 +45,24 @@ public final class LearningStateEvaluator {
         // Calibration is a property of the learner, not of one dimension: it
         // is measured over every outcome recorded for the concept.
         boolean calibration = dimension == LearningDimension.CALIBRATION;
-        // RETENTION IS THE DELAYED EVIDENCE (RECON-W42.4).
-        //
-        // The mission's §7.4 asks for "delayed retrieval, after a meaningful
-        // interval" and the dataset holds no item of the RETENTION
-        // dimension at all - so the dimension had no criterion and could
-        // never be anything but UNKNOWN.
-        //
-        // The retention evidence is the learner's performance BEFORE the
-        // most recent session: the outcomes of the sessions that came
-        // before it. The learner has practised since, and what the earlier
-        // performance says about the material now is the retention. The
-        // delay is a property of the DATA - the session boundary - and not
-        // of a clock, which the CONSTITUTION's first article forbids in a
-        // decision path.
         boolean retention = dimension == LearningDimension.RETENTION;
-        Set<String> earlierSessions = retention ? sessionsBeforeTheLatest(outcomes) : Set.of();
-        List<AssessmentOutcome> relevant = outcomes.stream()
-                .filter(o -> itemIds.contains(o.itemId()))
-                .filter(o -> {
-                    AssessmentItem item = item(o.itemId());
-                    if (item == null || !item.conceptId().equals(conceptId)) {
-                        return false;
-                    }
-                    if (retention) {
-                        return earlierSessions.contains(o.sessionId());
-                    }
-                    return calibration || item.dimension() == dimension;
-                })
-                .toList();
+        // OD-091. Establish the baseline only from this concept's current keys.
+        // Session names are opaque. The caller supplies the recorded order.
+        List<AssessmentOutcome> relevant = new ArrayList<>();
+        String baseline = null;
+        for (AssessmentOutcome outcome : outcomes) {
+            AssessmentItem item = itemsById.get(outcome.itemId());
+            if (item == null || !item.conceptId().equals(conceptId)) continue;
+            if (retention) {
+                String session = outcome.sessionId();
+                if (session == null || session.isBlank()) continue;
+                if (baseline == null) baseline = session;
+                if (baseline.equals(session)) continue;
+            } else if (!calibration && item.dimension() != dimension) {
+                continue;
+            }
+            relevant.add(outcome);
+        }
 
         if (relevant.isEmpty()) {
             return LearningState.unknown(conceptId, dimension);
@@ -88,7 +76,7 @@ public final class LearningStateEvaluator {
         int criticalFailures = 0;
         List<String> evidenceIds = new ArrayList<>();
         for (AssessmentOutcome outcome : relevant) {
-            AssessmentItem item = item(outcome.itemId());
+            AssessmentItem item = itemsById.get(outcome.itemId());
             variants.add(item.variant());
             evidenceIds.add(outcome.itemId());
             if (item.heldOut()) {
@@ -104,6 +92,9 @@ public final class LearningStateEvaluator {
         String note = noteFor(stage, mean, relevant.size(), variants.size(), heldOut,
                 criticalFailures, relevant);
 
+        if (retention) {
+            note = "Only attempts on this concept in later sessions count. " + note;
+        }
         return new LearningState(conceptId, dimension, stage, Math.round(mean * 1000.0) / 1000.0,
                 relevant.size(), variants.size(), heldOut, criticalFailures, evidenceIds, note);
     }
@@ -122,29 +113,6 @@ public final class LearningStateEvaluator {
             error += Math.abs(outcome.claimedConfidence() - actual);
         }
         return 1.0 - error / outcomes.size();
-    }
-
-    /**
-     * The sessions that came before the most recent one.
-     *
-     * <p>The order of the sessions is the order the outcomes were recorded
-     * in, and the session ids are compared in that order — a session id is
-     * an opaque string, so the order comes from the outcomes themselves.
-     *
-     * @param outcomes the outcomes
-     * @return the session ids before the last one
-     */
-    private Set<String> sessionsBeforeTheLatest(List<AssessmentOutcome> outcomes) {
-        List<String> order = new ArrayList<>();
-        for (AssessmentOutcome outcome : outcomes) {
-            if (!order.contains(outcome.sessionId())) {
-                order.add(outcome.sessionId());
-            }
-        }
-        if (order.size() <= 1) {
-            return Set.of();
-        }
-        return new LinkedHashSet<>(order.subList(0, order.size() - 1));
     }
 
     private LearningStage stageFor(double mean, int count, int variants, int heldOut,
@@ -193,14 +161,5 @@ public final class LearningStateEvaluator {
             note.append(" The most recent outcome contradicts an earlier success, so the state was lowered.");
         }
         return note.toString();
-    }
-
-    private AssessmentItem item(String itemId) {
-        for (AssessmentItem item : items) {
-            if (item.id().equals(itemId)) {
-                return item;
-            }
-        }
-        return null;
     }
 }

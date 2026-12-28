@@ -53,6 +53,12 @@ import io.matrix.knowledge.acquisition.DocumentImporter;
 @Consumes(MediaType.APPLICATION_JSON)
 public class LearningWorkbenchResource {
 
+    @org.jboss.resteasy.reactive.server.ServerExceptionMapper
+    public Response pendingAssessment(KnowledgeWorkbench.AssessmentPending failure) {
+        return Response.status(Response.Status.SERVICE_UNAVAILABLE)
+                .entity(Map.of("error", KnowledgeWorkbench.INCOMPLETE, "assessmentReady", false)).build();
+    }
+
     @Inject
     KnowledgeWorkbench workbench;
 
@@ -380,9 +386,10 @@ public class LearningWorkbenchResource {
                 // to call the importer directly - so the imported concept
                 // was never practisable over HTTP, although it was
                 // practisable in the tests.
-                DocumentImporter.ImportResult result = workbench.importDocument(workspaceId,
+                var prepared = workbench.importWithAssessment(workspaceId,
                         temporary, filename,
                         language == null || language.isBlank() ? null : language);
+                DocumentImporter.ImportResult result = prepared.document();
                 Map<String, Object> report = new LinkedHashMap<>();
                 report.put("workspace", result.workspaceId());
                 report.put("sourceId", result.source().sourceId());
@@ -400,9 +407,12 @@ public class LearningWorkbenchResource {
                 // The assessment items generated for the concepts the
                 // document brought in: the concept has to be PRACTISABLE,
                 // not only explainable.
-                AssessmentGenerator.Result generated = workbench.generateAssessment(workspaceId);
-                report.put("theAssessmentItemsGenerated", generated.items().size());
-                report.put("theAssessmentConcepts", generated.concepts());
+                report.put("assessmentReady", prepared.ready());
+                if (!prepared.ready()) {
+                    report.put("assessmentWarning", KnowledgeWorkbench.INCOMPLETE);
+                }
+                report.put("theAssessmentItemsGenerated", prepared.ready() ? prepared.assessment().items().size() : 0);
+                report.put("theAssessmentConcepts", prepared.ready() ? prepared.assessment().concepts() : 0);
                 // The validation stage of the pipeline: the claims the
                 // document contributed are measured against the claims the
                 // workspace already held, and a claim that two
@@ -737,12 +747,24 @@ public class LearningWorkbenchResource {
                 () -> KnowledgeWorkbench.at(directory.resolve(
                         "arm-" + java.util.UUID.randomUUID() + ".sqlite").toString()),
                 workspaceId, max);
+        return retentionResult(workspaceId, report);
+    }
 
+    static Map<String, Object> retentionResult(String workspaceId, RetentionExperiment.Report report) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("workspace", workspaceId);
         result.put("itemsInTheDataset", report.itemsInTheDataset());
         result.put("whatWasMeasured", report.whatWasMeasured());
         result.put("limits", report.limits());
+        var comparison = report.retentionComparison();
+        Map<String, Object> matched = new LinkedHashMap<>();
+        matched.put("conceptIds", comparison.conceptIds());
+        matched.put("baselineMean", comparison.baselineMean());
+        matched.put("consolidationMean", comparison.consolidationMean());
+        if (comparison.conceptIds().isEmpty()) {
+            matched.put("reason", "Insufficient data. No concept has a later attempt under both methods.");
+        }
+        result.put("retentionComparison", matched);
         result.put("baseline", arm(report.baseline()));
         result.put("consolidation", arm(report.consolidation()));
         result.put("theRetentionStageOfTheBaseline", report.baseline().retentionStage());
@@ -751,7 +773,7 @@ public class LearningWorkbenchResource {
     }
 
     /** The arm's result as a map. */
-    private Map<String, Object> arm(RetentionExperiment.ArmResult arm) {
+    private static Map<String, Object> arm(RetentionExperiment.ArmResult arm) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("policy", arm.policy().name());
         result.put("sessions", arm.sessions());
@@ -761,6 +783,11 @@ public class LearningWorkbenchResource {
         result.put("theWeakestStage", arm.weakestStage().name());
         result.put("theRetentionStage", arm.retentionStage());
         result.put("theRetentionEvidence", arm.retentionEvidence());
+        result.put("retentionByConcept", arm.retentionByConcept());
+        result.put("conceptsMeasured", arm.conceptsMeasured());
+        result.put("conceptsAvailable", arm.retentionByConcept().size());
+        result.put("retentionMeasured", arm.retentionMeasured());
+        if (!arm.retentionMeasured()) result.put("retentionPending", LearningState.RETENTION_PENDING);
         return result;
     }
 
@@ -1315,7 +1342,9 @@ public class LearningWorkbenchResource {
                     confidence, request.sessionId());
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("outcome", outcome);
-            result.put("learningStates", workbench.learningStates(workspaceId));
+            var states = workbench.learningStates(workspaceId);
+            result.put("learningStates", states);
+            result.put("retentionPending", retentionPending(states));
             return Response.ok(result).build();
         } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.BAD_REQUEST)
@@ -1324,12 +1353,24 @@ public class LearningWorkbenchResource {
         }
     }
 
+    // Keep the measured states sparse. An absent delayed attempt is not a zero score.
+    private static Map<String, String> retentionPending(List<LearningState> states) {
+        Map<String, String> pending = new LinkedHashMap<>();
+        for (var state : states) pending.put(state.conceptId(), LearningState.RETENTION_PENDING);
+        for (var state : states) {
+            if (state.dimension() == LearningDimension.RETENTION) pending.remove(state.conceptId());
+        }
+        return pending;
+    }
+
     /** The learning state of every concept and dimension. */
     @GET
     @Path("/workspaces/{id}/learning-state")
     public Map<String, Object> learningState(@PathParam("id") String workspaceId) {
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("states", workbench.learningStates(workspaceId));
+        var states = workbench.learningStates(workspaceId);
+        result.put("states", states);
+        result.put("retentionPending", retentionPending(states));
         result.put("outcomeCount", workbench.outcomes(workspaceId).size());
         result.put("dimensions", List.of(LearningDimension.values()));
         result.put("stages", List.of(LearningStage.values()));

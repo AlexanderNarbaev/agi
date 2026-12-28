@@ -160,6 +160,11 @@ docs-v2/ecosystem/index.md,implementation-map,ACTIVE,current,,2026-09-21,1 broke
 docs-v2/ecosystem/quickstart/index.md,implementation-map,ACTIVE,current,,2026-09-25,,
 docs-v2/ecosystem/sdks/index.md,implementation-map,ACTIVE,current,,2026-09-21,,
 docs-v2/ecosystem/xai/index.md,implementation-map,ACTIVE,current,,2026-09-21,,
+docs-v2/engineering/CDP-NATIVE-STATUS.md,wave-report,ACTIVE,current,CDP-NATIVE,2026-12-28,,
+docs-v2/engineering/CDP-ARCHITECTURE-REVIEW.md,wave-report,ACTIVE,current,CDP-NATIVE,2026-12-28,,
+docs-v2/engineering/CDP-LEVEL2-STATUS.md,wave-report,ACTIVE,current,CDP-LEVEL2,2026-12-27,,
+docs-v2/engineering/CDP-LOCAL-STATUS.md,implementation-map,ACTIVE,current,CDP-LOCAL,2026-12-27,,
+docs-v2/engineering/CDP-VERIFY-STATUS.md,wave-report,ACTIVE,current,CDP-VERIFY,2026-12-27,,
 docs-v2/engineering/ADR-W43-01-epistemic-model.md,decision,ACTIVE,historical,W43,2026-11-02,,
 docs-v2/engineering/ADR-W44-01-cognitive-kernel.md,decision,ACTIVE,current,W44,2026-11-04,,docs-v2/engineering/ADR-W45.2-01-canonical-entry-point.md
 docs-v2/engineering/ADR-W45.2-01-canonical-entry-point.md,decision,ACTIVE,current,W45.2,2026-11-04,,

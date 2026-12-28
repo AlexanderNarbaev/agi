@@ -1,0 +1,579 @@
+{
+  "parent": "acf75b219bb1cfddd9813bebc07c70bd90a90742",
+  "runtime_sources": {
+    "matrix-core/src/main/java/io/matrix/cognitive/CognitiveKernel.java": "c40c52be1360b366ccb5d1601caba6a340287491cd5ebe4f3be9fdf73523735c",
+    "matrix-core/src/main/java/io/matrix/cognitive/WorldAdaptationMechanism.java": "c5f8690c5715fe3a90c9989aa13fc4de5280b3454133678e3263d5dff9665674"
+  },
+  "scope": "Local DEV, enabled hypothesis formation. Controlled synthetic channels. No evaluator, authority or capability change.",
+  "before_observed_in_diagnostic": [
+    {
+      "mode": "AT_PROBE",
+      "epoch": "e2",
+      "standings": [
+        "ADMITTED",
+        "ADMITTED",
+        "ADMITTED"
+      ],
+      "established_at": "alpha=1,beta=0,gamma=0",
+      "boundary": "26"
+    },
+    {
+      "mode": "STARTUP_SNAPSHOT",
+      "epoch": "e2",
+      "standings": [
+        "ADMITTED",
+        "REJECTED",
+        "REJECTED"
+      ],
+      "established_at": "alpha=1,beta=0,gamma=0",
+      "boundary": "26"
+    },
+    {
+      "mode": "ABSENT",
+      "epoch": "e2",
+      "standings": [
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "established_at": "alpha=1,beta=0,gamma=0",
+      "boundary": "26"
+    }
+  ],
+  "before_failing_regression": {
+    "totals": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0
+    },
+    "suites": {
+      "io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest": "0340141902a20852d4821ab57d15828cf9553509b12e9947387c280c207d8ddd"
+    }
+  },
+  "after": {
+    "hypothesis_and_adaptation": {
+      "totals": {
+        "tests": 152,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 1
+      },
+      "suites": {
+        "io.matrix.cognitive.DynamicWorldAdaptationServedTest": "59ebf2fa9f46c3c8b5ae542dca678ce4e800dac51d4e202b1971cee29ed105b8",
+        "io.matrix.cognitive.HypothesisFormationActivationValidationTest": "b4a1fa4a1689a0f7b2aae1561498da453cabacaeb2e39e0f457a971435a7a8e8",
+        "io.matrix.cognitive.HypothesisFormationAtomicWriterTest": "0144429b02544d7e9db26f4051d62726b9dcf4914f81ef49c5a13a26e8031277",
+        "io.matrix.cognitive.HypothesisFormationAutonomousAcquisitionTest": "f05dcaf65f58130f82037db1d01906e97ea86ccc0b14c0c27e5aeb01e6015a83",
+        "io.matrix.cognitive.HypothesisFormationChainATest": "c9405f060450fc8a5d889f352427c34116e251621e8730c4e911e38a98c1d534",
+        "io.matrix.cognitive.HypothesisFormationConfirmationTest": "601f7b22aaafcebcbd605654635a7181f8f36ffa490a5ae385756a3428a02854",
+        "io.matrix.cognitive.HypothesisFormationDurableReviewTest": "2a9d0b913fc713ecdef90203bdb961e7ffe376f82ec682248ae28a977e9df6d8",
+        "io.matrix.cognitive.HypothesisFormationMatchedReacceptanceTest": "f049cf5cb229a1d0f314ea0b35eab9899eb0c1e21dcadb735fdc1cbb68493301",
+        "io.matrix.cognitive.HypothesisFormationServedCycleTest": "9cc254d0f82a13141550486549d81b21b4e6a0eb0405cf2a0fcbef094a26bdbc",
+        "io.matrix.cognitive.HypothesisFormationServedTest": "d03cc94bf9a33647171508444a721a0fbdd1ad3ec87e3ef106c0e9198217d207",
+        "io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest": "b5be2bf29ad9b03c696704b66aa4ed373c424c319f2437212b1cde923ca18586",
+        "io.matrix.cognitive.HypothesisFormationStage2ControlsTest": "fa652d2dda555b54b681961fac553d43126a05a5cacba9853dbdddf1e6d8ce03",
+        "io.matrix.cognitive.HypothesisFormationStage2Test": "cc7a378de13eaafb53c5f7e314a7ee518e5c8656edf4c313a63769861bf3702f",
+        "io.matrix.cognitive.HypothesisFormationValidationContractTest": "868d1540084aac9d1c1f6926092002b55d08d52a3d0889758c0f29670f25b740",
+        "io.matrix.cognitive.HypothesisFormationValidationScopeTest": "4a381f1bbcc8b1127e0112444abc5c13480eae0886f46eed6b26d02b32f26824",
+        "io.matrix.cognitive.HypothesisFormationVerdictApplicabilityTest": "3a4dc7ea6c816f295207d30e73cae6ad1466d5b9f5d5ecde004d3de4cd8e2699",
+        "io.matrix.cognitive.WorldModelRevisionServedTest": "6b1ac40ebda59139e5ca20dbaeb09d81f021e66c9927b20a6bb3c2ffdb736498",
+        "io.matrix.crj.hf.HfRegimeInstrumentTest": "8be7c534883f076af380f4fa464735a2253ee4408ae2f890db0b2326ca60831e"
+      }
+    },
+    "quarkus_and_configuration": {
+      "totals": {
+        "tests": 89,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "suites": {
+        "io.matrix.MatrixIT": "3a631615c204f6f6a7d3995906a62c4d8c2d49eb3086709c1f553a7974e5bfb4",
+        "io.matrix.NativeSmokeTest": "6054c9f519cb20f86fe164aa1e704093117abeb977ed7701e743d13c3ceddf3f",
+        "io.matrix.nativeimage.NativeCompilationTest": "272be2ed9ed1fa7e9348555a974b7c4938aedeb5da05d626d633b93a0b45092a",
+        "io.matrix.nativeimage.NativeImageTest": "15b4588e1abc3f98b784704929c7bbd77fb742147a61541722ac1347e2cbb5f0"
+      }
+    },
+    "cli": {
+      "totals": {
+        "tests": 25,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "suites": {
+        "io.matrix.benchmark.JVMvsNativeBenchmarkTest": "7852e9dea51718e3c5ab2933fd8ee45c68254933834e4bf9b4145817f3e0a007",
+        "io.matrix.benchmark.NativeBinaryLaunchBenchmarkTest": "48c491824f835272e0722c008a09b716bab35d14c9aae6f3f35cf8dbc2f132e9",
+        "io.matrix.nativebin.NativeBinaryBackgroundServiceTest": "44058ff3bfc4ab8b6de1dad2ad09444f7a210f4bec88883492a3b09df1d92d4b",
+        "io.matrix.nativebin.NativeBinaryCLITest": "2237290437dd4071464ee711bc7d4dfdf77c73f42502f845f3e40b1e1b4aa682",
+        "io.matrix.nativebin.NativeBinaryDockerTest": "47009d010a2d6b945a76ea9aece31feeb6ab449fb3d83c3a35f6d7c71300e865",
+        "io.matrix.nativebin.NativeBinaryFullIntegrationTest": "e65f033344158046001f33c48689c79aa6f48ce03c7249e503a4313bfe8b5b90",
+        "io.matrix.nativebin.NativeBinaryPerformanceBenchmarkTest": "a97dcfeb25ad9098df4acbd5b5b212d36ffc8148f2192ffa35a6af6c06d5bf99",
+        "io.matrix.nativebin.NativeBinaryStartupBenchmarkTest": "e0f541fda60003c34bea5a57001523e21dea71039ce7ef2462fb11303fb45949"
+      }
+    },
+    "cli_configuration": {
+      "totals": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "suites": {
+        "io.matrix.nativebin.NativeBinaryDockerTest": "c11ba6e91bc1be90512a76b7eb6b5f1861d91a5419bf3db79e6608bdf6764a02"
+      }
+    }
+  },
+  "historical_rows": [
+    {
+      "control": "10-EXACT-REPLAY",
+      "control_result": "PASS",
+      "probes_allowed": 8,
+      "probes_spent": 7
+    },
+    {
+      "control": "10-KEYLESS-RESUBMISSION-MEASURED",
+      "control_result": "NOT_EXECUTED",
+      "probes_allowed": 8,
+      "probes_spent": 10
+    },
+    {
+      "control": "2-PERSISTENT-ENVIRONMENTAL-CHANGE",
+      "control_result": "FAIL",
+      "probes_allowed": 8,
+      "probes_spent": 7
+    },
+    {
+      "control": "3-TRANSIENT-ERRONEOUS-OBSERVATION",
+      "control_result": "NOT_EXECUTED",
+      "probes_allowed": 8,
+      "probes_spent": 8
+    }
+  ],
+  "followup": [
+    {
+      "control": "10-BOUNDED-RESUBMISSION",
+      "probes_spent": 8,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=1,beta=0,gamma=1",
+        "alpha=1,beta=1,gamma=0",
+        "alpha=0,beta=0,gamma=1"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 8,
+      "witness_attestations": 8,
+      "keyed_requests": 5,
+      "occurrences_before_replay": 5,
+      "cases_before_replay": 4,
+      "cases_after_resubmission": 6,
+      "probes_after_keyed_replay": 5,
+      "changed_payload_status": 409,
+      "keyless_statuses": [
+        200,
+        200,
+        200,
+        409,
+        409
+      ],
+      "distinct_keyless_episodes": 5,
+      "decisions": [
+        "ALLOWED",
+        "ALLOWED",
+        "ALLOWED",
+        "ALLOWED",
+        "ALLOWED",
+        "ALLOWED",
+        "ALLOWED",
+        "ALLOWED",
+        "REFUSED_UNAUTHORIZED",
+        "REFUSED_UNAUTHORIZED"
+      ]
+    },
+    {
+      "control": "2-CONTRAST-OBSERVED-CHANGE",
+      "probes_spent": 8,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=1,beta=0,gamma=1"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 8,
+      "witness_attestations": 8,
+      "prepared": true,
+      "code": "CONSTRUCTED",
+      "reason": "constructed 11 candidate(s) and committed their validation predictions",
+      "validation_assignments": [
+        "alpha=1,beta=0,gamma=1",
+        "alpha=1,beta=1,gamma=0"
+      ],
+      "unobserved_validation_assignments": [
+        "alpha=1,beta=1,gamma=0"
+      ],
+      "validation_code": "INVALID_VALIDATION_INPUT",
+      "validation_reason": "the validation assignment alpha=1,beta=1,gamma=0 carries no durable observation; a candidate set cannot be validated on evidence that was never taken",
+      "survivors": [],
+      "promotion_code": "NOT_VALIDATED",
+      "activated": false,
+      "probes_before_validation": 5,
+      "separating_events_before_validation": [
+        "alpha=0,beta=1,gamma=0"
+      ],
+      "separating_events_in_allowed_observations": [
+        "alpha=0,beta=1,gamma=0"
+      ],
+      "epoch_reported": "e1"
+    },
+    {
+      "control": "2-ENVIRONMENTAL-CHANGE-AS-ACQUIRED",
+      "probes_spent": 8,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=1,beta=0,gamma=1"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 8,
+      "witness_attestations": 8,
+      "separating_events_in_allowed_observations": [
+        "alpha=0,beta=1,gamma=0"
+      ],
+      "epoch_reported": "e1",
+      "family_verdict": "DECLARED",
+      "successor_written": false,
+      "events": [
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "PREDICTION_DISCREPANCY",
+        "FAMILY_MISSPECIFICATION",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "CANDIDATE_CHANGE",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "INSUFFICIENT_EVIDENCE",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "INSUFFICIENT_EVIDENCE",
+        "BUDGET_EXHAUSTED",
+        "OBSERVATION"
+      ]
+    },
+    {
+      "control": "2-WITNESS-ABSENT",
+      "probes_spent": 6,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=0"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 6,
+      "witness_attestations": 0,
+      "observations": [
+        "alpha=0,beta=0,gamma=1=false",
+        "alpha=0,beta=1,gamma=0=true",
+        "alpha=0,beta=1,gamma=1=false",
+        "alpha=1,beta=0,gamma=0=true",
+        "alpha=0,beta=1,gamma=0=false",
+        "alpha=0,beta=1,gamma=0=false"
+      ],
+      "witness_standings": [
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "epoch_reported": "e1",
+      "events": [
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "PREDICTION_DISCREPANCY",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "CANDIDATE_CHANGE",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "epoch_boundaries": []
+    },
+    {
+      "control": "2-WITNESS-AT_PROBE",
+      "probes_spent": 6,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=0"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 6,
+      "witness_attestations": 6,
+      "observations": [
+        "alpha=0,beta=0,gamma=1=false",
+        "alpha=0,beta=1,gamma=0=true",
+        "alpha=0,beta=1,gamma=1=false",
+        "alpha=1,beta=0,gamma=0=true",
+        "alpha=0,beta=1,gamma=0=false",
+        "alpha=0,beta=1,gamma=0=false"
+      ],
+      "witness_standings": [
+        "ADMITTED",
+        "ADMITTED",
+        "ADMITTED"
+      ],
+      "epoch_reported": "e2",
+      "events": [
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "PREDICTION_DISCREPANCY",
+        "FAMILY_MISSPECIFICATION",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "CANDIDATE_CHANGE",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "CANDIDATE_CHANGE",
+        "ESTABLISHED_CHANGE"
+      ],
+      "epoch_boundaries": [
+        [
+          "alpha=0,beta=1,gamma=0",
+          "34"
+        ]
+      ]
+    },
+    {
+      "control": "2-WITNESS-STARTUP_SNAPSHOT",
+      "probes_spent": 6,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=0"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 6,
+      "witness_attestations": 6,
+      "observations": [
+        "alpha=0,beta=0,gamma=1=false",
+        "alpha=0,beta=1,gamma=0=true",
+        "alpha=0,beta=1,gamma=1=false",
+        "alpha=1,beta=0,gamma=0=true",
+        "alpha=0,beta=1,gamma=0=false",
+        "alpha=0,beta=1,gamma=0=false"
+      ],
+      "witness_standings": [
+        "ADMITTED",
+        "REJECTED",
+        "REJECTED"
+      ],
+      "epoch_reported": "e1",
+      "events": [
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "PREDICTION_DISCREPANCY",
+        "FAMILY_MISSPECIFICATION",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "CANDIDATE_CHANGE",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "epoch_boundaries": []
+    },
+    {
+      "control": "3-TRANSIENT-FALSIFIABLE",
+      "probes_spent": 8,
+      "probed_assignments": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=0,beta=1,gamma=1",
+        "alpha=1,beta=0,gamma=0",
+        "alpha=0,beta=1,gamma=0",
+        "alpha=1,beta=0,gamma=1",
+        "alpha=1,beta=1,gamma=0",
+        "alpha=0,beta=0,gamma=1"
+      ],
+      "probes_allowed": 8,
+      "occurrences": 8,
+      "witness_attestations": 8,
+      "acts_at_fault_before_validation": 1,
+      "standings_before_validation": [
+        "REJECTED"
+      ],
+      "prepared": true,
+      "code": "CONSTRUCTED",
+      "reason": "constructed 14 candidate(s) and committed their validation predictions",
+      "family_verdict": "DECLARED",
+      "probes_before_validation": 5,
+      "probes_at_activation": 7,
+      "validation_code": "VALIDATED",
+      "promotion_attempted": true,
+      "promotion_code": "ACTIVATED",
+      "activated": true,
+      "promoted": [
+        "g-00101000",
+        "g-10101000"
+      ],
+      "promoted_but_refuted_by_the_corrected_evidence": [],
+      "corrected_value": false,
+      "acts_at_the_faulty_corner": 2,
+      "standings_at_the_faulty_corner": [
+        "REJECTED",
+        "ADMITTED"
+      ],
+      "refuted_if_correction_inverted": [
+        "g-00101000",
+        "g-10101000"
+      ],
+      "version_at_activation": "v3",
+      "version_after_correction": "v3",
+      "reported_values": [
+        true,
+        false
+      ],
+      "active_family_after_correction": "hf-fam-exc-v1+generated-1"
+    }
+  ],
+  "postgres_native": [
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP",
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit?neuronId=missing",
+      "status": 200
+    },
+    {
+      "expected": 404,
+      "passed": true,
+      "path": "/api/v1/explain/missing",
+      "status": 404
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "DOWN"
+      },
+      "expected": 503,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 503
+    },
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "DOWN"
+      },
+      "expected": 503,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 503
+    },
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    }
+  ],
+  "binaries": {
+    "matrix-core-1.0.0-runner": "fa1cfd9562687fbc3a1e4b11d9c077cba2edf154dec3655ed6b04844db364fe0",
+    "libmanagement_ext.so": "f6dc15d01bca2126465bfa0d169014199e8de61f3c22fa640a2cd0e33ca4a7fa",
+    "matrix-core": "db8283ae8e4959dafedcb116d90f07e22ae9fd0c3fbbfaaf371e63d31bdcadfa"
+  }
+}

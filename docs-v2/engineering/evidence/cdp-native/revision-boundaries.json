@@ -1,0 +1,41 @@
+{
+  "base": "8ca9c7c2fbb6efc3f4661f38492d88ddf528800e",
+  "before": {
+    "exit": 1,
+    "tests": 6,
+    "errors": 0,
+    "failures": 6,
+    "skipped": 0,
+    "xml": "6c94fd87385d15c81b58f40c9aa5006bfdda8ebe597b8f8b1284759212d974f4",
+    "classes": {
+      "io.matrix.knowledge.RevisionBoundaryTest": 6
+    },
+    "sources": {
+      "matrix-core/src/test/java/io/matrix/knowledge/RevisionBoundaryTest.java": "613436b9176d9ecf6ed9a0f1d50d3648e748dee74f62215410fa7503c067be1e"
+    }
+  },
+  "after": {
+    "exit": 0,
+    "tests": 37,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "xml": "da05805a4cf6437b9f855dcdebc10a24b46f98db16ef8c91783f8bb9b47f9785",
+    "classes": {
+      "io.matrix.knowledge.RevisionTransferTest": 4,
+      "io.matrix.knowledge.RevisionDependencyTest": 12,
+      "io.matrix.knowledge.KnowledgeTransferTest": 8,
+      "io.matrix.knowledge.RevisionBoundaryTest": 8,
+      "io.matrix.knowledge.PremiseAssessmentTest": 5
+    },
+    "sources": {
+      "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "668b87422219580e9543d547a60a12167faf5cf68aa943932cc467acb6023efb",
+      "matrix-core/src/main/java/io/matrix/knowledge/PremiseAssessment.java": "e2bd356e1daee307234e1afbd32d2308a052b003b1978d6d5e6b5d5b1656be9c",
+      "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeTransfer.java": "7beeee45ae5eaca7d803c5001ce0f13b3310dc8f5f653d6ab9410e3548aac49b",
+      "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeStore.java": "21f4a90e084650de11a62e6b1cdfe2889a85a50410e1cc04291664cdd746971a",
+      "matrix-core/src/test/java/io/matrix/knowledge/RevisionBoundaryTest.java": "8291e3b93eba0bea9e62585c19efe7be13e154391c46d8162d454e56f88e978a",
+      "matrix-core/src/test/java/io/matrix/knowledge/RevisionTransferTest.java": "127c43787d70d8596b30b7f96d22d9ac22503cc8e60dea5031192a6243c3769c",
+      "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "e0c4a27df61cdc7b500d200d58a01e7aae17c60796366a8a33db98f74877337a"
+    }
+  }
+}

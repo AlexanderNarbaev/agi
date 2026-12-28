@@ -70,6 +70,9 @@ public final class WorkspaceFingerprint {
         if (!snapshot.sourceRevisionSelections().isEmpty()) {
             appendFields(material, "source-revision-view-v2", snapshot.workspaceId(),
                     historicalEventId == null ? "CURRENT" : "HISTORICAL_DOCUMENT", historicalEventId);
+            snapshot.claims().stream().filter(io.matrix.knowledge.SourceRevisionView::awaitingRevalidation)
+                    .map(Claim::id).sorted()
+                    .forEach(id -> appendFields(material, "pending-source-revalidation", id));
             snapshot.sourceRevisionSelections().stream()
                     .sorted(java.util.Comparator.comparing(io.matrix.knowledge.SourceRevisionSelection::documentKey))
                     .forEach(event -> appendFields(material, event.documentKey(), event.eventId(),

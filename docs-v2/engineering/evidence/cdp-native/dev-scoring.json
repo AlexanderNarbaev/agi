@@ -1,0 +1,85 @@
+{
+  "scope": "COG-01/04 DEV. Developer-inspected corpus, no sealed inference.",
+  "base": "e82f391b61059b71be12468186ce32b90b1aac9c",
+  "before": {
+    "wrong-source and identical-text controls": {
+      "tests": 2,
+      "errors": 0,
+      "failures": 2,
+      "skipped": 0
+    },
+    "inconsistent rows and denominator controls": {
+      "tests": 2,
+      "errors": 0,
+      "failures": 2,
+      "skipped": 0
+    }
+  },
+  "after": {
+    "tests": 63,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "classes": {
+    "io.matrix.crj.evidence.BundledCorpusSpanMeasurementTest": 3,
+    "io.matrix.crj.evidence.ImportedCorpusSpanMeasurementTest": 1,
+    "io.matrix.crj.evidence.SourceSpanOracleTest": 8,
+    "io.matrix.crj.runner.Crj01ArmRunnerTest": 3,
+    "io.matrix.crj.runner.Crj01DomainBRunnerTest": 1,
+    "io.matrix.crj.runner.Crj01DomainBStructureMeasurementTest": 1,
+    "io.matrix.crj.runner.Crj01EpistemicMetricsControlTest": 1,
+    "io.matrix.crj.runner.Crj01EvaluationReviewTest": 3,
+    "io.matrix.crj.runner.Crj01FreezeRecordPublisherTest": 1,
+    "io.matrix.crj.runner.Crj01FreezeRecordTest": 5,
+    "io.matrix.crj.runner.Crj01LampComparisonTest": 5,
+    "io.matrix.crj.runner.Crj01MetricsTest": 3,
+    "io.matrix.crj.runner.Crj01ObservedLearningTest": 5,
+    "io.matrix.crj.runner.Crj01PairedReviewTest": 8,
+    "io.matrix.crj.runner.Crj01PartitionReviewTest": 3,
+    "io.matrix.crj.runner.Crj01ProvenanceTest": 2,
+    "io.matrix.knowledge.CRJ01H2ServedTransferTest": 8,
+    "io.matrix.knowledge.SourceRevisionSelectionTest": 2
+  },
+  "instrument": {
+    "instrument": "the source-span oracle",
+    "source": "matrix-core/src/test/java/io/matrix/crj/evidence/SourceSpanOracle.java",
+    "sourceSha256": {
+      "matrix-core/src/test/java/io/matrix/crj/evidence/SourceSpanOracle.java": "ca37ad677737b31bed3d0d13269e79a6862a51d93d9aa78fa3f644b7dfe222ad",
+      "matrix-core/src/test/java/io/matrix/crj/evidence/DocumentEvidence.java": "bc7bd27b35ee69bcbd5d267c91f206da03382ac3e5bb9296f33e622359e1aafb",
+      "matrix-core/src/main/java/io/matrix/knowledge/acquisition/DocumentImporter.java": "11ef84d3be2f8035ab6e2ff0deadf19459438cdb328920400abf815851e53e20"
+    },
+    "groundingRule": "A positive citation must carry the exact gold text and both the claim and source IDs for the pinned document in the arm's workspace. Each distinct gold proposition counts once."
+  },
+  "splitSha256": "d20be0f006f10733320bda1663ca196e3500aaff320a3d2ab53edc867e4017be",
+  "corpusReportSha256": "7b8c50c01667f80be076a5dcfe79f1a53da913d9d02de368467e776bc0a25ed5",
+  "rows": 60,
+  "novel": {
+    "a/measured": {
+      "grounded": 5,
+      "total": 5,
+      "crashes": 0
+    },
+    "b/novel": {
+      "grounded": 0,
+      "total": 5,
+      "crashes": 0
+    },
+    "b/repeat": {
+      "grounded": 5,
+      "total": 5,
+      "crashes": 0
+    },
+    "c/measured": {
+      "grounded": 5,
+      "total": 5,
+      "crashes": 0
+    },
+    "c/served": {
+      "grounded": 5,
+      "total": 5,
+      "crashes": 0
+    }
+  },
+  "sealed": false
+}

@@ -153,7 +153,7 @@ check_java_magic() {
         [ -d "$m/src/main/java" ] || continue
         while IFS= read -r f; do
             # Skip exempt packages.
-            if [ -n "$exempt_re" ] && printf '%s' "$f" | grep -qE "/$exempt_re/"; then
+            if [ -n "$exempt_re" ] && printf '%s' "$f" | grep -E "/$exempt_re/" >/dev/null; then
                 continue
             fi
             # Numeric literals >= 3 digits, excluding the structural set and excluding
@@ -370,7 +370,7 @@ check_current_state() {
         # A repository the checker cannot read is not a contradiction, and saying it is
         # would be a false report: the rule fails closed either way, but it says which
         # of the two happened.
-        if printf '%s\n' "$output" | grep -q "UNREADABLE"; then
+        if printf '%s\n' "$output" | grep "UNREADABLE" >/dev/null; then
             report CURRENT-1 "the current-state check could not read the repository"
         else
             report CURRENT-1 "the current-state documents contradict each other"

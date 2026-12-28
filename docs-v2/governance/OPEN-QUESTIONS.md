@@ -47,6 +47,7 @@ which.
 | Q-W50-01 | architecture-decision | The corpus embeds CC BY-SA 4.0 Wikipedia extracts inside an AGPL-3.0 repository. The texts are verbatim and unmodified and the per-file manifest records the attribution, but does the repository's own licence interact with the share-alike of the quoted texts? | **yes** | OPEN |
 | Q-W50-02 | missing-implementation | The import stores the source text as the source excerpt, and the audit trace of an imported claim does not carry the byte offset of the quoted span. Must the trace carry it? | no | OPEN |
 | Q-W50-03 | missing-implementation | The Workbench status route reports the database path and its size but leaves the workspace list and the counts empty. Must it report the workspace the demonstrator itself created? | no | OPEN |
+| Q-CDP-01 | architecture-decision | Can a cycle of checked inferences with no independent premise support the first answer, lesson or grade? | **yes** | OPEN |
 
 ---
 
@@ -525,6 +526,12 @@ decisions and to leave the code to W47. Every closed question names the task tha
 
 ### Q-W50-02 — The import stores the source text as the source excerpt, and the audit trace of an imported claim does not carry the byte offset of the quoted span
 
+**Follow-up, 28 December 2026.** The [H2 reimport](../engineering/CDP-EVALUATION-STATUS.md#can-the-reader-locate-a-cited-sentence)
+found segment coordinates in `claim.context`. These refer to code points
+in extracted text. The original question about byte positions remains open.
+The four public documents each contain unique matches for their imported claims.
+A repeated sentence can have more than one match.
+
 - **type**: missing-implementation
 - **why it matters**: an imported claim's evidence is a **quote**. The quote is verifiable by reading the document, but it cannot be *located* in it by the record that carries it — and the excerpt the import stores is not the excerpt that was quoted.
 - **what is known**: the import writes the **source text** into `source.excerpt`: the demonstration's database holds the first **8 000 characters** of each imported document under the locator "the whole document", while the **evidence** row carries the quoted span itself as its own excerpt. Nothing carries a byte offset — the `evidence` table has no position column, and neither has `claim`. The manifest pins the *document* (its sha256); the *span* is not pinned.
@@ -591,6 +598,12 @@ U-06 and the R-01 source record). **Status:** OPEN — not answered by the wave.
 
 ### Q-AD-II-01 — the criterion separates but does not orient, and the forecast is over-confident
 
+**Local work, 2026-12-27.** [CDP-LOCAL](../engineering/CDP-LOCAL-STATUS.md)
+adds an offline comparison of coverage, support and challenge against information gain.
+The forecast control compares a committed prior with a rate fitted on separate requests.
+[Local checks](../engineering/CDP-VERIFY-STATUS.md) include the no-revision arm.
+The live criterion and its calibration status remain unchanged.
+
 **Question.** The expected information gain of a candidate is the entropy of its outcome
 distribution under the prior over the accounts. When the two competing accounts carry the
 **same** prior — which is exactly the corpus's case — a candidate that **supports** one
@@ -621,6 +634,10 @@ changes nothing.
 
 ### Q-AD-II-02 — the learning-episode route probes the world with no authorization decision
 
+**Local work, 2026-12-27.** [CDP-LOCAL](../engineering/CDP-LOCAL-STATUS.md)
+adds a scratch lamp alternative with plan-only and issued-authority modes. The default
+runner and this owner decision remain unchanged.
+
 **Question.** The micro-world episode runner asks the world a question and records nothing:
 it holds no store, so it records no authorization decision for any of its probes, and it
 consults no gate. The wave measured the bypass and disclosed it, and the disclosure is a
@@ -639,6 +656,10 @@ is an architectural boundary and it is the owner's to draw, not the wave's.
 **Status:** OPEN — measured and disclosed, not closed.
 
 ### Q-AD-II-03 — the global correction of the claim's SUBJECT moves two published baselines, and the owner decides whether to take it
+
+**Local work, 2026-12-27.** The [offline modal-pair diagnostic](../engineering/CDP-LOCAL-STATUS.md)
+is limited to the English can/cannot pair. Global subject extraction, concept identities
+and published baselines stay unchanged.
 
 **Question.** The CRJ-01 / INFORMATION-GUIDED ACQUISITION wave measured a **global** correction of
 the claim's **subject** in `io.matrix.knowledge.acquisition.ClaimExtractor.subjectOf` — a modal
@@ -816,3 +837,17 @@ discriminate, which raises `Q-DWA-5` in the design from its default of two world
 `docs-v2/engineering/evidence/crj01-dwa/CRJ-01-DWA-REPRODUCTION-green.xml` (the oracle
 crosscheck). **Status:** OPEN — the wave reported the asymmetry and did not commission a
 third world.
+
+### Q-CDP-01
+
+**First read of circular support · 28 December 2026 · OPEN.** An imported
+claim can have a rule without any finite path back to testimony or
+observation. The [comparison](../engineering/CDP-NATIVE-STATUS.md#first-read-and-withdrawal)
+found that the first read permits answers and teaching even though the
+same proof fails after loss of its last supporting premise.
+
+**Owner decision required.** Determine whether a stored verdict is sufficient
+in this case or whether the reader must require a finite proof before
+answering, teaching and grading. OD-087 already covers absent rules. This
+case has recorded rules. Verify any change with independent alternatives,
+historical reads, the two evaluators and restart. Preserve the archive.

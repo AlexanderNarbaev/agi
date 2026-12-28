@@ -496,19 +496,11 @@ public final class WorldAdaptationMechanism {
      * @return the assignment to probe
      */
     public Optional<String> investigationAssignment(List<Observation> remembered) {
-        // A CANDIDATE CHANGE that has not been confirmed yet is confirmed at the SAME
-        // assignment: the world must say the new value TWICE before the change is
-        // established, and one answer is not enough.
-        Optional<WorldAdaptationEvent> candidate = openCandidateChange();
-        if (candidate.isPresent()) {
-            return Optional.of(candidate.get().assignmentKey());
-        }
         Optional<WorldAdaptationEvent> open = openDiscrepancy();
-        if (open.isEmpty()) {
-            return Optional.empty();
-        }
-        if (investigationBudgetSpent()) {
-            return Optional.empty();
+        if (open.isEmpty() || investigationBudgetSpent()) return Optional.empty();
+        Optional<WorldAdaptationEvent> candidate = openCandidateChange();
+        if (candidate.isPresent() && candidate.get().sequence() > open.get().sequence()) {
+            return Optional.of(candidate.get().assignmentKey());
         }
         // The DISCREPANT corner itself, when the learner saw it BEFORE the discrepancy: then
         // the two observations at the same assignment are a temporal contrast, and the
@@ -518,6 +510,51 @@ public final class WorldAdaptationMechanism {
             return Optional.of(open.get().assignmentKey());
         }
         return nextWitnessAssignment(remembered, open.get());
+    }
+
+    /**
+     * Bind a repeat to its own pre-discrepancy reading and first changed reading.
+     * The open discrepancy may only have prompted an investigation elsewhere.
+     * In that case the candidate at the witness marks the first change there.
+     */
+    List<WorldAdaptationEvent> repeatedContrast(WorldAdaptationEvent discrepancy,
+                                                 WorldAdaptationEvent change) {
+        long boundary = parseBoundary(discrepancy.epochBoundarySequence());
+        boolean witness = !discrepancy.assignmentKey().equals(change.assignmentKey());
+        if (boundary <= 0 || boundary >= discrepancy.sequence()
+                || !currentEpoch().equals(discrepancy.epoch())
+                || !environmentId().equals(discrepancy.environmentId())
+                || !discrepancy.epoch().equals(change.epoch())
+                || !discrepancy.environmentId().equals(change.environmentId())
+                || (witness && (!WorldAdaptationEvent.KIND_CANDIDATE_CHANGE.equals(change.kind())
+                        || change.sequence() <= discrepancy.sequence()))
+                || (!witness && !discrepancy.equals(change))) {
+            return List.of();
+        }
+        List<WorldAdaptationEvent> rows = events().stream()
+                .filter(e -> WorldAdaptationEvent.KIND_OBSERVATION.equals(e.kind())
+                        && change.epoch().equals(e.epoch())
+                        && change.environmentId().equals(e.environmentId())
+                        && change.assignmentKey().equals(e.assignmentKey()))
+                .toList();
+        if (rows.size() < 3) return List.of();
+        List<WorldAdaptationEvent> triple = rows.subList(rows.size() - 3, rows.size());
+        var before = triple.getFirst();
+        var first = triple.get(1);
+        var repeat = triple.getLast();
+        long firstBoundary = parseBoundary(first.epochBoundarySequence());
+        if (before.sequence() >= boundary || first.sequence() >= change.sequence()
+                || repeat.sequence() <= change.sequence() || firstBoundary >= first.sequence()
+                || (witness ? firstBoundary <= discrepancy.sequence() : firstBoundary != boundary)
+                || !change.predictedValue().equals(before.observedValue())
+                || before.observedValue().equals(first.observedValue())
+                || !change.observedValue().equals(first.observedValue())
+                || !first.observedValue().equals(repeat.observedValue())
+                || triple.stream().anyMatch(e -> e.observationId() == null || e.observationId().isBlank())
+                || triple.stream().map(WorldAdaptationEvent::observationId).distinct().count() != 3) {
+            return List.of();
+        }
+        return List.copyOf(triple);
     }
 
     /**
@@ -785,7 +822,14 @@ public final class WorldAdaptationMechanism {
         if (open.isEmpty()) {
             return 0;
         }
-        return probedAssignmentsAfter(open.get()).size();
+        // The budget is per act. Selection uses distinct keys, accounting must
+        // also charge a second measurement of the very same assignment.
+        int count = 0;
+        for (WorldAdaptationEvent event : events()) {
+            if (event.sequence() > open.get().sequence()
+                    && WorldAdaptationEvent.KIND_DISCRIMINATION.equals(event.kind())) count++;
+        }
+        return count;
     }
 
     /**

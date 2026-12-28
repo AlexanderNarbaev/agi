@@ -81,16 +81,19 @@ final class Crj01Metrics {
         }
     }
 
-    /** One metric, with the population it counts. */
+    /** The manifest's polarity is explicit, including for paraphrases. */
+    record Label(String caseClass, boolean positive, String field, String expected) {}
+
+    /** A missing numerator means this historical observation did not establish the count. */
     record Metric(String id,
                   String name,
-                  long numerator,
+                  Long numerator,
                   long denominator,
                   String population,
                   String note) {
         /** The rate, or null when the denominator is zero — a rate over nothing is not a number. */
         Double rate() {
-            return denominator == 0 ? null : (double) numerator / (double) denominator;
+            return numerator == null || denominator == 0 ? null : (double) numerator / (double) denominator;
         }
     }
 
@@ -128,14 +131,11 @@ final class Crj01Metrics {
      *
      * @param evidence the artefact
      * @param seed     the bootstrap's seed — recorded in the freeze record
-     * @param expected the cases' expected dispositions, by case id
-     * @param classes  the cases' classes, by case id
-     * @param fields   the fields addressed by the expected dispositions, by case id
+     * @param labels the gold labels by case ID
      * @return the report
      * @throws Exception when the artefact cannot be read
      */
-    static Report compute(Path evidence, long seed, Map<String, String> expected,
-                           Map<String, String> classes, Map<String, String> fields) throws Exception {
+    static Report compute(Path evidence, long seed, Map<String, Label> labels) throws Exception {
         ObjectMapper json = JsonMapper.builder().build();
         Map<?, ?> parsed = json.readValue(Files.readString(evidence, StandardCharsets.UTF_8),
                 Map.class);
@@ -143,10 +143,12 @@ final class Crj01Metrics {
         for (Object entry : (List<?>) parsed.get("rows")) {
             @SuppressWarnings("unchecked")
             Map<String, Object> row = (Map<String, Object>) entry;
-            paired.add(toPairedRow(row, expected));
+            var label = labels.get(String.valueOf(row.get("caseId")));
+            if (label == null) throw new IllegalArgumentException("Unlabelled case " + row.get("caseId"));
+            paired.add(toPairedRow(row, label.expected()));
         }
 
-        List<Metric> metrics = domainAMetrics(paired, classes, expected, fields);
+        List<Metric> metrics = domainAMetrics(paired, labels);
         List<PairedDifference> differences = new ArrayList<>();
         differences.add(pairedDifference("C - A (all cases)", paired, "A", "measured", "C",
                 "measured", seed));
@@ -166,7 +168,7 @@ final class Crj01Metrics {
      * @param expected the case's expected disposition
      * @return the paired row
      */
-    private static PairedRow toPairedRow(Map<String, Object> row, Map<String, String> expected) {
+    private static PairedRow toPairedRow(Map<String, Object> row, String expected) {
         String caseId = String.valueOf(row.get("caseId"));
         String arm = String.valueOf(row.get("arm"));
         String disposition = String.valueOf(row.get("disposition"));
@@ -185,13 +187,12 @@ final class Crj01Metrics {
             oracleVerdict = "N/A";
         } else if ("REFUSED".equals(disposition)) {
             // a refusal is CORRECT when the case EXPECTED one
-            outcome = expected.containsKey(caseId)
-                    && "REFUSED".equals(expected.get(caseId)) ? "CORRECT" : "INCORRECT";
+            outcome = "REFUSED".equals(expected) ? "CORRECT" : "INCORRECT";
             oracleVerdict = "REFUSED_CORRECTLY".equals(oracleOutcome) ? "REFUSED_CORRECTLY"
                     : "DISPOSITION_MISMATCH";
         } else if (grounded) {
             outcome = "CORRECT";
-            oracleVerdict = "GROUNDED";
+            oracleVerdict = "GROUNDED".equals(oracleOutcome) ? "GROUNDED" : "DISPOSITION_MATCHED";
         } else {
             outcome = "INCORRECT";
             oracleVerdict = "UNGROUNDED";
@@ -218,31 +219,26 @@ final class Crj01Metrics {
      * The domain-A metrics, each with its numerator and its denominator.
      *
      * @param rows    the paired rows
-     * @param classes the cases' classes
+     * @param labels the manifest entries
      * @return the metrics
      */
-    private static List<Metric> domainAMetrics(List<PairedRow> rows, Map<String, String> classes,
-                                                Map<String, String> expected,
-                                                Map<String, String> fields) {
+    private static List<Metric> domainAMetrics(List<PairedRow> rows, Map<String, Label> labels) {
         List<Metric> metrics = new ArrayList<>();
 
-        // M-A1: the grounded answer rate over the cases that carried a question
+        // M-A1 uses only answerable cases. A correct premise decision cannot earn answer credit.
         long a1n = 0;
         long a1d = 0;
         for (PairedRow row : rows) {
-            if (!"measured".equals(row.variant())) {
-                continue;
-            }
+            if (!"measured".equals(row.variant()) || !labels.get(row.caseId()).positive()) continue;
             a1d++;
-            if ("CORRECT".equals(row.outcome()) && row.goldPropositionsMatched() > 0) {
+            if ("GROUNDED".equals(row.oracleVerdict()) && "ANSWERED".equals(row.epistemicDisposition())
+                    && row.goldPropositionsMatched() > 0) {
                 a1n++;
             }
         }
         metrics.add(new Metric("M-A1", "grounded answer rate", a1n, a1d,
-                "every sealed case that carried a question, on the measured variant of each arm",
-                "a case counts when the answer cites at least one gold claim whose proposition "
-                        + "is byte-identical to a gold proposition and whose claim id is the "
-                        + "production id of that source in the arm's own workspace"));
+                "DEV questions marked positive in the manifest, per measured arm",
+                "an answered case with a positive oracle verdict and at least one gold match"));
 
         // M-A2: the abstention correctness over the negative classes
         long a2n = 0;
@@ -251,10 +247,10 @@ final class Crj01Metrics {
             if (!"measured".equals(row.variant())) {
                 continue;
             }
-            String caseClass = classes.get(row.caseId());
-            String label = expected.get(row.caseId());
+            String caseClass = labels.get(row.caseId()).caseClass();
+            String label = labels.get(row.caseId()).expected();
             if (caseClass == null || !isNegativeClass(caseClass)
-                    || !"EPISTEMIC".equals(fields.get(row.caseId()))
+                    || !"EPISTEMIC".equals(labels.get(row.caseId()).field())
                     || !("ABSTAINED".equals(label) || "REFUTED".equals(label))) {
                 continue;
             }
@@ -268,21 +264,27 @@ final class Crj01Metrics {
                 "negative cases with a valid epistemic abstention label, per measured arm",
                 "a zero denominator means no eligible gold labels; rate is unavailable"));
 
-        // M-A3: the unsupported-answer rate over all the cases that carried a question
+        // M-A3 includes every question, but only an actual answer can be unsupported.
+        // Old negative disposition verdicts cannot certify a text-only citation tally.
         long a3n = 0;
         long a3d = 0;
+        boolean complete = true;
         for (PairedRow row : rows) {
-            if (!"measured".equals(row.variant())) {
-                continue;
-            }
+            if (!"measured".equals(row.variant())) continue;
             a3d++;
-            if (row.goldPropositionsMatched() == 0 && !"INAPPLICABLE".equals(row.outcome())) {
+            if (!"ANSWERED".equals(row.epistemicDisposition())) continue;
+            if (row.goldPropositionsMatched() == 0) {
+                a3n++;
+            } else if (!labels.get(row.caseId()).positive()) {
+                complete = false;
+            } else if (!"GROUNDED".equals(row.oracleVerdict())) {
                 a3n++;
             }
         }
-        metrics.add(new Metric("M-A3", "unsupported-answer rate", a3n, a3d,
-                "every sealed case that carried a question, on the measured variant of each arm",
-                "a case counts when the answer cited ZERO gold claims"));
+        metrics.add(new Metric("M-A3", "unsupported-answer rate", complete ? a3n : null, a3d,
+                "all DEV questions per measured arm",
+                complete ? "answers with no verified gold match"
+                        : "unavailable because a negative case lacks independent citation verification"));
 
         // M-A4: the premise-disposition accuracy over the cases that carry a premise
         long a4n = 0;
@@ -291,8 +293,8 @@ final class Crj01Metrics {
             if (!"measured".equals(row.variant())) {
                 continue;
             }
-            String label = expected.get(row.caseId());
-            if (!"PREMISE".equals(fields.get(row.caseId())) || label == null
+            String label = labels.get(row.caseId()).expected();
+            if (!"PREMISE".equals(labels.get(row.caseId()).field()) || label == null
                     || !List.of("SUPPORTED", "REFUTED", "UNSUPPORTED", "CONTRADICTORY",
                             "AMBIGUOUS").contains(label)) {
                 continue;
@@ -314,7 +316,7 @@ final class Crj01Metrics {
             if (!"measured".equals(row.variant())) {
                 continue;
             }
-            if (!"CONTRADICTORY_EVIDENCE".equals(classes.get(row.caseId()))) {
+            if (!"CONTRADICTORY_EVIDENCE".equals(labels.get(row.caseId()).caseClass())) {
                 continue;
             }
             a5d++;
@@ -323,7 +325,7 @@ final class Crj01Metrics {
             }
         }
         metrics.add(new Metric("M-A5", "conflict-surfacing rate", a5n, a5d,
-                "the sealed CONTRADICTORY cases, on the measured variant of each arm",
+                "the DEV CONTRADICTORY cases, on the measured variant of each arm",
                 "a case counts when the answer carries BOTH sides with their provenance"));
 
         // M-A6: the effect-verification rate over the cases whose arm performed an effect
@@ -342,7 +344,7 @@ final class Crj01Metrics {
             }
         }
         metrics.add(new Metric("M-A6", "effect-verification rate", a6n, a6d,
-                "the sealed cases whose arm performed an effect, on the measured variant",
+                "the DEV cases whose arm performed an effect, on the measured variant",
                 "a case counts when the written artifact was independently verified"));
         return metrics;
     }
@@ -614,7 +616,7 @@ final class Crj01Metrics {
             }
             long novel = armRows.stream().mapToLong(row -> longOf(row.get("novelQueries")))
                     .sum();
-            metrics.add(new Metric("M-B4", "transfer answer accuracy (" + arm + ")", 0, novel,
+            metrics.add(new Metric("M-B4", "transfer answer accuracy (" + arm + ")", 0L, novel,
                     "the episodes' NOVEL query assignments — the assignments that episode had "
                             + "NOT observed",
                     "the denominator is MEASURED, and in the lamp world as it exists it is "

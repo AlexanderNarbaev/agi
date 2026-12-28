@@ -4,6 +4,7 @@ import io.lettuce.core.RedisClient;
 import io.matrix.cluster.NeuronId;
 import io.matrix.neuron.TruthTable;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -19,12 +20,22 @@ class NeuronCacheServiceTest {
 
     @BeforeAll
     static void setUp() {
+        // This suite writes keys. Never auto-connect to a developer's Redis.
+        String uri = System.getenv("MATRIX_TEST_REDIS_URI");
+        assumeTrue(uri != null && !uri.isBlank(), "Set MATRIX_TEST_REDIS_URI to a disposable Redis");
+        redisClient = RedisClient.create(uri);
+        try (var connection = redisClient.connect()) {
+            assertThat(connection.sync().ping()).isEqualTo("PONG");
+        }
+        service = new NeuronCacheService(redisClient);
+    }
+
+    @AfterAll
+    static void close() {
         try {
-            redisClient = RedisClient.create("redis://localhost:6379");
-            redisClient.connect().sync().ping();
-            service = new NeuronCacheService(redisClient);
-        } catch (Exception e) {
-            assumeTrue(false, "Redis not available on localhost:6379 — skipping integration tests");
+            if (service != null) service.close();
+        } finally {
+            if (redisClient != null) redisClient.shutdown();
         }
     }
 

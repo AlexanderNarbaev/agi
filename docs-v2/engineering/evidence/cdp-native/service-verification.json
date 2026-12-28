@@ -1,0 +1,507 @@
+{
+  "revision": "8f82f545d3d9c868186f477cf8a5ec275f601e76",
+  "nativeRevision": "0b2eb3163894197bd33ef4645b33b6f4cacf5adc",
+  "coreTree": "e98164da6c2bb77f6e917e670e26a48bd43b7ea8",
+  "mainTree": "fee1bad37f6260f991afa2ccdcfbc77359b788c3",
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/MetricsReport.java": "3cd9bc40792b1ccbb2e7739bd8521313d2ab9865fe178ea3eda738a28f4c4d64",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "2e68d18e08ebcbec6eae5aa34814b7c88f8a15ed8f92198677342b45e3a50bbe",
+    "matrix-core/src/test/java/io/matrix/knowledge/MetricsReportTest.java": "ab4b8bed337d2b8d9277fcf7ff304f2ceb23d7a3483e01fabf30749517a8ae3d",
+    "matrix-core/src/main/java/io/matrix/api/HuggingFaceFetcher.java": "90bc159e72455d471022d58e1cada76e436d9f01557c0ec85198ee89445a6e2d",
+    "matrix-core/src/test/java/io/matrix/api/HuggingFaceFetcherTest.java": "43bd9e7fb870b80611a89aa6d780fb9f95be4ce2f3392a5ed17080f71a0c4dbb",
+    "matrix-core/src/test/java/io/matrix/rag/RecallAtKPropertyTest.java": "1eeebd31d2c3bff6e3c7b3a8e0b8433fee602d6d0ef8fdb0cc710527198bf839"
+  },
+  "binaries": {
+    "quarkus": "1794effe93d99157315d3b61b6a917095f156eddc74b462f3a4c9be8bd3f388a",
+    "diagnostics": "01cfa6bc67375bac1a50617e43316f97cf86f923309bf0426cbbdad9c8b4e549"
+  },
+  "cache": {
+    "before": {
+      "binary": "76b0cc1b4af8549b9ad2a9dc83058ce409fee1812c964237cc4b4cc41ca059a1",
+      "runs": [
+        {
+          "mode": "default",
+          "ready": true,
+          "attempts": 1,
+          "cacheExists": true,
+          "exposed": true,
+          "status": "none"
+        },
+        {
+          "mode": "disabled",
+          "ready": true,
+          "attempts": 1,
+          "cacheExists": true,
+          "exposed": true,
+          "status": "none"
+        },
+        {
+          "mode": "present",
+          "ready": true,
+          "attempts": 0,
+          "cacheExists": true,
+          "exposed": false,
+          "status": "none"
+        },
+        {
+          "mode": "failed",
+          "ready": true,
+          "attempts": 1,
+          "cacheExists": true,
+          "exposed": true,
+          "status": "none"
+        },
+        {
+          "mode": "incomplete",
+          "ready": true,
+          "attempts": 1,
+          "cacheExists": true,
+          "exposed": true,
+          "status": "none"
+        },
+        {
+          "mode": "approved",
+          "ready": true,
+          "attempts": 1,
+          "cacheExists": true,
+          "exposed": false,
+          "status": "none"
+        },
+        {
+          "mode": "cli",
+          "ready": true,
+          "attempts": 1,
+          "cacheExists": true,
+          "exposed": true,
+          "status": "none"
+        },
+        {
+          "mode": "trainingHelp",
+          "ready": true,
+          "attempts": 0,
+          "cacheExists": false,
+          "exposed": false,
+          "status": "none"
+        }
+      ]
+    },
+    "after": {
+      "binary": "1794effe93d99157315d3b61b6a917095f156eddc74b462f3a4c9be8bd3f388a",
+      "runs": [
+        {
+          "mode": "default",
+          "ready": true,
+          "attempts": 0,
+          "cacheExists": false,
+          "exposed": false,
+          "status": "disabled."
+        },
+        {
+          "mode": "disabled",
+          "ready": true,
+          "attempts": 0,
+          "cacheExists": false,
+          "exposed": false,
+          "status": "disabled."
+        },
+        {
+          "mode": "present",
+          "ready": true,
+          "attempts": 0,
+          "cacheExists": true,
+          "exposed": false,
+          "status": "cache is available"
+        },
+        {
+          "mode": "failed",
+          "ready": true,
+          "attempts": 1,
+          "cacheExists": true,
+          "exposed": false,
+          "status": "CLI_EXIT_17"
+        },
+        {
+          "mode": "incomplete",
+          "ready": true,
+          "attempts": 1,
+          "cacheExists": true,
+          "exposed": false,
+          "status": "CACHE_INCOMPLETE"
+        },
+        {
+          "mode": "approved",
+          "ready": true,
+          "attempts": 1,
+          "cacheExists": true,
+          "exposed": false,
+          "status": "download completed"
+        },
+        {
+          "mode": "cli",
+          "ready": true,
+          "attempts": 0,
+          "cacheExists": false,
+          "exposed": false,
+          "status": "none"
+        },
+        {
+          "mode": "trainingHelp",
+          "ready": true,
+          "attempts": 0,
+          "cacheExists": false,
+          "exposed": false,
+          "status": "none"
+        }
+      ]
+    }
+  },
+  "dashboard": {
+    "method": "io.matrix.MatrixIT#dashboardShowsCoverageAndUnmeasuredMetricsInTheNativeImage()",
+    "before": {
+      "savedSameSource": true,
+      "warningCleared": true,
+      "blocked": true,
+      "items": 8,
+      "documents": [
+        200,
+        200
+      ],
+      "assessment": [
+        503,
+        200
+      ],
+      "exercise": [
+        503,
+        200
+      ],
+      "metrics": [
+        500,
+        503
+      ],
+      "serverErrors": 1
+    },
+    "after": {
+      "savedSameSource": true,
+      "warningCleared": true,
+      "blocked": true,
+      "items": 8,
+      "documents": [
+        200,
+        200
+      ],
+      "assessment": [
+        503,
+        200
+      ],
+      "exercise": [
+        503,
+        200
+      ],
+      "metrics": [
+        200,
+        503,
+        200,
+        200
+      ],
+      "serverErrors": 0
+    },
+    "focused": {
+      "metricsRed33": {
+        "tests": 1,
+        "failures": 1,
+        "exit": 1,
+        "xmlSha256": "947b070133b513acbae97927005ce6a97ba5f95c53fa81811bc5e094e984d4f3"
+      },
+      "metricsJvmRed33": {
+        "tests": 9,
+        "failures": 1,
+        "exit": 1,
+        "xmlSha256": "a759fe8097446cc4f3dd32d15edfff1ea69c2faaee6c1807046ec14f48601dfe"
+      },
+      "metricsJvm33": {
+        "tests": 9,
+        "failures": 0,
+        "exit": 0,
+        "xmlSha256": "36207d412a904bfeb7729bc7c4e652e3f00efc7746f3345ebfab6188de89f527"
+      }
+    }
+  },
+  "postgresql": [
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP",
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit?neuronId=missing",
+      "status": 200
+    },
+    {
+      "expected": 404,
+      "passed": true,
+      "path": "/api/v1/explain/missing",
+      "status": 404
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "DOWN"
+      },
+      "expected": 503,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 503
+    },
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "DOWN"
+      },
+      "expected": 503,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 503
+    },
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    }
+  ],
+  "chain": [
+    {
+      "phase": "startup",
+      "layers": 0,
+      "disabled": true,
+      "live": true
+    },
+    {
+      "phase": "repaired",
+      "layers": 1,
+      "disabled": false,
+      "live": true
+    },
+    {
+      "phase": "conflict",
+      "layers": 0,
+      "disabled": true,
+      "live": true
+    },
+    {
+      "phase": "restored",
+      "layers": 1,
+      "disabled": false,
+      "live": true
+    }
+  ],
+  "nativeReports": [
+    {
+      "mode": "repeated",
+      "view": "current",
+      "status": 201,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "repeated",
+      "view": "historical",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "repeated",
+      "view": "current-replay",
+      "status": 200,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "removed",
+      "view": "current",
+      "status": 201,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "removed",
+      "view": "historical",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "removed",
+      "view": "current-replay",
+      "status": 200,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "alternate",
+      "view": "current",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "alternate",
+      "view": "historical",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "alternate",
+      "view": "current-replay",
+      "status": 200,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    }
+  ],
+  "recall": {
+    "count": 100,
+    "namesSha256": "b3f7be6a4b5341ffee42bfe7825058e55ab771226963d9ace8fed4f0364530eb",
+    "runs": {
+      "first35": "ab5b99bf675adfcdd8ac45fac53d0a283e34e2c2dab1ee599b56450446fd6275",
+      "second35": "616a6c0b80ac69e90d8a67ad54f63593a1467fd3788448e8ec1938fa5be2f892"
+    }
+  },
+  "runs": {
+    "confirm34": {
+      "files": 1490,
+      "tests": 10555,
+      "pass": 10361,
+      "skips": 194,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "026ba46c0dee25e00a9958519f038e550ddd5b425694e8e3d1ff2135b005c496",
+      "exit": 0,
+      "gradle": {
+        "tests": 10551,
+        "passed": 10361,
+        "skips": 190
+      }
+    },
+    "smoke34": {
+      "files": 4,
+      "tests": 96,
+      "pass": 96,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "515e73648726cad4c6ba3fe6f7e4129cd179a48a324b9689f388fcbab1f4abfd",
+      "exit": 0
+    },
+    "clitests34-nativeBinaryTest": {
+      "files": 8,
+      "tests": 25,
+      "pass": 25,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "14129bf728e926af177003436b93ed3d1dea3cd6c3fbf6c3b56442287306115a",
+      "exit": 0
+    },
+    "clitests34-nativeBuildConfigTest": {
+      "files": 1,
+      "tests": 2,
+      "pass": 2,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "24dc41d81b547af8caf25ee28668e54f739524d8c76e56af22bd79298c4ce248",
+      "exit": 0
+    }
+  }
+}

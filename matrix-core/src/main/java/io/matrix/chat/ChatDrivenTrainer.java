@@ -4,6 +4,7 @@ import io.matrix.agent.AgentBrainService;
 import io.matrix.chat.feedback.FeedbackAggregator;
 import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
+import io.quarkus.runtime.annotations.CommandLineArguments;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
@@ -91,7 +92,9 @@ public class ChatDrivenTrainer {
     private final AtomicLong totalFeedbacks = new AtomicLong();
     private final AtomicLong totalTrains = new AtomicLong();
 
-    void onStart(@Observes StartupEvent event) {
+    void onStart(@Observes StartupEvent event, @CommandLineArguments String[] args) {
+        // Command permissions must be checked before any background training or pair writes.
+        if (io.matrix.MatrixTopCommand.isTrainingCommand(args)) return;
         if (!enabled) {
             log.info("ChatDrivenTrainer disabled (matrix.chat.trainer-enabled=false)");
             return;

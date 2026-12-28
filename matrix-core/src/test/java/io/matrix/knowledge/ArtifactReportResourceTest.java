@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.matrix.actions.ArtifactActionService;
 import io.matrix.actions.ArtifactWriter;
 import io.matrix.cognitive.CognitiveService;
+import io.matrix.cognitive.algorithms.ComputeBudget;
+import io.matrix.cognitive.report.ReportJourneyMethod;
 import io.matrix.cognitive.report.ReportJourneyPlanner;
 import io.matrix.security.NetworkExposure;
 import jakarta.ws.rs.core.Response;
@@ -543,5 +545,60 @@ class ArtifactReportResourceTest {
     private static String sha256(Path file) throws Exception {
         return java.util.HexFormat.of().formatHex(
                 MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
+    }
+
+    @Test
+    void advisoryLaunchIsLocalToTheCurrentAttemptIncludingReplay() throws Exception {
+        var actions = new ArtifactActionService(true, root("forecast").toString());
+        var route = resource(workbench("forecast"), actions);
+        var ledger = route.planner.ledger();
+        ledger.record(ReportJourneyMethod.REFERENCE_ID, 1_000_000_000L, true);
+        var call = request(QUESTION, true, "advisory");
+        String marker = "STARTED_WITH_OVER_BUDGET_ESTIMATE";
+        route.budget = ComputeBudget.millis(250);
+        var first = route.journey(WORKSPACE, call, null);
+        assertThat(first.response().getStatus()).isEqualTo(201);
+        assertThat(first.outcome().reason()).contains(marker, "estimatedWallMillis=1000", "maxWallMillis=250");
+        var written = success(first.response());
+        assertThat(written.limitations()).anySatisfy(note ->
+                assertThat(note).contains(marker, ReportJourneyMethod.REFERENCE_ID));
+        assertThat(ledger.callCount(ReportJourneyMethod.REFERENCE_ID)).isEqualTo(2);
+
+        route.budget = ComputeBudget.unbounded();
+        var replay = route.journey(WORKSPACE, call, null);
+        assertThat(replay.outcome().methodId()).isEqualTo(ReportJourneyMethod.REPLAY_ID);
+        assertThat(replay.outcome().reason()).doesNotContain(marker);
+        var cached = success(replay.response());
+        assertThat(cached.sha256()).isEqualTo(written.sha256());
+        assertThat(cached.limitations()).noneMatch(note -> note.contains(marker));
+
+        route.budget = ComputeBudget.millis(0);
+        ledger.record(ReportJourneyMethod.REPLAY_ID, 1_000_000_000L, true);
+        var expensiveReplay = route.journey(WORKSPACE, call, ReportJourneyMethod.REPLAY_ID);
+        assertThat(expensiveReplay.outcome().reason()).contains(marker);
+        assertThat(success(expensiveReplay.response()).limitations())
+                .filteredOn(note -> note.contains(marker)).singleElement().asString()
+                .contains(ReportJourneyMethod.REPLAY_ID);
+    }
+
+    @Test
+    void budgetEstimateCannotBypassConsentOrHideAFailedWrite() throws Exception {
+        var root = root("forecast-refusal");
+        var actions = new ArtifactActionService(true, root.toString());
+        var route = resource(workbench("forecast-refusal"), actions);
+        route.budget = ComputeBudget.millis(0);
+        route.planner.ledger().record(ReportJourneyMethod.REFERENCE_ID, 1_000_000_000L, true);
+        var denied = route.report(WORKSPACE, request(QUESTION, false, "no-consent"));
+        assertThat(denied.getStatus()).isGreaterThanOrEqualTo(400);
+        assertThat(denied.getEntity().toString()).doesNotContain("STARTED_WITH_OVER_BUDGET_ESTIMATE");
+        assertThat(route.planner.ledger().callCount(ReportJourneyMethod.REFERENCE_ID)).isOne();
+        assertThat(artifactFiles(root)).isEmpty();
+
+        var original = request(QUESTION, true, "same-key");
+        assertThat(route.report(WORKSPACE, original).getStatus()).isEqualTo(201);
+        var conflict = route.report(WORKSPACE, request("What is carbon?", true, "same-key"));
+        assertThat(conflict.getStatus()).isEqualTo(409);
+        assertThat(conflict.getEntity().toString()).contains("STARTED_WITH_OVER_BUDGET_ESTIMATE");
+        assertThat(artifactFiles(root)).hasSize(1);
     }
 }

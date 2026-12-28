@@ -60,6 +60,39 @@ public final class AssessmentGenerator {
         }
     }
 
+    private static boolean available(Claim claim) {
+        return !EpistemicPolicy.isWithdrawn(claim.status()) && !SourceRevisionView.awaitingRevalidation(claim);
+    }
+
+    /** A missing statement, a held proof and a correction can all invalidate a stored key. */
+    static Set<String> affectedConcepts(KnowledgeSnapshot archive, KnowledgeSnapshot current) {
+        Set<String> eligible = new LinkedHashSet<>();
+        Set<String> represented = new LinkedHashSet<>();
+        for (Claim claim : current.claims()) {
+            if (available(claim)) {
+                eligible.add(claim.id());
+                represented.add(claim.conceptId());
+            }
+        }
+        // A package may teach why a misconception is false. A refuted
+        // counterexample with only contrary evidence was never a positive key.
+        Set<String> contrary = new LinkedHashSet<>();
+        for (Evidence link : current.evidence()) {
+            if (link.relation() == EvidenceRelation.CONTRADICTS) contrary.add(link.claimId());
+        }
+        for (Evidence link : archive.evidence()) {
+            if (link.relation() == EvidenceRelation.SUPPORTS) contrary.remove(link.claimId());
+        }
+        Set<String> affected = new LinkedHashSet<>();
+        for (Claim claim : archive.claims()) {
+            if (eligible.contains(claim.id())) continue;
+            if (claim.status() == ClaimStatus.REFUTED && claim.introducedBySourceId() == null
+                    && contrary.contains(claim.id()) && represented.contains(claim.conceptId())) continue;
+            affected.add(claim.conceptId());
+        }
+        return affected;
+    }
+
     private AssessmentGenerator() {
     }
 
@@ -72,27 +105,28 @@ public final class AssessmentGenerator {
      * @return the items that were written
      */
     public static Result generate(KnowledgeSnapshot snapshot, Set<String> covered) {
+        KnowledgeSnapshot current = SourceRevisionView.project(snapshot, null);
+        return generateCurrent(current, covered, affectedConcepts(snapshot, current));
+    }
+
+    static Result generateCurrent(KnowledgeSnapshot current, Set<String> covered, Set<String> affected) {
         List<AssessmentItem> items = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
-
         Map<String, List<Claim>> claimsByConcept = new LinkedHashMap<>();
-        for (Claim claim : snapshot.claims()) {
-            if (claim.status() == ClaimStatus.REFUTED
-                    || claim.status() == ClaimStatus.SUPERSEDED) {
-                // A refuted claim is not something to be practised; it is
-                // something to be corrected.
-                continue;
-            }
+        for (Claim claim : current.claims()) {
+            if (!available(claim)) continue;
+            // A provisional replacement is not an independently checked answer key.
+            if (affected.contains(claim.conceptId()) && !claim.isEstablished()) continue;
             claimsByConcept.computeIfAbsent(claim.conceptId(), key -> new ArrayList<>()).add(claim);
         }
         Map<String, Source> sourcesById = new LinkedHashMap<>();
-        for (Source source : snapshot.sources()) {
+        for (Source source : current.sources()) {
             sourcesById.put(source.id(), source);
         }
 
         int concepts = 0;
         int conceptsSkipped = 0;
-        for (Concept concept : snapshot.concepts()) {
+        for (Concept concept : current.concepts()) {
             if (covered.contains(concept.id())) {
                 continue;
             }
@@ -113,28 +147,33 @@ public final class AssessmentGenerator {
                 continue;
             }
             String name = concept.name();
+            // A correction can change the answer key without changing the concept.
+            // Keep the previous rows and outcomes under the previous identifiers.
+            String basis = affected.contains(concept.id())
+                    ? "-review-" + Ids.digest(claims.stream().map(Claim::id).sorted()
+                            .map(id -> id.length() + ":" + id).collect(java.util.stream.Collectors.joining())) : "";
 
             // RECALL - what the workspace holds.
-            pair(items, concept, LearningDimension.RECALL,
+            pair(items, concept, basis, LearningDimension.RECALL,
                     "What does the workspace hold about " + name + "?",
                     "State what the workspace holds about " + name + ", in your own words.",
                     keyTerms, 1);
             // EXPLANATION - the same, asked for as an explanation.
-            pair(items, concept, LearningDimension.EXPLANATION,
+            pair(items, concept, basis, LearningDimension.EXPLANATION,
                     "Explain " + name + " using the workspace's own knowledge.",
                     "Describe what " + name + " is and what it does, without reusing the "
                             + "wording of the practice question.",
                     keyTerms, 2);
             // CAUSAL - only when a claim states a cause.
             if (hasCausalClaim(claims)) {
-                pair(items, concept, LearningDimension.CAUSAL,
+                pair(items, concept, basis, LearningDimension.CAUSAL,
                         "What leads to " + name + ", according to the workspace?",
                         "Give the reason the workspace gives for " + name + ", in different "
                                 + "words.",
                         keyTerms, 2);
             }
             // APPLICATION - the learner has to use the fact, not repeat it.
-            pair(items, concept, LearningDimension.APPLICATION,
+            pair(items, concept, basis, LearningDimension.APPLICATION,
                     "You are asked about " + name + " in a situation you have not seen before. "
                             + "Using what the workspace holds about it, what would you say?",
                     "Someone asks you to use the workspace's knowledge of " + name + " in a new "
@@ -143,7 +182,7 @@ public final class AssessmentGenerator {
             // GROUNDING - the evidence behind the claim.
             List<String> evidenceTerms = evidenceTerms(claims, sourcesById);
             if (!evidenceTerms.isEmpty()) {
-                pair(items, concept, LearningDimension.GROUNDING,
+                pair(items, concept, basis, LearningDimension.GROUNDING,
                         "What evidence does the workspace hold for its claims about " + name + "?",
                         "Name what the workspace cites as the evidence for " + name + ".",
                         evidenceTerms, 2);
@@ -162,22 +201,23 @@ public final class AssessmentGenerator {
      *
      * @param items the items to add to
      * @param concept the concept
+     * @param basis active claim identifiers after a loss of support
      * @param dimension the dimension
      * @param trainingPrompt the practice question
      * @param heldOutPrompt the independent question
      * @param keyTerms the terms an answer must hold
      * @param difficulty the difficulty
      */
-    private static void pair(List<AssessmentItem> items, Concept concept,
+    private static void pair(List<AssessmentItem> items, Concept concept, String basis,
                              LearningDimension dimension, String trainingPrompt,
                              String heldOutPrompt, List<String> keyTerms, int difficulty) {
         String base = concept.id() + "|" + dimension.name();
         items.add(new AssessmentItem(
-                "gen-" + Ids.digest(base + "|training"),
+                "gen-" + Ids.digest(base + "|training") + basis,
                 concept.id(), dimension, trainingPrompt, keyTerms, difficulty,
                 "training", false, false, List.of(), null));
         items.add(new AssessmentItem(
-                "gen-" + Ids.digest(base + "|held-out"),
+                "gen-" + Ids.digest(base + "|held-out") + basis,
                 concept.id(), dimension, heldOutPrompt, keyTerms, difficulty,
                 "held-out", true, true, List.of(), null));
     }

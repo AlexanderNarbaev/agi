@@ -1,6 +1,7 @@
 package io.matrix.knowledge;
 
 import io.matrix.cognitive.microworld.ObservationDisposition;
+import io.matrix.knowledge.acquisition.DocumentImporter;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -66,7 +67,15 @@ public class KnowledgeWorkbench implements AutoCloseable {
     private final String logicAssessmentResource;
 
     private KnowledgeStore store;
-    private final Map<String, AssessmentDataset> datasets = new LinkedHashMap<>();
+    private record CachedPackage(long revision, AssessmentDataset dataset) {}
+    private final Map<String, CachedPackage> datasets = new LinkedHashMap<>();
+    static final String INCOMPLETE = "ASSESSMENT_PREPARATION_INCOMPLETE";
+
+    public static final class AssessmentPending extends IllegalStateException {
+        AssessmentPending() {
+            super(INCOMPLETE);
+        }
+    }
 
     /**
      * The cache of the reusable retrieval statistics.
@@ -98,6 +107,11 @@ public class KnowledgeWorkbench implements AutoCloseable {
      * default is the system clock.
      */
     private final Clock clock;
+
+    /** Stamp the related acquisition records from this workbench's time source. */
+    String acquisitionRecordedAt() {
+        return clock.instant().toString();
+    }
 
     /**
      * Whether the task's prerequisites are DERIVED when a rule that needs them is asked.
@@ -469,34 +483,23 @@ public class KnowledgeWorkbench implements AutoCloseable {
      * practise with before, and the mission's goal says the system must
      * "practise applying the concept".
      */
-    public AssessmentDataset dataset(String workspaceId) {
-        AssessmentDataset cached = datasets.get(workspaceId);
-        if (cached == null) {
-            cached = AssessmentDataset.loadResource(assessmentFor(workspaceId), workspace(workspaceId));
+    public synchronized AssessmentDataset dataset(String workspaceId) {
+        KnowledgeStore.Preparation before = store().preparation(workspaceId);
+        if (before.pending()) throw new AssessmentPending();
+        // Selection and correction need not increment the document-import revision.
+        KnowledgeSnapshot archive = workspace(workspaceId);
+        CachedPackage cached = datasets.get(workspaceId);
+        if (cached == null || cached.revision() != before.revision()) {
+            cached = new CachedPackage(before.revision(),
+                    AssessmentDataset.loadResource(assessmentFor(workspaceId), archive));
             datasets.put(workspaceId, cached);
         }
-        // The merge must be IDEMPOTENT: the cached dataset already holds the
-        // generated items after the first call, and adding them again
-        // would give the workspace two items with the same id. The
-        // evaluator refuses such a dataset, and it is right to.
+        // Never cache the generated portion. A successful retry can replace
+        // an item without changing its deterministic identifier.
         List<AssessmentItem> generated = store().assessmentItems(workspaceId);
-        if (!generated.isEmpty()) {
-            Set<String> present = new LinkedHashSet<>();
-            for (AssessmentItem item : cached.items()) {
-                present.add(item.id());
-            }
-            List<AssessmentItem> missing = new ArrayList<>();
-            for (AssessmentItem item : generated) {
-                if (present.add(item.id())) {
-                    missing.add(item);
-                }
-            }
-            if (!missing.isEmpty()) {
-                cached = AssessmentDataset.withAdditionalItems(cached, missing);
-                datasets.put(workspaceId, cached);
-            }
-        }
-        return cached;
+        AssessmentDataset available = cached.dataset().available(archive, generated);
+        if (!before.equals(store().preparation(workspaceId))) throw new AssessmentPending();
+        return available;
     }
 
     /**
@@ -510,24 +513,21 @@ public class KnowledgeWorkbench implements AutoCloseable {
      * @param workspaceId the workspace
      * @return what the generation did
      */
-    public AssessmentGenerator.Result generateAssessment(String workspaceId) {
+    public synchronized AssessmentGenerator.Result generateAssessment(String workspaceId) {
+        long revision = store().preparation(workspaceId).revision();
         // The covered concepts are the PACKAGE's concepts. The first
         // version read them from the cache, and the cache is empty before
         // the dataset is loaded - so the generator wrote items for the
         // concepts the package already covers, and the learner would have
         // practised the same concept twice.
-        AssessmentDataset packaged = AssessmentDataset.loadResource(assessmentFor(workspaceId),
-                workspace(workspaceId));
+        KnowledgeSnapshot archive = workspace(workspaceId);
+        AssessmentDataset packaged = AssessmentDataset.loadResource(assessmentFor(workspaceId), archive);
         Set<String> covered = new LinkedHashSet<>();
         for (AssessmentItem item : packaged.items()) {
             covered.add(item.conceptId());
         }
-        AssessmentGenerator.Result result = AssessmentGenerator.generate(workspace(workspaceId),
+        AssessmentGenerator.Result result = AssessmentGenerator.generate(archive,
                 covered);
-        if (result.wroteAnything()) {
-            store().recordAssessmentItems(workspaceId, result.items());
-            datasets.remove(workspaceId);
-        }
         // The items of the packaged dataset that this workspace cannot ask
         // are part of the report: a dataset that is partly applied says
         // which part it left out.
@@ -537,6 +537,8 @@ public class KnowledgeWorkbench implements AutoCloseable {
             result = new AssessmentGenerator.Result(result.items(), result.concepts(),
                     result.conceptsSkipped(), skipped);
         }
+        store().completePreparation(workspaceId, result.items(), revision);
+        datasets.remove(workspaceId);
         return result;
     }
 
@@ -1025,13 +1027,10 @@ public class KnowledgeWorkbench implements AutoCloseable {
     /**
      * The workspace as the named sources read it.
      *
-     * <p>The restriction keeps what a source carries and what a claim needs to be read: the
-     * claims the named sources introduced, the evidence that binds them to their concepts, the
-     * concepts those claims are about, and the representations of those concepts. Everything
-     * else — the prerequisites, the revisions, the derivations, the contradictions and the
-     * goals — is kept as it is, because it describes the workspace rather than the evidence,
-     * and dropping it would change what the asking path reasons with rather than how much it
-     * reads.</p>
+     * <p>Only claims introduced by a selected source are in this view.
+     * Evidence must also belong to a selected source. The original rules
+     * identify dependencies outside the view. Only proofs that still have
+     * their premises may support an answer. The archive is unchanged.</p>
      *
      * <p><b>A claim that no source introduced is in no support set.</b> A claim may name no
      * introducing source at all, and a support set never names it — so the restricted view
@@ -1062,15 +1061,16 @@ public class KnowledgeWorkbench implements AutoCloseable {
                 .filter(concept -> conceptIds.contains(concept.id()))
                 .toList();
         List<Evidence> evidence = snapshot.evidence().stream()
-                .filter(row -> claimIds.contains(row.claimId()))
+                .filter(row -> claimIds.contains(row.claimId()) && sourceIds.contains(row.sourceId()))
                 .toList();
         List<Representation> representations = snapshot.representations().stream()
                 .filter(row -> conceptIds.contains(row.conceptId()))
                 .toList();
-        return new KnowledgeSnapshot(snapshot.workspaceId(), snapshot.workspaceName(),
+        var view = new KnowledgeSnapshot(snapshot.workspaceId(), snapshot.workspaceName(),
                 concepts, sources, claims, evidence, representations,
                 snapshot.prerequisites(), snapshot.revisions(), snapshot.derivations(),
                 snapshot.contradictions(), snapshot.goals(), snapshot.exportedAt());
+        return SourceRevisionView.withCurrentProofs(snapshot, view);
     }
 
     /**
@@ -1395,7 +1395,7 @@ public class KnowledgeWorkbench implements AutoCloseable {
      *
      * @return the outcome that was recorded
      */
-    public AssessmentOutcome assess(String workspaceId, String itemId, String answer,
+    public synchronized AssessmentOutcome assess(String workspaceId, String itemId, String answer,
                                     double claimedConfidence, String sessionId) {
         AssessmentDataset dataset = dataset(workspaceId);
         AssessmentItem item = dataset.items().stream()
@@ -1504,15 +1504,29 @@ public class KnowledgeWorkbench implements AutoCloseable {
      */
     public io.matrix.knowledge.acquisition.DocumentImporter.ImportResult importDocument(
             String workspaceId, java.nio.file.Path path, String filename, String declaredLanguage) {
+        return importWithAssessment(workspaceId, path, filename, declaredLanguage).document();
+    }
+
+    public record DocumentPreparation(DocumentImporter.ImportResult document,
+                                      AssessmentGenerator.Result assessment) {
+        public boolean ready() {
+            return assessment != null;
+        }
+    }
+
+    /** A failure after import leaves the document and pending revision intact. */
+    public synchronized DocumentPreparation importWithAssessment(String workspaceId, Path path,
+                                                                  String filename, String declaredLanguage) {
         try {
-            io.matrix.knowledge.acquisition.DocumentImporter.ImportResult result =
-                    new io.matrix.knowledge.acquisition.DocumentImporter(store())
-                            .importDocument(workspaceId, path, filename, declaredLanguage);
-            // The concept the document brought in has to be PRACTISABLE:
-            // the assessment items are generated for the concepts the
-            // dataset does not cover.
-            generateAssessment(workspaceId);
-            return result;
+            var document = new DocumentImporter(store())
+                    .importDocument(workspaceId, path, filename, declaredLanguage, true);
+            try {
+                return new DocumentPreparation(document, generateAssessment(workspaceId));
+            } catch (RuntimeException failure) {
+                System.getLogger(KnowledgeWorkbench.class.getName()).log(System.Logger.Level.WARNING,
+                        INCOMPLETE + " (" + failure.getClass().getSimpleName() + ")");
+                return new DocumentPreparation(document.withWarning(INCOMPLETE), null);
+            }
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Failed to import the document " + path, e);
         }
@@ -2441,11 +2455,13 @@ public class KnowledgeWorkbench implements AutoCloseable {
         AssessmentDataset dataset = dataset(workspaceId);
         LearningStateEvaluator evaluator = new LearningStateEvaluator(dataset.items());
         List<AssessmentOutcome> outcomes = outcomes(workspaceId);
+        List<AssessmentOutcome> recorded = store().outcomesInRecordingOrder(workspaceId);
 
         List<LearningState> states = new ArrayList<>();
         for (Concept concept : snapshot.concepts()) {
             for (LearningDimension dimension : LearningDimension.values()) {
-                LearningState state = evaluator.evaluate(concept.id(), dimension, outcomes,
+                LearningState state = evaluator.evaluate(concept.id(), dimension,
+                        dimension == LearningDimension.RETENTION ? recorded : outcomes,
                         criteriaFor(dimension));
                 if (state.stage() != LearningStage.UNKNOWN) {
                     states.add(state);
@@ -2815,8 +2831,16 @@ public class KnowledgeWorkbench implements AutoCloseable {
             + "it records WHEN the check ran, and the verdict itself is computed from the claims "
             + "and not from the clock")
     public ReasoningEngine.Result reason(String workspaceId, String question, AbstractionLevel level) {
-        KnowledgeSnapshot snapshot = SourceRevisionView.project(workspace(workspaceId), null);
+        KnowledgeSnapshot archive = workspace(workspaceId);
+        KnowledgeSnapshot snapshot = SourceRevisionView.project(archive, null);
         ReasoningEngine.Result result = new ReasoningEngine().reason(snapshot, question, level);
+
+        // A selection or an in-place correction can narrow OR(A, B) to OR(B).
+        // Never persist a verdict from a reduced proof graph over its original.
+        if (!snapshot.sourceRevisionSelections().isEmpty()
+                || !snapshot.derivations().equals(archive.derivations())) {
+            return result;
+        }
 
         // WHAT WAS CHECKED IS NOW RECORDED.
         //
@@ -2897,8 +2921,15 @@ public class KnowledgeWorkbench implements AutoCloseable {
     public TeachBackExperiment.Result teachBackExperiment(String workspaceId, String conceptId,
                                                           double expectedGain) {
         KnowledgeSnapshot snapshot = workspace(workspaceId);
-        AssessmentDataset dataset = AssessmentDataset.loadResource(
-                adversarialResource, snapshot);
+        AssessmentDataset dataset = AssessmentDataset.loadResource(adversarialResource, snapshot);
+        // These authored probes are linked to the concept as a whole. A
+        // suspended trial cannot satisfy even a zero expected-gain threshold.
+        if (AssessmentGenerator.affectedConcepts(snapshot, SourceRevisionView.project(snapshot, null))
+                .contains(conceptId)) {
+            return new TeachBackExperiment.Result(conceptId, dataset.id(), dataset.version(),
+                    List.of(), List.of(), Calibration.measure(List.of()), 0, 0, 0, 0, 0, 0,
+                    expectedGain, false, "Assessment suspended pending revalidation of the concept's support.");
+        }
         TeachingPlan plan = new TeachingComposer(snapshot, dataset)
                 .compose(conceptId, AbstractionLevel.INTRODUCTORY);
         List<Claim> taught = snapshot.claims().stream()

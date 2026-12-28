@@ -34,16 +34,12 @@ import java.util.Set;
  *       fit the request's budget is not chosen in preference to one that does.</li>
  * </ol>
  *
- * <p><b>The cost has two bases and the decision says which was used.</b> When the ledger has
- * measured the method, the measured nanoseconds are used. When it has not, the capability's
- * declared complexity is used instead — a placeholder, not a measurement, and the decision record
- * says so for that candidate. Mixing the two is not done: a method that was measured and a
- * method that was not are compared through their ORDER, not through their magnitudes, because a
- * nanosecond count and a big-O label are not the same unit.</p>
- *
- * <p><b>Determinism.</b> The same request always selects the same method. There is no clock read
- * in this class and no randomness: the cost comes from the ledger, which is written AFTER a call
- * has finished, so a decision never depends on how loaded the machine was when it was made.</p>
+ * <p><b>Cost and reproducibility.</b> The selector reads a version's
+ * calibration when its method pins the cost. Other methods prefer a measured
+ * ledger entry. The capability supplies a declared estimate if there is no
+ * calibration or applicable measurement. The decision records the basis.
+ * Given the same request, catalogue and evidence, selection is deterministic.
+ * The selector never reads a clock. Later calls can change the ledger.</p>
  *
  * <p><b>The tie-break.</b> Highest score first; then, between candidates that scored exactly the
  * same, the one whose reliability evidence is the stronger (an estimate that may be acted on
@@ -217,7 +213,7 @@ public final class AlgorithmSelector {
                         "blocked: the method's own precondition check failed (" + ownCheckFailure + ")"));
                 continue;
             }
-            CostAssessment cost = assessCost(capability);
+            CostAssessment cost = assessCost(capability, method.costPinnedToVersion());
             admitted.add(new Scored(method, 0.0, cost.nanos(), cost,
                     MethodReliability.neverMeasured(capability.id()), ""));
         }
@@ -313,7 +309,7 @@ public final class AlgorithmSelector {
             status = AlgorithmDecision.Status.COMPLETED;
         }
 
-        String reason = buildReason(winner, scored.size(), status, resourceLimited, weight);
+        String reason = buildReason(winner, scored.size(), status, request.budget(), weight);
         return new AlgorithmDecision(request.family(), winnerCapability.id(), winnerCapability.version(),
                 reason, List.copyOf(candidates), request.budget(), status,
                 winnerCapability.fallbackAlgorithmId(),
@@ -410,8 +406,10 @@ public final class AlgorithmSelector {
         }
     }
 
-    private CostAssessment assessCost(AlgorithmCapability capability) {
-        long measured = costLedger.measuredNanos(capability.id());
+    private CostAssessment assessCost(AlgorithmCapability capability, boolean pinned) {
+        // The rolling ledger is keyed by method id. A later run, including
+        // one from another version, must never replace a version's calibration.
+        long measured = pinned ? CostLedger.UNMEASURED : costLedger.measuredNanos(capability.id());
         if (measured != CostLedger.UNMEASURED) {
             // W52: the measurement carries the OUTCOMES as well as the cost, and the
             // decision says so: the mandate asks the selector to weigh the previous
@@ -495,12 +493,15 @@ public final class AlgorithmSelector {
         if (budget == null) {
             return true;
         }
-        long estimatedMillis = (candidate.costNanos() + NANOS_PER_MILLI - 1L) / NANOS_PER_MILLI;
-        return budget.permits(estimatedMillis, candidate.cost().nodes());
+        return budget.permits(estimatedMillis(candidate), candidate.cost().nodes());
+    }
+
+    private static long estimatedMillis(Scored candidate) {
+        return Math.ceilDiv(candidate.costNanos(), NANOS_PER_MILLI);
     }
 
     private String buildReason(Scored winner, int admittedCount, AlgorithmDecision.Status status,
-                               boolean resourceLimited, double weight) {
+                               ComputeBudget budget, double weight) {
         AlgorithmCapability capability = winner.method().capability();
         StringBuilder sb = new StringBuilder();
         sb.append("selected ").append(capability.id()).append('@').append(capability.version());
@@ -516,10 +517,13 @@ public final class AlgorithmSelector {
         sb.append("; the reliability was ").append(describe(winner.reliability()));
         sb.append("; the reliability evidence was ").append(winner.reliability().reason());
         if (status == AlgorithmDecision.Status.RESOURCE_LIMITED) {
-            sb.append("; the estimated cost did not fit the budget, so the fallback ")
-                    .append(capability.fallbackAlgorithmId() == null
-                            ? "is not available" : capability.fallbackAlgorithmId())
-                    .append(" should be considered");
+            sb.append(". The estimated cost did not fit the budget")
+                    .append(" (estimatedWallMillis=").append(estimatedMillis(winner))
+                    .append(", maxWallMillis=").append(budget.maxWallClockMillis())
+                    .append(", estimatedNodes=").append(winner.cost().nodes())
+                    .append(", maxNodes=").append(budget.maxSearchNodes()).append(")");
+            sb.append(capability.fallbackAlgorithmId() == null ? ". No fallback is available."
+                    : ". The fallback is " + capability.fallbackAlgorithmId() + ".");
         }
         return sb.toString();
     }

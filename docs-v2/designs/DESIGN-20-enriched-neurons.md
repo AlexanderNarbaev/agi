@@ -61,8 +61,8 @@ magnitude = sigmoid((density - 0.5) * 2 * σ)
 |---|---|---|
 | **excitation** | (cardinality входов) / k | сколько бит «активно» |
 | **inhibition** | 1 − excitation | сколько «подавлено» |
-| **novelty** | `min(1, |input − table.mode()|)` | насколько вход далёк от «привычного» |
-| **certainty** | `1 − 2·|density − 0.5|` | уверенность (1 = крайне поляризован) |
+| **novelty** | `min(1, \|input − table.mode()\|)` | насколько вход далёк от «привычного» |
+| **certainty** | `1 − 2·\|density − 0.5\|` | уверенность (1 = крайне поляризован) |
 
 **CONSTITUTION I**: все 4 — детерминированные функции input pattern и
 таблицы. Нет Random, нет wall-clock.

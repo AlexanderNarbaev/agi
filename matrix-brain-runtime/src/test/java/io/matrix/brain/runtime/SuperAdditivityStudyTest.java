@@ -13,7 +13,13 @@ class SuperAdditivityStudyTest {
         // A+B registry should have at least as many rules as A alone
         assertThat(r.rulesFromAB()).isGreaterThanOrEqualTo(r.rulesFromA());
         assertThat(r.rulesFromAB()).isGreaterThanOrEqualTo(r.rulesFromB());
-        // Super-additivity: fAB should be ≥ max(fA, fB) - epsilon
+        // Compare both arms on the same ten obligations. Coverage doubled, score did not.
+        assertThat(r.narrative()).contains("panel=10 matches=5/0/5");
+        assertThat(r.fidelityA()).isEqualTo(5000);
+        assertThat(r.fidelityB()).isZero();
+        assertThat(r.fidelityAB()).isEqualTo(r.fidelityA());
+        assertThat(r.superAdditivityDelta()).isZero();
+        // Preserve the original regression bound.
         assertThat(r.superAdditivityDelta()).isGreaterThanOrEqualTo(-0.001);
     }
 

@@ -251,7 +251,7 @@ log "Task distribution functions defined: _analyze_task _select_agent _distribut
 # (mirrors 36-model-router.sh's experimental.model_router_dir).
 OC_CONFIG="$HOME/.config/opencode/opencode.json"
 if [ -f "$OC_CONFIG" ]; then
-  python3 -c "
+  if python3 -c "
 import json
 with open('$OC_CONFIG') as f:
     cfg = json.load(f)
@@ -261,7 +261,11 @@ cfg['experimental']['task_distributor_dir'] = '$DISTRIBUTOR_DIR'
 with open('$OC_CONFIG', 'w') as f:
     json.dump(cfg, f, indent=2)
 print('opencode.json: task_distributor_dir added')
-" 2>/dev/null && log "opencode.json updated with task_distributor_dir" || warn "Failed to update opencode.json"
+" 2>/dev/null ; then
+    log "opencode.json updated with task_distributor_dir"
+  else
+    warn "Failed to update opencode.json"
+  fi
 fi
 
 info "Task distribution configured. Use: $DISTRIBUTOR_DIR/distribute.sh {analyze|agent|split|parallel} <args...>"

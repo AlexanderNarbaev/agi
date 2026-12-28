@@ -10,9 +10,9 @@ import java.util.List;
  * candidate that was considered, why each was accepted or rejected, what the budget was, and
  * what the computation actually returned.</p>
  *
- * <p>{@code status} is the field that keeps the system honest. A result that exhausted its
- * budget is {@code RESOURCE_LIMITED}, not {@code COMPLETED}: the directive states plainly that an
- * exhausted resource budget must never be reported as a successfully proven result.</p>
+ * <p>At selection time RESOURCE_LIMITED means that no admitted estimate fits.
+ * The caller records a launch separately. During execution a resource limit
+ * can also interrupt a method. Such a result carries no proof of completion.</p>
  */
 public record AlgorithmDecision(
         String problemFamily,
@@ -25,11 +25,11 @@ public record AlgorithmDecision(
         String fallbackAlgorithmId,
         String outcome) {
 
-    /** How the computation ended. */
+    /** Selection status or execution outcome, as identified by the outcome field. */
     public enum Status {
-        /** The method ran and returned a result within its budget. */
+        /** An estimate fit at selection, or the computation completed. */
         COMPLETED,
-        /** The method ran out of budget; the result is bounded, not proven. */
+        /** No estimate fit at selection, or execution exhausted a resource. */
         RESOURCE_LIMITED,
         /** No candidate satisfied the preconditions; the task was refused. */
         REFUSED,
@@ -62,6 +62,20 @@ public record AlgorithmDecision(
             throw new IllegalArgumentException("decision status must not be null");
         }
         candidates = candidates == null ? List.of() : List.copyOf(candidates);
+    }
+
+    /**
+     * Call on the original selection at dispatch. When none fit, every admitted
+     * method was over estimate, including an admitted counterfactual choice.
+     * A precondition rejection has no estimate. Never report it as a launch.
+     */
+    public List<String> launchNotes(String methodId) {
+        if (status != Status.RESOURCE_LIMITED || methodId == null || candidates.stream()
+                .noneMatch(c -> methodId.equals(c.algorithmId()) && c.score() != AlgorithmSelector.BLOCKED_SCORE)) {
+            return List.of();
+        }
+        return List.of("STARTED_WITH_OVER_BUDGET_ESTIMATE " + methodId
+                + " started with an advisory forecast above budget. This warning concerns the estimate only.");
     }
 
     /** The candidates that were rejected, with their reasons. */

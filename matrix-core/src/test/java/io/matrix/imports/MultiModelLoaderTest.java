@@ -2,10 +2,8 @@ package io.matrix.imports;
 
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,28 +18,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MultiModelLoaderTest {
 
     @Test
-    void loadFromModelsExternalCombinesAllSafetensors() {
-        // resolve from repo root (tests run from matrix-core/)
-        Path root = Path.of("").toAbsolutePath().getParent()
-                .resolve("models/external");
-        if (!Files.isDirectory(root)) {
-            System.out.println("[skip] models/external missing at " + root);
-            return;
-        }
-        // sanity check: at least one safetensors present
-        long count;
-        try (var s = Files.walk(root, 4)) {
-            count = s.filter(p -> p.getFileName().toString().endsWith("model.safetensors"))
-                    .filter(p -> Files.isRegularFile(p))
-                    .filter(p -> !p.toString().contains("/.cache/"))
-                    .count();
-        } catch (Exception e) {
-            count = 0;
-        }
-        if (count == 0) {
-            System.out.println("[skip] no model.safetensors in models/external");
-            return;
-        }
+    void loadFromModelsExternalCombinesAllSafetensors() throws Exception {
+        Path root = ImportFixtures.externalDirectory();
         MultiModelLoader.LoadResult result = MultiModelLoader.loadFromDirectory(root);
         System.out.println("[MultiModelLoader] models=" + result.entries().size()
                 + " totalLayers=" + result.totalLayers()
@@ -75,27 +53,8 @@ class MultiModelLoaderTest {
     }
 
     @Test
-    void layerCountIsNotFixed() {
-        // verify that the layer count of the combined chain is
-        // computed dynamically from the loaded models, not hardcoded
-        Path root = Path.of("").toAbsolutePath().getParent()
-                .resolve("models/external");
-        if (!Files.isDirectory(root)) {
-            System.out.println("[skip] " + root);
-            return;
-        }
-        try (Stream<Path> s = Files.walk(root, 4)) {
-            long n = s.filter(p -> p.getFileName().toString().endsWith("model.safetensors"))
-                    .filter(Files::isRegularFile)
-                    .filter(p -> !p.toString().contains("/.cache/"))
-                    .count();
-            if (n == 0) {
-                System.out.println("[skip]");
-                return;
-            }
-        } catch (Exception e) {
-            return;
-        }
+    void layerCountIsNotFixed() throws Exception {
+        Path root = ImportFixtures.externalDirectory();
         MultiModelLoader.LoadResult result = MultiModelLoader.loadFromDirectory(root);
         // the layer count comes from the actual models — no hardcoded "24"
         int totalFromModels = result.entries().stream().mapToInt(MultiModelLoader.ModelEntry::layers).sum();

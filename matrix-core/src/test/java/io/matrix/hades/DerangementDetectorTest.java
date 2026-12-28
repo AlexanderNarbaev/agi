@@ -24,7 +24,7 @@ class DerangementDetectorTest {
     void shouldDetectExcessiveSignalRate() {
         DerangementDetector detector = new DerangementDetector();
         NeuronId id = NeuronId.create();
-        NeuronInstance neuron = NeuronInstance.stable(id, TruthTable.random(3));
+        NeuronInstance neuron = NeuronInstance.stable(id, TruthTable.fromLong(3, 0b01101001));
 
         var alert = detector.checkNeuron(neuron, 500);
 
@@ -61,13 +61,15 @@ class DerangementDetectorTest {
     void shouldPassNormalNeuron() {
         DerangementDetector detector = new DerangementDetector();
         NeuronId id = NeuronId.create();
-        NeuronInstance neuron = NeuronInstance.stable(id, TruthTable.random(3));
-
-        var rateAlert = detector.checkNeuron(neuron, 10);
-        var ttAlert = detector.checkTruthTable(neuron);
-
-        assertThat(rateAlert).isNull();
-        assertThat(ttAlert).isNull();
+        // The two constant tables have their own positive controls. A random
+        // table can be either of them, so cover the entire normal domain.
+        int allOnes = (1 << (1 << 3)) - 1;
+        for (int bits = 1; bits < allOnes; bits++) {
+            var neuron = NeuronInstance.stable(id, TruthTable.fromLong(3, bits));
+            assertThat(detector.checkNeuron(neuron, 10)).as("rate for %s", bits).isNull();
+            assertThat(detector.checkTruthTable(neuron)).as("table %s", bits).isNull();
+        }
+        assertThat(detector.alerts()).isEmpty();
     }
 
     @Test
@@ -75,21 +77,22 @@ class DerangementDetectorTest {
         DerangementDetector detector = new DerangementDetector();
         NeuronId id = NeuronId.create();
         NeuronInstance bad = NeuronInstance.stable(id, TruthTable.fromLong(2, 0));
-        NeuronInstance good = NeuronInstance.stable(NeuronId.create(), TruthTable.random(2));
+        NeuronInstance good = NeuronInstance.stable(NeuronId.create(), TruthTable.fromLong(2, 0b0110));
 
         var rates = new HashMap<NeuronId, Integer>();
         rates.put(id, 150);
 
         var alerts = detector.scanAll(List.of(bad, good), rates);
 
-        assertThat(alerts).isNotEmpty();
+        assertThat(alerts).extracting(DerangementDetector.DerangementAlert::neuronId)
+                .containsExactly(id, id);
     }
 
     @Test
     void shouldDetectCriticalAlerts() {
         DerangementDetector detector = new DerangementDetector();
         detector.checkNeuron(NeuronInstance.stable(NeuronId.create(),
-                TruthTable.random(2)), 999);
+                TruthTable.fromLong(2, 0b0110)), 999);
 
         assertThat(detector.hasHighAlerts()).isTrue();
         assertThat(detector.maxSeverity()).isEqualTo(DerangementDetector.Severity.HIGH);
@@ -99,7 +102,7 @@ class DerangementDetectorTest {
     void shouldClearAlerts() {
         DerangementDetector detector = new DerangementDetector();
         detector.checkNeuron(NeuronInstance.stable(NeuronId.create(),
-                TruthTable.random(2)), 999);
+                TruthTable.fromLong(2, 0b0110)), 999);
         detector.clearAlerts();
 
         assertThat(detector.alerts()).isEmpty();

@@ -58,13 +58,8 @@ class Crj01DomainBRunnerTest {
 
         // ── the oracle: the truth table's own cross-check must AGREE ────────────
         LampTruthOracle oracle = new LampTruthOracle();
-        // the instrument's own cross-check: the table is checked against the WORLD's
-        // answers on all four assignments, and a disagreement would VOID the run
-        Map<String, Boolean> world = new LinkedHashMap<>();
-        for (LampTruthOracle.Row row : oracle.rows()) {
-            world.put(row.assignment(), row.lamp());
-        }
-        assertThat(oracle.crosscheck(world))
+        assertThat(Crj01FreezeRecord.checkLamp(
+                new io.matrix.cognitive.microworld.LampEnvironment()::probe))
                 .as("the truth table agrees with the world on all four assignments")
                 .satisfies(crosscheck -> {
                     assertThat(crosscheck.agrees()).isTrue();
@@ -165,8 +160,8 @@ class Crj01DomainBRunnerTest {
 
         String json = com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
                 .writerWithDefaultPrettyPrinter().writeValueAsString(artefact);
-        Path out = RepositoryPaths.root().resolve("docs-v2/engineering")
-                .resolve("CRJ-01-EVIDENCE-DOMAIN-B.json");
+        Path out = Crj01FreezeRecord.draft(RepositoryPaths.root(), "CRJ-01-EVIDENCE-DOMAIN-B.json");
+        Files.createDirectories(out.getParent());
         Files.writeString(out, json, StandardCharsets.UTF_8);
         assertThat(Files.readString(out, StandardCharsets.UTF_8)).isEqualTo(json);
         System.out.println("[CRJ-01] the domain-B evidence " + out + " (" + rows.size() + " rows)");

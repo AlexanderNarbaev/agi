@@ -86,10 +86,6 @@ export LANG=C
 
 # /proc/meminfo reports KiB. One GiB is 2^30 bytes = 1048576 KiB.
 readonly MEMINFO_KIB_PER_GIB=1048576
-# Times 1024 yields MiB; used where MiB is the wanted unit.
-readonly MEMINFO_KIB_PER_MIB=1024
-# One GiB in bytes, for the byte-denominated readings. DERIVED from the KiB constant.
-readonly BYTES_PER_GIB=1073741824
 # The suffix ldconfig prints for the SONAME the CUDA provider asks for. DERIVED from
 # the ORT build this repository resolves (matrix-core/build.gradle).
 readonly CUDA_PROVIDER_SONAME="libcudart.so.12"
@@ -126,7 +122,6 @@ readonly CAT_BENCHMARK="benchmarked benefit"
 # The confidences, spelled once for the same reason.
 readonly CONF_MEASURED="measured"
 readonly CONF_REPORTED="reported-by-the-system"
-readonly CONF_INFERRED="inferred"
 readonly CONF_UNAVAILABLE="unavailable"
 
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -374,7 +369,7 @@ symbol_count() {
 # Every probe below is grouped by the question it answers. A probe that cannot run
 # records "unavailable" and says why; it never records a zero and never guesses.
 collect_measurements() {
-    local value cmd note libpath jars dirs resolved symbol
+    local value note libpath jars resolved symbol
 
     # ── identity and OS ──────────────────────────────────────────────────────
     value="$(awk -F= '$1 == "PRETTY_NAME" { gsub(/"/, "", $2); print $2; exit }' /etc/os-release 2>/dev/null || true)"
@@ -466,7 +461,7 @@ collect_measurements() {
         "nvcc --version" "$CONF_MEASURED" "$CAT_INSTALLED" \
         "the eleventh missing measurement: the toolkit the PATH compiles with, which is NOT the toolkit /usr/local/cuda points at"
 
-    value="$(ls -d /usr/local/cuda-* 2>/dev/null | sort -V | tr '\n' ' ' | sed 's/ $//' || true)"
+    value="$(find /usr/local -maxdepth 1 -name 'cuda-*' 2>/dev/null | sort -V | tr '\n' ' ' | sed 's/ $//' || true)"
     measure "cuda.toolkit_directories" "${value:-unavailable}" null \
         "ls -d /usr/local/cuda-*" "$CONF_MEASURED" "$CAT_INSTALLED" \
         "the eleventh missing measurement: the installed toolkit directories, which are separate from the driver's compatibility number"
@@ -899,7 +894,7 @@ implies the next.**
 | Driver | $(gpu_field driver_version) | \`nvidia-smi\` |
 | Driver CUDA COMPATIBILITY | $(nvidia-smi 2>/dev/null | awk -F'CUDA Version: ' '/CUDA Version/{gsub(/[ \t|]+$/,"",$2); print $2; exit}') | \`nvidia-smi\` — **the newest runtime the DRIVER supports, NOT an installed toolkit** |
 | Installed toolkit (nvcc) | $(nvcc --version 2>/dev/null | awk -F'release ' '/release/{split($2,a,","); print a[1]; exit}' || echo unavailable) | \`nvcc --version\` |
-| Installed toolkit directories | $(ls -d /usr/local/cuda-* 2>/dev/null | sort -V | tr '\n' ' ' | sed 's/ $//' || echo unavailable) | \`ls -d /usr/local/cuda-*\` |
+| Installed toolkit directories | $(find /usr/local -maxdepth 1 -name 'cuda-*' 2>/dev/null | sort -V | tr '\n' ' ' | sed 's/ $//' || echo unavailable) | \`find /usr/local -maxdepth 1 -name 'cuda-*'\` |
 | cuDNN | $(ldconfig -p 2>/dev/null | grep -oE 'libcudnn[^ ]*\.so\.[0-9]+' | sed 's/.*\.so\.//' | sort -u | tr '\n' ' ' | sed 's/ $//' || echo unavailable) | \`ldconfig -p\` |
 | libcudart the LOADER finds | $(resolved_libcudart || echo unavailable) | \`ldconfig -p\` — **this is the one that decides whether the registration succeeds** |
 | does it export the provider symbol | $(symbol_count "$(resolved_libcudart || true)" "$CUDA_PROVIDER_SYMBOL") time(s) | \`nm -D --defined-only\` |
@@ -936,7 +931,7 @@ not reproduce it.**
 | /tmp available | $(df --output=avail -BG /tmp 2>/dev/null | tail -1 | tr -dc '0-9') GiB | \`df --output=avail -BG /tmp\` |
 | Model cache | $(du -sh "${REPO_ROOT}/models" 2>/dev/null | awk '{print $1}' || echo unavailable) | \`du -sh models\` |
 | Build directories | $(du -sch "${REPO_ROOT}"/*/build 2>/dev/null | tail -1 | awk '{print $1}' || echo unavailable) | \`du -sch */build\` |
-| Block devices | $(lsblk -d -n -o NAME,ROTA,SIZE 2>/dev/null | grep -vE '^loop|^zram' | wc -l) | \`lsblk -d\` |
+| Block devices | $(lsblk -d -n -o NAME,ROTA,SIZE 2>/dev/null | awk '!/^(loop|zram)/ {n++} END {print n+0}') | \`lsblk -d\` |
 
 | Device | Size | Rotational | Model | Transport |
 |---|---|---|---|---|
@@ -962,7 +957,7 @@ absence is on the record.
 | Tool | State |
 |---|---|
 $(for t in lscpu nproc numactl lspci nvidia-smi nvme sysbench sqlite3 python3 jq detekt docker nvcc native-image; do
-    if have "$t"; then printf '| `%s` | present |\n' "$t"; else printf '| `%s` | **absent** |\n' "$t"; fi
+    if have "$t"; then printf "| \`%s\` | present |\n" "$t"; else printf "| \`%s\` | **absent** |\n" "$t"; fi
 done)
 
 ## Derived tuning ceilings

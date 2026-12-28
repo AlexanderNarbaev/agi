@@ -1,0 +1,87 @@
+{
+  "revision": "817015c594f83f9c7ec10cbb6957579456f89f53",
+  "scope": "open DEV, positive rules only",
+  "roots57": {
+    "tests": 41,
+    "pass": 41,
+    "files": 2,
+    "errors": 0,
+    "failures": 0,
+    "skips": 0,
+    "exit": 0,
+    "xmlManifest": "d9c92f69f0733a4b0fff9cd9de8876fddf6c45266b3201167d688b40dccab99c"
+  },
+  "graphs": {
+    "BINARY": {
+      "graphs": 216,
+      "supported": 408,
+      "additional": 240,
+      "graphsWithAdditional": 88
+    },
+    "PROOF": {
+      "graphs": 4096,
+      "supported": 9216,
+      "additional": 1974,
+      "graphsWithAdditional": 1045,
+      "noSelfLoops": 512,
+      "additionalWithoutSelfLoops": 111
+    }
+  },
+  "firstRead": {
+    "verdict": "FAIL",
+    "xml": "892033d3c394c46f7234c1827b6b1b48ee9a0ba8229c7987c91dd7d6f86da9cf",
+    "exit": 1,
+    "failures": 2
+  },
+  "runner": "9591d2de764189b0d4817b847f62cea12b6578a398c4bd2861ad9e4117d88e8f",
+  "witnesses": {
+    "original": {
+      "trace": "fa82c01937b1960c5cbc3edb17e1dd7484c5287fb48b85b670007e4f0837a6c3",
+      "requests": 18,
+      "report": "5675c3dcb47d534a9f81fac489aab190939a1c3d4f3847ff68a96b79f7bee793",
+      "answer": "ANSWERED",
+      "items": 6,
+      "gain": 0.8
+    },
+    "cycle": {
+      "trace": "fa82c01937b1960c5cbc3edb17e1dd7484c5287fb48b85b670007e4f0837a6c3",
+      "requests": 18,
+      "report": "5675c3dcb47d534a9f81fac489aab190939a1c3d4f3847ff68a96b79f7bee793",
+      "answer": "ANSWERED",
+      "items": 6,
+      "gain": 0.8
+    },
+    "anchored": {
+      "trace": "fa82c01937b1960c5cbc3edb17e1dd7484c5287fb48b85b670007e4f0837a6c3",
+      "requests": 18,
+      "report": "5675c3dcb47d534a9f81fac489aab190939a1c3d4f3847ff68a96b79f7bee793",
+      "answer": "ANSWERED",
+      "items": 6,
+      "gain": 0.8
+    },
+    "lost": {
+      "trace": "b4982100dc744fced725e56035d17ac6c176605f4dc27dcca10f2967209011ec",
+      "requests": 18,
+      "report": "f171e0f425c05303123c4e2a95696658576185a32c9451f781ebba0d1adc992f",
+      "answer": "ABSTAINED",
+      "items": 0,
+      "gain": 0.0
+    },
+    "survives": {
+      "trace": "29cdabb419831f956acbe885cea6ede83993346a4d00fc1a9a699f77bd9a63d2",
+      "requests": 18,
+      "report": "5675c3dcb47d534a9f81fac489aab190939a1c3d4f3847ff68a96b79f7bee793",
+      "answer": "ANSWERED",
+      "items": 6,
+      "gain": 0.8
+    },
+    "missing": {
+      "trace": "3066d3bc2a80873894ac4acbb8433335a265beadea27083fc2cd08b7c250939b",
+      "requests": 18,
+      "report": "94165fb68b2c706b9a998b82f62f94a9992ff22add3567dd706403371165615e",
+      "answer": "ABSTAINED",
+      "items": 0,
+      "gain": 0.0
+    }
+  }
+}

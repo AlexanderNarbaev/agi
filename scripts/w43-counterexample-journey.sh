@@ -87,15 +87,6 @@ start_app() {
   return 1
 }
 
-# The id of the first claim of a JSON array, read without jq.
-first_claim_id() {
-  python3 -c 'import json,sys
-try:
-    print(json.load(sys.stdin)[0]["id"])
-except Exception:
-    print("")'
-}
-
 # One field of a JSON object, read without jq.
 json_field() {
   python3 -c 'import json,sys

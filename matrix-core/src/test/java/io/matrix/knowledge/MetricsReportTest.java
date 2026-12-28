@@ -148,4 +148,19 @@ class MetricsReportTest {
         assertThat(MetricsReport.unmeasuredMetrics()).isEqualTo(
                 workbench.metrics("photosynthesis").unmeasured());
     }
+
+    @Test
+    void dashboardRecordTypesAreVisibleToTheNativeJsonWriter() throws Exception {
+        var report = workbench.metrics("photosynthesis");
+        var json = new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(report.asMap());
+        assertThat(json.path("coverage").path("sources").asInt()).isPositive();
+        assertThat(json.path("asking").path("questionsAsked").isIntegralNumber()).isTrue();
+        assertThat(json.path("dimensions").isArray()).isTrue();
+        for (var type : MetricsReport.class.getDeclaredClasses()) {
+            if (type.isRecord()) {
+                assertThat(type.isAnnotationPresent(io.quarkus.runtime.annotations.RegisterForReflection.class))
+                        .as("native access to %s", type.getSimpleName()).isTrue();
+            }
+        }
+    }
 }

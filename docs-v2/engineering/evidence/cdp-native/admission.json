@@ -1,0 +1,482 @@
+{
+  "scope": "public H2 DEV / matched histories / one workspace per arm",
+  "sealed": false,
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/cognitive/algorithms/AlgorithmMethod.java": "975c7af46fcbe54735ec10606a58c24caa62463b04eb1d3781bac0bbf407f18e",
+    "matrix-core/src/main/java/io/matrix/cognitive/algorithms/AlgorithmSelector.java": "1329f8154760a2ccfafc89176e40d40c793b0f126448f9a76c5ea6752e39f9dc",
+    "matrix-core/src/main/java/io/matrix/cognitive/report/ReportProcedureMethod.java": "221e4413b638c927a4f3cb6874bb2c83af79591b2ed00df57eee7d9d3a08ade3",
+    "matrix-core/src/main/java/io/matrix/cognitive/report/ReportProcedureLearner.java": "3d86a6f9cdf666f55408e7435156d1cb1c6de88dad2c5f0b403b1e9190bd57b3",
+    "matrix-core/src/test/java/io/matrix/knowledge/CRJ01H2ServedTransferTest.java": "651508f4f11f458580c639bce926ecbb9acddabe2bb1540c2e958bd27561b7c5",
+    "matrix-core/src/test/java/io/matrix/cognitive/report/ReportProcedureCostBasisTest.java": "57702ffd1b7fd68fa06e346066ec37f7e78e8d3de504cb8048a5c382008da1ce"
+  },
+  "splitSha256": "d20be0f006f10733320bda1663ca196e3500aaff320a3d2ab53edc867e4017be",
+  "before": [
+    {
+      "sha256": "33d1143e4e77b3c580bc834d5bfd8c8c8f7d00aff224464dd3ab65bf0d8a8761",
+      "methods": [
+        "procedure.report.procedure.431cfff3.7d640ade",
+        "procedure.report.procedure.431cfff3.7d640ade",
+        "procedure.report.procedure.431cfff3.7d640ade",
+        "procedure.report.procedure.431cfff3.7d640ade",
+        "procedure.report.procedure.431cfff3.7d640ade"
+      ]
+    },
+    {
+      "sha256": "d181c94f7c78c9ee6b57efd81156e44640c00ef8305fb9c36cc0dcaaca4cbe6e",
+      "methods": [
+        "procedure.report.procedure.431cfff3.7d640ade",
+        "procedure.report.procedure.431cfff3.7d640ade",
+        "procedure.report.procedure.431cfff3.7d640ade",
+        "procedure.report.procedure.431cfff3.7d640ade",
+        "procedure.report.procedure.431cfff3.7d640ade"
+      ]
+    },
+    {
+      "sha256": "0109c5ee4147f79d0ecfe884ce2baac2483da9efa9f55093ca7b842dcbfdb820",
+      "methods": [
+        "procedure.report.procedure.431cfff3.7d640ade",
+        "report.journey.reference.v1",
+        "report.journey.reference.v1",
+        "report.journey.reference.v1",
+        "report.journey.reference.v1"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "episodeId": "report-c2a.report.v1.5ab6349b543f25d396217499",
+      "sourceIds": [
+        "src-f65d2cc7",
+        "src-83c4ff28"
+      ]
+    },
+    {
+      "episodeId": "report-c2a.report.v1.c7cd30ca4b00a2c635c60557",
+      "sourceIds": [
+        "src-83c4ff28"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "mode": "NONE",
+      "admitted": [],
+      "promoted": false,
+      "decision": "no episode was observed, so there is nothing to learn from",
+      "procedureId": null,
+      "rows": [
+        {
+          "caseId": "H2-A08",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 1,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A09",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A10",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A11",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A12",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        }
+      ]
+    },
+    {
+      "mode": "FIRST",
+      "admitted": [
+        "report-c2a.report.v1.5ab6349b543f25d396217499"
+      ],
+      "promoted": true,
+      "decision": "the candidate agreed with the reference on all 5 held-out case(s) and was promoted",
+      "procedureId": "procedure.report.procedure.431cfff3.7d640ade",
+      "rows": [
+        {
+          "caseId": "H2-A08",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 1,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A09",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A10",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A11",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A12",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        }
+      ]
+    },
+    {
+      "mode": "SECOND",
+      "admitted": [
+        "report-c2a.report.v1.c7cd30ca4b00a2c635c60557"
+      ],
+      "promoted": false,
+      "decision": "the candidate disagreed with the reference on the held-out case 'H2-A03', so it was not promoted",
+      "procedureId": null,
+      "rows": [
+        {
+          "caseId": "H2-A08",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 1,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A09",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A10",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A11",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A12",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        }
+      ]
+    },
+    {
+      "mode": "BOTH",
+      "admitted": [
+        "report-c2a.report.v1.5ab6349b543f25d396217499",
+        "report-c2a.report.v1.c7cd30ca4b00a2c635c60557"
+      ],
+      "promoted": true,
+      "decision": "the candidate agreed with the reference on all 5 held-out case(s) and was promoted",
+      "procedureId": "procedure.report.procedure.431cfff3.7d640ade",
+      "rows": [
+        {
+          "caseId": "H2-A08",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 1,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A09",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A10",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A11",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A12",
+          "methodId": "procedure.report.procedure.431cfff3.7d640ade",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        }
+      ]
+    },
+    {
+      "mode": "REFERENCE",
+      "admitted": [],
+      "promoted": false,
+      "decision": "no episode was observed, so there is nothing to learn from",
+      "procedureId": null,
+      "rows": [
+        {
+          "caseId": "H2-A08",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 1,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A09",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A10",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A11",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A12",
+          "methodId": "report.journey.reference.v1",
+          "disposition": "WRITTEN",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        }
+      ]
+    },
+    {
+      "mode": "REPLAY_COLD",
+      "admitted": [],
+      "promoted": false,
+      "decision": "no episode was observed, so there is nothing to learn from",
+      "procedureId": null,
+      "rows": [
+        {
+          "caseId": "H2-A08",
+          "methodId": "",
+          "disposition": "REFUSED",
+          "grounded": false,
+          "effectVerified": false,
+          "citations": 0,
+          "goldPropositionsMatched": 0
+        },
+        {
+          "caseId": "H2-A09",
+          "methodId": "",
+          "disposition": "REFUSED",
+          "grounded": false,
+          "effectVerified": false,
+          "citations": 0,
+          "goldPropositionsMatched": 0
+        },
+        {
+          "caseId": "H2-A10",
+          "methodId": "",
+          "disposition": "REFUSED",
+          "grounded": false,
+          "effectVerified": false,
+          "citations": 0,
+          "goldPropositionsMatched": 0
+        },
+        {
+          "caseId": "H2-A11",
+          "methodId": "",
+          "disposition": "REFUSED",
+          "grounded": false,
+          "effectVerified": false,
+          "citations": 0,
+          "goldPropositionsMatched": 0
+        },
+        {
+          "caseId": "H2-A12",
+          "methodId": "",
+          "disposition": "REFUSED",
+          "grounded": false,
+          "effectVerified": false,
+          "citations": 0,
+          "goldPropositionsMatched": 0
+        }
+      ]
+    },
+    {
+      "mode": "REPLAY_PRIMED",
+      "admitted": [],
+      "promoted": false,
+      "decision": "no episode was observed, so there is nothing to learn from",
+      "procedureId": null,
+      "rows": [
+        {
+          "caseId": "H2-A08",
+          "methodId": "report.journey.replay.v1",
+          "disposition": "REPLAYED",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 1,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A09",
+          "methodId": "report.journey.replay.v1",
+          "disposition": "REPLAYED",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A10",
+          "methodId": "report.journey.replay.v1",
+          "disposition": "REPLAYED",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 3,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A11",
+          "methodId": "report.journey.replay.v1",
+          "disposition": "REPLAYED",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        },
+        {
+          "caseId": "H2-A12",
+          "methodId": "report.journey.replay.v1",
+          "disposition": "REPLAYED",
+          "grounded": true,
+          "effectVerified": true,
+          "citations": 2,
+          "goldPropositionsMatched": 1
+        }
+      ]
+    }
+  ],
+  "replications": [
+    {
+      "run": "local-pinned.json",
+      "sha256": "716a9076c5dc7af7f42b8747e676bcbd0a0115645121d6752debc3fb02280dd3",
+      "selectionSha256": "1a0ffb9e7b8fad720a7fa087b8317acfa1e58b9e54760ed40c39d058a3db0a1a"
+    },
+    {
+      "run": "cost18.json",
+      "sha256": "c2c499e77739f48dc794b8f0fb8bd4aba525cb4f2e2e200b8729cc8a7c705e33",
+      "selectionSha256": "1a0ffb9e7b8fad720a7fa087b8317acfa1e58b9e54760ed40c39d058a3db0a1a"
+    },
+    {
+      "run": "route18.json",
+      "sha256": "56ad9e636e8430b82d2acc95cd9bd1f634236330c21b2a341cbab708a0e8ccb7",
+      "selectionSha256": "1a0ffb9e7b8fad720a7fa087b8317acfa1e58b9e54760ed40c39d058a3db0a1a"
+    }
+  ],
+  "xml": {
+    "cost18": {
+      "tests": 319,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "classes": 50,
+      "manifestSha256": "ecce1a1ef0470fad9246f4e5072a3525e76de4292eb14a7e2c3ec9ea829e22e9"
+    },
+    "route18": {
+      "tests": 43,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "classes": 7,
+      "manifestSha256": "9f3754d4371c88b1c7218c1195509c11f54cac7e5c3669edc63c6157e3f8223e"
+    }
+  }
+}

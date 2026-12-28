@@ -38,8 +38,9 @@ case "$MODE" in
             echo "[start_production] No .onnx_libs directory; the CUDA provider will not load"
         fi
         # Run Quarkus
-        exec java $JAVA_OPTS \
-            -Dquarkus.http.port=$HTTP_PORT \
+        read -r -a jvm_options <<< "$JAVA_OPTS"
+        exec java "${jvm_options[@]}" \
+            -Dquarkus.http.port="$HTTP_PORT" \
             -jar matrix-core/build/quarkus-app/quarkus-run.jar
         ;;
     native)

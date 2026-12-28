@@ -1,0 +1,44 @@
+{
+  "base": "4ed27fc87258bd10810b1cc93ae9f6c6444a58f1",
+  "previous": {
+    "matrix-core/src/main/java/io/matrix/MatrixTopCommand.java": "f6cae75236d136d27367fd6a2a8f1446d844740786f9f3598140ae493a2cbcab",
+    "matrix-core/src/main/java/io/matrix/chat/ChatDrivenTrainer.java": "d1e1bf0ba6b490a19a275dd0bebe0d70457e927d7588ddf8304af0c621d947ed",
+    "matrix-core/src/main/java/io/matrix/chat/ChatTrainingPairGenerator.java": "d91cd94abb39d8eb9b3fbd2021de706b2973cfed0908921e5a7eeb71e61211da",
+    "matrix-core/src/main/java/io/matrix/cli/TrainOnAllCommand.java": "046dc1630cc771b07ae1bf154d4e50fea96989a25c6ed8314f9331bc976c04f9",
+    "matrix-core/src/main/java/io/matrix/imports/AutoTrainer.java": "3601b946ef2ed7a51b2dc295865719d4f1368dacec14c0cfe0c04b630b582812",
+    "matrix-core/src/test/java/io/matrix/NativeSmokeTest.java": "51bf1fe55fc8c971497a9c61fc6df824cf6fa5869af146b0f0836dcb5624d334",
+    "matrix-core/src/test/java/io/matrix/cli/TrainOnAllPermissionsTest.java": "5142b59927bccb21b86e0c7092372b640bf5bfc5bb75803e3e1ee350901920e4"
+  },
+  "sources": {
+    "matrix-core/src/main/java/io/matrix/MatrixTopCommand.java": "b25b854fa1c0169743a370f4dd25897d34e9d3809edbfb7b33ea4c888bd63f86",
+    "matrix-core/src/main/java/io/matrix/api/HuggingFaceFetcher.java": "e0ce6782f7e4584f7041ab41fc28f956b16ebcf3e1b428dfc1083bcf3dc94e36",
+    "matrix-core/src/main/java/io/matrix/chat/ChatDrivenTrainer.java": "5c9c0a34acc5fdc23b202aec527f57698c52ad0e69bda7aef31f1e092aa5e393",
+    "matrix-core/src/main/java/io/matrix/chat/ChatTrainingPairGenerator.java": "b085b16c7c49b8ac545890bd20f43ddba9dd219a098632c4b1a813a86d8a3eb0",
+    "matrix-core/src/main/java/io/matrix/cli/TrainOnAllCommand.java": "9c42fdf104f0952f201d7d21c849a5e297411a5a82b5231e610ad361626dad56",
+    "matrix-core/src/main/java/io/matrix/imports/AutoTrainer.java": "d586668b1c97c48b9f440f6147b92118776e46d0d623974e0addf1a2dced0ea2",
+    "matrix-core/src/main/java/io/matrix/imports/ChainStateStore.java": "55026cfe17af384497ac61dbad2720fd3b685748b64c2d4c8b39ba3c4a7971a3",
+    "matrix-core/src/main/java/io/matrix/training/DropFolderWatcher.java": "c9b904d258d4ddb4fce5d1e2f7150e62bbb9ae47138e702f0c787870be154623",
+    "matrix-core/src/main/java/io/matrix/training/MatrixTrainingService.java": "4506232ed019b6aab4d5fa74c28ee4e0c50b19056e88785f242c49ba3a5000f5",
+    "matrix-core/src/main/java/io/matrix/training/MultimodalTrainer.java": "d19c1b807bb05a45ba67dc34ecaa7ff870155b2ac31b6729a5f29802509cf803",
+    "matrix-core/src/test/java/io/matrix/NativeSmokeTest.java": "307eeb602d0090b2e0e5aaec754d34c34c530d6cfc6331eef3280dea5b4a8b2b",
+    "matrix-core/src/test/java/io/matrix/cli/TrainOnAllPermissionsTest.java": "21b0d1e8b19a54b2d91d739520cd5b86682e02a38a12d14cd3b6bf00c0655c8f"
+  },
+  "before": {
+    "exit": 1,
+    "tests": 4,
+    "failures": 1,
+    "skips": 0,
+    "errors": 0,
+    "xml": "88eed59f375218c79603504e0b20994e8588c91505861f7943c4c5aefb55832e",
+    "image": "f9e4bea9a99f970c2e86391d4977c8f0ede97885cf2b06cadfcd2392cffbc6c8"
+  },
+  "after": {
+    "exit": 0,
+    "tests": 4,
+    "failures": 0,
+    "skips": 0,
+    "errors": 0,
+    "xml": "456152902d6fc54d315bac740ad72556fd81356af1e78d6567fa149bd1cb0141",
+    "image": "c84b3af8f1867cbf934c9475533180d394ea7767c89de521ab07a7c63318fba9"
+  }
+}

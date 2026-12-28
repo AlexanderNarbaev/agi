@@ -47,11 +47,17 @@ import java.util.Map;
 
     private volatile boolean restored = false;
 
+    @jakarta.inject.Inject
+    @io.quarkus.runtime.annotations.CommandLineArguments
+    String[] launchArguments;
+
     void onStart(@Observes StartupEvent ev) {
+        if (io.matrix.MatrixTopCommand.isTrainingCommand(launchArguments)) return;
         restore();
     }
 
     void onStop(@Observes ShutdownEvent ev) {
+        if (io.matrix.MatrixTopCommand.isTrainingCommand(launchArguments)) return;
         save();
     }
 

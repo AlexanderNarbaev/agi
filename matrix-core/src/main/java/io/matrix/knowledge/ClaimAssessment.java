@@ -49,6 +49,7 @@ public record ClaimAssessment(
      * @param excerpt the exact text the evidence rests on
      * @param recordedAt when the evidence was recorded
      */
+    @io.quarkus.runtime.annotations.RegisterForReflection
     public record EvidenceRef(
             String evidenceId,
             String relation,

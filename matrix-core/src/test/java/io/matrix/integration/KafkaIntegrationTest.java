@@ -198,6 +198,7 @@ class KafkaIntegrationTest {
     }
 
     @Test
+    @Timeout(value = 30, unit = TimeUnit.SECONDS)
     void connectionFailureHandledGracefully() {
         // Create a journal pointing to a non-existent broker
         KafkaEventJournal badJournal = new KafkaEventJournal(
@@ -236,6 +237,8 @@ class KafkaIntegrationTest {
         assertThat(replayed).hasSize(2);
         assertThat(replayed.get(0).eventId()).isNotNull();
 
+        assertThat(drainJournal.drainForPublish()).hasSize(2);
+        assertThat(drainJournal.drainForPublish()).isEmpty();
         drainJournal.close();
     }
 

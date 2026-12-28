@@ -1,6 +1,6 @@
 package io.matrix.reasoning;
 
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.BitSet;
@@ -31,11 +31,17 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class BrainLoopServiceTest {
 
-    private BrainLoopService service;
+    private final BrainLoopService service = new BrainLoopService();
 
-    @BeforeEach
-    void setUp() {
-        service = new BrainLoopService();
+    @AfterEach
+    void releaseLoop() {
+        service.close();
+    }
+
+    private static BrainLoopService.Trace freshTick(BitSet input) {
+        try (var fresh = new BrainLoopService()) {
+            return fresh.tick(input);
+        }
     }
 
     @Test
@@ -64,8 +70,7 @@ class BrainLoopServiceTest {
         input.set(3);
         BrainLoopService.Trace a = service.tick(input);
         // Fresh service to start from a clean lastAttended state.
-        BrainLoopService fresh = new BrainLoopService();
-        BrainLoopService.Trace b = fresh.tick(input);
+        BrainLoopService.Trace b = freshTick(input);
         assertThat(a.attentionScore()).isEqualTo(b.attentionScore());
         assertThat(a.predictionError()).isEqualTo(b.predictionError());
         assertThat(a.actionsSubmitted()).isEqualTo(b.actionsSubmitted());
@@ -78,8 +83,8 @@ class BrainLoopServiceTest {
         BitSet dense = new BitSet(64);
         for (int i = 0; i < 32; i++) dense.set(i);
 
-        BrainLoopService.Trace a = new BrainLoopService().tick(sparse);
-        BrainLoopService.Trace b = new BrainLoopService().tick(dense);
+        BrainLoopService.Trace a = freshTick(sparse);
+        BrainLoopService.Trace b = freshTick(dense);
         // Attention score is bit-count weighted by saliency. Sparse (1 bit)
         // < dense (32 bits) under uniform saliency.
         assertThat(a.attentionScore()).isLessThan(b.attentionScore());
@@ -87,23 +92,21 @@ class BrainLoopServiceTest {
 
     @Test
     void tickIdIsMonotonicAcrossSequentialCalls() {
-        BrainLoopService svc = new BrainLoopService();
-        BrainLoopService.Trace t1 = svc.tick(new BitSet());
-        BrainLoopService.Trace t2 = svc.tick(new BitSet());
-        BrainLoopService.Trace t3 = svc.tick(new BitSet());
+        BrainLoopService.Trace t1 = service.tick(new BitSet());
+        BrainLoopService.Trace t2 = service.tick(new BitSet());
+        BrainLoopService.Trace t3 = service.tick(new BitSet());
         assertThat(t1.tickId()).isEqualTo(1L);
         assertThat(t2.tickId()).isEqualTo(2L);
         assertThat(t3.tickId()).isEqualTo(3L);
-        assertThat(svc.totalTicks()).isEqualTo(3L);
+        assertThat(service.totalTicks()).isEqualTo(3L);
     }
 
     @Test
     void lastTraceReflectsMostRecentTick() {
-        BrainLoopService svc = new BrainLoopService();
-        svc.tick(new BitSet());
-        long firstTickId = svc.lastTrace().tickId();
-        svc.tick(new BitSet());
-        long secondTickId = svc.lastTrace().tickId();
+        service.tick(new BitSet());
+        long firstTickId = service.lastTrace().tickId();
+        service.tick(new BitSet());
+        long secondTickId = service.lastTrace().tickId();
         assertThat(secondTickId).isGreaterThan(firstTickId);
     }
 

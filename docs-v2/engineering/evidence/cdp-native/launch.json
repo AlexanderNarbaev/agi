@@ -1,0 +1,102 @@
+{
+  "scope": "OD-085 / local developer tests and native regression",
+  "base": "1cad8f58cfaeab5a7d16067da9bf4ca7de4f74e5",
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/cognitive/CognitiveSolver.java": "42fd156e5d3f90386eeef9434dd70985b79dfd5a8a6389b909f8d03e1849fd36",
+    "matrix-core/src/main/java/io/matrix/cognitive/algorithms/AlgorithmDecision.java": "473416331a7191b77f355116f098da8696284a6900dc12ad097a3e80e3937c06",
+    "matrix-core/src/main/java/io/matrix/cognitive/algorithms/AlgorithmSelector.java": "1329f8154760a2ccfafc89176e40d40c793b0f126448f9a76c5ea6752e39f9dc",
+    "matrix-core/src/main/java/io/matrix/cognitive/report/ReportJourneyPlanner.java": "665375b3326387da6e703557ff0c648adb366a92d78b2b39f29d7f4cfb1453dc",
+    "matrix-core/src/main/java/io/matrix/knowledge/ArtifactReportResource.java": "51a1cb31a5285495a240b9c6fe3335fbafc0265ba2ec9a0bee355fa8a14aa3e1",
+    "matrix-core/src/test/java/io/matrix/cognitive/CognitiveSolverTest.java": "264de737678fb63796ab51c2a43d5607d0378c019a09fe6f02588503a9837208",
+    "matrix-core/src/test/java/io/matrix/cognitive/algorithms/AlgorithmSelectorTest.java": "96cc5212032eff524ef20be3d86e9ee6b35212f0d98c2e852d655e02ca11fb2e",
+    "matrix-core/src/test/java/io/matrix/knowledge/ArtifactReportResourceTest.java": "c364f003e2a8c1c96244d77f66b8fe5fe643bd85729350e1645259bb7f93a32f"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/cognitive/CognitiveSolver.java": "37a3e60b6caf92fca5271ee8f20b26be071aa71fa7e2d62cc153105cad147abc",
+    "matrix-core/src/main/java/io/matrix/cognitive/algorithms/AlgorithmDecision.java": "f1123f0d8efd85357e8bc4279489258fd66b0e541ea565650b5ed172b3ac21d5",
+    "matrix-core/src/main/java/io/matrix/cognitive/algorithms/AlgorithmSelector.java": "9246662190adaeb0656488e796ac2f6d7b51ce5dc585145c350db67218c23c25",
+    "matrix-core/src/main/java/io/matrix/cognitive/report/ReportJourneyPlanner.java": "7b8700c18bd4316c4d8b3c23b4239397cc69f92e25cdd4178df3466a6e036aa2",
+    "matrix-core/src/main/java/io/matrix/knowledge/ArtifactReportResource.java": "fd95da3111e7a31823238ceda69aa99ce5a47a045587649d93bcab898806eb44",
+    "matrix-core/src/test/java/io/matrix/cognitive/CognitiveSolverTest.java": "41881ab3be57b6631c1c6b440206e4bcacc03574f8ec104b046fc3df813239fe",
+    "matrix-core/src/test/java/io/matrix/cognitive/algorithms/AlgorithmSelectorTest.java": "f8e0f911c534241267700185e9c491ed0492e94be4c53dbd1edf2985e565216c",
+    "matrix-core/src/test/java/io/matrix/knowledge/ArtifactReportResourceTest.java": "43ef9fcf64f4a9a13eb4b17c5ee4f80ed53bf954842bbe904380154e9eb8cc44"
+  },
+  "coreTree": "1493b2068490bcfb431d520eb2c2165e92808b38",
+  "productionTree": "59d72354171536f5959e7e88bdb427bc8647e2a4",
+  "focused": {
+    "budgetRed": {
+      "tests": 2,
+      "passed": 0,
+      "failed": [
+        "advisoryLaunchIsLocalToTheCurrentAttemptIncludingReplay()",
+        "overBudgetForecastAllowsOneLaunchAndIsSeparateFromTheOutcome()"
+      ],
+      "exit": 1,
+      "xmlSha256": "b1290ee6000e97bbd4ab51c2c4f9a25090a378c4047300f35cae0cb7082fa3e0"
+    },
+    "budgetAll": {
+      "tests": 40,
+      "passed": 40,
+      "failed": [],
+      "exit": 0,
+      "xmlSha256": "578d18eb894ffc27acaaced263559cef25ab4ecbe77c38e1d04520d1ab73e0af"
+    }
+  },
+  "syntheticLedger": true,
+  "wallTimeOverrunMeasured": false,
+  "repetitions": 3,
+  "profiles": [
+    [
+      "1",
+      "250",
+      "COMPLETED",
+      "graph.shortest-path.bellman-ford",
+      "2",
+      "0",
+      "the shortest distance from 0 to 1 is 1.0, along 0 → 1"
+    ],
+    [
+      "250",
+      "250",
+      "COMPLETED",
+      "graph.shortest-path.bellman-ford",
+      "2",
+      "0",
+      "the shortest distance from 0 to 1 is 1.0, along 0 → 1"
+    ],
+    [
+      "1000",
+      "250",
+      "RESOURCE_LIMITED",
+      "graph.shortest-path.bellman-ford",
+      "2",
+      "1",
+      "the shortest distance from 0 to 1 is 1.0, along 0 → 1"
+    ]
+  ],
+  "image": "ab9fde9ae4a1f63fd417e9b33b34b627a801b6b2d0bfb46a7c10bb8bb3ca4406",
+  "http": "4e6bf6eb727454a96af9800f426813b9612c8caf70dc57c705d76cd4cdbd0a3a",
+  "postgres": "66106d158a36c777e1375524c408ea520d30ae13a47166004b8eb1696d6d07aa",
+  "runs": {
+    "smoke42": {
+      "files": 4,
+      "tests": 96,
+      "pass": 96,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "d1c16581a2758ed202db60b8124ad5235ae0211876c935aebed71cf48ea393e4"
+    },
+    "review42": {
+      "files": 65,
+      "tests": 313,
+      "pass": 313,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "082ea77f60c96c1c2f05300ab610112441da58c50521c26eaf83301c3125f476"
+    }
+  }
+}

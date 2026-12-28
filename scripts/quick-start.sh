@@ -25,7 +25,7 @@ log "  All tools found."
 
 # —— 2. Minikube ——
 log "Step 2: Starting minikube..."
-minikube status 2>/dev/null | grep -q "Running" || {
+minikube status 2>/dev/null | grep "Running" >/dev/null || {
     log "  Starting minikube (Docker driver)..."
     minikube start --driver=docker --memory=4096 --cpus=2
 }
@@ -42,7 +42,7 @@ fi
 
 # —— 4. Docker image ——
 log "Step 4: Building Docker image..."
-eval $(minikube docker-env)
+eval "$(minikube docker-env)"
 docker build -f Dockerfile.minikube -t matrix-core:latest . 2>&1 | tail -2
 log "  Image built."
 
@@ -97,7 +97,7 @@ if [ "$HEALTH" = "200" ]; then
     RESPONSE=$(curl -s -X POST http://localhost:9091/v1/chat/completions \
         -H "Content-Type: application/json" \
         -d '{"model":"M.A.T.R.I.X.","messages":[{"role":"user","content":"Hi"}]}' 2>/dev/null)
-    if echo "$RESPONSE" | grep -q "choices"; then
+    if echo "$RESPONSE" | grep "choices" >/dev/null; then
         CONTENT=$(echo "$RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin)['choices'][0]['message']['content'][:60])" 2>/dev/null)
         log "  Chat API: PASS ($CONTENT)"
     else

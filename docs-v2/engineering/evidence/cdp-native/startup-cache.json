@@ -1,0 +1,23 @@
+{
+  "prior": "e0ce6782f7e4584f7041ab41fc28f956b16ebcf3e1b428dfc1083bcf3dc94e36",
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/api/HuggingFaceFetcher.java": "90bc159e72455d471022d58e1cada76e436d9f01557c0ec85198ee89445a6e2d",
+    "matrix-core/src/test/java/io/matrix/api/HuggingFaceFetcherTest.java": "43bd9e7fb870b80611a89aa6d780fb9f95be4ce2f3392a5ed17080f71a0c4dbb"
+  },
+  "startupRed34": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skips": 0,
+    "exit": 1,
+    "xmlSha256": "e81353d82f4f02b49742aa9c4510b41cac97d0a11157f0c395a8ffab3bf07419"
+  },
+  "startupGreen34": {
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "exit": 0,
+    "xmlSha256": "9a2cae54e2da3b56a810c1b37d429f1c334f05d99cb240c62f902a410563c1e3"
+  }
+}

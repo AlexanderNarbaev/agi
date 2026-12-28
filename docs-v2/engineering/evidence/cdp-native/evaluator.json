@@ -1,0 +1,88 @@
+{
+  "scope": "COG-01 / COG-04 public DEV and synthetic fixtures",
+  "base": "23bcc0c54c82b0468c4c8e79e9735eecec07b6b3",
+  "priorSha256": {
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ArmRunner.java": "2c487eff3bb7d95b70552a531d603b25e7ecffa8413c26cd2251840f82e73b78",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ArmRunnerTest.java": "dd38fedfc6241105d2e2ac733cc154931cd7a7bd6dfa2b303803d2562020c967",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01EvaluationReview.java": "ce1f2e5f87aa5c4f3726034ed5988b30655456c919aa44656d72295b0c5e7703",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01EvaluationReviewTest.java": "ba69e23b22667bc5e5ff7fbb66f38af26b3e74fbac05c7bced44ebf877127b45",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PairedReview.java": "0126b32a7cc0310b5041f646125dd9b334b3134e525197545e60ac4991fb5242",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PairedReviewTest.java": "748ee91f2931cf45ecf6b12151a1fe00f0812fd611e4b5f27ad1039e922fa520",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PartitionReview.java": "e74ed84c0353b7b9bae823079018dfcb1d6af9369c35a81a1d28e6aefcd0fa44",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PartitionReviewTest.java": "4cd840fc8cae4f6bd82f827b4b37e6be25135b127f9b76aad897ac6267412764"
+  },
+  "sourceSha256": {
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ArmRunner.java": "929bf399bfc50aeb50e8aa44cbdf033519e318fff8cc35fb3bbfa50b74573de5",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ArmRunnerTest.java": "271434aa898dcd56b2ffc3a576d6a3e2d670175597188265eeb452a6dd5b1abb",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01EvaluationReview.java": "7eb0de2eb75572bff5aa10b08acc0c44b46857696335511f495a7b6238a4b821",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01EvaluationReviewTest.java": "1f770d1831d3f10410b4ed0aa2912d0ff344b62001667ce17575a1f5593653a2",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PairedReview.java": "f63800f43db2370d71b5b5cf64aa285480ba1a4db651772ac7552e6efaf5f6d2",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PairedReviewTest.java": "ac2fe127ef460a20805e6bdbc89bbc901f0486a315dc36445b88157417892592",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PartitionReview.java": "a9fa13cf8a38bd890a51894cba946c35a02594228b05c711094d18a0ad75f5fd",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PartitionReviewTest.java": "69cf795b73759b2e3ae95a8204f6134773858a163c0d106b9fece0e644508f34",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PilotReview.java": "a9722e05f635ac74c7d3d4ccfca0e8bd1074ae85e6080704a0137ae20c93ddb3"
+  },
+  "coreTree": "1157fa6fcc86506f172e31141d4154563a5260c2",
+  "productionTree": "605d29eae135c092eb1d00b6ff8fa6ebdc6d1ada",
+  "originals": {
+    "docs-v2/engineering/CRJ-01-EVIDENCE.json": "99d62085870c47170f3f78eab7b9f44f98bc04900dbb8fcb03b510c830d2c046",
+    "docs-v2/engineering/CRJ-01-DEV-SPLIT.json": "ddb0c602a90d6cb9e56e7694617bf9a0b1b815346bdebcbef31145ea85439a42"
+  },
+  "focused": {
+    "pairsRed": {
+      "tests": 1,
+      "passed": 0,
+      "failed": [
+        "wrongDocumentOrWorkspaceCannotKeepMatchedCreditInThePublicRecord(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "cc9df3e59fa55b618f14f36135d3f9e9d9321c7e2762041ec66a92785c258cd4"
+    },
+    "partitionRed": {
+      "tests": 6,
+      "passed": 3,
+      "failed": [
+        "aValidClaimIdentifierDoesNotReplaceItsMissingOrForeignEvidence(Path)",
+        "anExclusionListNeedsActualDigestsAndSearchableText(Path)",
+        "anUndeclaredTrainingDocumentInTheImportedWorkspaceStillCounts(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "0b9166f248a0cd14f1703634ca33c5b6377ddcf8d40f64106de0aeda6ddbd886"
+    },
+    "refutationRed": {
+      "tests": 1,
+      "passed": 0,
+      "failed": [
+        "aRefutationLabelWithoutTheRequestedSourceDoesNotProveProvenance()"
+      ],
+      "exit": 1,
+      "xmlSha256": "1a749ccaa23f2b83310f72d666287cee9dfe067514d430f7070de932259c24aa"
+    }
+  },
+  "substitutions": {
+    "trials": 54,
+    "acceptedBefore": 54,
+    "acceptedAfter": 0
+  },
+  "sealed": false,
+  "independent": false,
+  "pilot": {
+    "scope": "synthetic",
+    "pins": 12,
+    "consistent": "INPUTS_CONSISTENT_ONLY",
+    "reuse": "UNREADABLE_OR_INVALID_INPUT",
+    "modified": "MISMATCH_SCORER"
+  },
+  "format": "served-evidence-v1",
+  "rows": 36,
+  "run": {
+    "files": 28,
+    "tests": 93,
+    "pass": 93,
+    "skips": 0,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "4eaec27fb04f97ad11e76f26d28550afbb3fd7b9e0e5531df34967d3d7353e63"
+  }
+}

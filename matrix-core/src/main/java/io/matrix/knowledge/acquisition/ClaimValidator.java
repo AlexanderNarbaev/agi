@@ -129,8 +129,19 @@ public final class ClaimValidator {
         List<Claim> changedClaims = new ArrayList<>();
         List<Evidence> addedEvidence = new ArrayList<>();
 
+        // A successor is imported before its selection event can be appended.
+        // A merge here would overwrite the predecessor's standing and could
+        // count two versions of one document as independent confirmation.
+        Set<String> versioned = new LinkedHashSet<>();
+        snapshot.sourceRevisionSelections().forEach(event -> versioned.add(event.sourceId()));
         for (Map.Entry<String, List<Claim>> entry : byProposition.entrySet()) {
             List<Claim> group = entry.getValue();
+            if (group.size() > 1 && group.stream()
+                    .anyMatch(claim -> versioned.contains(claim.introducedBySourceId()))) {
+                refusals.add("a repeated statement from a versioned source requires separate revalidation: "
+                        + group.get(0).id());
+                continue;
+            }
             // The independent sources behind the group: the DISTINCT
             // content hashes, not the number of evidence records.
             Set<String> hashes = new LinkedHashSet<>();
@@ -215,7 +226,7 @@ public final class ClaimValidator {
                         continue;
                     }
                     addedEvidence.add(new Evidence(
-                            Ids.digest(canonical.id() + "|evidence|" + item.sourceId()),
+                            Ids.documentEvidence(canonical.id(), item.sourceId()),
                             item.workspaceId(), canonical.id(), item.sourceId(),
                             item.relation(), item.excerpt(), item.quality(),
                             item.recordedAt()));

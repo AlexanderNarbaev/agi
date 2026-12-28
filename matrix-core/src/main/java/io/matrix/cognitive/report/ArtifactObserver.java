@@ -41,7 +41,7 @@ public final class ArtifactObserver {
      * @param sha256          its measured digest
      * @param stagedRecords   the index's STAGED records for the identity
      * @param committedRecords the index's COMMITTED records for the identity
-     * @param matches         whether the measured digest is the one that was reported
+     * @param matches         whether the bytes agree with the report and the indexed file
      * @param detail          what the reader saw, in words
      */
     public record Observation(
@@ -100,6 +100,8 @@ public final class ArtifactObserver {
         }
         int staged = 0;
         int committed = 0;
+        ArtifactWriter.Record lastStage = null;
+        ArtifactWriter.Record commit = null;
         List<ArtifactWriter.Record> records = writer.readIndex();
         for (ArtifactWriter.Record record : records) {
             if (!record.actionId().equals(actionId)) {
@@ -107,15 +109,22 @@ public final class ArtifactObserver {
             }
             if ("STAGED".equals(record.status())) {
                 staged++;
+                lastStage = record;
             } else if ("COMMITTED".equals(record.status())) {
                 committed++;
+                commit = record;
             }
         }
-        boolean matches = digest != null && (expectedSha256 == null || expectedSha256.equals(digest));
+        // An identity alone does not bind the bytes to this name. A staged
+        // record can explain an incomplete append but cannot verify a commit.
+        var indexed = commit != null ? commit : lastStage;
+        boolean matches = digest != null && (expectedSha256 == null || expectedSha256.equals(digest))
+                && indexed != null && fileName.equals(indexed.fileName())
+                && digest.equals(indexed.sha256()) && bytes == indexed.bytes();
         String detail = exists
                 ? "the artifact is there with " + bytes + " byte(s) and the digest "
-                        + (matches ? "matches the one that was reported" : "does NOT match the one "
-                                + "that was reported")
+                        + (matches ? "agrees with the reported and indexed file"
+                                : "does NOT match the report or indexed file")
                 : "the artifact is not there";
         return new Observation(exists, bytes, digest, staged, committed, matches, detail);
     }

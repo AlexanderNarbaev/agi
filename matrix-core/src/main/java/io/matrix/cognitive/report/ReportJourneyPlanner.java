@@ -128,8 +128,8 @@ public class ReportJourneyPlanner {
      * becomes a member of the family for the request that may use it, and it is offered only
      * with the facts that establish its applicability domain. The catalogue is therefore
      * per request, while the COST LEDGER is not: the ledger is the planner's own and outlives
-     * the request, so what a method cost is remembered across requests — including the
-     * request that follows a procedure.</p>
+     * the request. It retains journey timings, including those for a procedure
+     * whose selection cost stays fixed at its version's calibration.</p>
      *
      * <p>An offered method never displaces the journey's own methods: an id that is already
      * in the portfolio is the portfolio's.</p>
@@ -225,6 +225,11 @@ public class ReportJourneyPlanner {
         /** Whether the method was forced rather than chosen. */
         public boolean forced() {
             return forcedMethodId != null;
+        }
+
+        /** Record at dispatch only. A plan by itself is no evidence that a method ran. */
+        public List<String> launchNotes() {
+            return refused() || decision == null ? List.of() : decision.launchNotes(method.capability().id());
         }
 
         /** Why the method was chosen, or why none was. */

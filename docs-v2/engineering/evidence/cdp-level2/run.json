@@ -1,0 +1,456 @@
+{
+  "scope": "Local CDP Level 2 verification. No CI, release or sealed evaluation.",
+  "base": "befe5d51e36aa7c8af92db777ddd9c10239e63d5",
+  "input_sha256": {
+    "verified.patch": "0aa7d1a6408fb7c5da75169dde6a04d9e7da5c2350b450c13d965be08c211f2b",
+    "OPTIONAL-bridge-level2.patch": "4154cc9abf5771f81631c8148a2bd7cbd655e5d0e76b7eaa123af5fa931baa32",
+    "OPTIONAL-lineage-level2.patch": "1396685a2d0bba0d0e87a9b8951634d5cc3247ef999b1359bb87e202061c912f"
+  },
+  "verified_source_tree": "1afe20146052496b07be320c28ebd1c1b5261b6c",
+  "packaged_tree": "ba7ed9843fa8594beadc9f648dd036cf678bdc42",
+  "package_difference": "Only the detector test and report files changed after packaging.",
+  "changed_code_sha256": {
+    "docker-compose.yml": "f046b513e27e7fcb936806b4faabc2e73f163c755ede8a3ed48455ba8dc579e0",
+    "matrix-api-gateway/src/main/java/io/matrix/api/bridge/PeerRecoveryStudy.java": "467398b6d1fc9f0f3f16ed88a15e0c251ed5bc056dd6d84fd381493f46cb343f",
+    "matrix-api-gateway/src/main/java/io/matrix/api/bridge/RemoteTaskStore.java": "06a6a756247af113989862f71ed0428ece132ec8188afef510280daa954a46e9",
+    "matrix-api-gateway/src/main/java/io/matrix/api/bridge/TaskBridge.java": "eea90fdb0f76b047b4ecea4a8b2436de953827c0454262802126bb93de3f0ccc",
+    "matrix-api-gateway/src/test/java/io/matrix/api/bridge/PeerRecoveryStudyTest.java": "48abe64e3c571f82f56e5bbbbdd8bc7009de18ef86d656366c74b29fb5af7cc1",
+    "matrix-api-gateway/src/test/java/io/matrix/api/bridge/TaskBridgeReleaseTest.java": "230e6615a6657ba7d5d432d4bbc02c382da9bd89ffc504650aa0580af97e3d21",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/ArithmeticOutcome.java": "c586d862eaad7fb5020cd68c97a36aaebd5123f6bc73a8cc7d869760fd03c3f9",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/LeakageControlledPartition.java": "3220124ef566ebc356c141b62ff79e86407349ea6f0de5530953eadd3547709c",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/LearningLabelExperiment.java": "c382f07a9320fc1cc96b3e9edeeab552350d98a15b720883661c932c15d69867",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/LearningWindowExperiment.java": "a3425dd5fa66685b94729666319abcb830852d2388f4f090c684b110ebccc212",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/RepresentationComparison.java": "aaf8807b1e88ab0a43cb9809e9edf9651075d65d0e8b9154f61d4fd0f8133b92",
+    "matrix-brain-runtime/src/main/java/io/matrix/brain/runtime/research/StoreGroundingVerifier.java": "6f2419326afb2f0f23c05702da08beaffa29dd46fc5dbfdc10c0c7e2f960c82e",
+    "matrix-brain-runtime/src/test/java/io/matrix/brain/runtime/research/LearningLabelExperimentTest.java": "62ed032ceb559e38c5eca7631c55ce5870b94549f66d5b876a5fbd3e1d91efc1",
+    "matrix-brain-runtime/src/test/java/io/matrix/brain/runtime/research/LearningOutcomeAuditTest.java": "228e19966f0f0d038a5aca721519e363e82616086a7d79d08beb94f266a94b38",
+    "matrix-brain-runtime/src/test/java/io/matrix/brain/runtime/research/LearningWindowExperimentTest.java": "e3e924642e2b1ed57dc8ca55ceaed7ba23142cb7c797cc6a47e560e3ea3ba640",
+    "matrix-core/src/main/java/io/matrix/agent/AgentLoop.java": "27594e110480b820c975a144ef169e9316221024c9b7d5da8607539780aabb9d",
+    "matrix-core/src/main/java/io/matrix/agent/react/ReActAgentLoop.java": "135c29103a1694a12f58f5f56f72ce5f575bc69b66d729be63f8b83814eefbe4",
+    "matrix-core/src/main/java/io/matrix/cognitive/CognitiveKernel.java": "0b913811a93b2d909ab8804e1c7848828098fc768a092836d75527f9488e35b9",
+    "matrix-core/src/main/java/io/matrix/cognitive/WorldAdaptationMechanism.java": "8949a30751422a6e6d82c76b20d3a09ce49f15473c8d0f5c315e00a2f61ad98c",
+    "matrix-core/src/main/java/io/matrix/cognitive/algorithms/BackendComparison.java": "155ed6cc853bba762cfee60a652cf25576fa3160823502807b4d82f01a7f4ce3",
+    "matrix-core/src/main/java/io/matrix/cognitive/distributed/DispatchContinuityStudy.java": "bce8454847fdc83038862377c93e2939468d85068aa2b43cded35e772e91706d",
+    "matrix-core/src/main/java/io/matrix/cognitive/hypothesis/TemporalEvidenceReview.java": "79d1e606ce0ed72705f30507dcc437765b577cee5a6f19d16b55b75dc719da24",
+    "matrix-core/src/main/java/io/matrix/contract/bridge/TaskEnvelopeInspection.java": "559b0163125cd6a32610eb18c73697d5cde3d50dd0b148ab04d48b0f9795bc10",
+    "matrix-core/src/main/java/io/matrix/ethics/guardrail/GuardrailAuditRepository.java": "c662d3b2ea50fe1ce18413a07218a94dbfad824af55a07dad6eaef6a88ed8bf9",
+    "matrix-core/src/main/java/io/matrix/events/KafkaEventJournal.java": "44192777157f00290fe09d7b116648d046c6e9e3234684fcef9f5859bb3edfd7",
+    "matrix-core/src/main/java/io/matrix/events/R2dbcEventJournal.java": "764b64df0834f138728d2f7371fe8d46f9d25b89ca611ac0debfe9d56ca9d300",
+    "matrix-core/src/main/java/io/matrix/explainability/AuditLogger.java": "20bdca90d65021bfd35c145734cd64b1f9fc0bcb9c914fd275ade741ed0fe88c",
+    "matrix-core/src/main/java/io/matrix/knowledge/AcquisitionEpisode.java": "e9505b85c391c9b244c6ebe8385a2c526dec8ef30a06b97e9bad18aad0e19dd2",
+    "matrix-core/src/main/java/io/matrix/knowledge/AcquisitionForecastReview.java": "cd8ae92173801ca3c17f6b74655652166596cf9f7325503b03212b8741e8022a",
+    "matrix-core/src/main/java/io/matrix/knowledge/ArtifactReportResource.java": "23d483d1b659797c56fec02ffd8cb6ed314a2d1b7889491f952903b6d77e5d7f",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "09fffa7a01e65be731a75ffd09198881435bd9ef1a2e9532a1f139b8f8328542",
+    "matrix-core/src/main/java/io/matrix/knowledge/OfflineAcquisitionReview.java": "a5c3a96df70aa4fb2f12f95cdadc11e3f1ca39f3710c2c84af12329efa5a4fa4",
+    "matrix-core/src/main/java/io/matrix/knowledge/OfflineCitationReview.java": "ec6d2681b7504d1c7d62e3d5e9977f84a40b4a893f037b02354fddc2aa8d2dff",
+    "matrix-core/src/main/java/io/matrix/knowledge/OfflineEvidenceComparison.java": "6a2cd3981417f839495e0e0ddb9a548318da9e171cc757fe05e17167e7e1c0ef",
+    "matrix-core/src/main/java/io/matrix/knowledge/standing/ModelRevisionLineage.java": "e78700b6eb804d5155f77934fe7a5e11ca286afb102ff76853b8927c5d9bc8c1",
+    "matrix-core/src/main/java/io/matrix/learning/env/LampEpisodeStudy.java": "2e78ea8d3ce05cb195c48ec8a9dac75d3e850ee95f302813180aa90093b831f2",
+    "matrix-core/src/main/java/io/matrix/learning/env/MicroWorldEpisodeRunner.java": "e5273ffe8efe41d4cd66fa9ef2523dca3d19d5f04dd72b4c50eaa7cae249dc90",
+    "matrix-core/src/main/java/io/matrix/postgres/PostgresSchema.java": "3d2c0e35021b95a6cb85c26d318ef651166023405da7470f3eb2748c3da789ac",
+    "matrix-core/src/main/resources/application.properties": "a15c24f04123f1daf6ac4ec146e34707c5259880e9a090d7730be98deebf9929",
+    "matrix-core/src/test/java/io/matrix/actions/LeaseHolder.java": "a80dd95afaeb086df68c70d467c5c755721f151237d285cca8010a0dcc0ccd24",
+    "matrix-core/src/test/java/io/matrix/agent/AgentLoopTest.java": "3cc427f148ad7480b1d6e187a2904dbc86adb37ae34a297f801b013a8fcb8d2d",
+    "matrix-core/src/test/java/io/matrix/agent/react/ReActAgentLoopTest.java": "b25c7bbb2c1098ff13400164fd2a588c04dd3a7954d4c4a49f3e38f7b803c21b",
+    "matrix-core/src/test/java/io/matrix/cognitive/HypothesisFormationServedCycleTest.java": "b2e5a63838493e3e36e6b7d4d5dfa74818cc5713a9a93a698743844d90876ae4",
+    "matrix-core/src/test/java/io/matrix/cognitive/HypothesisFormationStage2ControlsFollowupTest.java": "e8ce952826f1b22400b489006ff376f069295a3c9ca1014bcec2f694459dbb9b",
+    "matrix-core/src/test/java/io/matrix/cognitive/algorithms/BackendComparisonTest.java": "cefc2a9fc8f1c43914721e652c9cbc4048a50d185f15be046fcaafadfd6c9861",
+    "matrix-core/src/test/java/io/matrix/cognitive/distributed/DispatchContinuityStudyTest.java": "63f4b4c980d2b5e201171386e150a83de94933176d49517c55372139717f0a32",
+    "matrix-core/src/test/java/io/matrix/cognitive/hypothesis/TemporalEvidenceReviewTest.java": "f0a500493c37e264586f1fb38540d90fa61d25e8579aee0b096a415e05627507",
+    "matrix-core/src/test/java/io/matrix/consciousness/KolmogorovComplexityRecorderTest.java": "c22ad644a639aaa1712ddb4e9cd440a919a379b89837a4d89d12a48e8921d0ed",
+    "matrix-core/src/test/java/io/matrix/contract/bridge/TaskEnvelopeInspectionTest.java": "126ccb21d3fe436ce26646f0bcabfaad02abe69427666fbf9f3a6f0e3cf331ba",
+    "matrix-core/src/test/java/io/matrix/crj/evidence/SourceSpanOracle.java": "ca37ad677737b31bed3d0d13269e79a6862a51d93d9aa78fa3f644b7dfe222ad",
+    "matrix-core/src/test/java/io/matrix/crj/evidence/SourceSpanOracleTest.java": "49174610a85e23ad1e80bac759cec4089c8db96520da2c7686a1a612518b0886",
+    "matrix-core/src/test/java/io/matrix/crj/hf/HfRegimeInstrument.java": "0640a5134316c588570dd2205235b7b39ba8ca505b86ad0f68af4c5dc90da528",
+    "matrix-core/src/test/java/io/matrix/crj/hf/HfRegimeInstrumentTest.java": "e3615a308aa2ade474397dee46cb6d69a62ce6c391e5384cc4521895239547a4",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ArmRunner.java": "e42aab31d2b11b359dd985d38d17a544c08699596c2c45483d7face918596c1e",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ArmRunnerTest.java": "7ba8cfa94a6e7816c34338643e44ba19f4ce4d69bb61a6a0edfbb937bd6bf211",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01DomainBRunner.java": "5d8f39d1ae285e0a32d3f30e46f66b5d34c1d3414b997dc48e9340a4ae7e7e80",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01DomainBRunnerTest.java": "6b5936c862a081ab055a267f70c687c917a28666805ea6ac28e8cd2e095fb0d3",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01EvaluationReview.java": "ce1f2e5f87aa5c4f3726034ed5988b30655456c919aa44656d72295b0c5e7703",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01EvaluationReviewTest.java": "ba69e23b22667bc5e5ff7fbb66f38af26b3e74fbac05c7bced44ebf877127b45",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01FreezeRecord.java": "6ee27ffea643282205ec4e68982c6ce8ee1b03cfb04d9ff4db252f9ed67de473",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01FreezeRecordPublisherTest.java": "bec4c210e0bd9a4ea066bc217ce73164973347ac78666a5b6d628162795d35fa",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01FreezeRecordTest.java": "7afb4cddaf8d77fc13703d59b9fb7bcc455b47d112a2116015b3b8a98d7f01a6",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01LampComparison.java": "ba5c437899796f6b92612ae302138ebc662d58e1769f511395b339b4c6ce5490",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01LampComparisonTest.java": "4a554d5391fe652000cb53738383536d4567c64eedfb4c773b89fd4aa419ea3d",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ObservedLearning.java": "d0b56dba1f5ef24dbced7ce3cdbac966c564a0a1717f94328b56e44acd97f949",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01ObservedLearningTest.java": "b7d6ef574e418f70808908581ec962b8467ab4a88593a3e66a9d496d96277720",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PairedReview.java": "45266435ab4b1980565dc02a275d28341435db03927a2b967df3b0ba19d703f2",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PairedReviewTest.java": "78eed85f30dc00830de68d1e368bcf8f8c3c58bb9eb60d7c3cb53422584a6623",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PartitionReview.java": "e74ed84c0353b7b9bae823079018dfcb1d6af9369c35a81a1d28e6aefcd0fa44",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01PartitionReviewTest.java": "4cd840fc8cae4f6bd82f827b4b37e6be25135b127f9b76aad897ac6267412764",
+    "matrix-core/src/test/java/io/matrix/crj/runner/Crj01StudyPlanner.java": "5d3d4929fc76014dca49b89618d7eb8f47d4b5bac158e83d5f3bba29f2c9868d",
+    "matrix-core/src/test/java/io/matrix/events/KafkaEventJournalTest.java": "f2a51274e11d502b1a76e2e22e0d499d46456a3ada9a58987292d896efc57727",
+    "matrix-core/src/test/java/io/matrix/hades/DerangementDetectorTest.java": "88af507a9865c39e8a36eabc54b5d49ace2bac6042f749c99a7ec9bc7c06f951",
+    "matrix-core/src/test/java/io/matrix/integration/EndToEndIntegrationTest.java": "85e666463fb407baaef148ce05326c2758112d2d6418e984371e38e2d679c82b",
+    "matrix-core/src/test/java/io/matrix/integration/KafkaIntegrationTest.java": "30872e577b066ff4c4be5def85a03cb8554a5b81cae5d0f8e3ccf46bf34cfe6c",
+    "matrix-core/src/test/java/io/matrix/integration/PostgreSQLIntegrationTest.java": "ead501d779ff1ed69f510aae9f9b96498ff95fa989c9513e80a90108c6cc42f8",
+    "matrix-core/src/test/java/io/matrix/knowledge/AcquisitionForecastReviewTest.java": "294e28933c98306da50453fad59619f862665da0c295cc4cad30d71ea51e17c2",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewConceptIdStabilityTest.java": "a9f7d96126fc055d103f9e0d204859bcb5e4c1eb268a58cca74c20bad75e2121",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewCorrectedRuleTest.java": "1341f94164d955cb05103eb45905eecbfda05dd3f46ecfbbff2b132e535c6b48",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP1DefinitionsTest.java": "caec37306ee327453df937ee6bfe6969235854685b8debc716d9bd8d2c23ac0f",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP2JourneyTest.java": "deab3defffe1c683a7d1aee26cf70a7b4e09affbac49412361915127e145bbee",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewThirdGateTest.java": "c6c0b988b5bf67b07c9a8b25eba6532b001a7bcd4edae72e6b1ed31ff36f4177",
+    "matrix-core/src/test/java/io/matrix/knowledge/InformationGuidedAcquisitionServedTest.java": "84333e3e7862a300f0423c6ec67f641a3e59da692b11acbd96e38825d4c59189",
+    "matrix-core/src/test/java/io/matrix/knowledge/OfflineEvidenceComparisonTest.java": "3a26ed06cce20589b9ab04de4d65a8d6b8975d21667e56b49513395055d66fc3",
+    "matrix-core/src/test/java/io/matrix/knowledge/concept/definitions/HardReviewDefinitionPrecisionTest.java": "4d69c0b216a82251ea9f11f4ed025cf1c2c1ff0968f8e92d4ac8e1e2094c4563",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbePremiseTest.java": "0163b58f4614564c0373d72bc78b2479a701cc469dd1aedea379991ecae44a92",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound3Test.java": "b96ec51838d243b98893d7765633a4d90eb5ebb0d3a35bd792d13b8912b15225",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound4Test.java": "c00191315453e4df12dd24fb9b68fdb0fefa50532fa56c8a4f54ba480e223c29",
+    "matrix-core/src/test/java/io/matrix/knowledge/epistemic/AdversarialProbeRound5Test.java": "d8d6dbc9dca4e5e4b371bef2d7af396871a0ecfe20108dc85f4a9f60855d391f",
+    "matrix-core/src/test/java/io/matrix/knowledge/standing/ContinuousRevisionLineageTest.java": "3801e1655d210e43ca5750dfc85b12217fd72a9520286cbf585e205e2fcfa849",
+    "matrix-core/src/test/java/io/matrix/learning/env/LampEpisodeStudyTest.java": "d82ca604fe0fd108439b09ab6fa729f76dc20949dde8bb8c4f6537f1d54db21e",
+    "scripts/redis-acceptance-stub.py": "89306d1288d8b13ff79efd67ef277a826621ffaf40895f96bbb5ff519ed9226d",
+    "scripts/verify-postgres.py": "5e5f36c0b4344ca844f02f92da46c88e8da803f798d8e9e26eb2cbb85dfb19d1",
+    "scripts/w45-cognitive-recovery-journey.sh": "b4d597ff4367d7ebcf8761d3073d2efb2e4486aa8431c9699fcd1bbcbb75be87"
+  },
+  "final_disjoint_xml": {
+    "confirm": {
+      "tests": 10449,
+      "skipped": 173,
+      "failures": 0,
+      "errors": 0,
+      "suites": 1477,
+      "passed": 10276,
+      "xml_manifest_sha256": "08cb42a8f8217eba415774dacea144836a4ac570fa78945196c83129a01dca39",
+      "gradle_exit": 0
+    },
+    "gateway": {
+      "tests": 51,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "suites": 12,
+      "passed": 51,
+      "xml_manifest_sha256": "c4e4ede847531eaee7b2e145458bf508023cf3baf9973912ce9b9d38d5750aba",
+      "gradle_exit": 0
+    },
+    "config": {
+      "tests": 2,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "suites": 1,
+      "passed": 2,
+      "xml_manifest_sha256": "88c0098985500f345f9bba65cbcf11079a397ddb5df9077ec8f46755c9cd8731",
+      "gradle_exit": 0
+    }
+  },
+  "integrations_within_confirm": {
+    "suites": 18,
+    "tests": 140,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "skipped_suites_confirm": {
+    "P1 — the owner's live store after the migration: the asking path still answers": 2,
+    "P1 — the owner's live store: the identity migration on a copy": 1,
+    "P2 — the closed loop on the owner's migrated live store": 1,
+    "P2 — the learning tables after the identity migration": 4,
+    "P3 — the owner's live store: the launcher, exercised": 3,
+    "io.matrix.MatrixIT": 7,
+    "io.matrix.NativeSmokeTest": 3,
+    "io.matrix.agent.PretrainedLoaderTest": 2,
+    "io.matrix.api.BpeTokenizerSpecialTokensTest": 5,
+    "io.matrix.api.GenerationResultTest": 1,
+    "io.matrix.api.OnnxRuntimeAdapterTest": 2,
+    "io.matrix.api.OnnxRuntimeGpuTest": 5,
+    "io.matrix.api.QwenOnnxBridgeTest": 9,
+    "io.matrix.api.TokenEventTest": 2,
+    "io.matrix.cognitive.HypothesisFormationServedTest": 1,
+    "io.matrix.crj.quality.LoadSensitiveAssertionTest": 1,
+    "io.matrix.distill.Exp009bCpuVsOnnxTest": 1,
+    "io.matrix.knowledge.C2ALearningEvidenceTest": 1,
+    "io.matrix.knowledge.EpistemicNecessityRedReproduction": 1,
+    "io.matrix.knowledge.HardReviewP1DefinitionsTest": 1,
+    "io.matrix.nativekernel.NativeKernelEquivalenceTest": 6,
+    "io.matrix.nativekernel.NativeKernelOverheadTest": 4,
+    "io.matrix.redis.NeuronCacheServiceTest": 7,
+    "io.matrix.research.BitNetAutoregressiveGenerationTest": 2,
+    "io.matrix.research.BitNetBlockRealForwardTest": 1,
+    "io.matrix.research.BitNetKvCacheGenerationTest": 4,
+    "io.matrix.research.BitNetModelFullForwardTest": 1,
+    "io.matrix.research.BitNetModelLoadTest": 6,
+    "io.matrix.research.BitNetPrefillGenerationTest": 4,
+    "io.matrix.research.BitNetRealForwardTest": 3,
+    "io.matrix.research.BitNetRealLoadTest": 2,
+    "io.matrix.research.BitNetSampledGenerationTest": 4,
+    "io.matrix.research.BitNetTextGenerationTest": 2,
+    "io.matrix.research.BitNetWeightUnpackerIntegrationTest": 3,
+    "io.matrix.research.Exp016ProductionCorpusTest": 5,
+    "io.matrix.research.Exp020E2EBilingualStressTest": 6,
+    "io.matrix.research.Exp077RealConversationTest": 2,
+    "io.matrix.research.Exp078TokenDebugTest": 1,
+    "io.matrix.research.Exp078TokenDecodeDebugTest": 1,
+    "io.matrix.research.Exp084DiverseConversationTest": 3,
+    "io.matrix.research.Exp085BpeRoundTripTest": 5,
+    "io.matrix.research.Exp089ContinuousBatchingTest": 2,
+    "io.matrix.research.Exp094ArgmaxProbCalibrationTest": 2,
+    "io.matrix.research.Exp098PromptTemplatesTest": 5,
+    "io.matrix.research.Exp105ConversationStoreGpuTest": 1,
+    "io.matrix.research.Exp107EmbeddingSimilarityTest": 2,
+    "io.matrix.research.Exp111EmbedEndpointTest": 1,
+    "io.matrix.research.Exp123DeterminismTest": 2,
+    "io.matrix.research.Exp127ChainBridgeAdapterGpuTest": 2,
+    "io.matrix.research.Exp128ChainVsQwenBenchmarkTest": 2,
+    "io.matrix.research.Exp134GpuStressTest": 1,
+    "io.matrix.research.Exp137TokenAnalysisTest": 1,
+    "io.matrix.research.Exp139GenerationQualityTest": 1,
+    "io.matrix.research.Exp322ChainLatencyTest": 1,
+    "io.matrix.research.Exp323BpeEndToEndTest": 6,
+    "io.matrix.research.Exp324EndToEndForwardPassTest": 1,
+    "io.matrix.research.Exp325BitLinearTrainingTest": 1,
+    "io.matrix.research.Exp326PostBitLinearBenchTest": 1,
+    "io.matrix.research.Exp327CorpusRestoreTest": 1,
+    "io.matrix.research.Exp328FullBenchTest": 1,
+    "io.matrix.research.Exp340EnrichedChainEvaluatorTest": 1,
+    "io.matrix.research.Exp344MultiModelDistillationTest": 2,
+    "io.matrix.research.Exp347MultiChainConsensusTest": 1,
+    "io.matrix.research.Exp358Qwen15DistillationTest": 2,
+    "io.matrix.tsetlin.EblH035Test": 2,
+    "io.matrix.tsetlin.Exp002SyntheticBringUpTest": 1,
+    "io.matrix.tsetlin.TsetlinGranmoReferenceTest": 5
+  },
+  "earlier_separate_runs": {
+    "regression": {
+      "tests": 10305,
+      "skipped": 173,
+      "failures": 0,
+      "errors": 0,
+      "suites": 1459,
+      "passed": 10132,
+      "xml_manifest_sha256": "bddaaba2e06accc472ba251f72483b917dc6e0de49b01da17c44a5ceb65f9716",
+      "gradle_exit": 0
+    },
+    "core": {
+      "tests": 10449,
+      "skipped": 173,
+      "failures": 1,
+      "errors": 0,
+      "suites": 1477,
+      "passed": 10275,
+      "xml_manifest_sha256": "305f7287b5da87c58ff2186a6e8e6eb5a5331a70f16c42c6b41995e6fbb214f0",
+      "gradle_exit": 1
+    },
+    "repairs": {
+      "tests": 82,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "suites": 8,
+      "passed": 82,
+      "xml_manifest_sha256": "c60963462b5f4ae0d9eae51290965f5f0aac948ac015c6e0508dbd8b6ed2d98d",
+      "gradle_exit": 0
+    },
+    "postgres17": {
+      "tests": 17,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "suites": 1,
+      "passed": 17,
+      "xml_manifest_sha256": "1a7ca4400be2397c3d2691cf5d0e5448ba76e3cf923010c49c7a0c7c72205dd8",
+      "gradle_exit": 0
+    }
+  },
+  "earlier_core_failure": "A randomized normal test supplied an all-zero truth table. Detector unchanged.",
+  "xml_hash_definition": "SHA-256 of sorted lines, each SHA-256 of original XML bytes, two spaces, module/filename, LF.",
+  "http": [
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP",
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit?neuronId=missing",
+      "status": 200
+    },
+    {
+      "expected": 404,
+      "passed": true,
+      "path": "/api/v1/explain/missing",
+      "status": 404
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "DOWN"
+      },
+      "expected": 503,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 503
+    },
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    }
+  ],
+  "control2": {
+    "originalRow": "a6ddba7bdce6fe933371383ac95f1b5890910064b33a22ef87ede7d74723a6a4",
+    "newRow": "a6ddba7bdce6fe933371383ac95f1b5890910064b33a22ef87ede7d74723a6a4",
+    "control2": "FAIL",
+    "frozenProbes": 7,
+    "followupProbes": 8,
+    "identicalPrimaryAnswers": true,
+    "followupEpochs": {
+      "AT_PROBE": "e2",
+      "STARTUP_SNAPSHOT": "e1",
+      "ABSENT": "e1"
+    }
+  },
+  "experimental_follow_up": [
+    {
+      "probes": [
+        "alpha=0,beta=0,gamma=1=false",
+        "alpha=0,beta=1,gamma=0=true",
+        "alpha=0,beta=1,gamma=1=false",
+        "alpha=1,beta=0,gamma=0=true",
+        "alpha=1,beta=0,gamma=1=false",
+        "alpha=1,beta=1,gamma=0=false",
+        "alpha=0,beta=0,gamma=1=true",
+        "alpha=0,beta=0,gamma=1=true"
+      ],
+      "p2Standing": [
+        "ADMITTED",
+        "ADMITTED",
+        "ADMITTED"
+      ],
+      "events": [
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "PREDICTION_DISCREPANCY",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "CANDIDATE_CHANGE",
+        "ESTABLISHED_CHANGE"
+      ],
+      "unanimouslyWrongObservedInputs": [],
+      "timing": "AT_PROBE",
+      "epochAfterRestart": "e2"
+    },
+    {
+      "probes": [
+        "alpha=0,beta=0,gamma=1=false",
+        "alpha=0,beta=1,gamma=0=true",
+        "alpha=0,beta=1,gamma=1=false",
+        "alpha=1,beta=0,gamma=0=true",
+        "alpha=1,beta=0,gamma=1=false",
+        "alpha=1,beta=1,gamma=0=false",
+        "alpha=0,beta=0,gamma=1=true",
+        "alpha=0,beta=0,gamma=1=true"
+      ],
+      "p2Standing": [
+        "ADMITTED",
+        "REJECTED",
+        "REJECTED"
+      ],
+      "events": [
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "PREDICTION_DISCREPANCY",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "unanimouslyWrongObservedInputs": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0"
+      ],
+      "timing": "STARTUP_SNAPSHOT",
+      "epochAfterRestart": "e1"
+    },
+    {
+      "probes": [
+        "alpha=0,beta=0,gamma=1=false",
+        "alpha=0,beta=1,gamma=0=true",
+        "alpha=0,beta=1,gamma=1=false",
+        "alpha=1,beta=0,gamma=0=true",
+        "alpha=1,beta=0,gamma=1=false",
+        "alpha=1,beta=1,gamma=0=false",
+        "alpha=0,beta=0,gamma=1=true",
+        "alpha=0,beta=0,gamma=1=true"
+      ],
+      "p2Standing": [
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "events": [
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "OBSERVATION",
+        "PREDICTION_DISCREPANCY",
+        "OBSERVATION",
+        "DISCRIMINATION",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "unanimouslyWrongObservedInputs": [
+        "alpha=0,beta=0,gamma=1",
+        "alpha=0,beta=1,gamma=0"
+      ],
+      "timing": "ABSENT",
+      "epochAfterRestart": "e1"
+    }
+  ],
+  "limitations": [
+    "No native binary trial",
+    "Synthetic witness in an explicitly enabled study",
+    "No production network certification",
+    "No change of capability level"
+  ]
+}

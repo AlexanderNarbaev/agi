@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Random;
 
 /**
@@ -85,21 +86,28 @@ public final class RepresentationComparison {
             int trueNegative,
             int falseNegative,
             double accuracy,
-            double balancedAccuracy,
             long trainMillis,
             double inferenceMicrosPerEpisode,
             int bytesPerEpisode) {
 
-        /** The positive-class recall. */
-        public double positiveRecall() {
+        /** The positive-class recall, when there are scored positives. */
+        public OptionalDouble positiveRecall() {
             int positives = truePositive + falseNegative;
-            return positives == 0 ? 0.0 : (double) truePositive / positives;
+            return positives == 0 ? OptionalDouble.empty() : OptionalDouble.of((double) truePositive / positives);
         }
 
-        /** The negative-class recall. */
-        public double negativeRecall() {
+        /** The negative-class recall, when there are scored negatives. */
+        public OptionalDouble negativeRecall() {
             int negatives = trueNegative + falsePositive;
-            return negatives == 0 ? 0.0 : (double) trueNegative / negatives;
+            return negatives == 0 ? OptionalDouble.empty() : OptionalDouble.of((double) trueNegative / negatives);
+        }
+
+        /** Both classes must have observations for a balanced score. */
+        public OptionalDouble balancedAccuracy() {
+            OptionalDouble positive = positiveRecall();
+            OptionalDouble negative = negativeRecall();
+            if (positive.isEmpty() || negative.isEmpty()) return OptionalDouble.empty();
+            return OptionalDouble.of((positive.getAsDouble() + negative.getAsDouble()) / 2.0);
         }
     }
 
@@ -176,14 +184,16 @@ public final class RepresentationComparison {
         boolean[] trainLabels = new boolean[train.length];
         for (int i = 0; i < train.length; i++) trainLabels[i] = labels[train[i]];
         if (representation == Representation.SHUFFLED_LABELS) {
-            shuffle(trainLabels, new Random(seed));
+            shuffle(trainLabels, seed);
         }
 
+        int testPositives = 0;
+        for (int index : test) if (labels[index]) testPositives++;
         if (train.length == 0 || test.length == 0) {
             // an empty half has nothing to measure: the row is reported as empty rather
             // than as a score of zero, so it cannot be mistaken for a measurement
-            return new Result(representation, train.length, test.length, 0, 0, 0, 0,
-                    0, 0, 0, 0, 0.0, 0.0, 0, 0.0, TRAINER_BITS / 8);
+            return new Result(representation, train.length, test.length, testPositives, test.length - testPositives,
+                    0, 0, 0, 0, 0, 0, 0.0, 0, 0.0, TRAINER_BITS / 8);
         }
         long[][] projected = project(representation, raw, train, trainLabels, seed);
 
@@ -220,8 +230,7 @@ public final class RepresentationComparison {
             inferenceNanos = (System.nanoTime() - started) / (double) Math.max(1, test.length);
             trainMillis = 0;
         } else {
-            TsetlinTrainer trainer = new TsetlinTrainer(TRAINER_BITS, CLAUSES, STATES,
-                    new Random(seed));
+            TsetlinTrainer trainer = trainer(seed);
             long[][] trainInputs = new long[train.length][];
             for (int i = 0; i < train.length; i++) trainInputs[i] = projected[train[i]];
             trainer.trainBatch(trainInputs, trainLabels, EPOCHS);
@@ -246,20 +255,13 @@ public final class RepresentationComparison {
         }
         int total = test.length;
         double accuracy = total == 0 ? 0.0 : (double) (truePositive + trueNegative) / total;
-        double positiveRecall = (truePositive + falseNegative) == 0 ? 0.0
-                : (double) truePositive / (truePositive + falseNegative);
-        double negativeRecall = (trueNegative + falsePositive) == 0 ? 0.0
-                : (double) trueNegative / (trueNegative + falsePositive);
-        double balanced = (positiveRecall + negativeRecall) / 2.0;
 
         int bytes = representation == Representation.RAW_256 || representation == Representation.ONE_NN_256
                 ? FEATURE_BITS / 8 : TRAINER_BITS / 8;
-        int testPositives = 0;
-        for (int index : test) if (labels[index]) testPositives++;
         return new Result(representation, train.length, test.length, testPositives,
                 test.length - testPositives, distinct, collisions,
                 truePositive, falsePositive, trueNegative, falseNegative,
-                accuracy, balanced, trainMillis, inferenceNanos / 1000.0, bytes);
+                accuracy, trainMillis, inferenceNanos / 1000.0, bytes);
     }
 
     /**
@@ -306,49 +308,46 @@ public final class RepresentationComparison {
         return out;
     }
 
-    /**
-     * The production fold, reimplemented here so the measurement is explicit.
-     *
-     * <p>The fold is XOR-parity: output bit {@code j} is the parity of the source bits
-     * {@code j, j+16, j+32, ...}. The production trainer applies the same fold inside
-     * {@code trainStep}, so the training input and the inference input agree.</p>
-     */
-    public static long[] fold(long[] words) {
-        long[] out = new long[1];
-        for (int j = 0; j < TRAINER_BITS; j++) {
-            int parity = 0;
-            for (int word = 0; word < words.length; word++) {
-                int bit = j + word * Long.SIZE;
-                if (bit >= FEATURE_BITS) break;
-                if (((words[word] >>> bit) & 1L) == 1L) parity ^= 1;
-            }
-            if (parity == 1) out[0] |= (1L << j);
-        }
-        return out;
+    /** A fresh trainer for each offline comparison arm. */
+    static TsetlinTrainer trainer(long seed) {
+        return new TsetlinTrainer(TRAINER_BITS, CLAUSES, STATES, new Random(seed));
     }
 
-    /** The 16 positions that vary in the training split, in ascending order. */
+    /**
+     * XOR every 16-bit lane of every word. A shift by a multiple of 64 in Java
+     * wraps, so advancing a whole word per iteration would drop three lanes.
+     */
+    public static long[] fold(long[] words) {
+        long packed = 0;
+        for (long word : words) {
+            for (int shift = 0; shift < Long.SIZE; shift += TRAINER_BITS) {
+                packed ^= word >>> shift;
+            }
+        }
+        return new long[]{packed & ((1L << TRAINER_BITS) - 1)};
+    }
+
+    /** The historical fixed-width comparator keeps the first varying positions. */
     private static int[] informativePositions(long[][] raw, int[] train) {
-        if (train.length == 0) return new int[0];
-        boolean[] varies = new boolean[FEATURE_BITS];
-        for (int bit = 0; bit < FEATURE_BITS; bit++) {
-            int first = bitAt(raw[train[0]], bit);
-            boolean same = true;
-            for (int index : train) {
-                if (bitAt(raw[index], bit) != first) {
-                    same = false;
+        long[][] rows = Arrays.stream(train).mapToObj(i -> raw[i]).toArray(long[][]::new);
+        return varyingBits(rows, FEATURE_BITS).stream().limit(TRAINER_BITS)
+                .mapToInt(Integer::intValue).toArray();
+    }
+
+    /** All varying positions, in ascending order. Never read the holdout to fit a projection. */
+    static List<Integer> varyingBits(long[][] training, int width) {
+        if (training.length == 0) return List.of();
+        List<Integer> positions = new ArrayList<>();
+        for (int bit = 0; bit < width; bit++) {
+            int first = bitAt(training[0], bit);
+            for (long[] row : training) {
+                if (bitAt(row, bit) != first) {
+                    positions.add(bit);
                     break;
                 }
             }
-            varies[bit] = !same;
         }
-        List<Integer> positions = new ArrayList<>();
-        for (int bit = 0; bit < FEATURE_BITS && positions.size() < TRAINER_BITS; bit++) {
-            if (varies[bit]) positions.add(bit);
-        }
-        int[] out = new int[positions.size()];
-        for (int i = 0; i < positions.size(); i++) out[i] = positions.get(i);
-        return out;
+        return positions;
     }
 
     /** The 16 positions with the largest class-conditional separation in the training split. */
@@ -382,7 +381,7 @@ public final class RepresentationComparison {
     }
 
     /** The 16 selected positions, packed into one long. */
-    private static long[] project(long[] words, int[] positions) {
+    static long[] project(long[] words, int[] positions) {
         long[] out = new long[1];
         for (int i = 0; i < positions.length && i < TRAINER_BITS; i++) {
             if (bitAt(words, positions[i]) == 1) out[0] |= (1L << i);
@@ -398,7 +397,7 @@ public final class RepresentationComparison {
     }
 
     /** The number of distinct projected values in the train half. */
-    private static int distinctValues(long[][] projected, int[] train) {
+    static int distinctValues(long[][] projected, int[] train) {
         Map<String, Integer> seen = new LinkedHashMap<>();
         for (int index : train) {
             seen.merge(key(projected[index]), 1, Integer::sum);
@@ -407,7 +406,7 @@ public final class RepresentationComparison {
     }
 
     /** The number of distinct train values that carry both labels. */
-    private static int crossLabelCollisions(long[][] projected, int[] train, boolean[] labels) {
+    static int crossLabelCollisions(long[][] projected, int[] train, boolean[] labels) {
         Map<String, Boolean> first = new LinkedHashMap<>();
         Map<String, Boolean> second = new LinkedHashMap<>();
         for (int index : train) {
@@ -430,7 +429,8 @@ public final class RepresentationComparison {
     }
 
     /** A deterministic shuffle of a label array. */
-    private static void shuffle(boolean[] labels, Random random) {
+    static void shuffle(boolean[] labels, long seed) {
+        Random random = new Random(seed);
         for (int i = labels.length - 1; i > 0; i--) {
             int j = random.nextInt(i + 1);
             boolean tmp = labels[i];

@@ -13,18 +13,18 @@ TOKEN=$(curl -s -X POST "$BASE_URL/v1/auth/login" \
 
 while true; do
   echo -n "👤 You: "
-  read user_input
+  read -r user_input || break
   if [[ "$user_input" == "quit" ]]; then
     echo "👋 Goodbye!"
     break
   fi
   if [[ -z "$user_input" ]]; then continue; fi
 
-  response=$(curl -s -X POST "$BASE_URL/v1/analyze" \
+  if ! response=$(curl -s -X POST "$BASE_URL/v1/analyze" \
     -H "Authorization: Bearer $TOKEN" \
     -H "Content-Type: application/json" \
     -d "{\"input\":\"$user_input\",\"modality\":\"text\"}")
-  if [ $? -ne 0 ]; then
+  then
     echo "MATRIX: (no connection)"
     continue
   fi

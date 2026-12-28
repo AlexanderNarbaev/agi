@@ -7,7 +7,6 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -34,6 +33,7 @@ public class ModelRegistryResource {
     @GET
     @Path("/{name}")
     public Response describe(@PathParam("name") String name) {
+        if (ModelRegistry.isWithheld(name)) return withheld(name);
         var entry = registry.get(name);
         if (entry == null) {
             return Response.status(404)
@@ -44,13 +44,14 @@ public class ModelRegistryResource {
         body.put("name", entry.name());
         body.put("origin", entry.origin());
         body.put("description", entry.description());
+        if (ModelRegistry.PARITY_DEMO.equals(name)) body.put("mode", "demonstration");
         body.put("inputBits", entry.bir().inputBits());
         return Response.ok(body).build();
     }
 
     /**
      * Evaluate a model on a binary input.
-     * POST /v1/models-registry/{name}/eval?bits=20
+     * POST /v1/models-registry/{name}/eval
      * body: a JSON object with "bits" — base-10 integer
      */
     @POST
@@ -62,12 +63,14 @@ public class ModelRegistryResource {
                     .entity(Map.of("error", "bits must be a number"))
                     .build();
         }
+        if (ModelRegistry.isWithheld(name)) return withheld(name);
         try {
             long[] in = new long[1];
             in[0] = n.longValue();
             long[] out = registry.eval(name, in);
             Map<String, Object> resp = new LinkedHashMap<>();
             resp.put("name", name);
+            if (ModelRegistry.PARITY_DEMO.equals(name)) resp.put("mode", "demonstration");
             resp.put("input", in[0]);
             resp.put("output", out.length == 1 ? out[0] : java.util.Arrays.toString(out));
             return Response.ok(resp).build();
@@ -76,5 +79,10 @@ public class ModelRegistryResource {
                     .entity(Map.of("error", e.getMessage()))
                     .build();
         }
+    }
+
+    private static Response withheld(String name) {
+        return Response.ok(Map.of("name", name, "output", ModelRegistry.UNKNOWN,
+                "reason", ModelRegistry.VALIDATION_REQUIRED)).build();
     }
 }

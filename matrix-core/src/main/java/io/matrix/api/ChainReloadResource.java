@@ -71,15 +71,20 @@ public class ChainReloadResource {
         if (mode == null || "from-source".equalsIgnoreCase(mode)) {
             // Build a brand-new chain from safetensors and atomically swap
             BooleanChainRunner fresh = chainProducer.build();
-            chainRunner.replaceLayers(fresh.layers());
+            chainRunner.replaceWith(fresh);
             body.put("mode", "from-source");
             body.put("source", fresh.sourcePath());
             body.put("model", fresh.modelName());
-            body.put("layers", chainRunner.layerCount());
-            body.put("neurons", chainRunner.totalNeurons());
+            body.put("layers", fresh.layerCount());
+            body.put("neurons", fresh.totalNeurons());
             body.put("elapsedMs", (System.nanoTime() - start) / 1_000_000L);
-            log.info("Chain reloaded from source: {} layers, {} neurons",
-                    chainRunner.layerCount(), chainRunner.totalNeurons());
+            if (fresh.disabledReason() != null) {
+                body.put("status", "disabled");
+                body.put("error", fresh.disabledReason());
+            } else {
+                log.info("Chain reloaded from source: {} layers, {} neurons",
+                        fresh.layerCount(), fresh.totalNeurons());
+            }
         } else if ("discard-state".equalsIgnoreCase(mode)) {
             // Delete the persisted chain state file
             java.nio.file.Path stateFile = java.nio.file.Path.of("data/chain_state.json");

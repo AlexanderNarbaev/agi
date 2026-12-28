@@ -1,0 +1,571 @@
+{
+  "workbench": {
+    "status": 200,
+    "sha256": "02ccc5223d8f7a1d6e253e87e704601d772ce3755d394d16d3dafe1774153a06",
+    "specSha256": "7016f5785c81bc870dbb64d89762be62a383f6503027818acde9cd5bd93a45a7",
+    "page29": {
+      "tests": 5,
+      "failures": 5,
+      "exit": 1,
+      "xmlSha256": "3555663e30f12f2887b9f3e5509be4c0cc93df308aef0022d62aee2442b1e26c"
+    },
+    "page30": {
+      "tests": 5,
+      "failures": 0,
+      "exit": 0,
+      "xmlSha256": "604c3b981a6bc2dc8423e60a4fc9994faac37e6db56dc406949bed0b01f761c4"
+    }
+  },
+  "failedRevision": "2f6de34e5b8b514e57cc0d3773ea05635eb1ac9b",
+  "reactRevision": "afc17a4e8ffc922944a5d3b57fc9811719f3df96",
+  "replayImage": "41c1a22d20814da1614e5fdd41dabb80ba0e1ddb54faa37970fb1f46f959cc54",
+  "nativeRevision": "738131e220494dc8dc57dd98d6bd48bd1e3747a9",
+  "nativeTree": "46ad4bb8b8efb7b373d6114bc679d1df60ed0eca",
+  "mainTree": "46ad4bb8b8efb7b373d6114bc679d1df60ed0eca",
+  "privateRoot": {
+    "run": {
+      "files": 2,
+      "tests": 16,
+      "pass": 14,
+      "skips": 0,
+      "failures": 2,
+      "errors": 0,
+      "xmlManifest": "b1c5257458556f5f4f3265ad5c49bc0fab61dc3dbc15b997e54a30f66c8b75c9",
+      "exit": 1
+    },
+    "failed": [
+      "io.matrix.MatrixIT#nativeDocumentImportBuildsExercisesAndAcceptsACorrection()",
+      "io.matrix.MatrixIT#writesAndReplaysAnAttributedReportThroughTheNativeImage()"
+    ],
+    "umask": "0002"
+  },
+  "repair": {
+    "case": "io.matrix.agent.react.ReActAgentLoopTest#runShouldNotAllowConcurrentExecution()",
+    "before": {
+      "files": 1490,
+      "tests": 10549,
+      "pass": 10355,
+      "skips": 193,
+      "failures": 1,
+      "errors": 0,
+      "xmlManifest": "3b1beec682943ad941edbe3c1fe77cc9b04882a90bebdd83d72fa8e0b93c3d71",
+      "exit": 1
+    },
+    "reruns": {
+      "react29": {
+        "tests": 22,
+        "failures": 0,
+        "exit": 0,
+        "xmlSha256": "55168ea944890dc4bab1c833290597d084de27dade5da7e6e2815ad800c471b9"
+      },
+      "reactRepeat29": {
+        "tests": 200,
+        "failures": 0,
+        "exit": 0,
+        "xmlSha256": "c0a1b633191ecea30fc31e6073a6397d752d3631ddef76e1ecbedf5f997dddc6"
+      },
+      "reactFault29": {
+        "tests": 1,
+        "failures": 1,
+        "exit": 1,
+        "xmlSha256": "a946acb02052b49d9b7befede2273a48fae289518cfa11d2bf35d0cc39f97c5c"
+      }
+    }
+  },
+  "earlier": "8ca9c7c2fbb6efc3f4661f38492d88ddf528800e",
+  "prior": "a428e27dfc78714db02dac01c6e21ccc6f0a3e34",
+  "targeted": "4ed27fc87258bd10810b1cc93ae9f6c6444a58f1",
+  "preceding": "3b868ef8a2a133d421501eabcd4b0ab1d7f2def3",
+  "document": "fca4d2aa63d8a071007b77c4b20e97908686ee83",
+  "final": "c8af18539e66dca3c89dde19b72d5da6aab41e5c",
+  "coreTree": "ce87f44b496c3b5170e87f8e978b269758e6854d",
+  "runs": {
+    "confirm20": {
+      "files": 1483,
+      "tests": 10497,
+      "pass": 10309,
+      "skips": 188,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "6a1d5f615ea50df38c96cd38f979c559968d45c05e4797738dba68c4aa3785e5",
+      "exit": 0,
+      "gradle": {
+        "tests": 10493,
+        "passed": 10309,
+        "skips": 184
+      }
+    },
+    "confirm24": {
+      "files": 1488,
+      "tests": 10535,
+      "pass": 10345,
+      "skips": 190,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "c2da0c35e149d0a823aea7954297f31a78c1867c5bf21b5b47d3f9b2577e8aa8",
+      "exit": 0,
+      "gradle": {
+        "tests": 10531,
+        "passed": 10345,
+        "skips": 186
+      }
+    },
+    "confirm25": {
+      "files": 1489,
+      "tests": 10542,
+      "pass": 10351,
+      "skips": 191,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "9862706ff7c7dcd1dcb232b60fddbdfe0aebf9f0be475d6f92e6f69d41f30a95",
+      "exit": 0,
+      "gradle": {
+        "tests": 10538,
+        "passed": 10351,
+        "skips": 187
+      }
+    },
+    "confirm27": {
+      "files": 1490,
+      "tests": 10548,
+      "pass": 10356,
+      "skips": 192,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "842d2f3499aa798e97ad7b6dc24a9f9b5671028e59c55fb688998281598e01c6",
+      "exit": 0,
+      "gradle": {
+        "tests": 10544,
+        "passed": 10356,
+        "skips": 188
+      }
+    },
+    "confirm29": {
+      "files": 1490,
+      "tests": 10549,
+      "pass": 10356,
+      "skips": 193,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "1cbea2d112f935cf88b11160e352e1edac8e5eedbfd3db34d4ca3f123cdbdb91",
+      "exit": 0,
+      "gradle": {
+        "tests": 10545,
+        "passed": 10356,
+        "skips": 189
+      }
+    },
+    "target21": {
+      "files": 50,
+      "tests": 273,
+      "pass": 273,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "491684b2ec577564bd9c01aabfa85340aa180ac05b2914f13ed02873dddba913",
+      "exit": 0
+    },
+    "smoke32": {
+      "files": 4,
+      "tests": 95,
+      "pass": 95,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "cc38393e088ec82c8fa6741f7fa52da624de2f76b2ff962517f9c85d70bd677e",
+      "exit": 0
+    },
+    "clitests30-nativeBinaryTest": {
+      "files": 8,
+      "tests": 25,
+      "pass": 25,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "ac21702fabccb8168334beb8645f7cf3d7b8098784e19985d2ccb545f032609b",
+      "exit": 0
+    },
+    "clitests30-nativeBuildConfigTest": {
+      "files": 1,
+      "tests": 2,
+      "pass": 2,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "d054f081ee16892fb72b8de7cd63fad3de3e28b5b434aa51dbc95669146c3a9a",
+      "exit": 0
+    },
+    "onnx20": {
+      "files": 3,
+      "tests": 3,
+      "pass": 3,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "xmlManifest": "a9df7037106058160e1f75c6321479b4e90c6142a505da9e799639ce5dee5ccc",
+      "exit": 0
+    }
+  },
+  "original": 173,
+  "additional": [
+    {
+      "case": "io.matrix.MatrixIT#chatMetadataIdentifiesTheExecutorAndKeepsTopicsUnknown()",
+      "passedIn": "smoke32"
+    },
+    {
+      "case": "io.matrix.MatrixIT#nativeDocumentImportBuildsExercisesAndAcceptsACorrection()",
+      "passedIn": "smoke32"
+    },
+    {
+      "case": "io.matrix.MatrixIT#nativeObservationReplaysTheCompleteOutcomeAndRejectsAChangedPayload()",
+      "passedIn": "smoke32"
+    },
+    {
+      "case": "io.matrix.MatrixIT#sentimentIsUnknownAndOnlyTheNamedDemoComputesParity()",
+      "passedIn": "smoke32"
+    },
+    {
+      "case": "io.matrix.MatrixIT#writesAndReplaysAnAttributedReportThroughTheNativeImage()",
+      "passedIn": "smoke32"
+    },
+    {
+      "case": "io.matrix.NativeSmokeTest#trainingPermissionsAreEnforcedByTheAugmentedCli()",
+      "passedIn": "smoke32"
+    },
+    {
+      "case": "io.matrix.imports.BitLinearProjectionIT#bitLinearNeuronIsQueryable()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.BitLinearProjectionIT#bitLinearProjectionProducesAbsmeanPreservingNeurons()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.FullChainLoaderIT#loadAllLayersFromQwenSafetensors()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.LayerAutodiscoveryTest#autoDiscoveryMatchesPublishedSpecs()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.LayerAutodiscoveryTest#runOnQwenSafetensorsIfPresent()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.MultiModelLoaderTest#layerCountIsNotFixed()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.MultiModelLoaderTest#loadFromModelsExternalCombinesAllSafetensors()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.WeightImportComposeIT#composeQwenLayersIntoBooleanChainAndRun()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.WeightImportEndToEndIT#projectAcrossAllAvailableModels()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.WeightImportEndToEndIT#projectAllTensorsIntoTruthTableNeurons()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.imports.WeightImportEndToEndIT#verifySampleNeuronIsQueryable()",
+      "passedIn": "target21"
+    },
+    {
+      "case": "io.matrix.research.Exp065GpuVsCpuBenchmarkTest#benchmarkGpuVsCpu()",
+      "passedIn": "onnx20"
+    },
+    {
+      "case": "io.matrix.research.ExpMatrix0BaselineBenchmarkTest#baselineBenchmarkReportsLatencyHonestly()",
+      "passedIn": "onnx20"
+    },
+    {
+      "case": "io.matrix.research.ExpMatrix1DistillationTest#distillFfn16AndMeasureFidelityAndLatency()",
+      "passedIn": "onnx20"
+    }
+  ],
+  "postgresql": [
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP",
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit?neuronId=missing",
+      "status": 200
+    },
+    {
+      "expected": 404,
+      "passed": true,
+      "path": "/api/v1/explain/missing",
+      "status": 404
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "DOWN"
+      },
+      "expected": 503,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 503
+    },
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "DOWN"
+      },
+      "expected": 503,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 503
+    },
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    }
+  ],
+  "nativeReports": [
+    {
+      "mode": "repeated",
+      "view": "current",
+      "status": 201,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "repeated",
+      "view": "historical",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "repeated",
+      "view": "current-replay",
+      "status": 200,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "removed",
+      "view": "current",
+      "status": 201,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "removed",
+      "view": "historical",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "removed",
+      "view": "current-replay",
+      "status": 200,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "alternate",
+      "view": "current",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "alternate",
+      "view": "historical",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "alternate",
+      "view": "current-replay",
+      "status": 200,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    }
+  ],
+  "chain": [
+    {
+      "phase": "startup",
+      "layers": 0,
+      "disabled": true,
+      "live": true
+    },
+    {
+      "phase": "repaired",
+      "layers": 1,
+      "disabled": false,
+      "live": true
+    },
+    {
+      "phase": "conflict",
+      "layers": 0,
+      "disabled": true,
+      "live": true
+    },
+    {
+      "phase": "restored",
+      "layers": 1,
+      "disabled": false,
+      "live": true
+    }
+  ],
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/MatrixTopCommand.java": "b25b854fa1c0169743a370f4dd25897d34e9d3809edbfb7b33ea4c888bd63f86",
+    "matrix-core/src/main/java/io/matrix/api/ChainReloadResource.java": "18567617085fb0c9979175053a3776e6f1db40d79e0833a370c2f4536cc05de8",
+    "matrix-core/src/main/java/io/matrix/chat/ChatDrivenTrainer.java": "5c9c0a34acc5fdc23b202aec527f57698c52ad0e69bda7aef31f1e092aa5e393",
+    "matrix-core/src/main/java/io/matrix/chat/ChatTrainingPairGenerator.java": "b085b16c7c49b8ac545890bd20f43ddba9dd219a098632c4b1a813a86d8a3eb0",
+    "matrix-core/src/main/java/io/matrix/chat/ConversationRecord.java": "6d556e236e430fb1e198555aa4e27a818c1d916bed0e85f269cb18bb9034fcc9",
+    "matrix-core/src/main/java/io/matrix/chat/ConversationRecorder.java": "d606def247544a5702bffca99c26eafea24d6ad41a2345b9b85d1f278bee27e4",
+    "matrix-core/src/main/java/io/matrix/cli/TrainOnAllCommand.java": "9c42fdf104f0952f201d7d21c849a5e297411a5a82b5231e610ad361626dad56",
+    "matrix-core/src/main/java/io/matrix/imports/AutoTrainer.java": "d586668b1c97c48b9f440f6147b92118776e46d0d623974e0addf1a2dced0ea2",
+    "matrix-core/src/main/java/io/matrix/imports/BooleanChainProducer.java": "1064a2a4adc265ee054a5ff771345b87885ff8089377e4ce3b57ccc2026e6d58",
+    "matrix-core/src/main/java/io/matrix/imports/BooleanChainRunner.java": "a609e427922d88d0db82a22ced074b427d0a3789dc93d9a11307f32a0bb02e4d",
+    "matrix-core/src/main/java/io/matrix/imports/FullChainLoader.java": "8ccd30f3d78ccf6ebb6b5e6a28ec0b5d16771790509efc33676f1c281ebb32b5",
+    "matrix-core/src/main/java/io/matrix/imports/MultiModelLoader.java": "a91e4f4aa4bbb3a89de70865b087a39ad6f7053c5d10eec31e28832add5e094e",
+    "matrix-core/src/main/java/io/matrix/imports/WeightImporter.java": "562534070e2a902a789310320895012969cc54927da3a8f217b0e206a0f63c9f",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeStore.java": "18aee283787c2ecd5299008a575a2ca6e2f5ac6e7e8de73c378a74a677b8fe24",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeTransfer.java": "7beeee45ae5eaca7d803c5001ce0f13b3310dc8f5f653d6ab9410e3548aac49b",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "bb8241a1798581b0548eaae6fe137020822793f13ada76dc276e05c27fe9f4d4",
+    "matrix-core/src/main/java/io/matrix/knowledge/PremiseAssessment.java": "e2bd356e1daee307234e1afbd32d2308a052b003b1978d6d5e6b5d5b1656be9c",
+    "matrix-core/src/test/java/io/matrix/NativeSmokeTest.java": "307eeb602d0090b2e0e5aaec754d34c34c530d6cfc6331eef3280dea5b4a8b2b",
+    "matrix-core/src/test/java/io/matrix/chat/ChatTrainingPairGeneratorTest.java": "58570e94348ff26583a793a7661188e3baf9638a3fccffa5c9229d8db8ae3713",
+    "matrix-core/src/test/java/io/matrix/chat/ConversationRecorderTest.java": "269fcf001af763dcf4498c71aea346653a83ca5ae627d0b736c2e61dcdad64c6",
+    "matrix-core/src/test/java/io/matrix/cli/TrainOnAllDuplicateTest.java": "5a8febc189541cd9e406ae41b484761e55203c4dafb1e12a4d9aab55f2a915d5",
+    "matrix-core/src/test/java/io/matrix/cli/TrainOnAllPermissionsTest.java": "21b0d1e8b19a54b2d91d739520cd5b86682e02a38a12d14cd3b6bf00c0655c8f",
+    "matrix-core/src/test/java/io/matrix/imports/ChainIdentityTest.java": "3589a8370a8e5f536ddcef15e6e98287a3a42424288b24e5bf2b5d468fbae296",
+    "matrix-core/src/test/java/io/matrix/imports/WeightIdentityTest.java": "93d6e2ea2cbfe908d2b1702062a7df87abe9e3ab156c300c75154b9bf1556e40",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionBoundaryTest.java": "8291e3b93eba0bea9e62585c19efe7be13e154391c46d8162d454e56f88e978a",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionTransferTest.java": "127c43787d70d8596b30b7f96d22d9ac22503cc8e60dea5031192a6243c3769c",
+    "matrix-core/src/main/java/io/matrix/api/HuggingFaceFetcher.java": "e0ce6782f7e4584f7041ab41fc28f956b16ebcf3e1b428dfc1083bcf3dc94e36",
+    "matrix-core/src/main/java/io/matrix/imports/ChainStateStore.java": "55026cfe17af384497ac61dbad2720fd3b685748b64c2d4c8b39ba3c4a7971a3",
+    "matrix-core/src/main/java/io/matrix/training/DropFolderWatcher.java": "c9b904d258d4ddb4fce5d1e2f7150e62bbb9ae47138e702f0c787870be154623",
+    "matrix-core/src/main/java/io/matrix/training/MatrixTrainingService.java": "4506232ed019b6aab4d5fa74c28ee4e0c50b19056e88785f242c49ba3a5000f5",
+    "matrix-core/src/main/java/io/matrix/training/MultimodalTrainer.java": "d19c1b807bb05a45ba67dc34ecaa7ff870155b2ac31b6729a5f29802509cf803",
+    "matrix-core/src/main/java/io/matrix/api/ChatPipelineEnricher.java": "4f8c9b6ffa99b15579d630e523b3c5956412192b2a6f88ab30abcdfa35b9efe6",
+    "matrix-core/src/main/java/io/matrix/api/ModelRegistryResource.java": "f483c19de1f85d9086684e443d6eac8ad4305b646e59f54a2fb5029b78e0c2e1",
+    "matrix-core/src/main/java/io/matrix/api/OpenAIChatResource.java": "6a57604958d37606c9236d5e8576e25bba81d9d86171d59e5b861f015e8205f6",
+    "matrix-core/src/main/java/io/matrix/model/ModelRegistry.java": "406c8b07957b3991a57fef66c79909668a7a06ce600ca9732faf9e5f6e8959a3",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "b0aef8d25a13e371832e74febfda29cfb27737a1aa59256e5021155071bfc21b",
+    "matrix-core/src/test/java/io/matrix/api/SentimentBoundaryTest.java": "4ad3047964a3eb3e46aff43b91f5b1fd2fa9d680f0ea9dcd0b0ce2fc4a94aa02",
+    "matrix-core/src/test/java/io/matrix/model/ModelRegistryTest.java": "cf9fdd0e0e50a103070412075bd6a360791f837d67f8f5f2af7ac71667cf90ac",
+    "matrix-core/src/test/java/io/matrix/api/ChatResponseSourceTest.java": "f8cdbd0b4ddf92a39161e99d3ddde9b01cb0ad38cb92114ab60b625bdc5f1c13",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeRetriever.java": "e79b05de1aa3afc5821f19e598f06eff81c3873d2b35c85656e7f92b1ece51ad",
+    "matrix-core/src/test/java/io/matrix/knowledge/CRJ01H2ServedTransferTest.java": "fc202f6ffd9350284a5080b4ef88f99d4ca8e9c1f4765af008e2c2ee5eb3a7a8",
+    "matrix-core/src/main/java/io/matrix/knowledge/AssessmentDataset.java": "2f92c95a9304b93369854d97e053e633cda474d29581b6cd8555160f472337c8",
+    "matrix-core/src/main/java/io/matrix/knowledge/AssessmentItem.java": "da4949e63ae36a3eabdf9e8366db460f6b391476e710485f976935654aad6212",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningWorkbenchResource.java": "eb7bffeaaad0ed3967d003576c7273dffaac4f65dad16ba894d4edfc38ebd23d",
+    "matrix-core/src/main/java/io/matrix/knowledge/acquisition/DocumentImporter.java": "22550514147e07652aed4438110ac5a6ee9f7677b8f308c269e04c170b4bafee",
+    "matrix-core/src/test/java/io/matrix/knowledge/DocumentAssessmentRecoveryTest.java": "f83221bf545a8b78a015ec38ac683cca71501af28bc04c59c4ed6a1974ffbd12",
+    "matrix-core/src/main/java/io/matrix/cognitive/OutcomeSnapshot.java": "9d3cf82beb25cf59ff8ca84dc31f67fd9c913130c9ea1b0ff1ee3fd8c240a237",
+    "matrix-core/src/test/java/io/matrix/agent/react/ReActAgentLoopTest.java": "94c7fcbd6717713e3518d9475ada36f55c15fcbbb5494d188195d2691dd86cc0",
+    "matrix-core/src/test/java/io/matrix/knowledge/HardReviewP1DefinitionsTest.java": "ba0a9afe4f4a39e45ea21288a760cde19e6f196bb9541981cc5c0d792ee1848c",
+    "matrix-core/src/main/resources/META-INF/resources/workbench/index.html": "02ccc5223d8f7a1d6e253e87e704601d772ce3755d394d16d3dafe1774153a06"
+  },
+  "binaries": {
+    "quarkus": "76b0cc1b4af8549b9ad2a9dc83058ce409fee1812c964237cc4b4cc41ca059a1",
+    "diagnostics": "700a9e503eaca2ec532020512dab182a206bf1ccd281464a6e2d2cbeebcc2a58"
+  }
+}

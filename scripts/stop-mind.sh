@@ -3,7 +3,7 @@
 if [ -f .gateway.pid ]; then
     PID=$(cat .gateway.pid)
     echo "Stopping gateway pid=$PID..."
-    kill $PID 2>/dev/null || true
+    kill "$PID" 2>/dev/null || true
     rm .gateway.pid
     echo "stopped."
 else

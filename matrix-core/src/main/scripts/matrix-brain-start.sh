@@ -33,7 +33,6 @@ echo ""
 # Start telemetry in background
 echo "[1/2] Starting telemetry on port $TELEMETRY_PORT..."
 nohup java -cp "$CP" io.matrix.brain.BrainTelemetry > /tmp/matrix-telemetry.log 2>&1 &
-TELEMETRY_PID=$!
 sleep 3
 
 # Start brain server
@@ -48,4 +47,4 @@ echo "  /knowledge?q=query - Search KB"
 echo "  /metrics  - Prometheus metrics"
 echo "  /         - Web UI"
 echo ""
-java -cp "$CP" io.matrix.brain.BrainHttpServer $BRAIN_PORT models/onnx/qwen05b
+java -cp "$CP" io.matrix.brain.BrainHttpServer "$BRAIN_PORT" models/onnx/qwen05b

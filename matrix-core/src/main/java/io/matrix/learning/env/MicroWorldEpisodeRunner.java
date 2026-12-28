@@ -181,6 +181,18 @@ public final class MicroWorldEpisodeRunner {
      * @return the report of the episode
      */
     public EpisodeReport run() {
+        return run((session, proposal, input, prediction, revision) -> environment.probe(input));
+    }
+
+    // A package-local study can mediate the same selected experiment without
+    // copying the sampler, the stopping rules or the prediction-before-probe order.
+    @FunctionalInterface
+    interface Measurement {
+        Observation observe(MicroWorldSession session, Experiment proposal, WorldInput input,
+                            HypothesisPrediction prediction, long revision);
+    }
+
+    EpisodeReport run(Measurement measurement) {
         HypothesisSpace space = HypothesisSpace.unbiased();
         MicroWorldSession session = new MicroWorldSession(episodeId, environment, space);
         String timestamp = timestamps.get();
@@ -216,7 +228,8 @@ public final class MicroWorldEpisodeRunner {
             double informationGain = HypothesisSpace.informationGain(input,
                     session.survivingHypotheses());
             HypothesisPrediction prediction = session.predict(input);
-            Observation observation = environment.probe(input);
+            Observation observation = measurement.observe(session, proposal, input, prediction,
+                    trajectory.size());
             session.applyOutcome(observation);
             boolean applied = session.isApplied(observation);
 

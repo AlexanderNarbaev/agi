@@ -22,6 +22,14 @@ public interface AlgorithmMethod<I, O> {
     AlgorithmCapability capability();
 
     /**
+     * Whether this version carries its own selection cost. Ordinary runs
+     * still contribute telemetry and reliability observations.
+     */
+    default boolean costPinnedToVersion() {
+        return false;
+    }
+
+    /**
      * Whether the declared preconditions hold for this payload.
      *
      * <p>Called by the selector before the method is chosen, and again by the method itself

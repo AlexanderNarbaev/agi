@@ -285,6 +285,20 @@ public class ArtifactReportResource {
             conflicts = List.copyOf(conflicts == null ? List.of() : conflicts);
             readings = List.copyOf(readings == null ? List.of() : readings);
         }
+
+        private ReportResponse withTraceWarning() {
+            return withWarnings(List.of("the report was written, but its trace could not be written completely"
+                    + " and this run is excluded from learning"));
+        }
+
+        private ReportResponse withWarnings(List<String> additional) {
+            if (additional.isEmpty()) return this;
+            var warnings = new ArrayList<>(limitations);
+            warnings.addAll(additional);
+            return new ReportResponse(taskId, actionName, actionVersion, disposition, artifactName,
+                    artifactLocator, sha256, evidence, epistemicDisposition, traceReference,
+                    warnings, refusalReasons, premise, conflicts, readings);
+        }
     }
 
     /**
@@ -578,6 +592,7 @@ public class ArtifactReportResource {
         methodNotes.addAll(acquisitionNotes);
 
         // ── THE ACTION — the permissioned write, measured ───────────────────
+        List<String> launchNotes = plan.launchNotes();
         ReportJourney.Result result;
         try {
             result = planner.measure(plan.method().capability().id(),
@@ -586,13 +601,13 @@ public class ArtifactReportResource {
             // the method refused: its own preconditions do not hold for this request. A
             // forced method is refused exactly like a chosen one — forcing chooses what
             // runs, it does not make the run possible.
-            return refused(422, "method_refused", refused.getMessage());
+            return refused(launchNotes, 422, "method_refused", refused.getMessage());
         } catch (IllegalStateException unusable) {
-            return refused(503, "output_root_unavailable", unusable.getMessage());
+            return refused(launchNotes, 503, "output_root_unavailable", unusable.getMessage());
         }
         ArtifactWriter.Result written = result.write();
         if (!written.written()) {
-            return refused(statusFor(written.disposition()), written.disposition().name(),
+            return refused(launchNotes, statusFor(written.disposition()), written.disposition().name(),
                     refusalExplanation(written.disposition()));
         }
 
@@ -608,12 +623,12 @@ public class ArtifactReportResource {
             observation = ArtifactObserver.observe(actions.writer(), identity, written.fileName(),
                     written.sha256());
         } catch (IOException unreadable) {
-            return refused(503, "output_root_unavailable",
+            return refused(launchNotes, 503, "output_root_unavailable",
                     "the artifact could not be read back: " + unreadable.getMessage());
         }
 
         // ── THE TRACE — what happened, kept where the next task can read it ─
-        List<String> traceFailures = new ArrayList<>();
+        boolean traceAvailable = traceStore != null;
         // the journey's episode is OPENED before anything is written into it: a trace that
         // lives in an episode nobody opened is a trace no reader can follow, because the
         // store's own listing of the workspace's episodes would not hold it
@@ -624,12 +639,12 @@ public class ArtifactReportResource {
                 // the journey continues: an episode that could not be opened is a fact the
                 // caller is told, not a reason to refuse a request the workspace can answer
                 // — the trace itself is written with the same tolerance
-                traceFailures.add("the journey's episode could not be opened: "
-                        + unopenable.getMessage());
+                traceAvailable = false;
             }
         }
         List<CognitiveStore.EventRecord> steps = new ArrayList<>();
         String planDetail = plan.method().capability().id() + ": " + plan.reason()
+                + (launchNotes.isEmpty() ? "" : ". " + String.join(". ", launchNotes))
                 + (methodNotes.isEmpty() ? "" : "; " + String.join("; ", methodNotes));
         steps.add(new CognitiveStore.EventRecord(ReportJourneyTrace.PHASE_PLAN,
                 ReportJourneyTrace.ACTOR_PLANNER, planDetail));
@@ -660,24 +675,44 @@ public class ArtifactReportResource {
                 "the method " + plan.method().capability().id() + " produced "
                         + written.disposition().name()
                         + (result.replayed() ? " by replaying the retained journey" : "")));
-        trace(traceFailures, traceStore, episodeId, steps);
+        boolean traced = traceAvailable && trace(traceStore, episodeId, steps);
+        // A staged rename with matching bytes survives an interrupted index append.
+        // It can be returned with a warning, but cannot seed a learned procedure.
+        boolean incomplete = observation.matches() && observation.committedRecords() == 0
+                && observation.stagedRecords() > 0
+                && (written.disposition() == ArtifactWriter.Disposition.WRITTEN_TRACE_INCOMPLETE
+                    || written.disposition() == ArtifactWriter.Disposition.REPLAYED);
+        if (!observation.verified() && !incomplete) {
+            return refused(launchNotes, 503, "artifact_verification_failed",
+                    "the file may have been written but its contents or index could not be verified");
+        }
 
         ReportResponse response;
         try {
             response = result.replayed()
-                    ? replayedResponse(retained, written, traceFailures)
-                    : response(snapshot, learnedClaims, result, written, traceFailures,
-                            methodNotes);
+                    ? replayedResponse(retained, written)
+                    : response(snapshot, learnedClaims, result, written, methodNotes);
         } catch (IllegalStateException unreadable) {
-            return refused(503, "output_root_unavailable", unreadable.getMessage());
+            return refused(launchNotes, 503, "output_root_unavailable", unreadable.getMessage());
         }
-        trace(traceFailures, traceStore, episodeId, List.of(new CognitiveStore.EventRecord(
-                ReportJourneyTrace.PHASE_RETAINED, ReportJourneyTrace.ACTOR_ROUTE,
-                result.replayed() ? "the retained journey was served; the trace is unchanged"
-                        : ReportJourneyTrace.payload(new ReportJourney.Retained(
-                                plan.method().capability().id(), request.question(), level.name(),
-                                fingerprint, written.sha256(),
-                                written.fileName(), json(response), historical)))));
+        // Only a complete, independently verified journey may enter either
+        // learner. Report a late append failure even though the response is immutable.
+        if (traced && observation.verified()) {
+            var retainedStep = new CognitiveStore.EventRecord(ReportJourneyTrace.PHASE_RETAINED,
+                    ReportJourneyTrace.ACTOR_ROUTE,
+                    result.replayed() ? "the retained journey was served; the trace is unchanged"
+                            : ReportJourneyTrace.payload(new ReportJourney.Retained(
+                                    plan.method().capability().id(), request.question(), level.name(),
+                                    fingerprint, written.sha256(), written.fileName(), json(response),
+                                    historical)));
+            traced = trace(traceStore, episodeId, List.of(retainedStep));
+        }
+        // A later replay has its own estimate. Keep this attempt's launch in
+        // the trace and HTTP response, outside the retained answer.
+        response = response.withWarnings(launchNotes);
+        if (!traced || incomplete) {
+            response = response.withTraceWarning();
+        }
 
         int status = written.disposition() == ArtifactWriter.Disposition.REPLAYED ? 200 : 201;
         return Response.status(status).entity(response)
@@ -891,7 +926,7 @@ public class ArtifactReportResource {
         if (store == null || acquisitions == null || acquisitions.isEmpty()) {
             return;
         }
-        String now = java.time.Instant.now().toString();
+        String now = workbench.acquisitionRecordedAt();
         for (EvidenceAcquisitionRequest acquisition : acquisitions) {
             AcquisitionEpisode.Outcome outcome;
             try {
@@ -958,12 +993,11 @@ public class ArtifactReportResource {
      * @param learnedClaims the learned claims available to the request
      * @param result      what the chosen method produced
      * @param written     the writer's own result
-     * @param traceFailures failures to persist trace records
      * @param methodNotes reasons that offered procedures were not selected
      * @return the response
      */
     private ReportResponse response(KnowledgeSnapshot snapshot, List<LearnedClaim> learnedClaims,
-            ReportJourney.Result result, ArtifactWriter.Result written, List<String> traceFailures,
+            ReportJourney.Result result, ArtifactWriter.Result written,
             List<String> methodNotes) {
         Answer answer = result.answer();
         List<EvidenceReference> evidence = new ArrayList<>();
@@ -997,7 +1031,6 @@ public class ArtifactReportResource {
                         + "workspace, not about the world");
             }
         }
-        limitations.addAll(traceFailures);
         // the fallback's reason: why a procedure was not applicable to this question, and
         // what the evidence was
         limitations.addAll(methodNotes);
@@ -1049,13 +1082,12 @@ public class ArtifactReportResource {
      * @return the response
      */
     private ReportResponse replayedResponse(ReportJourney.Retained retained,
-            ArtifactWriter.Result written, List<String> traceFailures) {
+            ArtifactWriter.Result written) {
         ReportResponse previous = read(retained.responseJson());
         List<String> limitations = new ArrayList<>(previous.limitations());
         limitations.add("the journey replayed the retained one: the workspace was not asked "
                 + "again, and the artifact was read from the output root and checked against "
                 + "the digest the trace recorded");
-        limitations.addAll(traceFailures);
         return new ReportResponse(previous.taskId(), previous.actionName(),
                 previous.actionVersion(), written.disposition().name(), written.fileName(),
                 written.fileName(), written.sha256(), previous.evidence(),
@@ -1158,9 +1190,8 @@ public class ArtifactReportResource {
         List<ReportJourneyPlanner.JourneyMethod> methods = new ArrayList<>();
         CognitiveStore store = traceStore();
         for (Procedure procedure : procedures) {
-            // the cost the promotion MEASURED, when it measured one: a procedure's first
-            // selection is made before it has ever run, and a declaration is a promise. The
-            // promotion's own measurement is what makes that first decision a measurement.
+            // Read this version's calibration on every selection, including
+            // after restart. Journey timings are recorded separately.
             Long measuredCost = store == null ? null
                     : store.procedureMeasuredCostNanos(workspaceId, procedure.id(),
                             procedure.version());
@@ -1236,30 +1267,14 @@ public class ArtifactReportResource {
         }
     }
 
-    /**
-     * Appends the journey's steps to its trace.
-     *
-     * <p>The steps are written in ONE durable write: a trace is wholly there or wholly
-     * absent, and the write costs what it costs once rather than once per step. When the
-     * store is not available the failure is collected and told to the caller — an unkept
-     * trace is a fact the caller has to be told, not a detail the route may swallow.</p>
-     *
-     * @param failures  the failures collected so far
-     * @param store     the kernel's store, or null when there is none
-     * @param episodeId the episode the journey belongs to
-     * @param steps     the steps, in order
-     */
-    private void trace(List<String> failures, CognitiveStore store, String episodeId,
+    /** A failed batch must not be followed by a successful learning record. */
+    private static boolean trace(CognitiveStore store, String episodeId,
             List<CognitiveStore.EventRecord> steps) {
-        if (store == null) {
-            failures.add("the journey's trace could not be written: the kernel's store is not "
-                    + "available, and nothing was retained about this run");
-            return;
-        }
         try {
             ReportJourneyTrace.appendAll(store, episodeId, steps);
+            return true;
         } catch (RuntimeException unwritable) {
-            failures.add("the journey's trace could not be written: " + unwritable.getMessage());
+            return false;
         }
     }
 
@@ -1433,11 +1448,16 @@ public class ArtifactReportResource {
 
     /** A refusal, in the shape the route's clients read. */
     private Response refused(int status, String code, String detail) {
+        return refused(List.of(), status, code, detail);
+    }
+
+    private Response refused(List<String> launchNotes, int status, String code, String detail) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("error", code);
         // the server's filesystem paths are the server's business: a refusal names the
         // file system it refused to write to, and that path does not leave the process
         body.put("detail", actions.redact(detail));
+        if (!launchNotes.isEmpty()) body.put("notes", launchNotes);
         return Response.status(status).entity(body).build();
     }
 

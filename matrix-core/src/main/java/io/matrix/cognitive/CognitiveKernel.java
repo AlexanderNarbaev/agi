@@ -2558,6 +2558,32 @@ public final class CognitiveKernel {
         return successor;
     }
 
+    /** Both research paths require three distinct admitted acts at the changed assignment.
+     * The caller has already charged the probe, including when evidence is insufficient. */
+    private WorldModelRevision adjudicateContrast(WorldAdaptationMechanism adaptation,
+                                                 WorldModelRevision parent, WorldAdaptationEvent discrepancy,
+                                                 WorldAdaptationEvent change, String episodeId, String now,
+                                                 LearningTrace.Builder trace) {
+        List<WorldAdaptationEvent> contrast = adaptation.repeatedContrast(discrepancy, change);
+        if (parent == null || contrast.isEmpty() || !corroborated(contrast, admittedActs(revisionKey(parent)))) {
+            String reason = "the three occurrences at " + change.assignmentKey()
+                    + " do not independently establish a contrast, the epoch is unchanged";
+            adaptation.recordInsufficientEvidence(change.assignmentKey(), store.nextSequence(PROBE_SEQUENCE),
+                    parent == null ? "" : parent.version(), reason, now);
+            trace.step("WORLD-MODEL", "WorldAdaptation", reason);
+            return null;
+        }
+        String reason = "TEMPORAL CONTRAST at " + change.assignmentKey()
+                + " independently confirmed before the change, at the first changed reading and on "
+                + "the authorized repeat, occurrences "
+                + contrast.stream().map(WorldAdaptationEvent::observationId).toList()
+                + ". The boundary is the first confirmed change at this assignment";
+        trace.step("WORLD-MODEL", "WorldAdaptation", reason);
+        return establishEpochVersion(adaptation, parent, adaptation.nextEpoch(),
+                parseLong(contrast.get(1).epochBoundarySequence()), "", change.assignmentKey(),
+                reason, List.of(), episodeId, now, trace);
+    }
+
     /**
      * Judges the outcome of an authorised discriminating probe.
      *
@@ -2613,6 +2639,9 @@ public final class CognitiveKernel {
                 return null;
             }
             if (Boolean.toString(value).equals(firstSeen)) {
+                if (io.matrix.cognitive.hypothesis.HypothesisFormationEnablement.enabled()) {
+                    return adjudicateContrast(adaptation, parent, discrepancy, discrepancy, episodeId, now, trace);
+                }
                 Boolean prior = adaptation.priorObservation(remembered, probed.key());
                 if (prior != null && prior != value) {
                     // The learner saw this assignment BEFORE, and the world gave a different
@@ -2657,6 +2686,9 @@ public final class CognitiveKernel {
         Optional<WorldAdaptationEvent> candidate = adaptation.openCandidateChange();
         if (candidate.isPresent() && probed.key().equals(candidate.get().assignmentKey())) {
             if (Boolean.toString(value).equals(candidate.get().observedValue())) {
+                if (io.matrix.cognitive.hypothesis.HypothesisFormationEnablement.enabled()) {
+                    return adjudicateContrast(adaptation, parent, discrepancy, candidate.get(), episodeId, now, trace);
+                }
                 String newEpoch = adaptation.nextEpoch();
                 long boundary = parseLong(discrepancy.epochBoundarySequence());
                 String reason = "the world gave a different answer at " + probed.key()
@@ -3265,6 +3297,14 @@ public final class CognitiveKernel {
         return out;
     }
 
+    private static boolean corroborated(List<WorldAdaptationEvent> observations,
+                                        List<AdmittedAct> admitted) {
+        return observations.stream().allMatch(row -> admitted.stream().anyMatch(act ->
+                act.occurrenceId().equals(row.observationId()) && act.caseId().equals(row.caseId())
+                        && act.input().key().equals(row.assignmentKey())
+                        && Boolean.toString(act.lamp()).equals(row.observedValue())));
+    }
+
     /**
      * CRJ-01 / HYPOTHESIS-FORMATION Stage 2 — the EXACT acts the family exclusion rests on.
      *
@@ -3282,6 +3322,14 @@ public final class CognitiveKernel {
         io.matrix.cognitive.microworld.HypothesisSpace space = familySpace();
         if (space == null || acts.isEmpty()) {
             return java.util.List.of();
+        }
+        // Opposite admitted answers at one assignment are a temporal
+        // ambiguity. Combining them would exclude every deterministic family
+        // by construction and prevent the next authorized investigation.
+        java.util.Map<String, Boolean> values = new java.util.HashMap<>();
+        for (AdmittedAct act : acts) {
+            Boolean previous = values.putIfAbsent(act.input().key(), act.lamp());
+            if (previous != null && previous != act.lamp()) return List.of();
         }
         java.util.List<RuleHypothesis> candidates = space.candidates();
         if (candidates.isEmpty()) {

@@ -27,6 +27,10 @@ here with its record; the record itself lives in the document this index points 
 | **W45.1** | 2026-11-04 | `509d23ba` | crash consistency: a request survives the death of its process, and an adjudication survives a repeated observation | `docs-v2/engineering/W45.1-STATUS.md`; the design is `W45.1-CRASH-CONSISTENCY-DESIGN.md`; the matrix is `W45.1-RECOVERY-MATRIX.csv` |
 | **W45.2** | 2026-11-04 | `a6ded233` | the owner's four architecture decisions: a named entry point per application, an isolated chain boundary, a fail-closed reload, one writer per database | `docs-v2/engineering/W45.2-STATUS.md`; the decisions are `W45.2-OWNER-DECISIONS.md`; the boundary is `W45.2-CHAIN-BOUNDARY.md`; the ADR is `docs-v2/engineering/ADR-W45.2-01-canonical-entry-point.md` |
 | **W46** | 2026-11-04 → | **uncommitted — see below** | the consolidation: make the project explain its own state, its history, its constraints, its decisions and its next steps | `docs-v2/engineering/W46.0-FINAL-REPORT.md` (phase 0), `W46.1-STATUS.md` (phase 1), `W46.2-STATUS.md` (phase 2), `W46-FINAL-REPORT.md` (the final report and the bootstrap block) |
+| **CDP-NATIVE** | 2026-12-28 | PR #112 | Native executables, conditional tests, CI and [architecture](../engineering/CDP-ARCHITECTURE-REVIEW.md). | [CDP-NATIVE-STATUS](../engineering/CDP-NATIVE-STATUS.md) |
+| **CDP-LOCAL** | 2026-12-27 | PR #112 | Offline alternatives and evaluation instruments. See later verification and CI rows. | [CDP-LOCAL-STATUS](../engineering/CDP-LOCAL-STATUS.md) |
+| **CDP-LEVEL2** | 2026-12-27 | PR #112 | Bridge, revision eligibility, database and temporal recheck. | [CDP-LEVEL2-STATUS](../engineering/CDP-LEVEL2-STATUS.md) |
+| **CDP-VERIFY** | 2026-12-27 | PR #112 | Local build, targeted regression, packaged journeys and gap review. | [CDP-VERIFY-STATUS](../engineering/CDP-VERIFY-STATUS.md) |
 
 ### The state of each event, for the recent waves
 
@@ -37,6 +41,10 @@ here with its record; the record itself lives in the document this index points 
 | W45.1 | yes | yes | yes | yes (`509d23ba`) | **yes** | no |
 | W45.2 | yes | yes | yes | yes (`a6ded233`) | **yes** | no |
 | W46 | phases 0–3 yes | yes | yes | **no** | **no** | no |
+| CDP-LOCAL | yes | follow-ups | scoped only | yes | yes | no |
+| CDP-VERIFY | yes | targeted | scoped only | yes | yes | no |
+| CDP-LEVEL2 | yes | local JVM | scoped only | yes | yes | no |
+| CDP-NATIVE | yes | scoped | see report | PR #112 | PR #112 | no |
 
 **W46 is deliberately uncommitted.** The W46 directive forbids a commit or a push until the
 owner reviews the final report and authorises it. The wave's work therefore lives in the

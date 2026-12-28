@@ -1,0 +1,69 @@
+[
+  {
+    "checks": {
+      "verification": "UP"
+    },
+    "expected": 200,
+    "passed": true,
+    "path": "/q/health/live",
+    "status": 200
+  },
+  {
+    "checks": {
+      "Database connections health check": "UP",
+      "Reactive PostgreSQL connections health check": "UP"
+    },
+    "expected": 200,
+    "passed": true,
+    "path": "/q/health/ready",
+    "status": 200
+  },
+  {
+    "checks": {
+      "Database connections health check": "UP",
+      "Reactive PostgreSQL connections health check": "UP",
+      "verification": "UP"
+    },
+    "expected": 200,
+    "passed": true,
+    "path": "/q/health",
+    "status": 200
+  },
+  {
+    "expected": 200,
+    "passed": true,
+    "path": "/api/v1/explain/audit",
+    "status": 200
+  },
+  {
+    "expected": 200,
+    "passed": true,
+    "path": "/api/v1/explain/audit?neuronId=missing",
+    "status": 200
+  },
+  {
+    "expected": 404,
+    "passed": true,
+    "path": "/api/v1/explain/missing",
+    "status": 404
+  },
+  {
+    "checks": {
+      "Database connections health check": "UP",
+      "Reactive PostgreSQL connections health check": "DOWN"
+    },
+    "expected": 503,
+    "passed": true,
+    "path": "/q/health/ready",
+    "status": 503
+  },
+  {
+    "checks": {
+      "verification": "UP"
+    },
+    "expected": 200,
+    "passed": true,
+    "path": "/q/health/live",
+    "status": 200
+  }
+]

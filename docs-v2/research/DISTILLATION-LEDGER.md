@@ -1,52 +1,71 @@
-# DISTILLATION-LEDGER.md
+# Reading a MATRIX distillation record
 
-> Date: 2026-09-27
-> Version: 1.0
-> Status: Distillation pipeline integrated (RECON-W5)
+**Status:** `RESEARCH` · 28 December 2026
 
-## What This Ledger Records
+A teacher can give several answers for the same input. Each answer has its
+own Boolean table. The question for a reader is how often each table agrees
+with its teacher on inputs it did not see during fitting.
 
-Every distillation run produces an entry with:
-- sourceId: identifier for the source (model or dataset)
-- datasetOrPattern: dataset name (BoolQ/LogiQA/CLUTRR) or teacher pattern (and/or/xor/...)
-- inputBits: Article II guard K_MAX <= 20
-- samplesUsed: number of (input, activation) pairs captured
-- hdcPromoted: number of HDC entries promoted
-- birClausesSynthesized: number of BIR clauses emitted by Distiller
-- tsetlinLiterals: number of Tsetlin literals (placeholder for W6)
-- fidelity: held-out fidelity score (0..1)
-- durationMs: distillation wall time
-- timestampMs: epoch millis
-- artifactHash: SHA-256 of source + counts + duration (for audit)
+## What a new measurement means
 
-## Super-Additivity Proof (RECON-W5 Step 2)
+1. Project the input onto the bits the table can read. Collapse duplicate
+   keys in capture order. Two conflicting labels for one key invalidate the
+   run, including collisions caused by projection.
+2. Keep the whole activation vector together. Use the first 70% of distinct
+   keys for training, rounded down with at least one key. Hold out the rest
+   for **every** coordinate. Strictly greater than the chosen threshold means
+   true. A coordinate never trains on a key used to score another coordinate.
+3. For output `i`, divide `evaluation.matches[i]` by `evaluation.unseenKeys`.
+   A measured zero means every answer was wrong. A missing score means the
+   run cannot establish agreement. The mean weights coordinates equally.
 
-> Reproducible command:
-> java -cp <classpath> SuperAdditivityDemo
+For example, if the expected vector on the one unseen key is `[1, 0]` and
+the tables return `[0, 0]`, the scores are 0 and 1. The mean of 0.5 hides a
+complete failure on the first output. The current table leaves every unseen
+cell false. Compare it with always predicting false before attributing a
+score to learning. See [EXP-009B](reports/EXP-009-report.md).
 
-The distillation pipeline demonstrates structural super-additivity:
-running source-A alone yields a registry that can answer A-pattern queries;
-running source-B alone yields a registry that can answer B-pattern queries;
-running A+B yields a registry that can answer both.
+| Status | Meaning | Result |
+|---|---|---|
+| `MEASURED` | At least one training key and one separate evaluation key | Per-output counts. A measurement alone grants no new authority. |
+| `INSUFFICIENT` | Only one distinct key | No score or registry entry |
+| `CONFLICTING_LABELS` | One key has different thresholded labels | No score or registry entry |
+| `NOT_EVALUATED` | Metadata or token ingestion without a teacher comparison | No score |
+
+## Which path wrote the evidence?
+
+- `DistillationPipeline` registers measured tables under identifiers ending
+  in `/split-v2/<index>`. Existing identifiers remain intact. Provenance
+  includes the coordinate, split sizes and matches. This in-memory registry
+  and the on-disk ledger have different lifetimes.
+- `TrueDistillationFactory` appends NDJSON. Its input projection uses the low
+  20 bits of one word or of the Java array hash for multiword inputs. It
+  records the ordered counts and a digest of the fitted structures. Capture
+  count and distinct training keys can differ. The legacy field `inputBits`
+  counts source **bytes** in this writer. `ModelToMatrix` records ingestion
+  without a teacher comparison.
+- Older three-field usage rows count towards runs, bytes and sample counts
+  only. The summary reports `usage_only_runs`. They never enter either mean.
+- Complete rows without `evaluation` keep their historical values. Only those rows
+  contribute to `mean_eval_delta`. Only measured new rows contribute to
+  `held_out_mean` and `held_out_runs`. Invalid rows remain on disk. The
+  reader marks a partial summary and reports how many it skipped.
+- The offline ONNX adapter accepts one output tensor with one row per input.
+  A vector retains its coordinates. The activation sidecar selects the first
+  layer tensor in each record. A failed real teacher does not select a
+  synthetic replacement.
+
+## Historical RECON-W5 example · 27 September 2026
+
+The following run predates separate scores. Registry growth shows how many
+artifacts were stored. It cannot establish a gain from combining teachers.
 
 | Source   | Pattern | inputBits | samples | fidelity | durationMs | registry size |
 |----------|---------|-----------|---------|----------|-------------|----------------|
 | source-A | and     | 8         | 16      | 1.0000   | 17          | 1              |
 | source-B | or      | 8         | 16      | 1.0000   | 0           | (after A+B) 2  |
 
-score(A+B) >= max(score(A), score(B))  [STRUCTURAL]
-
-The super-additivity is structural (set inclusion) rather than numerical
-(each Bir is independently queryable via BirRegistryBridge.tryInfer), but
-Article III reproducibility is preserved: same seed + same source =>
-same provenance + same Bir content.
-
-## Article VIII Engine Markers (Every Run Emits)
-
-- engine=Distiller.synthesize: clause synthesis via core Distiller
-- engine=BirRegistry.register: Bir registration with provenance lineage hash
-- engine=DistillationLedger.record: ledger entry written to NDJSON
-- engine=DatasetConnectorV2.generateSamples: local dataset sampling (BoolQ/LogiQA/CLUTTR)
+The historical rows below keep the original field names and precision.
 
 ## Sample Entries (Run on 2026-09-27)
 
@@ -55,26 +74,19 @@ same provenance + same Bir content.
 {"sourceId":"source-B","datasetOrPattern":"or","inputBits":8,"samplesUsed":16,"hdcPromoted":0,"birClausesSynthesized":1,"tsetlinLiterals":0,"fidelity":1.0000,"durationMs":0,"timestampMs":1790501351837,"artifactHash":"b1420cf5"}
 ```
 
-## Honest Limitations
+## Two teachers on a common panel
 
-1. No real ONNX model distillation. The pipeline uses synthetic teachers
-   (and/or/xor/imply/transitive) and local dataset generation via
-   DatasetConnectorV2. Real ONNX integration requires user consent for
-   downloading a tiny public model (per Q-3 default), and is queued as a <!-- no-id: a local numbering, not a register identifier -->
-   follow-up commit.
-2. No rollback removal. DistillationMerge.rollback() is a soft-rollback
-   (caller is responsible for not adding new rules after rollback). A full
-   BirRegistry.remove(ruleId) method is an Article VII RFC.
-3. Distilled clauses may overlap with rules already in the registry;
-   CONSISTENCY_CHECKER rejects duplicates by provenance but does not
-   detect semantically equivalent rules. Article VII RFC for semantic
-   contradiction detection.
-4. Super-additivity is structural, not numerical. The ledger records
-   fidelity scores but a real numerical super-additivity study (A vs A+B
-   score delta on a held-out query set) is queued for W9.
+`SuperAdditivityStudy` uses five held-out keys with two required answers
+per key (AND and OR). A missing task gets no credit. Each arm has ten
+obligations. The first teacher alone answered 5 correctly, the second 0,
+and the two together 5. The combined arm uses its own per-output counts.
+The registry grew from one table to two with zero gain over the stronger
+arm. These synthetic results measure coverage and agreement only.
 
-## Next Steps
+## Open questions
 
-- W5 continued: real ONNX integration (requires user consent)
-- W5 continued: super-additivity numerical proof (W9)
-- W5 continued: federation-aware distillation (W7)
+A combined system still needs a comparison against each individual teacher
+on the same unseen tasks. The experiment must report positive and negative
+labels separately, account for projection collisions and test what happens
+when the teachers disagree. No result here establishes generalization,
+energy savings or permission to execute a learned action.

@@ -54,8 +54,9 @@ import java.util.Set;
  * questions nobody observed is exactly what the validation decides, and the promotion is
  * refused when it does not.</p>
  *
- * <p><b>No clock.</b> The promotion instant is supplied by the caller. A package whose
- * decisions must not depend on the wall clock does not read one.</p>
+ * <p>The caller supplies the promotion instant. Validation times restricted
+ * readings to calibrate the new version. Agreement alone decides whether
+ * the candidate passes the comparison gate.</p>
  */
 public final class ReportProcedureLearner {
 

@@ -212,13 +212,21 @@ public final class TaskBridge {
             answer = receiver.receiveAnswer(envelope, System.currentTimeMillis());
             measured.deliveryMillis = millisSince(deliveryStarted);
             long signingStarted = System.nanoTime();
-            response = storedResponse(envelope.requestId());
-            report = signedReport(envelope.requestId());
+            CognitiveTaskResponse result = responseForDelivery(answer, envelope);
+            if (result != null) {
+                response = signedResponse(result);
+                if (answer.decision().accepted()
+                        && result.status() == CognitiveTaskResponse.Status.COMPLETED) {
+                    report = signedReport(result);
+                }
+            }
             measured.answerSigningMillis = millisSince(signingStarted);
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
+            response = null;
+            report = null;
             answer = BridgeAnswer.of(BridgeDecision.refused("audit-unknown", "audit-unknown",
                     BridgeRefusalReason.MALFORMED_MESSAGE,
-                    "the delivery could not be read: " + e.getMessage()));
+                    "the delivery or its recorded response could not be read"));
         } finally {
             // A delivery that failed is measured too: the stages it did reach are the
             // stages that happened, and a measurement that is written only on the happy
@@ -274,70 +282,54 @@ public final class TaskBridge {
         return receiver.grantedCapabilities();
     }
 
-    /**
-     * The signed response of a request, when there is one.
-     *
-     * <p><b>Why the response travels as a signed envelope and not as a bare record.</b>
-     * The mandate requires the response to be authenticated as well as the request: a
-     * caller that trusts an unsigned answer has no way to know who produced it. The
-     * envelope is the same canonical form every other message uses, so the reader
-     * verifies it with the machinery it already has.</p>
-     *
-     * @param requestId the request
-     * @return the encoded signed envelope, or null when there is no response
-     */
-    private String storedResponse(String requestId) {
-        if (store == null || requestId == null) {
+    /** Use one inbox snapshot for the signed result and its optional report. */
+    private CognitiveTaskResponse responseForDelivery(BridgeAnswer answer, BridgeEnvelope envelope)
+            throws java.io.IOException, SQLException {
+        // Receiver replay can precede signature verification. Authorize this
+        // delivery before releasing anything from the inbox, including status.
+        if (store == null || envelope.kind() != BridgeCapability.INFERENCE_REQUEST
+                || !BridgeProtocol.NAME.equals(envelope.protocol())
+                || !BridgeProtocol.supportedVersion(envelope.version())
+                || secret == null || !envelope.verify(secret)) {
             return null;
         }
-        try {
-            Optional<RemoteTaskStore.Row> row = store.find(requestId);
-            if (row.isEmpty()) {
-                return null;
-            }
-            if (row.get().resultJson() == null || row.get().resultJson().isBlank()) {
-                // The task is still running. The caller must be told so: a delivery that
-                // is answered with silence leaves the caller to discover the delay as a
-                // failure of its own, while the peer is in fact working on the task.
-                return runningResponse(row.get());
-            }
-            CognitiveTaskResponse response = MAPPER.readValue(row.get().resultJson(),
-                    CognitiveTaskResponse.class);
-            BridgeEnvelope unsigned = new BridgeEnvelope(BridgeProtocol.NAME,
-                    BridgeProtocol.VERSION, requestId, response.at() == null
-                            ? clock.get() : response.at(), "chain-b-brain-runtime",
-                    BridgeCapability.INFERENCE_RESPONSE,
-                    payloadCodec.encode(BridgePayload.ofTaskResponse(response,
-                            io.matrix.contract.Provenance.of("chain-b", clock.get()))), null);
-            BridgeEnvelope signed = unsigned.withSignature(
-                    unsigned.sign(new HmacBridgeSigner(secret)));
-            return envelopeCodec.encode(signed);
-        } catch (Exception e) {
+        CognitiveTaskRequest request = payloadCodec.decode(envelope.payload()).taskRequest();
+        if (request == null || !envelope.requestId().equals(request.requestId())) {
             return null;
         }
+        RemoteTaskStore.Row row = store.find(request.requestId()).orElse(null);
+        if (row == null || !envelope.payloadDigest().equals(row.payloadDigest())
+                || !request.taskId().equals(row.taskId())
+                || !request.payloadHash().equals(row.payloadHash())) {
+            return null;
+        }
+        if (answer.decision().refused()) {
+            // The durable adapter refuses replay of unsuccessful terminal tasks.
+            // Preserve a fresh status for that retry without releasing result JSON.
+            return row.state().terminal() && row.state() != RemoteTaskStore.State.COMPLETED
+                    ? statusResponse(row, request) : null;
+        }
+        // Older inboxes can contain a completed response on a cancelled row.
+        if (row.state() == RemoteTaskStore.State.CANCELLED
+                || row.resultJson() == null || row.resultJson().isBlank()) {
+            return row.state() == RemoteTaskStore.State.COMPLETED
+                    ? null : statusResponse(row, request);
+        }
+        CognitiveTaskResponse result = MAPPER.readValue(row.resultJson(),
+                CognitiveTaskResponse.class);
+        return result.status() == statusOf(row) && result.answers(request) ? result : null;
     }
 
-    /**
-     * The signed report of the task, when there is one.
-     *
-     * <p><b>Why the report is signed separately.</b> The response says whether the
-     * execution finished; the report says what the peer thinks, and it may contradict.
-     * The peer that reads it must be able to check who produced it, so the report travels
-     * as its own signed envelope — the same canonical form, the same signer, the same
-     * verification the reader already performs on every message that crosses the
-     * bridge.</p>
-     *
-     * <p><b>What the report claims and what it does not.</b> The relation is
-     * {@code INDEPENDENT}: the peer answered the question it was given and asserts no
-     * relation to any proposition of the reader's. The lineage names the records the
-     * reader supplied and the peer used — which is exactly what lets the reader notice
-     * that a proposition came back instead of being independently observed. The
-     * confidence is {@code DECLARED}: the cycle reports its own confidence, and the
-     * reader is told so rather than being left to guess.</p>
-     *
-     * @param requestId the request the report answers
-     * @return the encoded signed envelope, or null when the task produced no report
-     */
+    private String signedResponse(CognitiveTaskResponse response) {
+        BridgeEnvelope unsigned = new BridgeEnvelope(BridgeProtocol.NAME,
+                BridgeProtocol.VERSION, response.requestId(), response.at() == null
+                        ? clock.get() : response.at(), "chain-b-brain-runtime",
+                BridgeCapability.INFERENCE_RESPONSE,
+                payloadCodec.encode(BridgePayload.ofTaskResponse(response,
+                        io.matrix.contract.Provenance.of("chain-b", clock.get()))), null);
+        return envelopeCodec.encode(unsigned.withSignature(unsigned.sign(secret)));
+    }
+
     /**
      * The status a row's state means to the caller.
      *
@@ -386,24 +378,14 @@ public final class TaskBridge {
         };
     }
 
-    /**
-     * The answer to a task that is still running.
-     *
-     * <p><b>Why this exists.</b> The idempotency rules say that a duplicate request
-     * returns the existing status. A task that is running has an existing status, and
-     * saying nothing is not saying it: the caller would spend its retry budget
-     * discovering a delay that the peer knows about and could have said.</p>
-     *
-     * @param row the row of the task
-     * @return the signed envelope of the answer
-     */
-    private String runningResponse(RemoteTaskStore.Row row) {
+    /** A fresh status without stored result, confidence, trace or report. */
+    private CognitiveTaskResponse statusResponse(RemoteTaskStore.Row row,
+                                                  CognitiveTaskRequest request) {
         CognitiveTaskResponse.Status status = statusOf(row);
-        CognitiveTaskResponse response = new CognitiveTaskResponse(
+        return new CognitiveTaskResponse(
                 row.taskId(),
                 row.requestId(),
-                new io.matrix.contract.Correlation("corr-" + row.requestId(), "ep-parent",
-                        "ep-" + row.requestId(), row.requestId()),
+                request.correlation(),
                 row.payloadHash(),
                 "chain-b-brain-runtime",
                 row.capabilityId(),
@@ -426,37 +408,39 @@ public final class TaskBridge {
                                 + (row.refusalReason() == null ? row.state().name()
                                         : row.refusalReason()),
                 null,
-                row.traceReference(),
+                null,
                 status == CognitiveTaskResponse.Status.IN_PROGRESS
                         ? "the task is still running on this peer"
                         : "the task did not finish on this peer: "
                                 + (row.refusalReason() == null ? row.state().name()
                                         : row.refusalReason()),
                 clock.get());
-        BridgeEnvelope unsigned = new BridgeEnvelope(BridgeProtocol.NAME, BridgeProtocol.VERSION,
-                row.requestId(), clock.get(), "chain-b-brain-runtime",
-                BridgeCapability.INFERENCE_RESPONSE,
-                payloadCodec.encode(BridgePayload.ofTaskResponse(response,
-                        io.matrix.contract.Provenance.of("chain-b", clock.get()))), null);
-        BridgeEnvelope signed = unsigned.withSignature(unsigned.sign(new HmacBridgeSigner(secret)));
-        return envelopeCodec.encode(signed);
     }
 
-    private String signedReport(String requestId) {
-        if (store == null || requestId == null) {
-            return null;
-        }
+    /**
+     * The signed report of the task, when there is one.
+     *
+     * <p><b>Why the report is signed separately.</b> The response says whether the
+     * execution finished; the report says what the peer thinks, and it may contradict.
+     * The peer that reads it must be able to check who produced it, so the report travels
+     * as its own signed envelope — the same canonical form, the same signer, the same
+     * verification the reader already performs on every message that crosses the
+     * bridge.</p>
+     *
+     * <p><b>What the report claims and what it does not.</b> The relation is
+     * {@code INDEPENDENT}: the peer answered the question it was given and asserts no
+     * relation to any proposition of the reader's. The lineage names the records the
+     * reader supplied and the peer used — which is exactly what lets the reader notice
+     * that a proposition came back instead of being independently observed. The
+     * confidence is {@code DECLARED}: the cycle reports its own confidence, and the
+     * reader is told so rather than being left to guess.</p>
+     *
+     * @param response the completed response
+     * @return the encoded signed envelope, or null when the task produced no report
+     */
+    private String signedReport(CognitiveTaskResponse response) {
+        String requestId = response.requestId();
         try {
-            Optional<RemoteTaskStore.Row> row = store.find(requestId);
-            if (row.isEmpty()) {
-                return null;
-            }
-            RemoteTaskStore.Row stored = row.get();
-            if (stored.resultJson() == null || stored.resultJson().isBlank()) {
-                return null;
-            }
-            CognitiveTaskResponse response = MAPPER.readValue(stored.resultJson(),
-                    CognitiveTaskResponse.class);
             CognitiveTaskReport report = new CognitiveTaskReport(
                     BridgeProtocol.VERSION,
                     response.taskId(),
@@ -675,7 +659,7 @@ public final class TaskBridge {
                 return cancelTask(envelope, payload.taskCancel());
             }
             CognitiveTaskRequest request = payload.taskRequest();
-            if (request == null) {
+            if (request == null || !envelope.requestId().equals(request.requestId())) {
                 return new Outcome("outcome-" + envelope.requestId(),
                         "action-" + envelope.requestId(), null, null, Outcome.Status.FAILED,
                         "the message carries no task request", false, 1.0,
@@ -754,62 +738,32 @@ public final class TaskBridge {
             long duration = execution.durationMillis() == null ? 0L : execution.durationMillis();
             boolean overran = request.deadlineMillis() > 0L
                     && duration > request.deadlineMillis();
-            // The response carries ONLY what the production path exposed: the reply, the
-            // confidence, the modulators that fired and the duration. The hypothesis, the
-            // prediction, the outcome and the supporting observations stay empty, because
-            // the capability does not expose them and a remote answer must not carry a
-            // fabricated reasoning step.
-            CognitiveTaskResponse response = new CognitiveTaskResponse(
-                    request.taskId(),
-                    request.requestId(),
-                    request.correlation(),
-                    request.payloadHash(),
-                    "chain-b-brain-runtime",
-                    request.requiredCapability(),
-                    request.capabilityVersion(),
-                    overran ? CognitiveTaskResponse.Status.TIMED_OUT : execution.status(),
-                    execution.result(),
-                    execution.confidence(),
-                    execution.basis(),
-                    List.of(),
-                    null,
-                    null,
-                    List.of(),
-                    List.of(),
-                    List.of(),
-                    execution.trace(),
-                    io.matrix.contract.Provenance.of("chain-b", now),
-                    "the capability " + request.requiredCapability() + " was named by the task",
-                    duration,
-                    execution.traceReference(),
-                    overran ? "the execution took " + duration + " ms, longer than the "
-                            + request.deadlineMillis() + " ms the task allowed"
-                            : execution.refusalReason(),
-                    now);
             long outcomeStarted = System.nanoTime();
             try {
-                String json = MAPPER.writeValueAsString(response);
-                // A withdrawal that arrived while the task was running closes the row as
-                // cancelled — unless the effect was already committed, in which case the
-                // task did happen and the record must say so.
-                boolean withdrawn = store.cancelRequested(request.requestId());
-                if (withdrawn && execution.status() == CognitiveTaskResponse.Status.COMPLETED
-                        && !overran && !execution.effectCommitted()) {
-                    store.markTerminal(request.requestId(), RemoteTaskStore.State.CANCELLED,
-                            "the task was withdrawn by the requester while it was running",
-                            json, now);
-                } else if (execution.status() == CognitiveTaskResponse.Status.COMPLETED
-                        && !overran) {
-                    store.markCompleted(request.requestId(), json, execution.traceReference(),
-                            execution.effectCommitted(), now);
-                } else {
-                    store.markTerminal(request.requestId(),
-                            overran ? RemoteTaskStore.State.TIMED_OUT
-                                    : stateOf(execution.status()),
-                            overran ? "the execution took " + duration + " ms, longer than the "
-                                    + request.deadlineMillis() + " ms the task allowed"
-                                    : execution.refusalReason(),
-                            json, now);
+                // The peer owns a single writer. Serialize the cancellation
+                // decision and terminal write on that writer, outside execution.
+                synchronized (store) {
+                    boolean completed = !overran
+                            && execution.status() == CognitiveTaskResponse.Status.COMPLETED;
+                    boolean withdrawn = completed && !execution.effectCommitted()
+                            && store.cancelRequested(request.requestId());
+                    CognitiveTaskResponse response = outcomeResponse(request, execution,
+                            duration, overran, withdrawn, now);
+                    String json = MAPPER.writeValueAsString(response);
+                    if (completed && !withdrawn) {
+                        store.markCompleted(request.requestId(), json, execution.traceReference(),
+                                execution.effectCommitted(), now);
+                    } else {
+                        store.markTerminal(request.requestId(), stateOf(response.status()),
+                                response.refusalReason(), json, now);
+                    }
+                    if (withdrawn) {
+                        measure("outcomeWrite", millisSince(outcomeStarted));
+                        return new Outcome("outcome-" + envelope.requestId(),
+                                "action-" + envelope.requestId(), null, null,
+                                Outcome.Status.REFUSED, response.refusalReason(), false,
+                                1.0, response.refusalReason(), now);
+                    }
                 }
                 measure("outcomeWrite", millisSince(outcomeStarted));
             } catch (Exception e) {
@@ -826,6 +780,45 @@ public final class TaskBridge {
                             == CognitiveTaskResponse.Status.COMPLETED,
                     execution.confidence() == null ? 1.0 : execution.confidence(),
                     "the task was executed by the capability " + request.requiredCapability(),
+                    now);
+        }
+
+        private CognitiveTaskResponse outcomeResponse(CognitiveTaskRequest request,
+                CognitiveCapability.Execution execution, long duration, boolean overran,
+                boolean withdrawn, String now) {
+            // The response carries ONLY what the production path exposed: the reply, the
+            // confidence, the modulators that fired and the duration. The hypothesis, the
+            // prediction, the outcome and the supporting observations stay empty, because
+            // the capability does not expose them and a remote answer must not carry a
+            // fabricated reasoning step.
+            return new CognitiveTaskResponse(
+                    request.taskId(),
+                    request.requestId(),
+                    request.correlation(),
+                    request.payloadHash(),
+                    "chain-b-brain-runtime",
+                    request.requiredCapability(),
+                    request.capabilityVersion(),
+                    withdrawn ? CognitiveTaskResponse.Status.CANCELLED
+                            : overran ? CognitiveTaskResponse.Status.TIMED_OUT : execution.status(),
+                    execution.result(),
+                    execution.confidence(),
+                    execution.basis(),
+                    List.of(),
+                    null,
+                    null,
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    execution.trace(),
+                    io.matrix.contract.Provenance.of("chain-b", now),
+                    "the capability " + request.requiredCapability() + " was named by the task",
+                    duration,
+                    execution.traceReference(),
+                    withdrawn ? "the task was withdrawn by the requester while it was running"
+                            : overran ? "the execution took " + duration + " ms, longer than the "
+                            + request.deadlineMillis() + " ms the task allowed"
+                            : execution.refusalReason(),
                     now);
         }
     }

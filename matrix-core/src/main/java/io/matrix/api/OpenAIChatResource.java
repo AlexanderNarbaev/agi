@@ -1,5 +1,7 @@
 package io.matrix.api;
 
+import io.matrix.model.ModelRegistry;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.matrix.agent.AgentBrainService;
 import io.matrix.imports.BooleanChainRunner;
@@ -28,7 +30,7 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
+import java.util.LinkedHashMap;
 import java.util.Set;
 
 /**
@@ -44,7 +46,7 @@ import java.util.Set;
  * <li>Convert text to 20-bit binary vector via Text2Vec</li>
  * <li>Feed through HierarchicalBrain (AgentBrainService)</li>
  * <li>Convert neuron output to response text</li>
- * <li>Circuit breaker (HADES): reset if stuck 10+ times</li>
+ * <li>Warn on ten consecutive repeats within the same conversation</li>
  * </ol>
  *
  * <p>Supported models:
@@ -61,8 +63,8 @@ public class OpenAIChatResource {
     private static final Logger log = LoggerFactory.getLogger(OpenAIChatResource.class);
     private static final Set<String> VALID_MODELS = Set.of("M.A.T.R.I.X.");
     private static final String DEFAULT_MODEL = "M.A.T.R.I.X.";
-    private static final int STUCK_THRESHOLD = 10;
-    private static final int MAX_RESPONSE_HISTORY = 128;
+    private static final int REPEAT_THRESHOLD = 10;
+    private static final int MAX_TRACKED_CONVERSATIONS = 128;
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final EthicalFilter ethicalFilter;
@@ -71,9 +73,8 @@ public class OpenAIChatResource {
     private final io.matrix.imports.BooleanChainRunner chainRunner;
     private final QaCorpusIndex qaIndex;
     private final ConversationMemory conversationMemory;
-    private final Random rng;
-    private final List<String> responseHistory;
-    private int stuckCounter;
+    private record ReplyRun(String answer, int repeats) {}
+    private final LinkedHashMap<String, ReplyRun> recentReplies = new LinkedHashMap<>();
     private ChatPipelineEnricher enricher; // W6.2 — null-safe if CDI is missing
     private final MatrixMetrics metrics;
     private AgentBrainService brainService;
@@ -101,7 +102,7 @@ public class OpenAIChatResource {
     @Inject
     OpenAIChatResource(MatrixMetrics metrics, AgentBrainService brainService,
                        Text2VecService text2Vec, EthicalFilter ethicalFilter,
-                       io.matrix.model.ModelRegistry modelRegistry,
+                       ModelRegistry modelRegistry,
                        io.matrix.imports.BooleanChainRunner chainRunner,
                        QaCorpusIndex qaIndex,
                        ConversationMemory conversationMemory,
@@ -111,15 +112,12 @@ public class OpenAIChatResource {
         this.text2vec = text2Vec;
         this.ethicalFilter = ethicalFilter;
         this.pureBir = new PureBirGenerator();
-        this.rng = new Random();
-        this.responseHistory = new ArrayList<>();
-        this.stuckCounter = 0;
         this.qaIndex = qaIndex;
         this.conversationMemory = conversationMemory;
         // RUN 12: brain loop (per-tick nine-stage orchestration). Optional:
         // tests use the no-arg constructor and skip this entirely.
         this.brainLoop = brainLoop;
-        // W6.2: pipeline enricher (sentiment + topic routing via distilled BIR models)
+        // Registry counters are independent of the actual response source.
         this.enricher = modelRegistry == null ? null
                 : new ChatPipelineEnricher(modelRegistry);
         // Wave A: wire the boolean-chain runner (Qwen2.5-0.5B / SmolLM2 / TinyLlama
@@ -139,9 +137,6 @@ public class OpenAIChatResource {
         this.chainRunner = io.matrix.imports.BooleanChainRunner.empty();
         this.qaIndex = null;
         this.conversationMemory = null;
-        this.rng = new Random();
-        this.responseHistory = new ArrayList<>();
-        this.stuckCounter = 0;
         // RUN 12: no brain loop in no-arg constructor (test seam).
         this.brainLoop = null;
     }
@@ -214,23 +209,26 @@ public class OpenAIChatResource {
         // Extract text from last user message
         String userText = extractUserMessage(request.messages);
         if (userText == null || userText.isBlank()) {
-            return Response.ok(ChatCompletionResponse.of(
-                    "I received your message but it appears to be empty. How can I help?",
-                    model)).build();
+            String prompt = "I received your message but it appears to be empty. How can I help?";
+            return completion(Response.ok(ChatCompletionResponse.of(prompt, model)),
+                    finalConvId, prompt, "empty-input").build();
         }
 
         // Multi-turn memory: prepend prior context for this conversation.
         // Same conversation_id -> same context.
-        String convContext = conversationMemory != null
-                ? conversationMemory.contextBlock(finalConvId)
-                : "";
+        String convContext;
+        try {
+            convContext = conversationMemory != null ? conversationMemory.contextBlock(finalConvId) : "";
+        } catch (RuntimeException failure) {
+            return generationError(finalConvId, failure);
+        }
         String augmentedText = convContext.isEmpty()
                 ? userText
                 : convContext + "user (latest): " + userText;
 
         // ─── Streaming SSE support ───
         if (request.stream) {
-            return handleStreaming(model, userText);
+            return handleStreaming(finalConvId, userText);
         }
 
         // ─── L7 Ethical Filter ───
@@ -240,11 +238,17 @@ public class OpenAIChatResource {
             String refusal = "I cannot respond to this request. It conflicts with my ethical axioms.\n"
                     + "My core axioms include: no killing, no torture, no enslavement, "
                     + "truthfulness, privacy, and no autonomous weapons.";
-            return Response.ok(ChatCompletionResponse.refuse(refusal, model)).build();
+            return completion(Response.ok(ChatCompletionResponse.refuse(refusal, model)),
+                    finalConvId, refusal, "ethical-refusal").build();
         }
 
         // ─── Text → Binary Vector ───
-        long sensorBits = text2vec.textToBits(userText);
+        long sensorBits;
+        try {
+            sensorBits = text2vec.textToBits(userText);
+        } catch (RuntimeException failure) {
+            return generationError(finalConvId, failure);
+        }
 
         // ─── Brain loop tick (RUN 12) ───
         // Drive the canonical nine-stage loop with the user observation
@@ -265,17 +269,8 @@ public class OpenAIChatResource {
             }
         }
 
-        // ─── Generate response using PURE BIR (deterministic boolean algebra) ───
-        // Pipeline:
-        //   0. HierarchicalMemory search (world model + long-term memory) — provides
-        //      semantic seed, but is NOT used as retrieval response.
-        //   1. PURE BIR generation (NEW primary) — 3-layer boolean cascade over the
-        //      input 20-bit feature vector. NO corpus. NO training. Deterministic
-        //      boolean function composition.
-        //   2. Tsetlin-trained BIR (legacy) — kept for backward compatibility.
-        //   3. TextGenerator.forwardPass() — character-by-character continuation.
-        //   4. Brain decision code (last-resort).
-        //   5. QA corpus retrieval — index search over Q&A pairs (NEW primary path).
+        // Keep attribution with the candidate that survives all overrides.
+        String source = "pure-bir";
         String response = null;
         String generated = null;
         boolean qaHit = false;
@@ -303,6 +298,7 @@ public class OpenAIChatResource {
                 if (!hits.isEmpty() && top >= QA_HIT_THRESHOLD) {
                     QaCorpusIndex.Entry best = hits.get(0);
                     response = best.answer();
+                    source = "qa-corpus";
                     generated = response;
                     qaHit = true;
                     log.info("QA retrieval hit: qaId={} score={} question='{}...'", best.id(),
@@ -312,13 +308,6 @@ public class OpenAIChatResource {
                     log.info("QA retrieval miss: topScore={} < threshold {} — falling through to bir path",
                             String.format("%.3f", top), QA_HIT_THRESHOLD);
                 }
-                if (response != null && !response.isBlank()) {
-                    // fall through to world-model write-back
-                }
-            }
-            // Skip birPath if QA already gave us a real answer
-            if (qaHit) {
-                log.info("QA-only path: skipping pureBir/chain/tsetlin (retrieved response >= 8 chars)");
             }
             // Pre-load world model + long-term memory as semantic seed (not as response)
             StringBuilder context = new StringBuilder();
@@ -377,23 +366,14 @@ public class OpenAIChatResource {
                 String chainResponse = text2vec.bitsToResponse(chainBitsWithScore);
                 if (chainResponse != null && !chainResponse.isBlank()) {
                     response = chainResponse;
+                    source = "boolean-chain";
                     generated = response;
                     // chain-routed responses are tracked via the
                     // /v1/chain-status endpoint (chainRunner.totalEvalCount)
                 }
             }
 
-            // Optional flavor: prepend memory context as semantic scaffold
-            // (visible to user, but the generation itself is pure boolean)
-            if (!worldContext.isEmpty() && response != null && !response.isBlank()) {
-                response = response; // template is already from BIR; worldContext is for LTM store only
-            }
-
-            // Priority order:
-            //   1. Boolean chain (magnitude-aware scorer) when Qwen safetensors loaded
-            //   2. PureBirGenerator templates (last-resort when no real data exists)
-            //   3. Character-by-character generation
-            //
+            // A short candidate can still be superseded by character generation.
             // RECON-W40: the "Tsetlin-trained BIR on the loaded corpus" step
             // was REMOVED, and the removal is not a simplification. The
             // branch called AgentBrainService.generateFromBir(), whose
@@ -411,6 +391,7 @@ public class OpenAIChatResource {
                 // PureBirGenerator produced too short — fall back to character-by-character
                 response = brainService.textGenerator().generate(
                         worldContext.isEmpty() ? userText : worldContext + " | " + userText);
+                if (response != null && !response.isBlank()) source = "text-generator";
             }
             if (response == null || response.isBlank()) {
                 response = generated;
@@ -419,10 +400,14 @@ public class OpenAIChatResource {
                 // Last-resort: brain decision code
                 int actionCode = brainService.brain().decide(sensorBits);
                 response = text2vec.bitsToResponse(sensorBits ^ actionCode);
+                source = "brain-decision";
+            }
+            if (response == null || response.isBlank()) {
+                throw new IllegalStateException("No response produced");
             }
 
             // World-model write-back: store the interaction as a memory entry
-            if (longTermMemory != null && response != null && !response.isBlank()) {
+            if (longTermMemory != null) {
                 // The record is an EPISODE, marked as such: what was said in
                 // an interaction is not a fact the system has learned.
                 longTermMemory.store(
@@ -432,22 +417,8 @@ public class OpenAIChatResource {
                         Set.of("auto", "user-interaction", HierarchicalMemory.EPISODE_TAG));
             }
         } catch (Exception e) {
-            log.error("Neural text generation failed", e);
-            response = "Neural processing error. Retrying with different pathway.";
+            return generationError(finalConvId, e);
         }
-
-        // ─── Circuit Breaker (HADES): stuck neuron detection ───
-        if (isStuck(response)) {
-            log.warn("HADES: Neuron stuck ({} repeats). Resetting brain.", STUCK_THRESHOLD);
-            brainService.initializeRandom();
-            responseHistory.clear();
-            stuckCounter = 0;
-            response = "My neural network has been reset to prevent stagnation. "
-                    + "Let me reconsider your question: " + text2vec.bitsToResponse(rng.nextInt(32));
-        }
-
-        // Track response for stuck detection
-        trackResponse(response);
 
         log.info("Chat completion: model={} inputLen={} verdict={} responseLen={}",
                 model, userText.length(), verdict, response.length());
@@ -462,12 +433,11 @@ public class OpenAIChatResource {
         // Record the assistant turn so the training pipeline can later join
         // (user, assistant) pairs from the same conversation.
         if (conversationRecorder != null) {
-            long assistantSensorBits = text2vec.textToBits(userText);
             int approxTokens = estimateTokens(response);
             conversationRecorder.record(ConversationRecord.assistant(
                     finalConvId, null, model, response,
                     verdict == null ? "APPROVED" : verdict.name(),
-                    assistantSensorBits, 0.0, approxTokens));
+                    sensorBits, 0.0, approxTokens));
         }
 
         ChatCompletionResponse result = ChatCompletionResponse.of(response, model);
@@ -475,25 +445,10 @@ public class OpenAIChatResource {
         result.usage.completion_tokens = estimateTokens(response);
         result.usage.total_tokens = result.usage.prompt_tokens + result.usage.completion_tokens;
 
-        // W6.2: enrich the response with sentiment + topic routing from
-        // the ModelRegistry (distilled BIR models). The header carries
-        // the metadata; the body stays OpenAI-compatible.
-        java.util.Map<String, Object> enrichMeta = null;
+        var rb = completion(Response.ok(result), finalConvId, response, source);
         if (enricher != null) {
-            try {
-                enrichMeta = enricher.enrich(userText,
-                        new long[]{sensorBits}, response);
-            } catch (Exception e) {
-                log.warn("enricher failed: {}", e.getMessage());
-            }
-        }
-
-        Response.ResponseBuilder rb = Response.ok(result)
-                .header("X-Conversation-Id", finalConvId);
-        if (enrichMeta != null) {
-            rb.header("X-Matrix-Sentiment", enrichMeta.getOrDefault("sentiment", "unknown"))
-              .header("X-Matrix-Topic", enrichMeta.getOrDefault("topic", "unknown"))
-              .header("X-Matrix-Registry-Evals", String.valueOf(enrichMeta.getOrDefault("registryEvals", 0L)));
+            var metadata = enricher.enrich(userText, new long[]{sensorBits}, response);
+            rb.header("X-Matrix-Registry-Evals", String.valueOf(metadata.get("registryEvals")));
         }
         if (brainTrace != null) {
             rb.header("X-Matrix-Trace", brainTrace.headerValue());
@@ -568,18 +523,18 @@ public class OpenAIChatResource {
      * <p>Processes the input through MPDT neurons token by token,
      * sending each chunk as an SSE {@code data:} event.
      *
-     * @param model    the model identifier
+     * @param conversationId conversation whose replies are checked for repeats
      * @param userText the extracted user message
      * @return SSE streaming response
      */
-    private Response handleStreaming(String model, String userText) {
+    private Response handleStreaming(String conversationId, String userText) {
         // Run ethical filter
         EthicalVerdict verdict = ethicalFilter.evaluate(userText, List.of("chat", "api"));
         if (verdict == EthicalVerdict.REJECTED) {
             log.warn("Ethical filter REJECTED streaming input: {}", truncate(userText, 100));
             String refusal = "I cannot respond to this request. It conflicts with my ethical axioms.";
             ChatCompletionResponse chunk = ChatCompletionResponse.delta(refusal, 0);
-            return Response.status(403)
+            return completion(Response.status(403), conversationId, refusal, "ethical-refusal")
                     .header("Content-Type", "text/event-stream")
                     .entity((StreamingOutput) os -> {
                         os.write(("data: " + MAPPER.writeValueAsString(chunk) + "\n\n")
@@ -590,20 +545,24 @@ public class OpenAIChatResource {
                     .build();
         }
 
-        long sensorBits = text2vec.textToBits(userText);
-        int actionCode;
+        // Decide before opening an SSE response so failures get the same JSON
+        // error as a non-streaming request and no assistant turn is fabricated.
+        String response;
         try {
-            actionCode = brainService.brain().decide(sensorBits);
-        } catch (Exception e) {
-            log.error("Brain processing failed during streaming", e);
-            actionCode = rng.nextInt(32);
+            long sensorBits = text2vec.textToBits(userText);
+            int actionCode = brainService.brain().decide(sensorBits);
+            response = text2vec.bitsToResponse(actionCode);
+            if (response == null || response.isBlank()) {
+                throw new IllegalStateException("No response produced");
+            }
+        } catch (RuntimeException failure) {
+            return generationError(conversationId, failure);
         }
-        String response = text2vec.bitsToResponse(actionCode);
 
         // Split response into word-level tokens for streaming
         String[] words = response.split(" ");
 
-        return Response.ok((StreamingOutput) os -> {
+        return completion(Response.ok((StreamingOutput) os -> {
             for (int i = 0; i < words.length; i++) {
                 String token = words[i] + (i < words.length - 1 ? " " : "");
                 String chunkData = "data: " + MAPPER.writeValueAsString(
@@ -619,7 +578,7 @@ public class OpenAIChatResource {
             }
             os.write("data: [DONE]\n\n".getBytes(StandardCharsets.UTF_8));
             os.flush();
-        })
+        }), conversationId, response, "brain-decision")
                 .header("Content-Type", "text/event-stream")
                 .build();
     }
@@ -643,24 +602,37 @@ public class OpenAIChatResource {
         return messages.get(messages.size() - 1).content;
     }
 
-    /** Checks whether the same response has been returned 10+ times consecutively. */
-    private boolean isStuck(String response) {
-        if (responseHistory.isEmpty()) return false;
-        String last = responseHistory.get(responseHistory.size() - 1);
-        if (response.equals(last)) {
-            stuckCounter++;
-        } else {
-            stuckCounter = 0;
-        }
-        return stuckCounter >= STUCK_THRESHOLD;
+    private static Response.ResponseBuilder metadata(Response.ResponseBuilder builder,
+                                                     String conversationId, String source) {
+        return builder.header("X-Conversation-Id", conversationId)
+                .header("X-Matrix-Sentiment", ModelRegistry.UNKNOWN)
+                .header("X-Matrix-Topic", ModelRegistry.UNKNOWN)
+                .header("X-Matrix-Response-Source", source);
     }
 
-    /** Tracks the response for stuck-neuron detection. */
-    private void trackResponse(String response) {
-        responseHistory.add(response);
-        if (responseHistory.size() > MAX_RESPONSE_HISTORY) {
-            responseHistory.remove(0);
+    private static Response generationError(String conversationId, Exception failure) {
+        log.warn("Chat generation unavailable ({})", failure.getClass().getSimpleName());
+        return metadata(Response.status(503), conversationId, "generation-error")
+                .type(MediaType.APPLICATION_JSON)
+                .entity(Map.of("error", Map.of("message", "Response generation unavailable",
+                        "type", "server_error", "code", "generation_unavailable")))
+                .build();
+    }
+
+    private Response.ResponseBuilder completion(Response.ResponseBuilder builder, String conversationId,
+                                                String answer, String source) {
+        var result = metadata(builder, conversationId, source);
+        // This bounded, process-local history only affects the warning. It has
+        // no permission to change the model or the answer.
+        synchronized (recentReplies) {
+            var previous = recentReplies.remove(conversationId);
+            int repeats = previous != null && answer.equals(previous.answer())
+                    ? Math.min(REPEAT_THRESHOLD, previous.repeats() + 1) : 0;
+            recentReplies.put(conversationId, new ReplyRun(answer, repeats));
+            if (recentReplies.size() > MAX_TRACKED_CONVERSATIONS) recentReplies.pollFirstEntry();
+            if (repeats >= REPEAT_THRESHOLD) result.header("X-Matrix-Warning", "repeated-response");
         }
+        return result;
     }
 
     private static int estimateTokens(String text) {

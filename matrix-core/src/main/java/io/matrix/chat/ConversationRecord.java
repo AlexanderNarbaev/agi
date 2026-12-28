@@ -17,6 +17,7 @@ import java.util.UUID;
  *
  * <p>Ref: Wave 35 — autonomous dialogue training loop.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ConversationRecord(
         String conversationId,

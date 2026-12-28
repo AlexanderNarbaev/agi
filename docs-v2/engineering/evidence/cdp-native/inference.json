@@ -1,0 +1,451 @@
+{
+  "decision": "OD-087",
+  "base": "54d0c2851ccc1838a6e3fe5f8cec3a99baad59cb",
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/SourceRevisionView.java": "a43a62fd2c7ec544e0010997cfb79122203c42843dc76a44360f9756135a4977",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "ed1b4303908d77c5c48a9228d73da7e4c1ec6fe167480776a994b11f980ccb81"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/SourceRevisionView.java": "df509a26f13d15342281515c628122223acba25c5e60c743a521af3d093d1832",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "0620bce4dcb4efbe9dc65bb7c75457dcef6d0082ddd67199065cd7be58476a54"
+  },
+  "coreTree": "cdf26c44d3b0fae979706bac248762b82928271a",
+  "productionTree": "fcb36eddb6e4e6b8bf77ff8b475a9f361a915a86",
+  "focused": {
+    "red": {
+      "tests": 30,
+      "errors": [],
+      "passed": 27,
+      "failed": [
+        "aRuleWithNoRecordedPremiseCannotReplaceAMissingRule()",
+        "missingIntermediateRuleHoldsDependentsButAnIndependentCompleteProofSurvives()",
+        "missingRuleSuspendsInferenceDespiteStoredVerdictAndSource(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "fae12340428e033dd5c15be6c6389609847dad5897bd88ee008a6039eace104a"
+    },
+    "revalidationRed": {
+      "tests": 31,
+      "errors": [],
+      "passed": 30,
+      "failed": [
+        "theRuleNeedsAnAffirmativeCheckBeforePracticeCanResume(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "826903b4c2b807019b590a37f287f824ad02bbfb4b15aa4650178f696af643f0"
+    },
+    "checked": {
+      "tests": 135,
+      "errors": [],
+      "passed": 135,
+      "failed": [],
+      "exit": 0,
+      "xmlSha256": "2ffeebc38df1dcd6886fc50db5e2b13c757beddc0735d362e3d179e5278297bb"
+    }
+  },
+  "baseline": {
+    "files": 1490,
+    "tests": 10587,
+    "pass": 10392,
+    "skips": 195,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "28baea120316c53e1d680ccb5cecb0587e77af3a5c23eb36ebcfdd0c52a84663"
+  },
+  "baselineAdded": [
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#aCorrectionCannotKeepGradingAnOldKeyOrEraseItsPriorOutcome(Path)",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#aProvisionalCorrectionDoesNotSupplyANewAnswerKey(Path)",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#anIndependentProofKeepsBothTwinsEligible(Path)",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#packagedItemsRespectTheCurrentViewEvenWithACachedPackage(Path)",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#pendingAssessmentItemsAreBlockedAtReadAndAtSubmission(Path)",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#retiredAssessmentItemsAreBlockedAtReadAndAtSubmission(Path)",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#selectingAnotherRevisionCannotLeaveAStaleExerciseInThePlanner(Path)",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#teachBackCannotGradeAWithdrawnPackageEvenWithAZeroGainThreshold(Path)",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.MatrixIT#nativeAssessmentReturnsTheRecordedOutcomeAndLearningState()",
+      "grade": "skips",
+      "count": 1
+    }
+  ],
+  "smoke47": {
+    "files": 4,
+    "tests": 97,
+    "pass": 97,
+    "skips": 0,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "da136d2cdf7f7dbb2da48a319b5340ebdff2a0d6be63ba0f81cf3652b5d1d8db"
+  },
+  "quarkus45": {
+    "image": "bf18ce1d76f90753d7cc72397bdcf7d11df168b29d3261892937d13a86773d09",
+    "observed": [
+      {
+        "mode": "missing",
+        "listTarget": 6,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "writes": 6,
+        "listStable": 8,
+        "stableStatus": 200,
+        "finalWrites": 7,
+        "reports": [
+          {
+            "mode": "missing",
+            "view": "current",
+            "status": 201,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          },
+          {
+            "mode": "missing",
+            "view": "historical",
+            "status": 201,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          },
+          {
+            "mode": "missing",
+            "view": "current-replay",
+            "status": 200,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          }
+        ]
+      },
+      {
+        "mode": "dependent",
+        "listTarget": 6,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "writes": 6,
+        "listStable": 8,
+        "stableStatus": 200,
+        "finalWrites": 7,
+        "reports": [
+          {
+            "mode": "dependent",
+            "view": "current",
+            "status": 201,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          },
+          {
+            "mode": "dependent",
+            "view": "historical",
+            "status": 201,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          },
+          {
+            "mode": "dependent",
+            "view": "current-replay",
+            "status": 200,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          }
+        ]
+      },
+      {
+        "mode": "alternate",
+        "listTarget": 6,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "writes": 6,
+        "listStable": 8,
+        "stableStatus": 200,
+        "finalWrites": 7,
+        "reports": [
+          {
+            "mode": "alternate",
+            "view": "current",
+            "status": 201,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          },
+          {
+            "mode": "alternate",
+            "view": "historical",
+            "status": 201,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          },
+          {
+            "mode": "alternate",
+            "view": "current-replay",
+            "status": 200,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          }
+        ]
+      }
+    ]
+  },
+  "quarkus47": {
+    "image": "cb123830fb31b03c4b545857ec95e91fcc5cda1d663e70a1bde6d14c581dfb1a",
+    "observed": [
+      {
+        "mode": "missing",
+        "listTarget": 0,
+        "status": [
+          400,
+          400,
+          400,
+          400,
+          400,
+          400
+        ],
+        "writes": 0,
+        "listStable": 8,
+        "stableStatus": 200,
+        "finalWrites": 1,
+        "reports": [
+          {
+            "mode": "missing",
+            "view": "current",
+            "status": 201,
+            "disposition": "ABSTAINED",
+            "claims": [],
+            "explained": true,
+            "digestMatched": true
+          },
+          {
+            "mode": "missing",
+            "view": "historical",
+            "status": 201,
+            "disposition": "ABSTAINED",
+            "claims": [],
+            "explained": true,
+            "digestMatched": true
+          },
+          {
+            "mode": "missing",
+            "view": "current-replay",
+            "status": 200,
+            "disposition": "ABSTAINED",
+            "claims": [],
+            "explained": true,
+            "digestMatched": true
+          }
+        ]
+      },
+      {
+        "mode": "dependent",
+        "listTarget": 0,
+        "status": [
+          400,
+          400,
+          400,
+          400,
+          400,
+          400
+        ],
+        "writes": 0,
+        "listStable": 8,
+        "stableStatus": 200,
+        "finalWrites": 1,
+        "reports": [
+          {
+            "mode": "dependent",
+            "view": "current",
+            "status": 201,
+            "disposition": "ABSTAINED",
+            "claims": [],
+            "explained": true,
+            "digestMatched": true
+          },
+          {
+            "mode": "dependent",
+            "view": "historical",
+            "status": 201,
+            "disposition": "ABSTAINED",
+            "claims": [],
+            "explained": true,
+            "digestMatched": true
+          },
+          {
+            "mode": "dependent",
+            "view": "current-replay",
+            "status": 200,
+            "disposition": "ABSTAINED",
+            "claims": [],
+            "explained": true,
+            "digestMatched": true
+          }
+        ]
+      },
+      {
+        "mode": "alternate",
+        "listTarget": 6,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "writes": 6,
+        "listStable": 8,
+        "stableStatus": 200,
+        "finalWrites": 7,
+        "reports": [
+          {
+            "mode": "alternate",
+            "view": "current",
+            "status": 201,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          },
+          {
+            "mode": "alternate",
+            "view": "historical",
+            "status": 201,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          },
+          {
+            "mode": "alternate",
+            "view": "current-replay",
+            "status": 200,
+            "disposition": "ANSWERED",
+            "claims": [
+              "target"
+            ],
+            "explained": false,
+            "digestMatched": true
+          }
+        ]
+      }
+    ]
+  },
+  "http": "4e6bf6eb727454a96af9800f426813b9612c8caf70dc57c705d76cd4cdbd0a3a",
+  "postgres": "66106d158a36c777e1375524c408ea520d30ae13a47166004b8eb1696d6d07aa",
+  "added": [
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#aRuleWithNoRecordedPremiseCannotReplaceAMissingRule()",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#missingIntermediateRuleHoldsDependentsButAnIndependentCompleteProofSurvives()",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#missingRuleSuspendsInferenceDespiteStoredVerdictAndSource(Path)",
+      "grade": "pass",
+      "count": 1
+    },
+    {
+      "case": "io.matrix.knowledge.RevisionDependencyTest#theRuleNeedsAnAffirmativeCheckBeforePracticeCanResume(Path)",
+      "grade": "pass",
+      "count": 1
+    }
+  ],
+  "full": {
+    "files": 1490,
+    "tests": 10591,
+    "pass": 10396,
+    "skips": 195,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "94ccc39d72d6abc74ecba145461fb22f132c76e60c58e6501d84c6273917457f"
+  }
+}
