@@ -38,7 +38,12 @@ public class MatrixTrainingService {
     /**
      * Starts the training engine on application startup.
      */
+    @jakarta.inject.Inject
+    @io.quarkus.runtime.annotations.CommandLineArguments
+    String[] launchArguments;
+
     void onStart(@Observes StartupEvent ev) {
+        if (io.matrix.MatrixTopCommand.isTrainingCommand(launchArguments)) return;
         log.info("Starting M.A.T.R.I.X. Training Service...");
 
         engine = new MatrixTrainingEngine();

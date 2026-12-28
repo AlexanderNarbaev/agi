@@ -227,7 +227,7 @@ def check_imports(data):
     require(data["cuda"] == "registered", "unsupported GPU claim")
 
 
-def check_boundaries(imports, chain, transfer):
+def check_boundaries(imports, chain, transfer, startup):
     # A later change replaced four files. Bind both versions to their own run.
     before = imports["sources"]
     current = chain["sources"]
@@ -235,7 +235,16 @@ def check_boundaries(imports, chain, transfer):
     changed = before.keys() & current.keys()
     require(len(changed) == 4 and chain["prior"] == {path: before[path] for path in changed},
             "original import evidence changed")
-    check_sources({**before, **current})
+    overrides = startup["sources"]
+    previous = {k: v for k, v in current.items() if k in overrides}
+    require(len(previous) == 7 and previous == startup["previous"] and len(overrides) == 12,
+            "lost original CLI command sources")
+    check_sources({**before, **current, **overrides})
+    red, green = startup["before"], startup["after"]
+    require(red["failures"] == 1 and red["exit"] != 0 and red["image"] != green["image"]
+            and green["tests"] == red["tests"] == 4
+            and all(green[k] == 0 for k in ("failures", "errors", "skips", "exit")),
+            "missing native permission regression or successful rebuild")
     runs = chain["runs"]
     for name, failures in (("chainRed", 6), ("cliRed", 4), ("chainFinal", 0), ("cliFinal", 0)):
         run = runs[name]
@@ -270,7 +279,8 @@ def review():
             "history failure did not preserve a verified result with warning")
     imports = read("cdp-native/imports.json")
     check_imports(imports)
-    check_boundaries(imports, read("cdp-native/chain-and-cli.json"), read("cdp-native/revision-boundaries.json"))
+    check_boundaries(imports, read("cdp-native/chain-and-cli.json"), read("cdp-native/revision-boundaries.json"),
+                     read("cdp-native/training-startup.json"))
     check_revision(read("cdp-native/revision.json"))
     check_proof_reports(read("cdp-native/native-report.json"))
     check_admission(read("cdp-native/admission.json"))

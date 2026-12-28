@@ -18,4 +18,9 @@ import picocli.CommandLine.Command;
                        CauldronDemoCommand.class, HadesDemoCommand.class,
                        NoosphereDemoCommand.class, PipelineCommand.class, TrainOnAllCommand.class},
         description = "MATRIX Cognitive Architecture CLI")
-public class MatrixTopCommand {}
+public class MatrixTopCommand {
+    /** Startup observers run before Picocli can check the grants on this command. */
+    public static boolean isTrainingCommand(String[] args) {
+        return args != null && args.length > 0 && "train-all".equals(args[0]);
+    }
+}

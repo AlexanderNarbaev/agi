@@ -56,7 +56,7 @@ public class AutoTrainer {
 
     void onStart(@Observes StartupEvent event, @CommandLineArguments String[] args) {
         // Command permissions must be checked before any background training or pair writes.
-        if (args.length > 0 && "train-all".equals(args[0])) return;
+        if (io.matrix.MatrixTopCommand.isTrainingCommand(args)) return;
         if (!enabled) return;
         if (trainer == null || trainer.isEmpty()) {
             log.info("AutoTrainer: chain not loaded; skipping");

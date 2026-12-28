@@ -25,6 +25,8 @@ import java.util.concurrent.Callable;
  * permission for this invocation. Validation precedes any download or append.
  * Importing projections does not promote them or start the background trainer.
  */
+// Picocli resolves the handler programmatically after Quarkus augmentation.
+@io.quarkus.arc.Unremovable
 @Dependent
 @Command(name = "train-all", mixinStandardHelpOptions = true,
         description = "Import catalog weights and append approved training pairs. "

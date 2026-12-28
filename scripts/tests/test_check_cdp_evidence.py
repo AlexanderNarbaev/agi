@@ -77,17 +77,26 @@ class EvidenceTest(unittest.TestCase):
     def test_import_replacement_cannot_erase_the_original_or_credit_aborts(self):
         imports = self.read("cdp-native/imports.json")
         revision = self.read("cdp-native/revision-boundaries.json")
+        startup = self.read("cdp-native/training-startup.json")
         chain = self.read("cdp-native/chain-and-cli.json")
         chain["prior"].popitem()
         with self.assertRaisesRegex(ValueError, "original import evidence"):
-            evidence.check_boundaries(imports, chain, revision)
+            evidence.check_boundaries(imports, chain, revision, startup)
         chain = self.read("cdp-native/chain-and-cli.json")
         chain["runs"]["chainFinal"]["classes"]["FullChainLoaderIT"] = {"pass": 1}
         with self.assertRaisesRegex(ValueError, "chainFinal"):
-            evidence.check_boundaries(imports, chain, revision)
+            evidence.check_boundaries(imports, chain, revision, startup)
         revision["after"]["skipped"] = 1
         with self.assertRaisesRegex(ValueError, "workspace transfer"):
-            evidence.check_boundaries(imports, self.read("cdp-native/chain-and-cli.json"), revision)
+            evidence.check_boundaries(imports, self.read("cdp-native/chain-and-cli.json"), revision, startup)
+
+    def test_the_failed_image_cannot_substitute_for_a_rebuild(self):
+        startup = self.read("cdp-native/training-startup.json")
+        startup["after"]["image"] = startup["before"]["image"]
+        with self.assertRaisesRegex(ValueError, "native permission"):
+            evidence.check_boundaries(self.read("cdp-native/imports.json"),
+                                      self.read("cdp-native/chain-and-cli.json"),
+                                      self.read("cdp-native/revision-boundaries.json"), startup)
 
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))

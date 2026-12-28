@@ -41,6 +41,22 @@ keys while holding the output file lock. A retry can skip previously
 completed pairs. Earlier records are read as stored. The command cannot
 independently reconstruct how their original verdicts were assigned.
 
+### What the built application caught
+
+On the image built from `4ed27fc8`, the pair command returned 2 instead of
+appending a synthetic example. The Quarkus build had discarded the handler
+resolved through Picocli. Startup also tried to run an unrelated downloader
+before permissions were checked. The executable was unavailable and no
+weights were fetched.
+
+The handler is now retained. During this command, startup skips automatic
+model fetching, training, drop-folder monitoring and chain state writes.
+The [rebuilt image test](evidence/cdp-native/training-startup.json) puts a local
+downloader stub on the test path. It checks the help text, both denials,
+the absence of a download attempt, one explicitly authorized synthetic pair
+and the same pair after restart. The file still contains exactly one row.
+All four command tests passed against the rebuilt Quarkus executable.
+
 ### Conflicting model sets
 
 A repeated tensor name in one model invalidates the entire candidate set

@@ -130,7 +130,12 @@ public class HuggingFaceFetcher {
     public long fetchFailureCount() { return fetchFailureCount.get(); }
 
     /** RUN 56 — startup hook: ensure model is downloaded before serving requests. */
+    @jakarta.inject.Inject
+    @io.quarkus.runtime.annotations.CommandLineArguments
+    String[] launchArguments;
+
     void onStart(@Observes StartupEvent ev) {
+        if (io.matrix.MatrixTopCommand.isTrainingCommand(launchArguments)) return;
         if (isAvailable()) {
             log.info("HuggingFaceFetcher: model already cached at {}", cacheDir);
             return;

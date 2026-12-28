@@ -70,7 +70,12 @@ public class DropFolderWatcher {
     private ScheduledExecutorService pollExec;
     private Path watchedDir;
 
+    @jakarta.inject.Inject
+    @io.quarkus.runtime.annotations.CommandLineArguments
+    String[] launchArguments;
+
     void onStart(@Observes StartupEvent ev) {
+        if (io.matrix.MatrixTopCommand.isTrainingCommand(launchArguments)) return;
         if (!enabled) {
             log.info("DropFolderWatcher disabled");
             return;

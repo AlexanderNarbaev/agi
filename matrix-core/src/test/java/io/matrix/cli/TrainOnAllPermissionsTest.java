@@ -63,6 +63,14 @@ class TrainOnAllPermissionsTest {
     }
 
     @Test
+    void onlyTheTrainingInvocationSuppressesBackgroundWork() {
+        assertThat(MatrixTopCommand.isTrainingCommand(null)).isFalse();
+        assertThat(MatrixTopCommand.isTrainingCommand(new String[0])).isFalse();
+        assertThat(MatrixTopCommand.isTrainingCommand(new String[]{"demo", "train-all"})).isFalse();
+        assertThat(MatrixTopCommand.isTrainingCommand(new String[]{"train-all", "--help"})).isTrue();
+    }
+
+    @Test
     void rejectIncompleteGrantsBeforeEitherOperation() {
         assertThat(run()).isEqualTo(2);
         assertThat(run("--allow-download")).isEqualTo(2);

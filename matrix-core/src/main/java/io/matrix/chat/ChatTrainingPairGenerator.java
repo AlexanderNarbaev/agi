@@ -99,7 +99,12 @@ public class ChatTrainingPairGenerator {
     private final AtomicLong totalGenerated = new AtomicLong();
     private final Map<String, Boolean> seenPairs = new HashMap<>();
 
+    @jakarta.inject.Inject
+    @io.quarkus.runtime.annotations.CommandLineArguments
+    String[] launchArguments;
+
     void onStart(@Observes StartupEvent event) {
+        if (io.matrix.MatrixTopCommand.isTrainingCommand(launchArguments)) return;
         try {
             Path parent = Path.of(outputFile).toAbsolutePath().getParent();
             if (parent != null) {
@@ -177,6 +182,8 @@ public class ChatTrainingPairGenerator {
     private int appendChecked(Map<String, TrainingPair> candidates) throws IOException {
         if (candidates.isEmpty()) return 0;
         Path out = Path.of(outputFile);
+        Path parent = out.toAbsolutePath().getParent();
+        if (parent != null) Files.createDirectories(parent);
         // Recheck the actual file under the CLI writer lock, even when the
         // process started before another invocation finished its append.
         try (var writer = FileChannel.open(out, StandardOpenOption.CREATE, StandardOpenOption.APPEND);

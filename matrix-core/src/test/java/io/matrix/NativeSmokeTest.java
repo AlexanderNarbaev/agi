@@ -18,7 +18,7 @@ class NativeSmokeTest {
 
     @TempDir Path work;
 
-    static ProcessBuilder runner(Path work, int port, String... args) {
+    static ProcessBuilder runner(Path work, int port, String... args) throws java.io.IOException {
         Path image = Path.of(System.getenv("MATRIX_TEST_NATIVE_RUNNER")).toAbsolutePath();
         assertThat(Files.isExecutable(image)).as("native runner %s", image).isTrue();
         var command = new ArrayList<>(List.of(image.toString(), "-Duser.home=" + work,
@@ -35,6 +35,13 @@ class NativeSmokeTest {
         }
         assertThat(env).containsKeys("MATRIX_TEST_REDIS_URI", "DB_HOST", "DB_PORT", "DB_PASS");
         env.put("REDIS_URI", env.remove("MATRIX_TEST_REDIS_URI"));
+        // Never launch a real downloader in the smoke fixture, even if an observer regresses.
+        Path stub = work.resolve("hf");
+        if (!Files.exists(stub)) {
+            Files.writeString(stub, "#!/bin/sh\n: > hf-attempted\nexit 1\n");
+            assertThat(stub.toFile().setExecutable(true, true)).isTrue();
+        }
+        env.put("PATH", work + java.io.File.pathSeparator + env.getOrDefault("PATH", ""));
         env.put("HOME", work.toString());
         env.put("QUARKUS_HTTP_HOST", "127.0.0.1");
         env.put("QUARKUS_HTTP_PORT", Integer.toString(port));
@@ -55,6 +62,10 @@ class NativeSmokeTest {
             assertThat(p.waitFor(45, TimeUnit.SECONDS)).as("native CLI deadline").isTrue();
             String output = Files.readString(work.resolve("runner.log"));
             assertThat(p.exitValue()).as("CLI output %s", output).isEqualTo(expected);
+            if (MatrixTopCommand.isTrainingCommand(args)) {
+                assertThat(output).doesNotContain("attempting fetch", "DropFolderWatcher: ready",
+                        "Training Service started", "CDI: programmatic lookup problem");
+            }
             return output;
         } finally {
             if (p.isAlive()) p.destroyForcibly().waitFor();
@@ -73,10 +84,13 @@ class NativeSmokeTest {
         assertThat(invokeWithExit(2, "train-all", "--weights-only")).contains("requires --allow-download");
         assertThat(invokeWithExit(2, "train-all", "--pairs-only")).contains("requires --allow-write-pairs");
         assertThat(pairs).doesNotExist();
+        assertThat(work.resolve("hf-attempted")).doesNotExist();
+        assertThat(work.resolve("data/chain_state.json")).doesNotExist();
         invoke("train-all", "--pairs-only", "--allow-write-pairs");
         assertThat(Files.readAllLines(pairs)).singleElement().asString().contains("The answer is four.");
         invoke("train-all", "--pairs-only", "--allow-write-pairs");
         assertThat(Files.readAllLines(pairs)).hasSize(1);
+        assertThat(work.resolve("hf-attempted")).doesNotExist();
     }
 
     @Test
