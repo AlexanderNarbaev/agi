@@ -95,7 +95,7 @@ column names a concrete way a stronger assertion could fail.
 | Program contract | Implementation and observation | Open test |
 |---|---|---|
 | Perception and concept formation | `knowledge/KnowledgeWorkbench.java:38` imports attributed candidates. Premise, conflict and definition probes check outcomes. | Two sources use identical text for different referents. Require the correct source and span even when the answer string matches. |
-| Epistemic and hierarchical memory | Current and historical views coexist. After document replacement, the current report abstains pending separate revalidation and the earlier view retains its answer. `knowledge/standing/ModelRevisionLineage.java:90` now walks the bounded ancestry. A matching endpoint cannot excuse a foreign model, environment or epoch in the middle. | Trace revocation across all dependent claims and procedures beyond the tested document. |
+| Epistemic and hierarchical memory | Current and historical views coexist. After document replacement, the current report abstains pending separate revalidation and the earlier view retains its answer. `knowledge/standing/ModelRevisionLineage.java:90` now walks the bounded ancestry. A matching endpoint cannot excuse a foreign model, environment or epoch in the middle. | Check indirect dependencies outside [explicit derivations](#when-a-premise-disappears) and under procedure rollback. |
 | World models and causal inference | Authorized probes, discrepancy retention, versioned revisions and epoch changes work in named synthetic worlds. The revised temporal experiment below separates three measurement modes. | Match the histories of a wrong prior and a faulty channel. Establish independent, revocable, occurrence-bound measurement before choosing between them. |
 | Metacognition and method selection | `cognitive/report/ReportJourneyPlanner.java:40` and `cognitive/KernelSelector.java:22` select methods with explicit prerequisites. The reference remains available when learned support is absent. | Hold cost history fixed. Verify that `cognitive/CognitiveSolver.java:36` enforces refusal and resource limits on every branch. |
 | Learning and consolidation | `cognitive/report/ReportProcedureLearner.java:60` and `ReportClaimLearner.java:62` produce versioned candidates. Observed procedure support survived restart. The combined path refused a missing validation citation. | Evaluate previously unseen inputs and rollback without test leakage. Dependent C rows after the refusal are unexecuted. |
@@ -121,8 +121,8 @@ column names a concrete way a stronger assertion could fail.
   Automatic duplicate handling no longer overwrites the selected predecessor
   in this case. The active procedure survived reopening both stores, but a
   request forcing its use on the new view returned 422. This demonstrates
-  inapplicability. There is no claim of full transitive revocation or a new
-  authorization to lift the hold.
+  inapplicability. The [follow-up](#when-a-premise-disappears) tests explicit proof chains.
+  Releasing a direct hold still needs separate review.
 * **Budget enforcement.** In `cognitive/algorithms/AlgorithmSelector.java`
   the case where no candidate fits still names a method and sets
   `RESOURCE_LIMITED`. `CognitiveSolver.java` checks `REFUSED` before
@@ -213,6 +213,37 @@ The Quarkus service needs Redis even to start with `--help` in this setup.
 The first standalone invocation without services failed. Running with
 disposable Redis and PostgreSQL succeeded. Earlier full-suite counts
 remain attached to their original snapshot.
+
+### When a premise disappears
+
+The owner approved this COG-02 rule on 28 December. If a premise disappears
+or awaits review after document replacement, withhold its dependent answers
+and explain the missing support. Keep an answer when another complete proof
+still holds. Preserve the earlier claims, rules and source events.
+
+At `6b7c0c93`, asking about a two-step conclusion after reopening SQLite
+returned it with support 1.0 in both failure cases. Removing a rule had left
+the conclusion itself available. All five initial controls failed.
+
+`SourceRevisionView` now follows affected conclusions, then checks which
+ones still follow from current, established evidence. An AND rule needs
+every premise. An OR rule can keep a surviving branch. Invalid rules,
+disputed testimony, a citation attached to an inference and an ungrounded
+cycle cannot supply a second proof. A missing fact never proves its negation.
+The same check runs again when a procedure may read fewer documents.
+The projected view changes. The stored history stays intact.
+
+[The JUnit summary](evidence/cdp-native/revision-dependencies.json) records
+31 passes across five classes, including a chain extended by 2,048 links,
+three revisions, a surviving alternative and a historical read between
+two current reports. Both current files explain the abstention. The earlier
+file contains the answer. The report test invokes the real handler in process.
+Reproduce with `./gradlew :matrix-core:test --rerun` and one `--tests` filter
+per class listed under `corrected.casesByClass`.
+
+This result covers explicit derivations. It cannot recover missing links,
+prove independence of real-world sources or authorize a fresh validation.
+The direct hold on repeated text remains in force.
 
 ### Source identity and scoring in DEV
 

@@ -259,6 +259,13 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 These are the decisions whose effect is visible in the running system. Each row names the
 contract, not the reasoning.
 
+### COG-02 · source revision and dependent answers · 2026-12-28
+
+The owner approved [withholding a conclusion when its proof fails](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears).
+Another complete current proof can preserve it. The
+[earlier rule for a repeated statement](../engineering/CDP-NATIVE-STATUS.md#document-replacement-and-restart)
+continues to apply.
+
 ### OD-001 — the canonical entry point per serving application
 
 | the application | the canonical entry point | the routes | the cycles it runs |

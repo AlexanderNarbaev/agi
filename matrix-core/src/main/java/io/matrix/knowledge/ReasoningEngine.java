@@ -114,6 +114,12 @@ public final class ReasoningEngine {
         // ── 3. Knowledge retrieval ──────────────────────────────────────────
         KnowledgeRetriever retriever = new KnowledgeRetriever(snapshot);
         Answer retrieved = retriever.answer(question, level);
+        // A revision hold is a decision about this question. Falling through
+        // to the generic coverage message would erase the reason for it.
+        if (!retrieved.answered() && SourceRevisionView.isReviewReason(retrieved.abstentionReason())) {
+            steps.add(new Step("retrieval", retrieved.abstentionReason()));
+            return abstain(question, task, steps, retrieved.abstentionReason());
+        }
         List<String> limitations = new ArrayList<>(retrieved.limitations());
         List<String> gaps = new ArrayList<>(retrieved.gaps());
         steps.add(new Step("retrieval", retrieved.answered()

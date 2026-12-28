@@ -1,0 +1,33 @@
+{
+  "base": "6b7c0c936784ff81aaf1ef152c7ea10f2922df8b",
+  "scope": "COG-02 / synthetic SQLite, workbench and in-process report route, DEV",
+  "baselineNegativeControls": {
+    "sha256": "fa77f1cb880bd8f6b140af08bfc34072bd2cfcca229facdec57759c04122514c",
+    "tests": 5,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 0,
+    "casesByClass": {
+      "io.matrix.knowledge.RevisionDependencyTest": 5
+    }
+  },
+  "corrected": {
+    "sha256": "e2168c590cc23d2fa8dc8d9c414ffd9db17338b5607f01a75a35d8002682b516",
+    "tests": 31,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "casesByClass": {
+      "io.matrix.knowledge.CRJ01H2ServedTransferTest": 8,
+      "io.matrix.knowledge.ReasoningEngineTest": 5,
+      "io.matrix.knowledge.ReasoningPersistenceTest": 4,
+      "io.matrix.knowledge.RevisionDependencyTest": 12,
+      "io.matrix.knowledge.SourceRevisionSelectionTest": 2
+    }
+  },
+  "sha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/SourceRevisionView.java": "f48210410e81844984673d93c1c6fa580f6ac1ef121e13e4c831d04c458af8d0",
+    "matrix-core/src/main/java/io/matrix/knowledge/ReasoningEngine.java": "fbf8a2ea47fb40ef2343ac984880a7d9407d3eb10c97717f5d0120305c9e4b0d",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "e0c4a27df61cdc7b500d200d58a01e7aae17c60796366a8a33db98f74877337a"
+  }
+}

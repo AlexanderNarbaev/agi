@@ -1,5 +1,7 @@
 package io.matrix.knowledge;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -16,9 +18,16 @@ public final class SourceRevisionView {
     private static final String PENDING = "The source document changed. A repeated statement "
             + "requires separate revalidation against the selected revision before it can be used.";
 
+    private static final String LOST_PREMISE = "A required premise lost its support in the selected "
+            + "source revision. This conclusion needs a complete current proof or separate revalidation.";
+
     /** Whether the projected claim must wait for a separate review. */
     public static boolean awaitingRevalidation(Claim claim) {
-        return PENDING.equals(claim.validationMethod());
+        return isReviewReason(claim.validationMethod());
+    }
+
+    static boolean isReviewReason(String reason) {
+        return PENDING.equals(reason) || LOST_PREMISE.equals(reason);
     }
 
     private SourceRevisionView() {
@@ -48,22 +57,28 @@ public final class SourceRevisionView {
         events.forEach(event -> active.remove(event.sourceId()));
         selected.values().forEach(event -> active.add(event.sourceId()));
         List<SourceRevisionSelection> heads = List.copyOf(selected.values());
-        return restrict(archive, active, heads, carriedClaims(archive, heads));
+        Map<String, String> successors = successorSources(events, heads);
+        return restrict(archive, active, heads, carriedClaims(archive, successors), successors.keySet());
     }
 
     static KnowledgeSnapshot restrict(KnowledgeSnapshot archive, Set<String> allowed,
             List<SourceRevisionSelection> selected) {
-        return restrict(archive, allowed, selected, Set.of());
+        // The first projection has already removed future claims. A derived
+        // claim may still name a retired origin absent from this view.
+        Set<String> retired = archive.claims().stream().map(Claim::introducedBySourceId)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+        archive.sources().forEach(source -> retired.remove(source.id()));
+        return restrict(archive, allowed, selected, Set.of(), retired);
     }
 
     // Follow only predecessors of the selected event for each document. A
     // later import must never retroactively block the historical first view.
     // The importer can attach a successor's evidence to a predecessor's
     // canonical claim, so inspect both the introduction and support links.
-    private static Set<String> carriedClaims(KnowledgeSnapshot archive,
+    private static Map<String, String> successorSources(List<SourceRevisionSelection> history,
             List<SourceRevisionSelection> selected) {
         Map<String, SourceRevisionSelection> events = new HashMap<>();
-        archive.sourceRevisionSelections().forEach(event -> events.put(event.eventId(), event));
+        history.forEach(event -> events.put(event.eventId(), event));
         Map<String, String> successorBySource = new HashMap<>();
         for (var head : selected) {
             var event = head;
@@ -72,6 +87,10 @@ public final class SourceRevisionView {
                 successorBySource.put(event.sourceId(), head.sourceId());
             }
         }
+        return successorBySource;
+    }
+
+    private static Set<String> carriedClaims(KnowledgeSnapshot archive, Map<String, String> successorBySource) {
         if (successorBySource.isEmpty()) {
             return Set.of();
         }
@@ -102,30 +121,133 @@ public final class SourceRevisionView {
 
     // A repeated passage and automatic import validation do not establish
     // a fresh review. Keep the archive intact, including withdrawn statuses.
-    private static Claim pending(Claim claim) {
+    private static Claim pending(Claim claim, String reason) {
         return new Claim(claim.id(), claim.workspaceId(), claim.conceptId(), claim.proposition(),
                 claim.scope(), claim.context(),
                 EpistemicPolicy.isCitable(claim.status()) ? ClaimStatus.CANDIDATE : claim.status(),
                 claim.confidence(), claim.version(), claim.introducedBySourceId(), claim.extractionMethod(),
-                PENDING, claim.warrant(), claim.derivationStatus(), claim.createdAt(), claim.updatedAt());
+                reason, claim.warrant(),
+                claim.derivationStatus() == DerivationStatus.DERIVED_VALID
+                        ? DerivationStatus.UNDECIDED : claim.derivationStatus(),
+                claim.createdAt(), claim.updatedAt());
+    }
+
+    /**
+     * Trace a loss forwards, then prove the affected conclusions again from
+     * current roots. A cycle cannot bootstrap itself. A second derivation can
+     * survive even if the first failed. Neither pass changes the archive.
+     */
+    private static Set<String> lostSupport(KnowledgeSnapshot archive, List<Claim> visible,
+            Set<String> direct, Set<String> pending, Set<String> activeSources) {
+        Set<String> derived = archive.derivations().stream()
+                .map(Derivation::conclusionClaimId).collect(Collectors.toSet());
+        Set<String> eligible = new HashSet<>();
+        Set<String> proven = new HashSet<>();
+        for (Claim claim : visible) {
+            if (!claim.isEstablished() || pending.contains(claim.id())
+                    || awaitingRevalidation(claim)) continue;
+            eligible.add(claim.id());
+            // A source link carried by an inference is not a second proof.
+            boolean independent = switch (claim.warrant()) {
+                case TESTIMONY, OBSERVED -> true;
+                case INFERRED, COMPARED -> false;
+                case NONE -> !derived.contains(claim.id()) && claim.derivationStatus() == DerivationStatus.NOT_DERIVED;
+            };
+            if (direct.contains(claim.id()) && independent) {
+                proven.add(claim.id());
+            }
+        }
+        Set<String> affected = new HashSet<>(pending);
+        Set<String> withdrawnLinks = new HashSet<>();
+        for (Evidence link : archive.evidence()) {
+            if (link.relation() == EvidenceRelation.SUPPORTS && !direct.contains(link.claimId())) {
+                withdrawnLinks.add(link.claimId());
+            }
+        }
+        for (Claim claim : archive.claims()) {
+            String origin = claim.introducedBySourceId();
+            // A later corroboration must not change an earlier view of a
+            // statement introduced in that view, even in a legacy archive.
+            boolean lostSource = origin == null ? withdrawnLinks.contains(claim.id())
+                    : !activeSources.contains(origin) && !direct.contains(claim.id());
+            if (awaitingRevalidation(claim) || (lostSource && EpistemicPolicy.isCitable(claim.status()))) {
+                affected.add(claim.id());
+            }
+        }
+        if (affected.isEmpty()) return Set.of();
+
+        Map<String, List<Derivation>> dependents = new HashMap<>();
+        Map<String, Integer> needed = new HashMap<>();
+        for (Derivation rule : archive.derivations()) {
+            if (!rule.valid() || rule.premiseClaimIds().isEmpty()) continue;
+            for (String id : rule.premiseClaimIds()) {
+                dependents.computeIfAbsent(id, ignored -> new ArrayList<>()).add(rule);
+            }
+            needed.put(rule.id(), rule.connective() == Derivation.Connective.OR ? 1 : rule.premiseClaimIds().size());
+        }
+        var queue = new ArrayDeque<>(affected);
+        while (!queue.isEmpty()) {
+            for (Derivation rule : dependents.getOrDefault(queue.remove(), List.of())) {
+                if (affected.add(rule.conclusionClaimId())) queue.add(rule.conclusionClaimId());
+            }
+        }
+        queue.addAll(proven);
+        while (!queue.isEmpty()) {
+            for (Derivation rule : dependents.getOrDefault(queue.remove(), List.of())) {
+                String id = rule.conclusionClaimId();
+                // Evidence that P holds cannot prove a conclusion requiring NOT P.
+                if (rule.connective() != Derivation.Connective.NOT && eligible.contains(id)
+                        && needed.merge(rule.id(), -1, Integer::sum) == 0 && proven.add(id)) {
+                    queue.add(id);
+                }
+            }
+        }
+        affected.removeAll(proven);
+        return affected;
+    }
+
+    /** Only OR admits a projection onto fewer premises. Keep the original order and rule identity. */
+    private static List<Derivation> activeRules(List<Derivation> rules, Set<String> visible, Set<String> lost) {
+        List<Derivation> active = new ArrayList<>();
+        for (Derivation rule : rules) {
+            if (!visible.contains(rule.conclusionClaimId()) || lost.contains(rule.conclusionClaimId())) continue;
+            var remaining = rule.premiseClaimIds().stream()
+                    .filter(id -> visible.contains(id) && !lost.contains(id)).toList();
+            if (remaining.size() == rule.premiseClaimIds().size()) {
+                active.add(rule);
+            } else if (rule.connective() == Derivation.Connective.OR && !remaining.isEmpty()) {
+                active.add(new Derivation(rule.id(), rule.workspaceId(), rule.ruleId(), rule.ruleName(),
+                        rule.connective(), rule.conclusionClaimId(), remaining, rule.status(), rule.recordedAt()));
+            }
+        }
+        return List.copyOf(active);
     }
 
     private static KnowledgeSnapshot restrict(KnowledgeSnapshot archive, Set<String> allowed,
-            List<SourceRevisionSelection> selected, Set<String> pending) {
+            List<SourceRevisionSelection> selected, Set<String> pending, Set<String> retired) {
         List<Source> sources = archive.sources().stream()
                 .filter(source -> allowed.contains(source.id())).toList();
+        Set<String> activeSources = sources.stream().map(Source::id).collect(Collectors.toSet());
         List<Evidence> availableEvidence = archive.evidence().stream()
-                .filter(row -> allowed.contains(row.sourceId())).toList();
-        Set<String> independentlySupported = availableEvidence.stream()
+                .filter(row -> activeSources.contains(row.sourceId())).toList();
+        Set<String> supported = availableEvidence.stream()
                 .filter(row -> row.relation() == EvidenceRelation.SUPPORTS)
                 .map(Evidence::claimId).collect(Collectors.toSet());
-        List<Claim> claims = archive.claims().stream()
+        List<Claim> visible = archive.claims().stream()
                 .filter(claim -> {
                     String introducedBy = claim.introducedBySourceId();
-                    return introducedBy == null || allowed.contains(introducedBy)
-                            || independentlySupported.contains(claim.id());
-                })
-                .map(claim -> pending.contains(claim.id()) ? pending(claim) : claim).toList();
+                    // An inference may have been recorded alongside a retired
+                    // document. Admit it for proof checking only. An assertion
+                    // from a future document never enters a historical view.
+                    return introducedBy == null || activeSources.contains(introducedBy)
+                            || supported.contains(claim.id())
+                            || (claim.warrant() == ClaimWarrant.INFERRED && retired.contains(introducedBy));
+                }).toList();
+        Set<String> lost = lostSupport(archive, visible, supported, pending, activeSources);
+        List<Claim> claims = visible.stream().map(claim -> {
+            if (!lost.contains(claim.id()) || awaitingRevalidation(claim)) return claim;
+            return pending(claim, pending.contains(claim.id()) ? PENDING : LOST_PREMISE);
+        }).toList();
         Set<String> claimIds = claims.stream().map(Claim::id).collect(Collectors.toSet());
         Set<String> conceptIds = claims.stream().map(Claim::conceptId).collect(Collectors.toSet());
         Set<String> affectedConcepts = archive.claims().stream()
@@ -140,9 +262,7 @@ public final class SourceRevisionView {
                         && (row.scope() != null && knownSources.contains(row.scope())
                                 ? allowed.contains(row.scope()) : !affectedConcepts.contains(row.conceptId())))
                         .toList(),
-                archive.prerequisites(), archive.revisions(), archive.derivations().stream()
-                        .filter(row -> claimIds.contains(row.conclusionClaimId())
-                                && claimIds.containsAll(row.premiseClaimIds())).toList(),
+                archive.prerequisites(), archive.revisions(), activeRules(archive.derivations(), claimIds, lost),
                 archive.contradictions().stream()
                         .filter(row -> claimIds.contains(row.claimAId()) && claimIds.contains(row.claimBId())).toList(),
                 archive.goals(), selected, archive.exportedAt());

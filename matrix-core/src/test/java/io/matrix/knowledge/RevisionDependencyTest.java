@@ -1,0 +1,328 @@
+package io.matrix.knowledge;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.matrix.actions.ArtifactActionService;
+import io.matrix.cognitive.CognitiveService;
+import io.matrix.cognitive.report.ReportJourneyPlanner;
+import io.matrix.security.NetworkExposure;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class RevisionDependencyTest {
+    private static final String AT = "2026-12-28T00:00:00Z";
+    private static final String ROOT = "The glacier is retreating near the northern valley.";
+    private static final String TARGET = "The lighthouse displays a violet signal.";
+    private static final String QUESTION = "What signal does the lighthouse display?";
+
+    private static Claim claim(String id, String text, String source) {
+        return new Claim(id, "w", id, text, null, null, ClaimStatus.VERIFIED, 1.0, 1, source,
+                "fixture", "fixture", source == null ? ClaimWarrant.INFERRED : ClaimWarrant.TESTIMONY,
+                source == null ? DerivationStatus.DERIVED_VALID : DerivationStatus.NOT_DERIVED, AT, AT);
+    }
+
+    private static Source source(String id, String text) {
+        return new Source(id, "w", SourceKind.PUBLICATION, id, id, 90, 90, text,
+                AT, "hash-" + id, AT, "en", "text");
+    }
+
+    private static Derivation link(String from, String to) {
+        return new Derivation(from + "-" + to, "w", "link", "link", Derivation.Connective.IMPLIES,
+                to, List.of(from), DerivationStatus.DERIVED_VALID, AT);
+    }
+
+    private static KnowledgeSnapshot fixture(boolean repeated) {
+        var claims = List.of(claim("root", ROOT, "original"),
+                claim("middle", "The harbour activates the optical warning protocol.", null),
+                claim("target", TARGET, null),
+                claim("stable", "Potatoes grow in the western garden.", "other"));
+        var concepts = claims.stream().map(c -> new Concept(c.id(), "w", c.id(), c.proposition(), "dev", AT)).toList();
+        var old = new Evidence("original-evidence", "w", "root", "original", EvidenceRelation.SUPPORTS, ROOT, 95, AT);
+        var next = new Evidence("next-evidence", "w", "root", "next", EvidenceRelation.SUPPORTS, ROOT, 95, AT);
+        var evidence = new ArrayList<>(List.of(old));
+        if (repeated) evidence.add(next);
+        for (var c : claims.subList(1, claims.size())) {
+            String origin = "stable".equals(c.id()) ? "other" : "original";
+            evidence.add(new Evidence("ev-" + c.id(), "w", c.id(), origin, EvidenceRelation.SUPPORTS,
+                    c.proposition(), 95, AT));
+        }
+        return new KnowledgeSnapshot("w", "signals", concepts,
+                List.of(source("original", ROOT + " " + TARGET), source("next", repeated ? ROOT : "Updated."),
+                        source("other", claims.getLast().proposition())), claims,
+                evidence, List.of(), List.of(), List.of(),
+                List.of(link("middle", "target"), link("root", "middle")), List.of(), List.of(), List.of(
+                        new SourceRevisionSelection("first", "w", "survey", "original", "hash-original", null),
+                        new SourceRevisionSelection("second", "w", "survey", "next", "hash-next", "first")), AT);
+    }
+
+    @Test
+    void onlyPremiseIsPending(@TempDir Path directory) {
+        check(directory, true);
+    }
+
+    @Test
+    void onlyPremiseWasRemoved(@TempDir Path directory) {
+        check(directory, false);
+    }
+
+    private void check(Path directory, boolean repeated) {
+        Path db = directory.resolve("revision.sqlite");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(fixture(repeated));
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            var archive = bench.workspace("w");
+            assertThat(archive.sourceRevisionSelections()).hasSize(2);
+            var old = bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY, Set.of(), "first");
+            assertThat(old.answered()).as("historical positive control %s", old).isTrue();
+            assertThat(old.claims()).extracting(Claim::id).contains("target");
+            var now = bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY, Set.of(), null);
+            assertThat(now.answered()).as("current query %s", now).isFalse();
+            assertThat(now.claims()).isEmpty();
+            assertThat(now.abstentionReason()).contains("premise").contains("revalidation");
+            var current = SourceRevisionView.project(archive, null);
+            assertThat(current.claims()).filteredOn(c -> List.of("middle", "target").contains(c.id()))
+                    .hasSize(2).allMatch(SourceRevisionView::awaitingRevalidation)
+                    .noneMatch(c -> EpistemicPolicy.isCitable(c.status()));
+            assertThat(current.derivations()).isEmpty();
+            assertThat(bench.ask("w", "Where do potatoes grow?", AbstractionLevel.INTRODUCTORY,
+                    Set.of(), null).answered()).isTrue();
+            assertThat(bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY, Set.of(), "first")
+                    .claims()).extracting(Claim::id).contains("target");
+            assertThat(bench.workspace("w").claims()).containsExactlyInAnyOrderElementsOf(archive.claims());
+            assertThat(bench.workspace("w").derivations()).containsExactlyInAnyOrderElementsOf(archive.derivations());
+        }
+    }
+
+    private static KnowledgeSnapshot withRules(KnowledgeSnapshot base, List<Derivation> rules) {
+        return new KnowledgeSnapshot(base.workspaceId(), base.workspaceName(), base.concepts(), base.sources(),
+                base.claims(), base.evidence(), base.representations(), base.prerequisites(), base.revisions(),
+                rules, base.contradictions(), base.goals(), base.sourceRevisionSelections(), AT);
+    }
+
+    private static boolean citable(KnowledgeSnapshot view, String id) {
+        return view.claims().stream().anyMatch(c -> id.equals(c.id()) && EpistemicPolicy.isCitable(c.status()));
+    }
+
+    @Test
+    void anotherCompleteProofSurvivesAndCanBeWithdrawnFromARestrictedView(@TempDir Path directory) {
+        var base = fixture(true);
+        var rules = new ArrayList<>(base.derivations());
+        rules.add(link("stable", "middle"));
+        var archive = withRules(base, rules);
+        Path db = directory.resolve("other.sqlite");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(archive);
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            var current = SourceRevisionView.project(bench.workspace("w"), null);
+            assertThat(citable(current, "root")).isFalse();
+            assertThat(citable(current, "target")).isTrue();
+            assertThat(current.derivations()).extracting(Derivation::id)
+                    .containsExactlyInAnyOrder("stable-middle", "middle-target");
+            assertThat(bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY, Set.of(), null)
+                    .claims()).extracting(Claim::id).contains("target");
+            assertThat(bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY, Set.of("next"), null)
+                    .answered()).isFalse();
+            assertThat(archive.derivations()).hasSize(3);
+        }
+    }
+
+    @Test
+    void disjunctionNeedsOneCompletePathConjunctionNeedsEveryPath() {
+        for (boolean repeated : List.of(true, false)) {
+            var base = fixture(repeated);
+            for (var connective : List.of(Derivation.Connective.AND, Derivation.Connective.OR)) {
+                var rule = new Derivation("choice", "w", "join", "join", connective, "middle",
+                        List.of("root", "stable"), DerivationStatus.DERIVED_VALID, AT);
+                var archive = withRules(base, List.of(link("middle", "target"), rule));
+                var view = SourceRevisionView.project(archive, null);
+                boolean any = connective == Derivation.Connective.OR;
+                assertThat(citable(view, "target")).as("%s, repeated=%s", connective, repeated).isEqualTo(any);
+                if (any) {
+                    assertThat(view.derivations()).filteredOn(d -> "choice".equals(d.id())).singleElement()
+                            .satisfies(d -> assertThat(d.premiseClaimIds()).containsExactly("stable"));
+                }
+                assertThat(rule.premiseClaimIds()).containsExactly("root", "stable");
+            }
+        }
+    }
+
+    @Test
+    void cyclesAndUnvalidatedAlternativesCannotSupportThemselves() {
+        var base = fixture(true);
+        for (var status : List.of(DerivationStatus.DERIVED_INVALID, DerivationStatus.UNDECIDED)) {
+            var rules = new ArrayList<>(base.derivations());
+            rules.add(link("target", "middle"));
+            rules.add(new Derivation("bad", "w", "other", "other", Derivation.Connective.IMPLIES,
+                    "middle", List.of("stable"), status, AT));
+            for (var order : List.of(rules, rules.reversed())) {
+                var view = SourceRevisionView.project(withRules(base, order), null);
+                assertThat(citable(view, "target")).isFalse();
+                assertThat(citable(view, "middle")).isFalse();
+                assertThat(citable(view, "stable")).isTrue();
+            }
+        }
+    }
+
+    @Test
+    void aSurvivingSourceLinkDoesNotTurnAnInferenceIntoADirectObservation() {
+        var base = fixture(true);
+        var evidence = new ArrayList<>(base.evidence());
+        for (var c : base.claims().subList(1, 3)) {
+            evidence.add(new Evidence("context-" + c.id(), "w", c.id(), "other",
+                    EvidenceRelation.SUPPORTS, c.proposition(), 95, AT));
+        }
+        var archive = new KnowledgeSnapshot("w", "signals", base.concepts(), base.sources(), base.claims(),
+                evidence, List.of(), List.of(), List.of(), base.derivations(), List.of(), List.of(),
+                base.sourceRevisionSelections(), AT);
+        var view = SourceRevisionView.project(archive, null);
+        assertThat(view.evidence()).extracting(Evidence::id).contains("context-middle", "context-target");
+        assertThat(citable(view, "target")).isFalse();
+        assertThat(citable(view, "middle")).isFalse();
+    }
+
+    @Test
+    void aDisputedOrWithdrawnClaimIsNotAnIndependentProof() {
+        var base = fixture(true);
+        var rules = new ArrayList<>(base.derivations());
+        rules.add(link("stable", "middle"));
+        for (var status : List.of(ClaimStatus.REFUTED, ClaimStatus.CONTESTED, ClaimStatus.SUPERSEDED)) {
+            var claims = new ArrayList<>(base.claims());
+            var c = claims.removeLast();
+            claims.add(new Claim(c.id(), "w", c.conceptId(), c.proposition(), null, null, status, 1, 1, "other",
+                    "fixture", "fixture", c.warrant(), c.derivationStatus(), AT, AT));
+            var archive = new KnowledgeSnapshot("w", "signals", base.concepts(), base.sources(), claims,
+                    base.evidence(), List.of(), List.of(), List.of(), rules, List.of(), List.of(),
+                    base.sourceRevisionSelections(), AT);
+            assertThat(citable(SourceRevisionView.project(archive, null), "target")).as("%s", status).isFalse();
+        }
+    }
+
+    @Test
+    void reasoningExplainsTheLostPremise(@TempDir Path directory) {
+        Path db = directory.resolve("reason.sqlite");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(fixture(false));
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            var result = bench.reason("w", QUESTION, AbstractionLevel.INTRODUCTORY);
+            assertThat(result.answered()).isFalse();
+            assertThat(result.abstentionReason()).contains("premise");
+        }
+    }
+
+    @Test
+    void writtenReportExplainsWhyTheChainIsUnavailableAndKeepsTheHistoricalAnswer(
+            @TempDir Path directory) throws Exception {
+        Path db = directory.resolve("report.sqlite");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(fixture(true));
+        }
+        Path output = Files.createDirectory(directory.resolve("out"),
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        NetworkExposure.configure(NetworkExposure.Mode.LOCAL_ONLY, null);
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            var service = new CognitiveService();
+            service.workbench(bench);
+            try (var store = service.store()) {
+                var route = new ArtifactReportResource();
+                route.workbench = bench;
+                route.actions = new ArtifactActionService(true, output.toString());
+                route.planner = new ReportJourneyPlanner();
+                route.cognitive = service;
+                for (var key : List.of("now", "historical", "after-history")) {
+                    boolean historical = key.equals("historical");
+                    var request = new ArtifactReportResource.ReportRequest(QUESTION, null, true, key,
+                            AbstractionLevel.INTRODUCTORY.name(), historical ? "first" : null);
+                    var served = route.journey("w", request, null);
+                    assertThat(served.response().getStatus()).as(key).isEqualTo(201);
+                    assertThat(served.outcome().effectVerified()).isTrue();
+                    assertThat(served.outcome().bytesSha256()).isNotEmpty().isEqualTo(served.outcome().sha256());
+                    var body = (ArtifactReportResource.ReportResponse) served.response().getEntity();
+                    var text = Files.readString(output.resolve(body.artifactName()));
+                    if (historical) {
+                        assertThat(body.epistemicDisposition()).isEqualTo("ANSWERED");
+                        assertThat(body.evidence()).extracting(ArtifactReportResource.EvidenceReference::claimId)
+                                .contains("target");
+                        assertThat(text).contains(TARGET);
+                    } else {
+                        assertThat(body.epistemicDisposition()).isEqualTo("ABSTAINED");
+                        assertThat(body.evidence()).isEmpty();
+                        assertThat(body.limitations()).anyMatch(note -> note.contains("premise"));
+                        assertThat(text).contains("premise").doesNotContain(TARGET);
+                    }
+                }
+            }
+        } finally {
+            NetworkExposure.reset();
+        }
+    }
+
+    @Test
+    void aConclusionIntroducedByARetiredSourceCanStillFollowFromAnIndependentProof() {
+        var base = fixture(false);
+        var claims = new ArrayList<>(base.claims());
+        var c = claims.get(1);
+        claims.set(1, new Claim(c.id(), "w", c.conceptId(), c.proposition(), null, null, c.status(), 1, 1,
+                "original", "fixture", "fixture", ClaimWarrant.INFERRED, c.derivationStatus(), AT, AT));
+        claims.add(new Claim("future", "w", "middle", "New analysis.", null, null, c.status(), 1, 1,
+                "next", "fixture", "fixture", ClaimWarrant.INFERRED, c.derivationStatus(), AT, AT));
+        var rules = new ArrayList<>(base.derivations());
+        rules.add(link("stable", "middle"));
+        rules.add(link("stable", "future"));
+        var archive = new KnowledgeSnapshot("w", "signals", base.concepts(), base.sources(), claims,
+                base.evidence(), List.of(), List.of(), List.of(), rules, List.of(), List.of(),
+                base.sourceRevisionSelections(), AT);
+        var view = SourceRevisionView.project(archive, null);
+        assertThat(citable(view, "target")).isTrue();
+        assertThat(view.evidence()).extracting(Evidence::sourceId).containsOnly("other");
+        var subset = SourceRevisionView.restrict(view, Set.of("other"), view.sourceRevisionSelections());
+        assertThat(citable(subset, "target")).isTrue();
+        var old = SourceRevisionView.project(archive, "first");
+        assertThat(old.claims()).extracting(Claim::id).doesNotContain("future");
+        assertThat(citable(old, "target")).isTrue();
+    }
+
+    @Test
+    void aThirdReplacementDoesNotRewriteEitherOlderView() {
+        var base = fixture(true);
+        var events = new ArrayList<>(base.sourceRevisionSelections());
+        events.add(new SourceRevisionSelection("third", "w", "survey", "v3", "hash-v3", "second"));
+        var sources = new ArrayList<>(base.sources());
+        sources.add(source("v3", "Updated again."));
+        var archive = new KnowledgeSnapshot("w", "signals", base.concepts(), sources, base.claims(),
+                base.evidence(), List.of(), List.of(), List.of(), base.derivations(), List.of(), List.of(),
+                events, AT);
+        assertThat(citable(SourceRevisionView.project(archive, null), "target")).isFalse();
+        assertThat(citable(SourceRevisionView.project(archive, "second"), "target")).isFalse();
+        assertThat(citable(SourceRevisionView.project(archive, "first"), "target")).isTrue();
+    }
+
+    @Test
+    void longChainsPropagateLossAndRecoveryWithoutRecursiveTraversal() {
+        var base = fixture(true);
+        var claims = new ArrayList<>(base.claims());
+        var rules = new ArrayList<>(base.derivations());
+        String last = "target";
+        for (int i = 0; i < 2048; i++) {
+            String id = "link" + i;
+            claims.add(claim(id, "Conclusion " + i, null));
+            rules.add(link(last, id));
+            last = id;
+        }
+        var concepts = claims.stream().map(c -> new Concept(c.id(), "w", c.id(), c.proposition(), "dev", AT)).toList();
+        var archive = new KnowledgeSnapshot("w", "signals", concepts, base.sources(), claims,
+                base.evidence(), List.of(), List.of(), List.of(), rules.reversed(), List.of(), List.of(),
+                base.sourceRevisionSelections(), AT);
+        assertThat(citable(SourceRevisionView.project(archive, null), last)).isFalse();
+        rules.add(link("stable", "middle"));
+        assertThat(citable(SourceRevisionView.project(withRules(archive, rules.reversed()), null), last)).isTrue();
+    }
+}

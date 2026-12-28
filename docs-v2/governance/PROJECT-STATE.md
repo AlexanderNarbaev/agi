@@ -1,5 +1,9 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 follow-up · 2026-12-28.** [Loss of a premise](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears)
+> propagates through explicit derivations. An independent complete proof can
+> preserve the answer. Repeated text still requires a separate review.
+>
 > **Proposal through `52b73090` · 2026-12-28.** The [developmental control](../engineering/CDP-ARCHITECTURE-REVIEW.md#can-practice-look-like-progress)
 > distinguishes rehearsal from transfer. [Teacher evaluation](../research/DISTILLATION-LEDGER.md)
 > now holds out distinct inputs for each output and preserves the previous scores.

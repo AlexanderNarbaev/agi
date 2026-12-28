@@ -38,6 +38,10 @@ This section is a **proposed direction awaiting owner review**, not evidence tha
 | COG-05 — federated cognitive journey | Two local-first nodes with approved Bridge contracts and independent evaluation | Owner-authorized network boundary, conflict/revocation/duplicate tests | CONDITIONAL; do not activate yet |
 | COG-06 — measured substrate optimization | CPU reference, measured workload, candidate native/GPU/FPGA path | End-to-end improvement without quality regression | CONDITIONAL on demonstrated bottleneck |
 
+The [COG-02 follow-up](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears)
+checks withdrawal and alternative proofs on explicit derivations. The next
+check follows a stored procedure across a change in its supporting claims.
+
 **Documentation hygiene stays mandatory but subordinate:** English-language tasks, reports and active revisions; reproducible commands with SHA/data hashes; one canonical register per subject; retained negative results; bounded multi-agent costs and VALUE_CHECKPOINT before every major continuation.
 
 ---
