@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,9 +40,6 @@ class CognitiveWriterLockTest {
 
     /** How long a test waits for the helper process to take the lock. */
     private static final long WAIT_MILLIS = 60_000L;
-
-    /** How long a test sleeps between two attempts to see the helper's record. */
-    private static final long POLL_INTERVAL_MILLIS = 50L;
 
     /** The line the helper process prints once it holds the lock. */
     private static final String HELD_PREFIX = "HELD ";
@@ -158,7 +156,7 @@ class CognitiveWriterLockTest {
     void aSecondProcessIsRefused() throws Exception {
         Path database = directory.resolve("cognitive.sqlite");
         Process helper = startHelper(database);
-        long holder = awaitHolder(database);
+        long holder = awaitHolder(database, helper);
 
         assertThatThrownBy(() -> new CognitiveStore(database))
                 .isInstanceOf(CognitiveWriterConflictException.class)
@@ -175,7 +173,7 @@ class CognitiveWriterLockTest {
         Path database = directory.resolve("cognitive.sqlite");
         Path lockFile = WriterLock.lockFileFor(database);
         Process helper = startHelper(database);
-        long holder = awaitHolder(database);
+        long holder = awaitHolder(database, helper);
 
         // The kill: the process is gone, and nothing of it runs to release the lock.
         helper.destroyForcibly();
@@ -236,18 +234,18 @@ class CognitiveWriterLockTest {
         return process;
     }
 
-    /** Waits until the helper process holds the lock, and returns its pid. */
-    private long awaitHolder(Path database) throws Exception {
-        Path lockFile = WriterLock.lockFileFor(database);
-        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(WAIT_MILLIS);
-        while (System.nanoTime() < deadline) {
-            OwnershipToken owner = WriterLock.readOwner(lockFile);
-            if (owner != null && owner.pid() != ProcessHandle.current().pid()) {
-                return owner.pid();
-            }
-            Thread.sleep(POLL_INTERVAL_MILLIS);
-        }
-        throw new AssertionError("the helper process did not take the writer lock in time");
+    /** Wait for the child to open the store, then check the on-disk owner independently. */
+    private long awaitHolder(Path database, Process helper) throws Exception {
+        var signal = CompletableFuture.supplyAsync(() -> helper.inputReader().lines()
+                .filter(line -> line.startsWith(HELD_PREFIX))
+                .findFirst().orElseThrow(() -> new AssertionError("writer exited before taking the lock")),
+                Thread::startVirtualThread);
+        assertThat(signal.get(WAIT_MILLIS, TimeUnit.MILLISECONDS)).isEqualTo(HELD_PREFIX + helper.pid());
+        assertThat(helper.isAlive()).isTrue();
+        var owner = WriterLock.readOwner(WriterLock.lockFileFor(database));
+        assertThat(owner).isNotNull();
+        assertThat(owner.pid()).isEqualTo(helper.pid());
+        return owner.pid();
     }
 
     /**

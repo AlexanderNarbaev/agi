@@ -211,7 +211,12 @@ planned. Each unnamed request starts a new episode. With a serial test
 issuer limited to eight durable grants, replay of five keyed requests
 left five observations. Changing a keyed payload returned 409. Five
 fresh keyless calls returned 200, 200, 200, 409 and 409 across restarts.
-This limit belongs to the test issuer. Concurrent admission remains open.
+The [overlap experiment](CDP-LEVEL2-STATUS.md#the-eighth-grant-in-control-10)
+found nine observations when two kernels shared that database. The test
+issuer now reserves the slot before issuing the authority. The same schedule
+produced eight observations. An interruption after the eighth binding left
+seven observations and no free slot. Only the synthetic issuer enforces this
+limit. Production policy and the original measurements are unchanged.
 
 **Reproduction.** Set `CRJ01_HF_CHAIN_A_EVIDENCE_PATH` and
 `CRJ01_HF_STAGE2_CONTROLS_ROWS_PATH` to a fresh absolute directory. Run

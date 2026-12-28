@@ -13,6 +13,10 @@
 > preserves advisory cost estimates and records dispatch separately.
 > This decision leaves the evaluation budgets and permission checks in place.
 
+> **Control 10 · 2026-12-28.** [Concurrent requests in one JVM](../engineering/CDP-LEVEL2-STATUS.md#the-eighth-grant-in-control-10)
+> exposed a ninth probe in a test limited to eight. The test issuer now
+> reserves the slot before the decision. The historical labels stand.
+
 > **COG-01 · 2026-12-28.** [Rechecking saved observations](../engineering/CDP-EVALUATION-STATUS.md)
 > rejected 54 substitutions on copies of public evidence. The offline input check
 > used synthetic cases. No sealed comparison has run in this work.

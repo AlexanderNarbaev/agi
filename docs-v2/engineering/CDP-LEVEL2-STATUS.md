@@ -124,6 +124,66 @@ The separate conditional fixture uses a synthetic independent channel. A physica
 authority with trustworthy occurrence binding, revocation, evaluator isolation
 and a stated failure model remains open. No new DESIGN-58 level is claimed.
 
+### The eighth grant in control 10
+
+Two services in a single JVM can share the process writer lock. Each has its
+own kernel. The old test issuer counted the decisions the kernels had already
+recorded. After seven probes the first service bound the eighth authority,
+then paused before recording the decision. The second still saw seven
+decisions. Both requests returned 200. After reopening SQLite we counted
+nine permitted probes and nine observation records.
+
+The [follow-up fixture](../../matrix-core/src/test/java/io/matrix/cognitive/HypothesisFormationStage2ControlsFollowupTest.java)
+now reserves a sequence number in the arm database before it binds an
+authority. Only the first eight reservations can issue grants. The sequence
+counts attempts. Actual probes are counted separately by the instrument
+and cross-checked against the execution records and observed episodes.
+
+| Synthetic control after seven probes | Issued | Permitted | Observations after reopening | Result |
+|---|---:|---:|---:|---|
+| Two kernels, first binding held open | 8 | 8 | 8 | First request 200, competing request 409 |
+| Exception after binding, before decision | 8 | 7 | 7 | Injected failure 500, next request 409 |
+| Two different keys on one kernel | 8 | 8 | 8 | One 200 and one 409. Each key replays its own outcome after restart. |
+
+An interrupted reservation stays spent. An issued authority alone proves
+neither permission nor execution. The interruption here is an injected
+exception, followed by closing and reopening the stores. A separate writer
+lock test waits for the child JVM to finish opening its store and checks
+its PID against the recorded owner. It tests refusal of a second process
+and recovery after killing the holder.
+
+[Source and result digests](evidence/cdp-level2/grants.json) retain the
+two failures against the previous issuer. The extended run passed 217 of
+218 cases in 25 JUnit XML files. The skipped opt-in control ran separately
+with `CRJ01_HF_RED=true`. Its assertion that the system certified a family
+without a review failed as intended. Three further runs of the four grant
+and eight writer-lock checks on two logical CPUs yielded identical grant
+rows. The earlier seven follow-up records matched. The historical control
+2 failure and the unexecuted labels in controls 3 and 10 still stand.
+
+To reproduce, set `CRJ01_HF_CHAIN_A_EVIDENCE_PATH`,
+`CRJ01_HF_STAGE2_CONTROLS_ROWS_PATH` and `CRJ01_HF_MATCHED_ROWS_PATH` to a
+fresh absolute directory. Use a disposable checkout and JDK 25.
+
+```sh
+./gradlew --no-parallel --max-workers=1 -PincludeIntegration :matrix-core:test --rerun-tasks \
+  --tests 'io.matrix.cognitive.HypothesisFormation*Test' \
+  --tests 'io.matrix.cognitive.DynamicWorldAdaptationServedTest' \
+  --tests 'io.matrix.cognitive.WorldModelRevisionServedTest' \
+  --tests 'io.matrix.cognitive.ActiveDiscoveryServedTest' \
+  --tests 'io.matrix.cognitive.CognitiveConcurrencyTest' \
+  --tests 'io.matrix.cognitive.CognitiveStoreConcurrencyTest' \
+  --tests 'io.matrix.cognitive.CognitiveWriterLockTest' \
+  --tests 'io.matrix.cognitive.CognitiveRequestLifecycleTest' \
+  --tests 'io.matrix.cognitive.CognitiveServiceIdentityTest' \
+  --tests 'io.matrix.cognitive.IdempotencyRegistryTest' --tests 'io.matrix.crj.hf.*'
+python3 -B scripts/check_cdp_evidence.py
+```
+
+The eight-grant limit belongs to this synthetic experiment with one world
+per new database. Production probe policy, network authority and historical
+data are unchanged. This run establishes no multi-node quota.
+
 ## Evidence
 
 Local evidence is retained outside the source tree in the sibling `level2/`

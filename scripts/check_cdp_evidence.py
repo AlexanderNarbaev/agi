@@ -374,6 +374,69 @@ def check_change(data):
             require("INSUFFICIENT_EVIDENCE" in arm["events"], f"missing uncertainty for {mode}")
 
 
+def check_grants(data, prior, retained=None):
+    """Separate a durable test grant, a kernel decision and an actual observation."""
+    package = "matrix-core/src/test/java/io/matrix/cognitive/"
+    require(data["issuer"] == "DEV_FIXTURE_ONLY" and data["base"] == "3591376458d3c8be6b1c777109bd476e173f8320"
+            and data["productionTree"] == "fcb36eddb6e4e6b8bf77ff8b475a9f361a915a86"
+            and data["coreTree"] == "f61fae8638c2aab8e8887325881d5af16dca96e5"
+            and set(data["sourceSha256"]) == {package + name + ".java" for name in
+                ("HypothesisFormationStage2ControlsFollowupTest", "CognitiveWriterLockTest")}, "wrong grant scope")
+    check_sources(data["sourceSha256"])
+    old = index(prior["followup"], "control")
+    new = index(data["rows"], "control")
+    expected = {"10-COMPETING-KEYS": 8, "10-OVERLAPPING-GRANTS": 8, "10-INTERRUPTED-GRANT": 7}
+    require(data["retainedRows"] == len(old) == 7 and set(new) == set(expected), "missing grant controls")
+    for label, spent in expected.items():
+        r = new[label]
+        require(r["issued"] == r["probes_allowed"] == 8 and r["refused"] == 1
+                and r["permitted"] == r["probes_spent"] == r["occurrences"] == r["witness_attestations"] == spent
+                and r["probed_assignments"] == old["10-BOUNDED-RESUBMISSION"]["probed_assignments"][:spent],
+                "unaccounted grant or probe")
+    for stage, status, count in (("before", 200, 9), ("after", 409, 8)):
+        overlap = dict(first=200, second=status, probes=count, granted=count, observations=count)
+        lost = dict(second=status, probes=count-1, granted=count-1, observations=count-1)
+        require(data[stage] == dict(overlap=overlap, interrupted=lost), "grant reproduction changed")
+    failures = ["aLostDecisionCannotRefundAnIssuedAuthority()", "twoServicesCannotSpendTheLastGrantTwice()"]
+    checks = {"prior50": (4, failures), "links50": (4, []),
+              "unsafe50": (1, ["theServedRouteDeclaresAnUnsafeFamilyVerdict()"]),
+              **{name: (12, []) for name in ("pair50a", "pair50b", "pair50c")}}
+    for tag, (total, failed) in checks.items():
+        record = data["focused"][tag]
+        require(record["tests"] == total and record["failed"] == failed and not record["errors"]
+                and record["passed"] == total - len(failed) and record["exit"] == int(bool(failed)),
+                "unexpected grant or negative control outcome")
+        if retained is not None:
+            folder = retained / "grants50" / tag
+            raw = (folder / "xml/TEST-junit-jupiter.xml").read_bytes()
+            cases = ET.fromstring(raw).findall("testcase")
+            require(hashlib.sha256(raw).hexdigest() == record["xmlSha256"] and len(cases) == total
+                    and int((folder / "rc").read_text()) == record["exit"]
+                    and not any(c.find("skipped") is not None or c.find("error") is not None for c in cases)
+                    and sorted(c.get("name") for c in cases if c.find("failure") is not None) == failed,
+                    "changed grant regression")
+    run = data["run"]
+    require(run["files"] == 25 and run["tests"] == 218 and run["pass"] == 217 and run["skips"] == 1
+            and run["exit"] == run["errors"] == run["failures"] == 0, "incomplete grant regression")
+    if retained is None:
+        return
+    cases = check_xml(retained / "xml/final50", run)
+    require(int((retained / "logs/final50.rc").read_text()) == 0
+            and all(cases.get("io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest#" + name)
+                    == ["pass"] for name in failures)
+            and any("#RED: an UNSAFE certification" in k and v == ["skips"] for k, v in cases.items()),
+            "wrong grant regression or skipped test")
+    directory = retained / "grants50/final50"
+    results = (directory / "CRJ-01-HF-STAGE2-CONTROLS-FOLLOWUP-ROWS.json").read_bytes()
+    history = (directory / "CRJ-01-HF-STAGE2-CONTROLS-ROWS.json").read_bytes()
+    require(hashlib.sha256(results).hexdigest() == data["draftSha256"]
+            and index(json.loads(results), "control") == {**old, **new}, "changed follow-up observations")
+    historical = index(json.loads(history)["rows"], "control")
+    require(hashlib.sha256(history).hexdigest() == data["historicalSha256"] and all(
+            all(historical[r["control"]][key] == value for key, value in r.items())
+            for r in prior["historical_rows"]), "historical verdict changed")
+
+
 def check_transfer(data):
     require(data["sealed"] is False, "DEV evidence cannot support a sealed result")
     check_prior_sources(data["instrument"]["sourceSha256"],
@@ -1597,7 +1660,9 @@ def review(retained=None):
     check_report_key(read("cdp-native/report-key.json"), observations)
     check_native(read("cdp-level2/teacher-verification.json"))
     transfer = check_transfer(read("cdp-native/dev-scoring.json"))
-    check_change(read("cdp-level2/control-followups.json"))
+    controls = read("cdp-level2/control-followups.json")
+    check_change(controls)
+    check_grants(read("cdp-level2/grants.json"), controls, retained)
     matches, unseen = check_unseen(read("cdp-level2/exp009b.json"))
     with (EVIDENCE / "cdp-native/reconciliation.csv").open(encoding="utf-8", newline="") as source:
         skips = list(csv.DictReader(source))
@@ -1635,6 +1700,7 @@ def review(retained=None):
         "H2 admission changed routing. Both reference and procedure met all five novel cases.",
         "H2 isolated DEV — 42 requests, 33 files. In served answers 68 of 83 paragraphs lack an exact citation.",
         "Open DEV comparison — " + transfer + ".",
+        "Control 10 DEV — overlapping requests used eight probes. An interrupted grant left seven observations.",
         "Original control 2 remains FAIL. Separate P3 follow-up reached e2 only with three admissions.",
         f"EXP-009B — {matches}/{unseen} on unseen keys, tied with always predicting false.",
         "Native PostgreSQL — readiness tracked loss and recovery, liveness stayed up.",

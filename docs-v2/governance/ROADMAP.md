@@ -57,6 +57,10 @@ The [isolated H2 controls](../engineering/CDP-EVALUATION-STATUS.md#first-request
 separate first use, forced execution, fallback and exact replay. For COG-02
 check the evidence for the complete answer alongside the source-span result.
 
+The [control 10 follow-up](../engineering/CDP-LEVEL2-STATUS.md#the-eighth-grant-in-control-10)
+checks the last grant across two local kernels and restart. Keep the
+synthetic budget separate from production measurement authority.
+
 The [evaluator rehearsal](../engineering/CDP-EVALUATION-STATUS.md) checks
 saved citations and a synthetic input bundle. COG-01 still needs an
 independently controlled freeze and evidence of role separation.

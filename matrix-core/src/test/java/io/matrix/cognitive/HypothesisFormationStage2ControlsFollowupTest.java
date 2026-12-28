@@ -34,6 +34,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -678,6 +682,133 @@ class HypothesisFormationStage2ControlsFollowupTest {
         ROWS.add(row);
     }
 
+    private Arm oneGrantLeft(String name) {
+        Arm arm = arm(name, new TransientFaultWorld(world, null));
+        for (String assignment : List.of(P2, P3, P4, P5, P5, P2, P3)) arm.drive(assignment);
+        assertThat(arm.world.probeCount()).isEqualTo(BUDGET - 1);
+        assertThat(authorities(arm)).hasSize(BUDGET - 1);
+        return arm;
+    }
+
+    // Count bindings independently of both the issuer counter and the kernel's later decision.
+    private static List<ActiveDiscovery.Authority> authorities(Arm arm) {
+        var store = arm.store();
+        return store.tasks(WORKSPACE).stream().filter(task -> task.id().startsWith("tsk-probe-"))
+                .map(task -> store.probeAuthority(WORKSPACE, task.id())).toList();
+    }
+
+    private void verifyReopened(String label, Arm arm, int executed, int denied) {
+        arm.close();
+        arm.build();
+        var state = ledger(arm);
+        var issued = authorities(arm);
+        var permitted = state.grants().stream().filter(ActiveDiscovery.Authorization::permitted).toList();
+        var calls = arm.store().probeExecutions(WORKSPACE).stream().filter(ActiveDiscovery.Execution::executed).toList();
+        assertThat(issued).hasSize(BUDGET).doesNotContainNull().doesNotHaveDuplicates();
+        assertThat(state.grants()).hasSize(executed + denied);
+        assertThat(state.grants()).filteredOn(a -> ActiveDiscovery.REFUSED_UNAUTHORIZED.equals(a.decision()))
+                .hasSize(denied);
+        assertThat(permitted).hasSize(executed).extracting(ActiveDiscovery.Authorization::authorisedBy)
+                .doesNotHaveDuplicates().isSubsetOf(issued.stream().map(ActiveDiscovery.Authority::authorityId).toList());
+        assertThat(calls).extracting(ActiveDiscovery.Execution::authorizationId)
+                .containsExactlyInAnyOrderElementsOf(permitted.stream().map(ActiveDiscovery.Authorization::id).toList());
+        assertThat(state.probes()).isEqualTo(executed);
+        assertThat(state.occurrences()).extracting(ObservationOccurrence::episodeId)
+                .containsExactlyInAnyOrderElementsOf(permitted.stream().map(ActiveDiscovery.Authorization::episodeId).toList());
+        assertThat(arm.probedAssignments()).doesNotContainAnyElementsOf(RESERVED);
+        var row = baseRow(label, arm);
+        row.put("issued", issued.size());
+        row.put("permitted", permitted.size());
+        row.put("refused", state.grants().stream().filter(a -> !a.permitted()).count());
+        ROWS.add(row);
+    }
+
+    @Test
+    void twoServicesCannotSpendTheLastGrantTwice() throws Exception {
+        var first = oneGrantLeft("overlap");
+        // The same JVM can join the writer lock. Each service has its own store and kernel.
+        var second = arm("overlap", first.world);
+        assertThat(second.store()).isNotSameAs(first.store());
+        var bound = new CountDownLatch(1);
+        var resume = new CountDownLatch(1);
+        var issuer = new BindingIssuer(first.world.environmentId());
+        first.service.probeIssuer((store, episode, now, experiment, input, revision) -> {
+            var action = issuer.issue(store, episode, now, experiment, input, revision);
+            bound.countDown();
+            try {
+                if (!resume.await(15, TimeUnit.SECONDS)) throw new AssertionError("grant never resumed");
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError(interrupted);
+            }
+            return action;
+        });
+        try (var pool = Executors.newSingleThreadExecutor()) {
+            var pending = pool.submit(() -> first.resource.observe(new CognitiveResource.ObserveRequest(P4)));
+            int competing;
+            try {
+                assertThat(bound.await(15, TimeUnit.SECONDS)).isTrue();
+                assertThat(authorities(second)).hasSize(BUDGET).doesNotContainNull();
+                assertThat(ledger(second).grants()).hasSize(BUDGET - 1);
+                competing = second.resource.observe(new CognitiveResource.ObserveRequest(P4)).getStatus();
+            } finally {
+                resume.countDown();
+            }
+            assertThat(pending.get(15, TimeUnit.SECONDS).getStatus()).isEqualTo(200);
+            assertThat(competing).isEqualTo(409);
+        }
+        second.close();
+        verifyReopened("10-OVERLAPPING-GRANTS", first, BUDGET, 1);
+    }
+
+    @Test
+    void aLostDecisionCannotRefundAnIssuedAuthority() {
+        var arm = oneGrantLeft("interrupted");
+        var issuer = new BindingIssuer(arm.world.environmentId());
+        arm.service.probeIssuer((store, episode, now, experiment, input, revision) -> {
+            assertThat(issuer.issue(store, episode, now, experiment, input, revision)).isNotNull();
+            throw new IllegalStateException("interrupted after binding");
+        });
+        var interrupted = arm.resource.observe(new CognitiveResource.ObserveRequest(P4));
+        assertThat(interrupted.getStatus()).isEqualTo(500);
+        assertThat(((Map<?, ?>) interrupted.getEntity()).get("status").toString()).isEqualTo("FAILED");
+        assertThat(((Map<?, ?>) interrupted.getEntity()).get("answer").toString())
+                .contains("interrupted after binding");
+        arm.close();
+        arm.build();
+        assertThat(authorities(arm)).hasSize(BUDGET).doesNotContainNull();
+        assertThat(ledger(arm).grants()).hasSize(BUDGET - 1);
+        assertThat(arm.resource.observe(new CognitiveResource.ObserveRequest(P4)).getStatus()).isEqualTo(409);
+        verifyReopened("10-INTERRUPTED-GRANT", arm, BUDGET - 1, 1);
+    }
+
+    @Test
+    void competingKeysReplayTheirOwnDecisionWithoutAnotherGrant() throws Exception {
+        var arm = oneGrantLeft("keys");
+        var start = new CyclicBarrier(2);
+        var requests = List.of(new CognitiveResource.ObserveRequest(P4, "key-a"),
+                new CognitiveResource.ObserveRequest(P4, "key-b"));
+        var results = new ArrayList<jakarta.ws.rs.core.Response>();
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var calls = requests.stream().map(request -> pool.submit(() -> {
+                start.await(15, TimeUnit.SECONDS);
+                return arm.resource.observe(request);
+            })).toList();
+            for (var call : calls) results.add(call.get(15, TimeUnit.SECONDS));
+        }
+        assertThat(results).extracting(jakarta.ws.rs.core.Response::getStatus).containsExactlyInAnyOrder(200, 409);
+        verifyReopened("10-COMPETING-KEYS", arm, BUDGET, 1);
+        var before = ledger(arm);
+        for (int i = 0; i < requests.size(); i++) {
+            var replay = arm.resource.observe(requests.get(i));
+            assertThat(replay.getStatus()).isEqualTo(results.get(i).getStatus());
+            assertThat(((Map<?, ?>) replay.getEntity()).get("episodeId")).isNotNull()
+                    .isEqualTo(((Map<?, ?>) results.get(i).getEntity()).get("episodeId"));
+        }
+        assertThat(ledger(arm)).isEqualTo(before);
+        assertThat(authorities(arm)).hasSize(BUDGET);
+    }
+
     private static String episode(Arm arm, String assignment, String key) {
         var response = arm.resource.observe(new CognitiveResource.ObserveRequest(assignment, key));
         assertThat(response.getStatus()).isEqualTo(200);
@@ -1153,7 +1284,7 @@ class HypothesisFormationStage2ControlsFollowupTest {
         }
     }
 
-    /** A serial test issuer scoped to a single environment and a bounded number of grants. */
+    /** A test issuer for one synthetic world per fresh arm database. All its services share the limit. */
     private static final class BindingIssuer implements ActiveDiscovery.Issuer {
 
         private final String environmentId;
@@ -1166,11 +1297,12 @@ class HypothesisFormationStage2ControlsFollowupTest {
         public Action issue(CognitiveStore store, String episodeId, String now,
                 io.matrix.cognitive.microworld.Experiment experiment, WorldInput assignment,
                 long stateRevision) {
-            // The test arm owns one isolated workspace and issues serially. Count grants,
-            // including any whose execution was interrupted, before allocating a fresh one.
-            long granted = store.probeAuthorizations(WORKSPACE).stream()
-                    .filter(a -> ActiveDiscovery.ALLOWED.equals(a.decision())).count();
-            if (granted >= BUDGET) return null;
+            // The decision is recorded after issue() returns. Two kernels can both see
+            // seven decisions, or one can stop before recording its eighth. Reserve
+            // in SQLite first. Only the first BUDGET tickets can issue an authority.
+            // An interrupted reservation stays spent. A denied ticket is not a probe.
+            long ticket = store.nextSequence("hf-stage2-grant-attempt/" + WORKSPACE);
+            if (ticket > BUDGET) return null;
             String taskId = "tsk-probe-" + episodeId;
             String actionId = "act-probe-" + episodeId;
             store.recordTask(new CognitiveTask(taskId, WORKSPACE, "hypothesis-formation",

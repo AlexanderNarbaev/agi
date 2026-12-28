@@ -499,6 +499,33 @@ class EvidenceTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     evidence.check_change(data)
 
+    def test_grant_records_distinguish_permission_from_execution(self):
+        prior = self.read("cdp-level2/control-followups.json")
+        for field, value in (("issuer", "PRODUCTION"), ("retainedRows", 6), ("rows", [])):
+            data = self.read("cdp-level2/grants.json")
+            data[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                evidence.check_grants(data, prior)
+        for field, value in (("issued", 7), ("permitted", 8), ("occurrences", 8), ("probes_spent", 9),
+                             ("refused", 0), ("probed_assignments", [])):
+            data = self.read("cdp-level2/grants.json")
+            row = next(r for r in data["rows"] if r["control"] == "10-INTERRUPTED-GRANT")
+            row[field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "unaccounted"):
+                evidence.check_grants(data, prior)
+        data = self.read("cdp-level2/grants.json")
+        data["after"]["overlap"]["second"] = 200
+        with self.assertRaisesRegex(ValueError, "reproduction"):
+            evidence.check_grants(data, prior)
+
+    def test_grant_regression_preserves_both_failures_and_the_opt_in_control(self):
+        prior = self.read("cdp-level2/control-followups.json")
+        for tag in ("prior50", "unsafe50"):
+            data = self.read("cdp-level2/grants.json")
+            data["focused"][tag]["failed"].clear()
+            with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "negative control"):
+                evidence.check_grants(data, prior)
+
     def test_duplicate_seed_and_wrong_baseline(self):
         for field, value in (("matched", 600), ("seed", 43), ("training", 2000)):
             with self.subTest(field=field):
