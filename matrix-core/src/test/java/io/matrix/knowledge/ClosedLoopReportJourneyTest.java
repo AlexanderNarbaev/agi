@@ -8,6 +8,8 @@ import io.matrix.cognitive.CognitiveService;
 import io.matrix.cognitive.CognitiveStore;
 import io.matrix.cognitive.algorithms.CostLedger;
 import io.matrix.cognitive.report.ArtifactObserver;
+import io.matrix.cognitive.report.ReportClaimLearner;
+import io.matrix.cognitive.report.ReportProcedureLearner;
 import io.matrix.cognitive.report.ReportJourneyMethod;
 import io.matrix.cognitive.report.ReportJourneyPlanner;
 import io.matrix.cognitive.report.ReportJourneyTrace;
@@ -416,5 +418,75 @@ class ClosedLoopReportJourneyTest {
                 Files.deleteIfExists(path);
             }
         }
+    }
+@Test
+    void alteredBetweenWriteAndReadbackIsNotASuccess() throws Exception {
+        Path root = root("changed");
+        Path target = root.resolve("selected.md");
+        var actions = new ArtifactActionService(true, root.toString()) {
+            @Override
+            public ArtifactWriter writer() {
+                var writer = super.writer();
+                if (Files.exists(target)) {
+                    try {
+                        Files.writeString(target, "intervening change");
+                    } catch (IOException ex) {
+                        throw new java.io.UncheckedIOException(ex);
+                    }
+                }
+                return writer;
+            }
+        };
+        var route = route(workbench("changed"), actions, new ReportJourneyPlanner(),
+                new CognitiveService());
+        var response = route.report(WORKSPACE, request(QUESTION, true, "changed-key", "selected.md"));
+        assertThat(Files.readString(target)).isEqualTo("intervening change");
+        String id = ReportJourneyTrace.episodeId(actions.identity(WORKSPACE, "changed-key", QUESTION));
+        var store = route.cognitive.store();
+        assertThat(detailOf(store.events(id), ReportJourneyTrace.PHASE_VERIFY)).contains("FAILED");
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(ReportJourneyTrace.retained(store, id)).isNull();
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"VERIFY", "RETAINED"})
+    void failedAppendIsVisibleAndCannotSupplyLearning(String phase) throws Exception {
+        Path root = root("append");
+        var actions = new ArtifactActionService(true, root.toString());
+        var route = route(workbench("append"), actions, new ReportJourneyPlanner(),
+                new CognitiveService());
+        var store = route.cognitive.store();
+        try (var db = java.sql.DriverManager.getConnection("jdbc:sqlite:" + route.cognitive.storePath());
+                var sql = db.createStatement()) {
+            sql.execute("""
+                    CREATE TRIGGER drop_last BEFORE INSERT ON cognitive_event
+                    WHEN NEW.type = '%s'
+                    BEGIN SELECT RAISE(ABORT, 'trace not retained'); END
+                    """.formatted(phase));
+        }
+        var response = route.report(WORKSPACE, request(QUESTION, true, "append-key", "append.md"));
+        assertThat(root.resolve("append.md")).isRegularFile();
+        String id = ReportJourneyTrace.episodeId(actions.identity(WORKSPACE, "append-key", QUESTION));
+        if (ReportJourneyTrace.PHASE_RETAINED.equals(phase)) {
+            assertThat(detailOf(store.events(id), ReportJourneyTrace.PHASE_VERIFY)).contains("verified");
+        }
+        assertThat(response.getStatus()).isEqualTo(201);
+        assertThat(success(response).sha256()).isEqualTo(sha256(root.resolve("append.md")));
+        assertThat(success(response).limitations()).anyMatch(item -> item.contains("trace could not be written"));
+        assertThat(ReportJourneyTrace.retained(store, id)).isNull();
+        assertThat(ReportProcedureLearner.observationsFrom(store, List.of(id))).isEmpty();
+        assertThat(ReportClaimLearner.observationsFrom(store, List.of(id))).isEmpty();
+    }
+
+    @Test
+    void aCommitForTheSameIdDoesNotAttestAnotherFile() throws Exception {
+        Path root = root("wrong-file");
+        var actions = new ArtifactActionService(true, root.toString());
+        var route = route(workbench("wrong-file"), actions, new ReportJourneyPlanner(),
+                new CognitiveService());
+        var body = success(route.report(WORKSPACE, request(QUESTION, true, "wrong-file-key")));
+        Files.copy(root.resolve(body.artifactName()), root.resolve("other.md"));
+        var observed = ArtifactObserver.observe(actions.writer(), body.taskId(), "other.md", body.sha256());
+        assertThat(observed.verified()).isFalse();
     }
 }
