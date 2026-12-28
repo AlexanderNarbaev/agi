@@ -25,6 +25,7 @@ class MatrixIT {
     private static final HttpClient http = HttpClient.newHttpClient();
     private static String base;
     private static Path snapshots;
+    private static Path reports;
     private static Process service;
 
     @BeforeAll
@@ -36,7 +37,21 @@ class MatrixIT {
         String origin = "http://127.0.0.1:" + port;
         base = origin + "/api/v1";
         snapshots = work.resolve("snapshots");
-        service = NativeSmokeTest.runner(work, port).start();
+        // Seed a private workspace, then close SQLite before the executable
+        // opens it. Only this process may write to this test's output root.
+        String file = "h2-magnetic-anomalies.md";
+        Path document = work.resolve(file);
+        try (var source = MatrixIT.class.getResourceAsStream("/crj01-h2/" + file)) {
+            Files.copy(java.util.Objects.requireNonNull(source), document);
+        }
+        try (var bench = io.matrix.knowledge.KnowledgeWorkbench.at(work.resolve("knowledge.sqlite").toString())) {
+            bench.importDocument("native-report", document, file, "en");
+        }
+        reports = Files.createDirectory(work.resolve("reports"));
+        var server = NativeSmokeTest.runner(work, port);
+        server.environment().put("MATRIX_ACTIONS_ARTIFACT_ENABLED", "true");
+        server.environment().put("MATRIX_ACTIONS_ARTIFACT_ROOT", reports.toString());
+        service = server.start();
         var live = HttpRequest.newBuilder(URI.create(origin + "/q/health/live"))
                 .timeout(Duration.ofSeconds(2)).GET().build();
         for (int attempt = 0; attempt < 100 && service.isAlive(); attempt++) {
@@ -162,5 +177,40 @@ class MatrixIT {
 
         assertThat(resp.statusCode()).isEqualTo(200);
         assertThat(resp.body()).contains("activeLoops");
+    }
+
+    @Test
+    @Order(8)
+    void writesAndReplaysAnAttributedReportThroughTheNativeImage() throws Exception {
+        var endpoint = URI.create(base).resolve("/v1/workbench/workspaces/native-report/reports");
+        var request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(30))
+                .header("Content-Type", "application/json").POST(BodyPublishers.ofString("""
+                    {
+                      "question": "What do paleomagnetic measurements of cooling lava reveal about the field?",
+                      "level": "INTRODUCTORY", "idempotencyKey": "native-attribution", "consent": true
+                    }
+                    """)).build();
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var first = http.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(first.statusCode()).as("report creation %s", first.body()).isEqualTo(201);
+        var body = mapper.readTree(first.body());
+        assertThat(body.path("epistemicDisposition").asText()).isEqualTo("ANSWERED");
+        assertThat(body.path("evidence").size()).isPositive();
+        assertThat(body.path("evidence").get(0).path("sourceId").asText("")).isNotBlank();
+        var artifact = reports.resolve(body.path("artifactName").asText()).toRealPath();
+        assertThat(artifact.getParent()).isEqualTo(reports.toRealPath());
+        var digest = java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(artifact));
+        assertThat(body.path("sha256").asText()).isEqualTo(java.util.HexFormat.of().formatHex(digest));
+        var index = reports.resolve(".artifact-index.ndjson");
+        var before = Files.readAllLines(index);
+        assertThat(before).hasSize(2);
+        assertThat(mapper.readTree(before.getFirst()).path("status").asText()).isEqualTo("STAGED");
+        assertThat(mapper.readTree(before.getLast()).path("status").asText()).isEqualTo("COMMITTED");
+        var replay = http.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(replay.statusCode()).as("report replay %s", replay.body()).isEqualTo(200);
+        var repeated = mapper.readTree(replay.body());
+        assertThat(repeated.path("evidence")).isEqualTo(body.path("evidence"));
+        assertThat(repeated.path("sha256")).isEqualTo(body.path("sha256"));
+        assertThat(Files.readAllLines(index)).isEqualTo(before);
     }
 }

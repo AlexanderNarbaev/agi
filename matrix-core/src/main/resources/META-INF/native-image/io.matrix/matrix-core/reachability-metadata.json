@@ -53,6 +53,51 @@
       "allDeclaredConstructors": true,
       "allDeclaredMethods": true,
       "allDeclaredFields": true
+    },
+    {
+      "type": "io.matrix.actions.ArtifactWriter$Record",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.matrix.contract.Provenance$Span",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.matrix.knowledge.ArtifactReportResource$ReportResponse",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.matrix.knowledge.ArtifactReportResource$EvidenceReference",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.matrix.knowledge.ArtifactReportResource$PremiseStatus",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.matrix.knowledge.ArtifactReportResource$RefutingObservation",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.matrix.knowledge.ArtifactReportResource$ConflictSide",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.matrix.knowledge.ArtifactReportResource$ConflictReport",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.matrix.knowledge.ArtifactReportResource$ReadingReport",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
     }
   ]
 }

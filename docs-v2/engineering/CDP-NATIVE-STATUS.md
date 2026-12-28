@@ -97,6 +97,38 @@ trigger aborting the RETAINED insert returned 201. Its file matched the
 digest, the warning was present, VERIFY persisted and RETAINED was absent.
 The demonstration uses public development material.
 
+### Native creation and replay of a report
+
+An executable built with the Java sources at `d207cb6a` passed the database
+checks and still returned 500 `REFUSED_WRITE_FAILED` on a real report request.
+The directory contained the lock and no index. The same error occurred in
+a second workspace using the H2 magnetic anomalies document without revisions.
+
+The writer serializes its journal entry through a private Jackson mapper.
+The response and its nested records also cross a JSON boundary on replay.
+The fix registers these record types for construction and accessor calls in
+the native image. It changes no data format, response code, consent gate
+or directory policy.
+
+The [image and XML digests](evidence/cdp-native/native-report.json) cover
+11 executable checks and 79 JVM checks of native configuration. The new
+`MatrixIT` test imports a temporary document, closes the writer, launches
+the executable, and verifies HTTP 201, attribution, file bytes and both
+index states. Repeating the request returns 200 with the same evidence and
+digest. The index contains exactly the same lines.
+
+Nine further HTTP calls exercised the [dependency cases](CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears).
+Each of three fresh databases received a current request, a historical
+request and a replay of the current request. Missing and held premises
+produced explained abstentions. A complete independent path kept the
+answer. All nine file digests matched. The earlier view always answered.
+The 12 checks of PostgreSQL failure and recovery agreed across both images.
+
+Reproduce the executable regression with `scripts/build-native.sh --build`
+and `scripts/build-native.sh --test` using the isolated services described
+below. Run `scripts/verify-postgres.py --native-runner PATH OUTPUT` against
+a disposable service pair. No production database is needed.
+
 ### Document replacement and restart
 
 The owner chose abstention until separate revalidation. The original test

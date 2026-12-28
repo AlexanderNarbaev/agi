@@ -1,0 +1,250 @@
+{
+  "base": "d207cb6a63c93a36beebc79f2b1a0289e0e2ac06",
+  "scope": "local Quarkus native executable / synthetic SQLite plus disposable PostgreSQL and Redis",
+  "before": {
+    "binarySha256": "dabed45b825b772350e09f7065b75c1d187fc2bb5b0774ea3d03a941c889ca89",
+    "junit": {
+      "sha256": "91a674e47baf887709afd0e6123a74ec462b7a9dc181ba61117460bb23f06332",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "status": 500,
+    "error": "REFUSED_WRITE_FAILED"
+  },
+  "after": {
+    "binarySha256": "12377862d514a04baf2727228902abd143579753cac28dfb3317f2010851e8f4",
+    "sourceSha256": {
+      "matrix-core/src/main/resources/META-INF/native-image/io.matrix/matrix-core/reachability-metadata.json": "b3aa2001a4ccc8d45d6eecab341ee465fb2daa3dee2f06d81d873a4d8f1e7a66",
+      "matrix-core/src/test/java/io/matrix/MatrixIT.java": "0ddd11c2d1a91a53e129f9c657644fcb9305477fb21a0688b5fa88227bcab83a"
+    },
+    "junit": {
+      "TEST-io.matrix.MatrixIT.xml": {
+        "sha256": "cf77d9b1300dc7ecc7ce45cae3740de424cd05438f8c6940f1f90fd3fde52836",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "TEST-io.matrix.NativeSmokeTest.xml": {
+        "sha256": "d359870e8bb8ac785f6347ecf3cd84ab3b045feb5b8a99e0cf11e953afcb74f4",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "TEST-io.matrix.nativeimage.NativeCompilationTest.xml": {
+        "sha256": "5ac06e75bc210869e7e3444f21aa5ce6e15712acc413ac827d70c9cc2ea810aa",
+        "tests": 42,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "TEST-io.matrix.nativeimage.NativeImageTest.xml": {
+        "sha256": "bb3e420767049ec14751ddddae308b9bb2734a6ba00fb27f28ac94e7ba766c11",
+        "tests": 37,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "requests": [
+      {
+        "mode": "repeated",
+        "view": "current",
+        "status": 201,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "repeated",
+        "view": "historical",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "repeated",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "removed",
+        "view": "current",
+        "status": 201,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "removed",
+        "view": "historical",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "removed",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ABSTAINED",
+        "claims": [],
+        "explained": true,
+        "digestMatched": true
+      },
+      {
+        "mode": "alternate",
+        "view": "current",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "alternate",
+        "view": "historical",
+        "status": 201,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      },
+      {
+        "mode": "alternate",
+        "view": "current-replay",
+        "status": 200,
+        "disposition": "ANSWERED",
+        "claims": [
+          "target"
+        ],
+        "explained": false,
+        "digestMatched": true
+      }
+    ],
+    "postgres": [
+      {
+        "checks": {
+          "verification": "UP"
+        },
+        "expected": 200,
+        "passed": true,
+        "path": "/q/health/live",
+        "status": 200
+      },
+      {
+        "checks": {
+          "Database connections health check": "UP",
+          "Reactive PostgreSQL connections health check": "UP"
+        },
+        "expected": 200,
+        "passed": true,
+        "path": "/q/health/ready",
+        "status": 200
+      },
+      {
+        "checks": {
+          "Database connections health check": "UP",
+          "Reactive PostgreSQL connections health check": "UP",
+          "verification": "UP"
+        },
+        "expected": 200,
+        "passed": true,
+        "path": "/q/health",
+        "status": 200
+      },
+      {
+        "expected": 200,
+        "passed": true,
+        "path": "/api/v1/explain/audit",
+        "status": 200
+      },
+      {
+        "expected": 200,
+        "passed": true,
+        "path": "/api/v1/explain/audit?neuronId=missing",
+        "status": 200
+      },
+      {
+        "expected": 404,
+        "passed": true,
+        "path": "/api/v1/explain/missing",
+        "status": 404
+      },
+      {
+        "checks": {
+          "Database connections health check": "UP",
+          "Reactive PostgreSQL connections health check": "DOWN"
+        },
+        "expected": 503,
+        "passed": true,
+        "path": "/q/health/ready",
+        "status": 503
+      },
+      {
+        "checks": {
+          "verification": "UP"
+        },
+        "expected": 200,
+        "passed": true,
+        "path": "/q/health/live",
+        "status": 200
+      },
+      {
+        "checks": {
+          "Database connections health check": "UP",
+          "Reactive PostgreSQL connections health check": "UP"
+        },
+        "expected": 200,
+        "passed": true,
+        "path": "/q/health/ready",
+        "status": 200
+      },
+      {
+        "expected": 200,
+        "passed": true,
+        "path": "/api/v1/explain/audit",
+        "status": 200
+      },
+      {
+        "checks": {
+          "Database connections health check": "UP",
+          "Reactive PostgreSQL connections health check": "DOWN"
+        },
+        "expected": 503,
+        "passed": true,
+        "path": "/q/health/ready",
+        "status": 503
+      },
+      {
+        "checks": {
+          "verification": "UP"
+        },
+        "expected": 200,
+        "passed": true,
+        "path": "/q/health/live",
+        "status": 200
+      }
+    ]
+  }
+}
