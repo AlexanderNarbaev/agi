@@ -9,6 +9,43 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Transfer of source definitions
+
+[OD-088](CDP-ARCHITECTURE-REVIEW.md#how-definitions-travel) preserves
+the source of a definition in a separate table. On `17c79d32` the ten
+new tests produced nine assertion failures and an error reading a missing
+definition. All ten then passed, including a legacy row with two candidate
+claims and a forced failure while inserting a definition.
+
+Each native build received the four public H2 documents in both orders.
+The [four runs](evidence/cdp-native/definition-transfer.json) used
+14 HTTP requests each. We stopped the service to replace a claim key in
+a disposable database, tried a transfer, then restored the key before
+testing two valid transfers and a restart.
+
+| Observation in both orders | Earlier build | With OD-088 |
+|---|---|---|
+| Broken reference | HTTP 200, four sources and 59 claims written | HTTP 400, no recipient or graph rows |
+| Definitions at sender, first and second recipient | 3, 0, 0 | 3, 3, 3 |
+| Valid receipt on each hop | 4 sources, 59 claims, 59 links | Same counts |
+| Searchable concept definitions in the fixture | 0 | 0 |
+| Report after restart | One refuting observation | Same observation and file digest |
+
+An empty database after failure could also mean rollback. To distinguish
+the two, a SQLite trigger interrupted the first attempt to insert the
+recipient. It fired with a valid quotation, stayed silent with a mismatched
+quotation and fired again after restoration. The three responses were
+500, 400 and 500. Removing the trigger allowed a 200 with all three
+definitions. Both 500 responses were injected test failures.
+
+Core tree `e49bfaa12babf2381cb81526a577a427bc240b24` produced
+**10,431 passes and 196 skips** in 1,495 JUnit XML files with integration
+enabled. All 10,617 previous outcomes matched by name and multiplicity.
+The ten new cases passed, bringing the total to 10,627 with no failures
+or errors. The separate native run passed all 19 server tests and 79
+configuration checks. The nine HTTP and 12 PostgreSQL comparisons matched
+the previous results. The injected faults above are separate controls.
+
 ### Document transfer and replay
 
 The [transfer controls](evidence/cdp-native/document-transfer.json)
@@ -40,7 +77,7 @@ restart confirmed the recipient's one, one and seven outcomes respectively.
 The sender kept its single outcome. Submissions used known key terms.
 This checks eligibility and persistence, without measuring learning.
 
-The final core tree `8fe9509848986fb83b56440da563ca574bb390ca` produced
+The core tree `8fe9509848986fb83b56440da563ca574bb390ca` at `17c79d32` produced
 **10,421 passes and 196 skips** across 10,617 cases in 1,494 JUnit XML
 files with integration enabled. There were no failures or errors.
 All outcomes from `cdf26c44` matched by name and multiplicity. The
@@ -50,6 +87,13 @@ for the new native receipt test.
 That case passed in the separate native run with the binary supplied.
 All 19 server tests and 79 configuration checks passed. The nine HTTP
 report checks and 12 PostgreSQL checks matched the earlier results.
+Of the 196 skipped case identities, 173 belong to the
+[original inventory](evidence/cdp-native/reconciliation.csv). The remaining
+23 passed in separate runs with the required fixtures or executable.
+They cover eleven weight imports, three ONNX cases and nine native cases.
+The original inventory still includes two intentional failures and eight
+archived methods. Separate passes do not change the full-run count.
+
 The additional two JVM probes over four H2 files are recorded separately
 in the [architecture review](CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary).
 

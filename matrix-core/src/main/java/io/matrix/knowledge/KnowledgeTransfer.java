@@ -28,6 +28,7 @@ import java.util.function.Function;
  * <ul>
  *   <li>the concepts, with their new identifiers;</li>
  *   <li>the sources, with their new identifiers;</li>
+ *   <li>source-bound definitions in their own table, separate from searchable concept text;</li>
  *   <li>the claims, with their new identifiers and re-pointed at the new
  *       concept and the new source;</li>
  *   <li>the evidence links, with their new identifiers and both ends
@@ -183,6 +184,14 @@ public final class KnowledgeTransfer {
 
     /** Re-key the complete knowledge graph. Learner goals and assessment history stay local. */
     static KnowledgeSnapshot rekey(KnowledgeSnapshot source, String toWorkspace) {
+        return plan(source, toWorkspace, List.of()).snapshot();
+    }
+
+    // Source-bound definitions live outside the portable snapshot. Both parts
+    // must use exactly the same maps, including any disambiguated keys.
+    record TransferPlan(KnowledgeSnapshot snapshot, List<ConceptDefinition> definitions) {}
+
+    static TransferPlan plan(KnowledgeSnapshot source, String toWorkspace, List<ConceptDefinition> definitions) {
         KnowledgeStore.validate(source);
         // Verify the sender's actual keys. A matching quotation or a source with
         // a digest alone must never turn a manual claim into a document observation.
@@ -242,7 +251,7 @@ public final class KnowledgeTransfer {
                     d.connective(), claims.require(d.conclusionClaimId()),
                     d.premiseClaimIds().stream().map(claims::require).toList(), d.status(), d.recordedAt()));
         }
-        return new KnowledgeSnapshot(toWorkspace, source.workspaceName(),
+        var moved = new KnowledgeSnapshot(toWorkspace, source.workspaceName(),
                 source.concepts().stream().map(c -> new Concept(concepts.require(c.id()), toWorkspace,
                         c.name(), c.definition(), c.domain(), c.createdAt())).toList(),
                 source.sources().stream().map(s -> new Source(sources.require(s.id()), toWorkspace, s.kind(),
@@ -279,5 +288,40 @@ public final class KnowledgeTransfer {
                         events.require(e.eventId()), toWorkspace, e.documentKey(), sources.require(e.sourceId()),
                         e.contentHash(), events.optional(e.previousEventId()))).toList(),
                 source.exportedAt());
+        return new TransferPlan(moved, rekeyDefinitions(source, toWorkspace, definitions, concepts, sources, claims));
+    }
+
+    private static List<ConceptDefinition> rekeyDefinitions(KnowledgeSnapshot source, String to,
+            List<ConceptDefinition> definitions, Keys concepts, Keys sources, Keys claims) {
+        if (definitions.isEmpty()) return List.of();
+        record Binding(String concept, String sourceId, String text) {}
+        record Support(String claimId, String sourceId, String text) {}
+        Set<Support> supports = new HashSet<>();
+        for (Evidence link : source.evidence()) {
+            if (link.relation() == EvidenceRelation.SUPPORTS) {
+                supports.add(new Support(link.claimId(), link.sourceId(), link.excerpt()));
+            }
+        }
+        Map<Binding, List<String>> carriers = new HashMap<>();
+        for (Claim row : source.claims()) {
+            if (supports.contains(new Support(row.id(), row.introducedBySourceId(), row.proposition()))) {
+                var key = new Binding(row.conceptId(), row.introducedBySourceId(), row.proposition());
+                carriers.computeIfAbsent(key, ignored -> new ArrayList<>()).add(row.id());
+            }
+        }
+        return definitions.stream().map(d -> {
+            var key = new Binding(d.conceptId(), d.sourceId(), d.definition());
+            var matches = carriers.getOrDefault(key, List.of());
+            // The legacy column is nullable. Never substitute another claim
+            // for a recorded key, even when the quotation is identical.
+            if (!source.workspaceId().equals(d.workspaceId())
+                    || (d.claimId() == null ? matches.size() != 1 : !matches.contains(d.claimId()))) {
+                throw new IllegalArgumentException("transfer cannot bind a source definition to its claim");
+            }
+            String carrier = d.claimId() == null ? matches.getFirst() : d.claimId();
+            return new ConceptDefinition(to, concepts.require(d.conceptId()), d.definition(),
+                    sources.require(d.sourceId()), d.startOffset(), d.endOffset(), claims.require(carrier),
+                    d.extractionMethod(), d.recordedAt());
+        }).toList();
     }
 }

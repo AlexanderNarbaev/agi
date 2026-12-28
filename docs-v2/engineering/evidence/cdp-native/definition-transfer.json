@@ -1,0 +1,187 @@
+{
+  "decision": "OD-088",
+  "base": "17c79d3275c606eee9281dd8d7c4f2b55ddf606b",
+  "productionTree": "109f098f5d187bb29e095211cf22a90bcab7ca6a",
+  "coreTree": "e49bfaa12babf2381cb81526a577a427bc240b24",
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeStore.java": "18aee283787c2ecd5299008a575a2ca6e2f5ac6e7e8de73c378a74a677b8fe24",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeTransfer.java": "5643b9341995cedcb129010003702dccc16da55a330525a3a2bf28eafb024880"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeStore.java": "a130ddcc9ee754a9ec5d4d01bc6a7921032ce802ad69feb46dda54ca457d7748",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeTransfer.java": "14647d103de32c505aef48ce91cd8a8be3b2d763b50e4782392bb15692be9111",
+    "matrix-core/src/test/java/io/matrix/knowledge/DefinitionTransferTest.java": "66d4e178738f75bf38702262d48d62e482adb70e0f50a48cd148774bdb381037"
+  },
+  "focused": {
+    "previous": {
+      "tests": 10,
+      "pass": 0,
+      "failures": 9,
+      "errors": 1,
+      "skips": 0,
+      "exit": 1,
+      "sha256": "bb915a0d0bf2f94f2d22ed0fb958040ad18813ca0f35495850865b4384d0f67b"
+    },
+    "after": {
+      "tests": 10,
+      "pass": 10,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit": 0,
+      "sha256": "bbe07984bdcaff3b4d27c0c6a989ec623b881f16d5c77e0ad1bf4088305eac45"
+    }
+  },
+  "http": "4e6bf6eb727454a96af9800f426813b9612c8caf70dc57c705d76cd4cdbd0a3a",
+  "postgres": "66106d158a36c777e1375524c408ea520d30ae13a47166004b8eb1696d6d07aa",
+  "runner": "94cea69086e3afffcef628300d287862ea6826b72b754074066772fe140f61f3",
+  "smoke54": {
+    "files": 4,
+    "tests": 98,
+    "pass": 98,
+    "skips": 0,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "860aa64d7fbe6be3a32a987af3d1be8479a87fe9449d48d1e2f4b1d33664bc60"
+  },
+  "preflight": {
+    "trace": "ab9087a03e157d748c0f5159a72608e8a4e397b325c55cae635d1452bcd110eb",
+    "status": [
+      500,
+      400,
+      500,
+      200
+    ],
+    "reached": [
+      true,
+      false,
+      true,
+      false
+    ],
+    "rows": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        4,
+        59,
+        59,
+        3
+      ]
+    ]
+  },
+  "comparisons": {
+    "priorA": {
+      "status": 200,
+      "invalidRows": [
+        1,
+        4,
+        59,
+        59,
+        0
+      ],
+      "definitions": [
+        3,
+        0,
+        0
+      ],
+      "searchPopulated": false,
+      "report": "73ea9b02a95183302765d98222dcf79bc9f56a0a522edad1b0af73d9bbd4dd85",
+      "trace": "1933fe37663bc71496cbf90fecabe0a9d9abacb509ce3ec85ba4c864686fae36",
+      "database": "c3505154f645931276f124708ea0e055873d17c19f94f091935577dd4acd3dae"
+    },
+    "priorB": {
+      "status": 200,
+      "invalidRows": [
+        1,
+        4,
+        59,
+        59,
+        0
+      ],
+      "definitions": [
+        3,
+        0,
+        0
+      ],
+      "searchPopulated": false,
+      "report": "73ea9b02a95183302765d98222dcf79bc9f56a0a522edad1b0af73d9bbd4dd85",
+      "trace": "bed6efd345d2309116592dac701e69f8d8ac01e88f6d165643dc220ff58a8c94",
+      "database": "b03cc9d9a5710a5c9c62395b66a2ea28b6bf54e8b7685bcc12c5a1d1ea6552e5"
+    },
+    "finalA": {
+      "status": 400,
+      "invalidRows": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "definitions": [
+        3,
+        3,
+        3
+      ],
+      "searchPopulated": false,
+      "report": "73ea9b02a95183302765d98222dcf79bc9f56a0a522edad1b0af73d9bbd4dd85",
+      "trace": "f97c0f8c93f241ecb6302fea784edebeff4fe8df9c093f537fb7ddf2d0ee495c",
+      "database": "debf5f15ce37da79ee8de8bfd3b99097606560689397b95bb4b1415de484e3e5"
+    },
+    "finalB": {
+      "status": 400,
+      "invalidRows": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "definitions": [
+        3,
+        3,
+        3
+      ],
+      "searchPopulated": false,
+      "report": "73ea9b02a95183302765d98222dcf79bc9f56a0a522edad1b0af73d9bbd4dd85",
+      "trace": "5510d1b731a3b343d626ad35de5c4ecff896212c29ef803ee33ed982c55b547a",
+      "database": "d35302700fc4bb219e213433c64ac283e3ec6c82a9b896db33439307b122b4c1"
+    }
+  },
+  "documents": [
+    "17ebb9a0948730c831d51f10029775c6dbcba22e319113cf9dc55cbf3c3de1e2",
+    "16277f5766d57ad4372df1e8a566c14a10f2e49a16c9a4c29be8f338526a1d50",
+    "7d2fda67fe94b0a99433854ccfd2dbde6726070848dbd5b4abcad676d8647dc0",
+    "3faae818275b56b9bea8342ca23c0ee50d130958b3b6991a861e4291cbf64c93"
+  ],
+  "confirm54": {
+    "files": 1495,
+    "tests": 10627,
+    "pass": 10431,
+    "skips": 196,
+    "failures": 0,
+    "errors": 0,
+    "exit": 0,
+    "xmlManifest": "44a1230b33b550b72eef183682c0dadc677a329d52e96c26f93bc5bfb5d57eb3"
+  }
+}

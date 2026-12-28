@@ -1728,10 +1728,13 @@ public final class KnowledgeStore implements AutoCloseable {
                     throw new IllegalArgumentException("the workspace " + from + " holds no knowledge to transfer");
                 }
                 if (queryOne("SELECT id FROM workspace WHERE id = ?", to, rs -> rs.getString(1)) != null
-                        || !isWorkspaceEmpty(to)) {
+                        || !isWorkspaceEmpty(to)
+                        || queryOne("SELECT 1 FROM concept_definition WHERE workspace_id = ? LIMIT 1",
+                                to, rs -> rs.getInt(1)) != null) {
                     throw new IllegalArgumentException("transfer requires an empty destination workspace");
                 }
-                KnowledgeSnapshot moved = KnowledgeTransfer.rekey(source, to);
+                var plan = KnowledgeTransfer.plan(source, to, conceptDefinitions(from));
+                KnowledgeSnapshot moved = plan.snapshot();
                 validate(moved);
                 // Several tables have global primary keys and the shared
                 // restore path uses INSERT OR REPLACE. Refuse every collision
@@ -1747,6 +1750,9 @@ public final class KnowledgeStore implements AutoCloseable {
                         moved.derivations(), Derivation::id);
                 requireUnused("SELECT 1 FROM contradiction WHERE id = ?", moved.contradictions(), Contradiction::id);
                 insertWorkspace(moved);
+                for (ConceptDefinition definition : plan.definitions()) {
+                    saveConceptDefinition(definition);
+                }
                 // The shared snapshot writer predates source language and format.
                 try (PreparedStatement ps = connection.prepareStatement(
                         "UPDATE source SET language = ?, format = ? WHERE workspace_id = ? AND id = ?")) {

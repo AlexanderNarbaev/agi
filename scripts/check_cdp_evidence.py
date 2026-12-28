@@ -6,9 +6,11 @@ import csv
 import hashlib
 import json
 import re
+import sqlite3
 import sys
 from xml.etree import ElementTree as ET
 from collections import Counter
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,7 +109,8 @@ def check_assessment(data):
             "native assessment tests changed")
     current = after_practice(after_withdrawal(sources, main + "KnowledgeWorkbench.java"),
                              main + "AssessmentDataset.java")
-    check_sources(transition(current, "document-transfer", [main + "acquisition/DocumentImporter.java"]))
+    current = transition(current, "document-transfer", [main + "acquisition/DocumentImporter.java"])
+    check_sources(transition(current, "definition-transfer", [main + "KnowledgeStore.java"]))
     for tag, tests, failed, errors in (("nativeImportRed", 1, 1, 0), ("pairRed", 1, 0, 1),
                                        ("pairGreen3", 33, 0, 0), ("smoke27", 11, 0, 0)):
         require(data["runs"][tag] == dict(tests=tests, failures=failed, errors=errors,
@@ -573,6 +576,7 @@ def check_boundaries(imports, chain, transfer, startup):
     prefix = "matrix-core/src/main/java/io/matrix/knowledge/"
     sources = after_withdrawal(after["sources"], "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java")
     current = transition(sources, "document-transfer", [prefix + "KnowledgeTransfer.java"])
+    current = transition(current, "definition-transfer", [prefix + "KnowledgeTransfer.java"])
     check_prior_sources(current, [prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeStore.java"])
 
 
@@ -650,6 +654,8 @@ def check_verification(data, original, reports):
     sources = after_withdrawal(sources, prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeRetriever.java")
     current = transition(sources, "document-transfer",
                          [prefix + "KnowledgeTransfer.java", prefix + "acquisition/DocumentImporter.java"])
+    current = transition(current, "definition-transfer",
+                         [prefix + "KnowledgeTransfer.java", prefix + "KnowledgeStore.java"])
     check_native({**data, "sourceSha256": after_practice(current, prefix + "AssessmentDataset.java")})
     require(data["nativeReports"] == reports, "native report outcomes changed")
     require(data["chain"] == [
@@ -1750,7 +1756,7 @@ def check_document_transfer(data, previous, retained=None):
             and set(data["priorSha256"]) == paths
             and set(data["sourceSha256"]) == paths | {test + "knowledge/DocumentTransferTest.java"},
             "wrong document transfer sources")
-    check_sources(data["sourceSha256"])
+    check_sources(transition(data["sourceSha256"], "definition-transfer", [main + "KnowledgeTransfer.java"]))
     prefix, marker, _ = (ROOT / (test + "MatrixIT.java")).read_bytes().partition(b"\n    @Test\n    @Order(15)\n")
     require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == data["priorSha256"][test + "MatrixIT.java"],
             "native transfer replaced an earlier test")
@@ -1940,6 +1946,149 @@ def check_transferred_outcomes(root, row, replies):
                 "wrong transferred answer")
 
 
+def check_definition_transfer(data, previous, retained=None):
+    main = "matrix-core/src/main/java/io/matrix/knowledge/"
+    paths = {main + "KnowledgeStore.java", main + "KnowledgeTransfer.java"}
+    test = "matrix-core/src/test/java/io/matrix/knowledge/DefinitionTransferTest.java"
+    require(data["decision"] == "OD-088" and data["base"] == "17c79d3275c606eee9281dd8d7c4f2b55ddf606b"
+            and data["coreTree"] == "e49bfaa12babf2381cb81526a577a427bc240b24"
+            and data["productionTree"] == "109f098f5d187bb29e095211cf22a90bcab7ca6a"
+            and set(data["priorSha256"]) == paths and set(data["sourceSha256"]) == paths | {test}
+            and all(data["priorSha256"][k] != data["sourceSha256"][k] for k in paths),
+            "wrong definition transfer sources")
+    check_sources(data["sourceSha256"])
+    for stage, expected in (("previous", (10, 0, 9, 1, 0, 1)), ("after", (10, 10, 0, 0, 0, 0))):
+        row = data["focused"][stage]
+        require(tuple(row[k] for k in ("tests", "pass", "failures", "errors", "skips", "exit")) == expected,
+                "missing definition regression")
+        if retained is not None:
+            folder = retained / "definitions54" / stage
+            raw = (folder / "xml/TEST-junit-jupiter.xml").read_bytes()
+            require(hashlib.sha256(raw).hexdigest() == row["sha256"]
+                    and int((folder / "rc").read_text()) == row["exit"], "changed definition regression")
+    require(all(data[k] == previous[k] for k in ("postgres", "http"))
+            and data["runner"] != previous["images"]["53"]["binary"], "changed definition integration")
+    check_definition_receipts(data, previous, retained)
+    for tag, before, extra in (("smoke54", "smoke53", 0), ("confirm54", "confirm53", 10)):
+        old, new = previous["runs"][before], data[tag]
+        require(new["tests"] == old["tests"] + extra and new["pass"] == old["pass"] + extra
+                and new["files"] == old["files"] + int(extra > 0) and new["skips"] == old["skips"]
+                and new["exit"] == new["errors"] == new["failures"] == 0, "wrong definition run totals")
+        if retained is not None:
+            def results(name, manifest):
+                require(int((retained / "logs" / (name + ".rc")).read_text()) == 0, "nonzero definition run exit")
+                cases = check_xml(retained / "xml" / name, manifest)
+                return Counter((key, mark) for key, marks in cases.items() for mark in marks)
+
+            baseline, actual = results(before, old), results(tag, new)
+            addition = actual - baseline
+            require(not (baseline - actual) and addition.total() == extra
+                    and all(k.startswith("io.matrix.knowledge.DefinitionTransferTest#") and grade == "pass"
+                            for k, grade in addition), "lost a prior core or native case")
+
+
+def check_definition_store(path, row):
+    """Read only a closed, disposable transfer database from the retained DEV runs."""
+    require(not Path(str(path) + "-wal").exists(), "expected a closed definition fixture")
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        invalid = [db.execute(f"SELECT count(*) FROM {table} WHERE {key} = 'incomplete'").fetchone()[0]
+                   for table, key in (("workspace", "id"), ("source", "workspace_id"), ("claim", "workspace_id"),
+                                      ("evidence", "workspace_id"), ("concept_definition", "workspace_id"))]
+        require(invalid == row["invalidRows"], "wrong rows after broken definition")
+        source = None
+        for workspace, count in zip(("sender", "receiver", "next"), row["definitions"]):
+            require(db.execute("SELECT count(*) FROM concept WHERE workspace_id=? AND definition IS NOT NULL",
+                               (workspace,)).fetchone()[0] == 0, "definition entered search")
+            rows = db.execute("""
+                SELECT d.definition, d.start_offset, d.end_offset, d.extraction_method, d.recorded_at,
+                       c.name, s.content_hash, d.concept_id, d.source_id, d.claim_id
+                  FROM concept_definition d
+                  JOIN concept c ON c.workspace_id=d.workspace_id AND c.id=d.concept_id
+                  JOIN source s ON s.workspace_id=d.workspace_id AND s.id=d.source_id
+                  JOIN claim a ON a.workspace_id=d.workspace_id AND a.id=d.claim_id AND a.concept_id=c.id
+                              AND a.proposition=d.definition AND a.introduced_by_source_id=s.id
+                 WHERE d.workspace_id=? AND EXISTS (
+                       SELECT 1 FROM evidence e WHERE e.workspace_id=d.workspace_id AND e.claim_id=d.claim_id
+                         AND e.source_id=s.id AND e.excerpt=d.definition AND e.relation='SUPPORTS')
+                 ORDER BY s.content_hash
+            """, (workspace,)).fetchall()
+            total, = db.execute("SELECT count(*) FROM concept_definition WHERE workspace_id=?", (workspace,)).fetchone()
+            require(total == len(rows) == count, "unresolved definition")
+            if workspace == "sender":
+                source = rows
+            elif rows:
+                require(all(a[:7] == b[:7] and all(x != y for x, y in zip(a[7:], b[7:]))
+                            for a, b in zip(source, rows)), "changed definition or reused key")
+
+
+def check_definition_receipts(data, previous, retained=None):
+    rows = data["comparisons"]
+    require(set(rows) == {"priorA", "priorB", "finalA", "finalB"}
+            and len(data["documents"]) == len(set(data["documents"])) == 4
+            and len({r["trace"] for r in rows.values()}) == 4, "missing definition comparison")
+    guard = data["preflight"]
+    require(guard["status"] == [500, 400, 500, 200] and guard["reached"] == [True, False, True, False]
+            and guard["rows"] == [[0] * 5] * 3 + [[1, 4, 59, 59, 3]], "definition preflight not demonstrated")
+    if retained is not None:
+        root = retained / "definitions54/preflight"
+        raw = (root / "data.json").read_bytes()
+        evidence = json.loads(raw)
+        require(hashlib.sha256(raw).hexdigest() == guard["trace"] and evidence["binary"] == data["runner"]
+                and evidence["rows"] == guard["rows"] and [r[2] for r in evidence["calls"]] == guard["status"],
+                "changed preflight trace")
+        for i, stage in enumerate(("baseline", "no_support", "restored", "write")):
+            hit = b"TRANSFER_INSERT_REACHED" in (root / (stage + ".log")).read_bytes()
+            require(hit == guard["reached"][i] and hashlib.sha256(
+                    (root / f"{i:02}.json").read_bytes()).hexdigest() == evidence["calls"][i][3],
+                    "different definition insert observation")
+    for name, row in rows.items():
+        final = name.startswith("final")
+        require(row["status"] == (400 if final else 200)
+                and row["invalidRows"] == ([0] * 5 if final else [1, 4, 59, 59, 0]),
+                "wrong result for a broken definition")
+        require(row["definitions"] == ([3, 3, 3] if final else [3, 0, 0])
+                and row["searchPopulated"] is False and row["report"] == rows["priorA"]["report"],
+                "changed definitions, search or refutation")
+        if retained is not None:
+            root = retained / "definitions54" / name
+            raw = (root / "data.json").read_bytes()
+            trace = json.loads(raw)
+            expected = data["runner"] if final else previous["images"]["53"]["binary"]
+            require(hashlib.sha256(raw).hexdigest() == row["trace"] and trace["binary"] == expected
+                    and hashlib.sha256((root / "bench.sqlite").read_bytes()).hexdigest() == row["database"]
+                    and all(row[k] == trace[k] for k in ("invalidRows", "definitions", "searchPopulated")),
+                    "changed definition trace")
+            check_definition_store(root / "bench.sqlite", row)
+            calls = trace["calls"]
+            require([r[2] for r in calls] == [200] * 5 + [row["status"]] + [200] * 4 + [201, 200, 200, 400]
+                    and calls[5][1] == "sender/transfer?to=incomplete", "wrong definition request")
+            replies = []
+            for i, call in enumerate(calls):
+                body = (root / f"{i:02}.json").read_bytes()
+                require(hashlib.sha256(body).hexdigest() == call[3], "changed definition response")
+                replies.append(json.loads(body))
+            order = data["documents"] if name.endswith("A") else data["documents"][::-1]
+            require([r["contentHash"] for r in replies[:4]] == order, "same document order")
+            for i, (sender, target) in zip((6, 8), (("sender", "receiver"), ("receiver", "next"))):
+                r = replies[i]
+                require([r[k] for k in ("fromWorkspace", "toWorkspace", "sources", "claims", "evidenceLinks")]
+                        == [sender, target, 4, 59, 59], "wrong two-hop receipt")
+            for i, action in ((10, "WRITTEN"), (12, "REPLAYED")):
+                r = replies[i]
+                report = root / "reports" / r["artifactName"]
+                require(report.resolve().parent == (root / "reports").resolve()
+                        and r["disposition"] == action and r["premise"]["status"] == "REFUTED"
+                        and len(r["premise"]["refutingObservations"]) == 1
+                        and hashlib.sha256(report.read_bytes()).hexdigest() == r["sha256"] == row["report"],
+                        "changed definition report")
+    if retained is not None:
+        for field, path in (("http", "http-native54/checked.json"), ("postgres", "pg54/results.json")):
+            require(hashlib.sha256((retained / "development28" / path).read_bytes()).hexdigest() == data[field],
+                    "changed definition integration results")
+        with (retained / "bin/quarkus54").open("rb") as stream:
+            require(hashlib.file_digest(stream, "sha256").hexdigest() == data["runner"], "wrong definition runner")
+
+
 def review(retained=None):
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -2003,7 +2152,9 @@ def review(retained=None):
     check_inference(inference, practice, launch, retained)
     document_transfer = read("cdp-native/document-transfer.json")
     check_document_transfer(document_transfer, inference, retained)
-    full = document_transfer["runs"]["confirm53"]
+    definitions = read("cdp-native/definition-transfer.json")
+    check_definition_transfer(definitions, document_transfer, retained)
+    full = definitions["confirm54"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
@@ -2027,7 +2178,8 @@ def review(retained=None):
         "Evaluator — 93 DEV checks passed. No independent evaluation.",
         "OD-086 — held exercises produced no new outcome. Independent support and unrelated practice survived.",
         "OD-087 — an inference needs a checked rule. An alternative proof preserved the answer and exercises.",
-        f"Full core on {document_transfer['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
+        "OD-088 — three definitions survived two transfers. A missing claim returned 400 before any insert.",
+        f"Full core on {definitions['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 
@@ -2038,5 +2190,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         print(*review(args.retained), sep="\n")
-    except (OSError, ET.ParseError, ValueError, KeyError, IndexError, TypeError, csv.Error) as exc:
+    except (OSError, sqlite3.Error, ET.ParseError, ValueError, KeyError, IndexError, TypeError, csv.Error) as exc:
         sys.exit(f"Evidence check failed — {exc}")

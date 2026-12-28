@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -546,10 +547,91 @@ class EvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "proof control"):
             evidence.check_transfer_receipts(data, prior)
 
+    def test_definition_reader_rejects_misbound_or_searchable_copies(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "transfer.sqlite"
+            database = sqlite3.connect(path)
+            self.addCleanup(database.close)
+            database.executescript("""
+                CREATE TABLE workspace(id);
+                CREATE TABLE source(id, workspace_id, content_hash);
+                CREATE TABLE concept(id, workspace_id, name, definition);
+                CREATE TABLE claim(id, workspace_id, concept_id, proposition, introduced_by_source_id);
+                CREATE TABLE evidence(workspace_id, claim_id, source_id, excerpt, relation);
+                CREATE TABLE concept_definition(workspace_id, concept_id, source_id, claim_id, definition,
+                                                start_offset, end_offset, extraction_method, recorded_at);
+            """)
+            for w in ("sender", "receiver", "next"):
+                c, s, a = ("c-" + w, "s-" + w, "a-" + w)
+                database.execute("INSERT INTO workspace VALUES (?)", (w,))
+                database.execute("INSERT INTO source VALUES (?, ?, 'digest')", (s, w))
+                database.execute("INSERT INTO concept VALUES (?, ?, 'name', NULL)", (c, w))
+                database.execute("INSERT INTO claim VALUES (?, ?, ?, 'sentence', ?)", (a, w, c, s))
+                database.execute("INSERT INTO evidence VALUES (?, ?, ?, 'sentence', 'SUPPORTS')", (w, a, s))
+                database.execute("INSERT INTO concept_definition VALUES (?, ?, ?, ?, 'sentence', 0, 8, 'rule', 'at')",
+                                 (w, c, s, a))
+            database.commit()
+            row = {"invalidRows": [0] * 5, "definitions": [1] * 3}
+            evidence.check_definition_store(path, row)
+            for sql, message in (
+                ("INSERT INTO workspace VALUES ('incomplete')", "wrong rows"),
+                ("UPDATE evidence SET source_id='s-sender' WHERE workspace_id='next'", "unresolved definition"),
+                ("UPDATE concept SET definition='sentence' WHERE workspace_id='receiver'", "entered search"),
+                ("UPDATE concept_definition SET start_offset=1 WHERE workspace_id='next'", "changed definition"),
+                ("UPDATE concept_definition SET recorded_at='later' WHERE workspace_id='receiver'", "changed definition"),
+            ):
+                with self.subTest(change=sql):
+                    with database:
+                        database.execute(sql)
+                    with self.assertRaisesRegex(ValueError, message):
+                        evidence.check_definition_store(path, row)
+                    with database:
+                        database.execute("DELETE FROM workspace WHERE id='incomplete'")
+                        database.execute("UPDATE evidence SET source_id='s-next' WHERE workspace_id='next'")
+                        database.execute("UPDATE concept SET definition=NULL")
+                        database.execute("UPDATE concept_definition SET start_offset=0, recorded_at='at'")
+            database.close()
+
+    def test_definition_provenance_is_independent_of_search(self):
+        prior = self.read("cdp-native/document-transfer.json")
+        for mode, changed, reason in (
+            ("priorA", {"status": 400}, "broken definition"),
+            ("priorB", {"definitions": [3, 3, 3]}, "changed definitions"),
+            ("finalA", {"invalidRows": [1, 0, 0, 0, 0]}, "broken definition"),
+            ("finalB", {"status": 200}, "broken definition"),
+            ("finalA", {"definitions": [3, 3, 0]}, "changed definitions"),
+            ("finalB", {"searchPopulated": True}, "changed definitions"),
+            ("finalB", {"report": "substitution"}, "changed definitions"),
+        ):
+            data = self.read("cdp-native/definition-transfer.json")
+            data["comparisons"][mode].update(changed)
+            with self.subTest(mode=mode, change=changed), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_definition_receipts(data, prior)
+
+    def test_definition_controls_include_both_orders_and_the_new_core_run(self):
+        prior = self.read("cdp-native/document-transfer.json")
+        for change, reason in (
+            (lambda d: d["preflight"]["reached"].__setitem__(1, True), "definition preflight"),
+            (lambda d: d["preflight"]["rows"][1].__setitem__(0, 1), "definition preflight"),
+            (lambda d: d["comparisons"].pop("priorB"), "definition comparison"),
+            (lambda d: d["documents"].pop(), "definition comparison"),
+            (lambda d: d["comparisons"]["finalA"].update(trace=d["comparisons"]["finalB"]["trace"]),
+             "definition comparison"),
+            (lambda d: d.update(decision="OD-087"), "transfer sources"),
+            (lambda d: d["focused"]["previous"].update(errors=0), "definition regression"),
+            (lambda d: d.update(runner=prior["images"]["53"]["binary"]), "definition integration"),
+            (lambda d: d["smoke54"].update(skips=1), "definition run totals"),
+            (lambda d: d.update(confirm54=prior["runs"]["confirm53"]), "definition run totals"),
+        ):
+            data = self.read("cdp-native/definition-transfer.json")
+            change(data)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_definition_transfer(data, prior)
+
     def test_checked_in_evidence(self):
         result = "\n".join(evidence.review())
         self.assertIn("Original control 2 remains FAIL", result)
-        self.assertIn("Full core on 8fe95098", result)
+        self.assertIn("Full core on e49bfaa1", result)
 
     def test_history_cannot_substitute_for_current_support(self):
         data = self.read("cdp-native/revision.json")

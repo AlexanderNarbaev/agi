@@ -18,7 +18,9 @@ separates a matching quotation from a usable location. Keep the original
 observations when evaluating future changes to import or report text.
 The [workspace transfer check](../engineering/CDP-NATIVE-STATUS.md#document-transfer-and-replay)
 follows the same quotation through a change of identifiers and a restart.
-It covers local provenance. Independent measurement remains open.
+[Definition transfer](../engineering/CDP-ARCHITECTURE-REVIEW.md#how-definitions-travel)
+keeps the source and extraction rule together. These checks cover local
+provenance. Independent measurement remains open.
 
 **Earlier local verification, 2026-12-27.** The [CDP review](../engineering/CDP-VERIFY-STATUS.md)
 maps the scoped results and remaining dependencies to the tasks below.

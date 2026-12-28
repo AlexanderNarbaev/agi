@@ -122,10 +122,10 @@ column names a concrete way a stronger assertion could fail.
 
 | Program contract | Implementation and observation | Open test |
 |---|---|---|
-| Perception and concept formation | `knowledge/KnowledgeWorkbench.java:38` imports attributed candidates. Premise, conflict and definition probes check outcomes. | Two sources use identical text for different referents. Require the correct source and span even when the answer string matches. |
+| Perception and concept formation | `knowledge/KnowledgeWorkbench.java:38` imports attributed candidates. Premise and conflict probes check outcomes. [Definitions](#how-definitions-travel) retain their source after transfer. | Two sources use identical text for different referents. Require the correct source and span even when the answer string matches. |
 | Epistemic and hierarchical memory | Current and historical views coexist. After document replacement, the current report abstains pending separate revalidation and the earlier view retains its answer. `knowledge/standing/ModelRevisionLineage.java:90` now walks the bounded ancestry. A matching endpoint cannot excuse a foreign model, environment or epoch in the middle. | Check indirect dependencies outside [explicit derivations](#when-a-premise-disappears) and under procedure rollback. |
 | World models and causal inference | Authorized probes, discrepancy retention, versioned revisions and epoch changes work in named synthetic worlds. The revised temporal experiment below separates three measurement modes. | Match the histories of a wrong prior and a faulty channel. Establish independent, revocable, occurrence-bound measurement before choosing between them. |
-| Metacognition and method selection | `cognitive/report/ReportJourneyPlanner.java:40` and `cognitive/KernelSelector.java:22` select methods with explicit prerequisites. The reference remains available when learned support is absent. | Hold cost history fixed. Verify that `cognitive/CognitiveSolver.java:36` enforces refusal and resource limits on every branch. |
+| Metacognition and method selection | `cognitive/report/ReportJourneyPlanner.java:40` and `cognitive/KernelSelector.java:22` select methods with explicit prerequisites. The reference remains available when learned support is absent. | Hold cost history fixed. Separate binding limits and refusals from the [advisory cost forecast](#when-no-estimate-fits) on each branch. |
 | Learning and consolidation | `cognitive/report/ReportProcedureLearner.java:60` and `ReportClaimLearner.java:62` produce versioned candidates. Observed procedure support survived restart. The combined path refused a missing validation citation. | Evaluate previously unseen inputs and rollback without test leakage. Dependent C rows after the refusal are unexecuted. |
 | Authorized action and observation | `actions/ArtifactActionService.java:49` and `cognitive/report/ArtifactObserver.java:31` separate consent, effect and observation. Replay and changed payload are distinguished. [COG-02](CDP-NATIVE-STATUS.md) rejects mismatched readback with 503 and excludes incomplete traces from learning. | Check external effects with an observer independent of the acting process. Local readback cannot certify a remote effect. |
 | Federation and heterogeneous computation | Gateway `api/bridge/TaskBridge.java:54` checks the signed matching delivery before releasing stored answers. Conditional claims protect cancellation. `PeerRecoveryStudy.java:21` and core `cognitive/algorithms/BackendComparison.java:14` compare offline alternatives. | Test revocation during an in-flight operation, stale completion after cancellation, and two writers. A signed response alone cannot prove an external effect. |
@@ -650,13 +650,35 @@ updating timestamps on claims, links and representations. The existing
 travels with this evidence. The recorded end is 2,108 in a normalized text
 of 2,107 code points. A working link does not establish an exact range.
 
-A separate JVM probe imported all four H2 documents in both orders.
+### How definitions travel
+
+At `17c79d32` a JVM probe imported the four H2 documents in both orders.
 All 59 observations and four source selections remained accessible across
 two transfers. The three source-bound definitions in `concept_definition`
 sit outside the snapshot. Neither recipient received these records.
 Reimport restored three definitions at the second destination. The
-importer reads this separate table. The counts do not show a change in
-search or the quality of answers.
+importer reads this separate table.
+
+**Owner decision OD-088, 28 December 2026.** Transfer the definition with
+new references. Refuse before writing if the connection is ambiguous.
+[OD-060](../governance/DECISION-REGISTER.md) still keeps definitions out
+of the retriever's searchable text.
+
+`KnowledgeTransfer.plan` now prepares the snapshot and its definitions
+using the same identifier maps. The original concept, source, quotation
+and supporting link must agree. A recorded claim key must identify that
+claim. If an older row lacks a key, the transfer requires exactly one
+matching supported claim. A different recorded key cannot be repaired by
+guessing from similar text. The sentence, offsets, extraction rule and
+recording time are preserved. No assertion about the accuracy of old
+offsets follows from copying them.
+
+`KnowledgeStore.transferWorkspace` checks the destination, including
+definitions left there without a workspace row, and writes both parts
+under the same SQLite lock. A failure during insertion rolls back the
+graph. The [native comparison](CDP-NATIVE-STATUS.md#transfer-of-source-definitions)
+checks two hops, refusal before insertion and replay. The portable export
+format is unchanged. This evidence applies to local workspace transfer.
 
 ### When no estimate fits
 

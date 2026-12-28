@@ -1,5 +1,9 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 · 2026-12-28.** [OD-088](../engineering/CDP-ARCHITECTURE-REVIEW.md#how-definitions-travel)
+> preserves source-bound definitions across workspaces. The [native controls](../engineering/CDP-NATIVE-STATUS.md#transfer-of-source-definitions)
+> distinguish refusal before insertion from rollback. Search still follows OD-060.
+
 > **COG-02 · 2026-12-28.** [Local document transfer](../engineering/CDP-NATIVE-STATUS.md#document-transfer-and-replay)
 > now preserves the observation behind a refutation and returns a native
 > receipt. Reimport keeps the recipient's keys. The separate question
