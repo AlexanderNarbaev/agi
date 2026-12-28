@@ -140,6 +140,52 @@ for unprimed replay. Primed replay recovers 5/5 on repeats. This is a
 regression check. No comparative advantage, independent evaluation, remote
 authority or change to the serving path follows.
 
+### EPISTEMIC.13 · Where nine missing claims leave the path
+
+The [historical review](EPISTEMIC-FINAL-REPORT.md) suspected a citation
+selection problem from diagnostic ranks. The [new trace](evidence/cdp-native/citation-paths.json)
+replays all 38 published C2A questions in order. Two isolated readers also
+receive the raw questions, one at 0.25 and one at zero. The diagnostic
+requires the exact imported source, claim ID and proposition. The historical
+text-based judge and its results stay intact.
+
+| Reading on 19 positives | Required claims present / 33 | Questions with all required claims / 19 | Total claims returned |
+|---|---:|---:|---:|
+| Workbench answer | 24 | 12 | 124 |
+| Standalone retriever at 0.25 | 24 | 12 | 124 |
+| Standalone retriever at zero | 30 | 16 | 2,048 |
+
+The ordinary retriever and the workbench agreed on all 33 required
+claim memberships. The workbench abstained on all six negative controls.
+The diagnostic readings do not establish that a looser floor is safe.
+
+* **Six losses at the coverage filter.** The ranks at zero were 8 (H-P05),
+  134 (H-P06), 17 (H-P08), 117 and 11 (H-P10), and 26 (H-P17). For each
+  claim an isolated reader included it when the floor equalled its score and
+  excluded it at the next larger representable value. None reached the
+  ordinary reader's output. A downstream citation limit cannot explain
+  those omissions by itself.
+* **Three with no direct match.** One claim apiece in H-P10, H-P11 and H-P13
+  had no direct score and was absent even at zero. H-P10 spans both failure
+  modes. The table counts each question once.
+* **Alternatives.** With one extra review slot per question, the reference
+  proposed nothing. `ADD_RANKED`, `ADD_VALID_PREMISES_FIRST` and
+  `ADD_SAME_SEGMENT_FIRST` made the same 16 proposals each. None recovered a
+  missing required ID. H-P03, H-P04, H-P17 and the six negatives were
+  ineligible. The proposals never entered the answer or training. There was
+  no acquisition request. This budget is a development choice.
+
+Two separate runs each passed 24 tests by JUnit XML and produced identical
+JSON. Reproduce with `./gradlew :matrix-core:test --rerun` and one
+`--tests` filter per class under `io.matrix.knowledge` for
+`concept.CitationPathTest`, `KnowledgeRetrieverTest`,
+`SourceRevisionSelectionTest` and `OfflineEvidenceComparisonTest`.
+Compare the generated `matrix-core/build/epistemic/citation-*/paths.json`
+files. Claim counts repeat on each row of a multi-claim question. Sum once
+per case for the last column. Rows are from developer-inspected inputs.
+EPISTEMIC.13 remains open. A candidate remedy must preserve negative
+controls and show the extra evidence cost on independent questions.
+
 ## Interpreting the inventory
 
 The [registry](../architecture/CAPABILITY-REGISTRY.yml) contains 60 records,
