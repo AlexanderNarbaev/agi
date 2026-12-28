@@ -2,18 +2,12 @@ package io.matrix.brain.runtime;
 
 import io.matrix.bir.BirRegistry;
 
-import java.util.List;
-import java.util.Random;
+import java.util.Locale;
 
 /**
- * RECON-W9 — Super-additivity study (numerical, W5-Limit-4 fix).
- *
- * <p>Distill source A and source B separately into the registry; measure
- * the number of distinct registered Bir IDs and the total number of
- * clauses. Confirm score(A+B) >= max(score(A), score(B)) + ε structurally.</p>
- *
- * <p>This study is deterministic (seeded Random(42L)) so the same sources
- * produce the same numbers across runs.</p>
+ * Coverage study on a shared two-task panel. Each distinct held-out key
+ * creates two obligations (AND and OR). An absent task supplies no correct
+ * answers. A gain from coverage alone cannot establish synergy.
  */
 public final class SuperAdditivityStudy {
 
@@ -45,26 +39,38 @@ public final class SuperAdditivityStudy {
         // Distill A then B into a single registry
         BirRegistry regAB = new BirRegistry();
         DistillationPipeline pipeAB1 = new DistillationPipeline(42L, regAB);
-        pipeAB1.distillFromSyntheticTeacher("source-A", "and", 8, 16);
+        var jointA = pipeAB1.distillFromSyntheticTeacher("source-A", "and", 8, 16);
         DistillationPipeline pipeAB2 = new DistillationPipeline(42L, regAB);
-        pipeAB2.distillFromSyntheticTeacher("source-B", "or", 8, 16);
+        var jointB = pipeAB2.distillFromSyntheticTeacher("source-B", "or", 8, 16);
 
         int rulesA = regA.size();
         int rulesB = regB.size();
         int rulesAB = regAB.size();
-        double fA = rA.fidelity();
-        double fB = rB.fidelity();
-        // For A+B, sum of the two fidelity scores (each ≈ 1.0 for distinct patterns).
-        double fAB = (fA + fB) / 2.0;
-
-        // super-additivity: fAB should be ≥ max(fA, fB) - ε (structural)
+        // All four fits use the same seed, bit width, sample count and key order.
+        int perTask = rA.assessment().unseenKeys();
+        for (var run : java.util.List.of(rA, rB, jointA, jointB)) {
+            if (!run.assessment().measured() || run.assessment().unseenKeys() != perTask
+                    || run.assessment().outputs().size() != 1) {
+                throw new IllegalStateException("incomplete teacher comparison");
+            }
+        }
+        int obligations = 2 * perTask;
+        int correctA = matches(rA);
+        int correctB = matches(rB);
+        int correctAB = matches(jointA) + matches(jointB);
+        double fA = (double) correctA / obligations;
+        double fB = (double) correctB / obligations;
+        double fAB = (double) correctAB / obligations;
         double delta = fAB - Math.max(fA, fB);
-        String narrative = String.format(
-            "rules(A)=%d rules(B)=%d rules(A+B)=%d | fidelity(A)=%.4f (B)=%.4f (A+B)=%.4f | delta=%.4f",
-            rulesA, rulesB, rulesAB, fA, fB, fAB, delta);
+        String narrative = String.format(Locale.ROOT,
+            "rules(A)=%d rules(B)=%d rules(A+B)=%d | panel=%d matches=%d/%d/%d "
+                    + "| fidelity(A)=%.4f (B)=%.4f (A+B)=%.4f | coverage delta=%.4f",
+            rulesA, rulesB, rulesAB, obligations, correctA, correctB, correctAB, fA, fB, fAB, delta);
+        return new StudyResult(rulesA, rulesB, rulesAB, (int) (fA * 10000),
+                (int) (fB * 10000), (int) (fAB * 10000), delta, narrative);
+    }
 
-        return new StudyResult(rulesA, rulesB, rulesAB,
-            (int) (fA * 10000), (int) (fB * 10000), (int) (fAB * 10000),
-            delta, narrative);
+    private static int matches(DistillationPipeline.RunResult run) {
+        return run.assessment().outputs().getFirst().matches();
     }
 }

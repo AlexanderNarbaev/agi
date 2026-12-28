@@ -44,7 +44,9 @@ score to learning. See [EXP-009B](reports/EXP-009-report.md).
   count and distinct training keys can differ. The legacy field `inputBits`
   counts source **bytes** in this writer. `ModelToMatrix` records ingestion
   without a teacher comparison.
-- Rows without `evaluation` keep their historical values. Only those rows
+- Older three-field usage rows count towards runs, bytes and sample counts
+  only. The summary reports `usage_only_runs`. They never enter either mean.
+- Complete rows without `evaluation` keep their historical values. Only those rows
   contribute to `mean_eval_delta`. Only measured new rows contribute to
   `held_out_mean` and `held_out_runs`. Invalid rows remain on disk. The
   reader marks a partial summary and reports how many it skipped.
@@ -71,6 +73,15 @@ The historical rows below keep the original field names and precision.
 {"sourceId":"source-A","datasetOrPattern":"and","inputBits":8,"samplesUsed":16,"hdcPromoted":0,"birClausesSynthesized":1,"tsetlinLiterals":0,"fidelity":1.0000,"durationMs":17,"timestampMs":1790501351836,"artifactHash":"8b697655"}
 {"sourceId":"source-B","datasetOrPattern":"or","inputBits":8,"samplesUsed":16,"hdcPromoted":0,"birClausesSynthesized":1,"tsetlinLiterals":0,"fidelity":1.0000,"durationMs":0,"timestampMs":1790501351837,"artifactHash":"b1420cf5"}
 ```
+
+## Two teachers on a common panel
+
+`SuperAdditivityStudy` uses five held-out keys with two required answers
+per key (AND and OR). A missing task gets no credit. Each arm has ten
+obligations. The first teacher alone answered 5 correctly, the second 0,
+and the two together 5. The combined arm uses its own per-output counts.
+The registry grew from one table to two with zero gain over the stronger
+arm. These synthetic results measure coverage and agreement only.
 
 ## Open questions
 

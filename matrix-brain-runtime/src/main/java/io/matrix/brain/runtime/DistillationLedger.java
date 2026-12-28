@@ -123,14 +123,30 @@ public final class DistillationLedger {
 
     public Path path() { return ledgerPath; }
 
-    /** Parse the same complete rows for both the reader and the summary. */
-    private List<Entry> entries(int[] skipped) throws java.io.IOException {
+    /** Three-field usage rows predate complete records. They can never supply a score. */
+    private static final class Usage {
+        int runs;
+        int skipped;
+        long bytes;
+        long samples;
+    }
+
+    private List<Entry> entries(Usage usage) throws java.io.IOException {
         List<Entry> rows = new ArrayList<>();
         if (!Files.exists(ledgerPath)) return rows;
         for (String line : Files.readAllLines(ledgerPath)) {
             if (line.isBlank()) continue;
             try {
                 var node = JSON.readTree(line);
+                if (node.size() == 3 && node.path("sourceId").isTextual()
+                        && node.path("inputBits").isIntegralNumber() && node.path("inputBits").canConvertToInt()
+                        && node.path("samplesUsed").isIntegralNumber() && node.path("samplesUsed").canConvertToInt()
+                        && node.path("inputBits").intValue() >= 0 && node.path("samplesUsed").intValue() >= 0) {
+                    usage.runs++;
+                    usage.bytes += node.get("inputBits").intValue();
+                    usage.samples += node.get("samplesUsed").intValue();
+                    continue;
+                }
                 for (String key : List.of("inputBits", "samplesUsed", "hdcPromoted", "birClausesSynthesized",
                         "tsetlinLiterals", "durationMs", "timestampMs")) {
                     if (!node.path(key).isIntegralNumber()) throw new IllegalArgumentException("invalid " + key);
@@ -151,8 +167,8 @@ public final class DistillationLedger {
                 }
                 rows.add(JSON.treeToValue(node, Entry.class));
             } catch (com.fasterxml.jackson.core.JsonProcessingException | IllegalArgumentException corrupt) {
-                skipped[0]++;
-                LOG.warning("Ignoring malformed distillation ledger entry " + skipped[0] + " in " + ledgerPath);
+                usage.skipped++;
+                LOG.warning("Ignoring malformed distillation ledger entry " + usage.skipped + " in " + ledgerPath);
             }
         }
         return rows;
@@ -160,18 +176,19 @@ public final class DistillationLedger {
 
     public synchronized java.util.Map<String, Object> summary() {
         var out = new java.util.LinkedHashMap<String, Object>();
-        int[] skipped = {0};
+        Usage usage = new Usage();
         boolean failed = false;
         List<Entry> rows;
         try {
-            rows = entries(skipped);
+            rows = entries(usage);
         } catch (java.io.IOException unreadable) {
             rows = List.of();
             failed = true;
         }
-        out.put("runs", rows.size());
-        out.put("total_inputs_bytes", rows.stream().mapToLong(Entry::inputBits).sum());
-        out.put("total_inputs_count", rows.stream().mapToLong(Entry::samplesUsed).sum());
+        out.put("runs", rows.size() + usage.runs);
+        out.put("usage_only_runs", usage.runs);
+        out.put("total_inputs_bytes", usage.bytes + rows.stream().mapToLong(Entry::inputBits).sum());
+        out.put("total_inputs_count", usage.samples + rows.stream().mapToLong(Entry::samplesUsed).sum());
         out.put("total_hdc_promoted", rows.stream().mapToLong(Entry::hdcPromoted).sum());
         out.put("total_bir_clauses_induced", rows.stream().mapToLong(Entry::birClausesSynthesized).sum());
         out.put("total_tsetlin_automata_updated", rows.stream().mapToLong(Entry::tsetlinLiterals).sum());
@@ -185,9 +202,11 @@ public final class DistillationLedger {
         if (measured.getCount() > 0) out.put("held_out_mean", measured.getAverage());
         out.put("unmeasured_runs", rows.size() - measured.getCount() - legacy.getCount());
         out.put("path", ledgerPath.toString());
-        if (skipped[0] > 0 || failed) {
+        if (usage.skipped > 0 || failed) {
+            System.err.println("[DistillationLedger] PARTIAL summary: rows skipped=" + usage.skipped
+                    + ", read failed=" + failed);
             out.put("partial", true);
-            out.put("unparsed_lines", skipped[0]);
+            out.put("unparsed_lines", usage.skipped);
             out.put("read_failed", failed);
         }
         return out;
@@ -217,6 +236,6 @@ public final class DistillationLedger {
     }
 
     public synchronized List<Entry> readAll() throws java.io.IOException {
-        return entries(new int[1]);
+        return entries(new Usage());
     }
 }

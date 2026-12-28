@@ -173,7 +173,7 @@ public final class LearningWindowExperiment {
         Set<String> trainKeys = new HashSet<>();
         Set<String> testKeys = new HashSet<>();
         for (Entry entry : admitted) {
-            if (entry.role() != EpisodeRole.ORGANIC) continue;
+            if (entry.role() == null || !entry.role().organic()) continue;
             if (entry.input().isBlank() || !Double.isFinite(entry.confidence())
                     || entry.confidence() < 0 || entry.confidence() > 1) {
                 throw new IllegalArgumentException("Invalid organic observation");
@@ -194,7 +194,7 @@ public final class LearningWindowExperiment {
     private static boolean agrees(JsonNode json, Entry entry) {
         if (!entry.id().equals(json.path("id").textValue())
                 || entry.role() != EpisodeRole.parse(json.path("role").textValue())) return false;
-        if (entry.role() != EpisodeRole.ORGANIC) return true;
+        if (entry.role() == null || !entry.role().organic()) return true;
         return entry.input().equals(json.path("input").textValue())
                 && entry.reply().equals(json.path("reply").textValue())
                 && json.path("confidence").isNumber()

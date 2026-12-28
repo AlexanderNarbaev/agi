@@ -183,4 +183,16 @@ class DistillationLedgerRobustnessTest {
                 .containsEntry("mean_eval_delta", 0.9);
         assertThat(Files.readAllLines(f)).hasSize(6);
     }
+
+    @Test
+    void usageOnlyHistoryCannotEnterAnAgreementMean(@TempDir Path dir) throws Exception {
+        Path f = dir.resolve("usage.ndjson");
+        write(f, "{\"sourceId\":\"a\",\"inputBits\":1024,\"samplesUsed\":4}", GOOD_LINE);
+        var ledger = new DistillationLedger(f);
+        assertThat(ledger.summary()).containsEntry("runs", 2).containsEntry("usage_only_runs", 1)
+                .containsEntry("total_inputs_bytes", 1034L).containsEntry("total_inputs_count", 6L)
+                .containsEntry("mean_eval_delta", 0.9).containsEntry("held_out_runs", 0L)
+                .doesNotContainKeys("held_out_mean", "partial");
+        assertThat(ledger.readAll()).singleElement().satisfies(row -> assertThat(row.sourceId()).isEqualTo("src"));
+    }
 }
