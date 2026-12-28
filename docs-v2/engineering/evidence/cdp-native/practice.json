@@ -1,0 +1,588 @@
+{
+  "decision": "OD-086",
+  "full": {
+    "head": "acac56fd7f684608782dd1b30360f7248ad57f15",
+    "baseCheck": "23bcc0c54c82b0468c4c8e79e9735eecec07b6b3",
+    "coreTree": "1493b2068490bcfb431d520eb2c2165e92808b38",
+    "productionTree": "59d72354171536f5959e7e88bdb427bc8647e2a4",
+    "old": {
+      "files": 1490,
+      "tests": 10564,
+      "pass": 10370,
+      "failures": 0,
+      "errors": 0,
+      "skips": 194,
+      "exit": 0,
+      "xmlManifest": "5208bb782cc81dd263b20072056238b33d9d850fcd5a82b7fddaab0f9272004e"
+    },
+    "partial": {
+      "files": 65,
+      "tests": 313,
+      "pass": 313,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit": 0,
+      "xmlManifest": "082ea77f60c96c1c2f05300ab610112441da58c50521c26eaf83301c3125f476"
+    },
+    "run": {
+      "files": 1490,
+      "tests": 10578,
+      "pass": 10384,
+      "failures": 0,
+      "errors": 0,
+      "skips": 194,
+      "exit": 0,
+      "xmlManifest": "98a6425e6c08294aca0c57b14f37adb942ccc9d01b83587bd0c82a185e36e056"
+    },
+    "added": [
+      {
+        "case": "io.matrix.cognitive.CognitiveSolverTest#overBudgetForecastAllowsOneLaunchAndIsSeparateFromTheOutcome()",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.cognitive.algorithms.AlgorithmSelectorTest#roundingCannotTurnALargeEstimateIntoAnAffordableMethod()",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01EvaluationReviewTest#agreeingPublicRecordsCannotExcuseAChangedInput(Path)",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01EvaluationReviewTest#matchingDigestsDoNotOverrideTrainingOverlap(Path)",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01EvaluationReviewTest#publicCheckPrecedesPrivateReadsAndDiagnosticsContainNoGold(Path)",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01EvaluationReviewTest#reproducesImportAndRequiresANewPrivateDirectory(Path)",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01PairedReviewTest#aRefutationLabelWithoutTheRequestedSourceDoesNotProveProvenance()",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01PairedReviewTest#everyClaimedMatchRequiresItsOwnIdentifierAndNoMatchCanBeInvented()",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01PairedReviewTest#wrongDocumentOrWorkspaceCannotKeepMatchedCreditInThePublicRecord(Path)",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01PartitionReviewTest#aValidClaimIdentifierDoesNotReplaceItsMissingOrForeignEvidence(Path)",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01PartitionReviewTest#anExclusionListNeedsActualDigestsAndSearchableText(Path)",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.crj.runner.Crj01PartitionReviewTest#anUndeclaredTrainingDocumentInTheImportedWorkspaceStillCounts(Path)",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.knowledge.ArtifactReportResourceTest#advisoryLaunchIsLocalToTheCurrentAttemptIncludingReplay()",
+        "result": "pass",
+        "occurrences": 1
+      },
+      {
+        "case": "io.matrix.knowledge.ArtifactReportResourceTest#budgetEstimateCannotBypassConsentOrHideAFailedWrite()",
+        "result": "pass",
+        "occurrences": 1
+      }
+    ],
+    "changes": {
+      "missing": [],
+      "unexpected": []
+    }
+  },
+  "coreTree": "0bb73135164548fd12defe7926100e8c9921640a",
+  "productionTree": "f5d067559331dddf11cf257274a06511ffcb4f5c",
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/AssessmentDataset.java": "2f92c95a9304b93369854d97e053e633cda474d29581b6cd8555160f472337c8",
+    "matrix-core/src/main/java/io/matrix/knowledge/AssessmentGenerator.java": "d6c1254b37a3f9c8dbf4fa96703aed3a193f1906d4a57fed1dabd43d99122aff",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "b93e3ff487db2528629c4d85212484ab6cdb221e6f705bb09e9eaaa86b132a68",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningState.java": "cba9041ddd027fc3aba3a69f10d738b0a841d1a377a713e81f1efbc3ea481097",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "2e68d18e08ebcbec6eae5aa34814b7c88f8a15ed8f92198677342b45e3a50bbe",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "91224e9d9c18f96852e0acc19822a5f091e32a2d8ca724dc716e005698b6a0df"
+  },
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/AssessmentDataset.java": "ddfdf31aa31b2dd32d71d1f63a446f48a20d089582c390442bb7370704d8b15e",
+    "matrix-core/src/main/java/io/matrix/knowledge/AssessmentGenerator.java": "26abf023ddf8fe92bdc7103012c3946fd977882818dab60b77becd254f07b062",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeWorkbench.java": "443884726b6a6beb09cba90a2ad052f54e4c7d2d3c4d7b2183f2b0d5fd173554",
+    "matrix-core/src/main/java/io/matrix/knowledge/LearningState.java": "908018d17652212200b0ad2ae6df00af169d0cd3a0ea1b399736fcd804cdf29a",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "d1f480bda0def43ef5a94005810b708283f3f61042e309a036c4a5f00c5a0069",
+    "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java": "ed1b4303908d77c5c48a9228d73da7e4c1ec6fe167480776a994b11f980ccb81"
+  },
+  "focused": {
+    "practiceRed": {
+      "tests": 4,
+      "errors": [],
+      "passed": 1,
+      "failed": [
+        "aCorrectionCannotKeepGradingAnOldKeyOrEraseItsPriorOutcome(Path)",
+        "pendingAssessmentItemsAreBlockedAtReadAndAtSubmission(Path)",
+        "retiredAssessmentItemsAreBlockedAtReadAndAtSubmission(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "845ad35ac3af7b6247207da0b0e26d6fef99ede2377590695a09fb2139709bf8"
+    },
+    "practiceAll": {
+      "tests": 92,
+      "errors": [
+        "theLearningStateFollowsTheEvidence()",
+        "theLifecycleSurvivesARestart()"
+      ],
+      "passed": 85,
+      "failed": [
+        "aContradictingOutcomeRegressesTheStateAndTheRegressionIsRecorded(Path)",
+        "theEarlierMasteryRecordSurvivesTheRegression(Path)",
+        "theEvidenceAdvancesTheStateAndTheAdvanceIsRecorded(Path)",
+        "thePackagesOwnConceptsAreNotGeneratedAgain(Path)",
+        "theTransitionsSurviveARestart(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "ba8fa99c7bb954e01f79469fe13a26654a770942df743e5188a798e77ae1097f"
+    },
+    "practiceTeachRed": {
+      "tests": 1,
+      "errors": [],
+      "passed": 0,
+      "failed": [
+        "teachBackCannotGradeAWithdrawnPackageEvenWithAZeroGainThreshold(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "f6b2de5b350bb587d5d6dc02274127ada939b6f57fdf021b61665fe54ea26260"
+    },
+    "practiceCorrectionRed": {
+      "tests": 1,
+      "errors": [],
+      "passed": 0,
+      "failed": [
+        "aProvisionalCorrectionDoesNotSupplyANewAnswerKey(Path)"
+      ],
+      "exit": 1,
+      "xmlSha256": "84f503bc0cca4fd5944c47a5d70c3355487873776bfc95f78ac27eb6deed7741"
+    },
+    "practiceNativeRed": {
+      "tests": 1,
+      "errors": [],
+      "passed": 0,
+      "failed": [
+        "nativeAssessmentReturnsTheRecordedOutcomeAndLearningState()"
+      ],
+      "exit": 1,
+      "xmlSha256": "1279323458ce5a09696ff7f7e9ac0c8713bab6f2534f1a30cd7ee614df84a1c6"
+    },
+    "practiceCorrected": {
+      "tests": 105,
+      "errors": [],
+      "passed": 105,
+      "failed": [],
+      "exit": 0,
+      "xmlSha256": "7650b1f6dd2d33962cc5bee6992f319d4f1056509d2886fea5b12ab5bf9b79c5"
+    }
+  },
+  "images": {
+    "quarkus42": {
+      "image": "ab9fde9ae4a1f63fd417e9b33b34b627a801b6b2d0bfb46a7c10bb8bb3ca4406",
+      "coreTree": "1493b2068490bcfb431d520eb2c2165e92808b38",
+      "productionTree": "59d72354171536f5959e7e88bdb427bc8647e2a4",
+      "assessments": [
+        {
+          "mode": "repeated",
+          "listTarget": 6,
+          "status": [
+            500,
+            500,
+            500,
+            500,
+            500,
+            500
+          ],
+          "writes": 6,
+          "listStable": 8,
+          "stableStatus": 500,
+          "finalWrites": 7
+        },
+        {
+          "mode": "removed",
+          "listTarget": 6,
+          "status": [
+            500,
+            500,
+            500,
+            500,
+            500,
+            500
+          ],
+          "writes": 6,
+          "listStable": 8,
+          "stableStatus": 500,
+          "finalWrites": 7
+        },
+        {
+          "mode": "alternate",
+          "listTarget": 6,
+          "status": [
+            500,
+            500,
+            500,
+            500,
+            500,
+            500
+          ],
+          "writes": 6,
+          "listStable": 8,
+          "stableStatus": 500,
+          "finalWrites": 7
+        }
+      ]
+    },
+    "quarkus44": {
+      "image": "93a7c2fe2052c86f12292b0b6ce88c5d0205938e0c85b00f8628205957d1e391",
+      "coreTree": "706c6b047246b7ec485b62d4dcf18adc00fa9704",
+      "productionTree": "53beb84a4e18069e6ab8980d879889a56b9c7ce0",
+      "assessments": [
+        {
+          "mode": "repeated",
+          "listTarget": 0,
+          "status": [
+            400,
+            400,
+            400,
+            400,
+            400,
+            400
+          ],
+          "writes": 0,
+          "listStable": 8,
+          "stableStatus": 500,
+          "finalWrites": 1
+        },
+        {
+          "mode": "removed",
+          "listTarget": 0,
+          "status": [
+            400,
+            400,
+            400,
+            400,
+            400,
+            400
+          ],
+          "writes": 0,
+          "listStable": 8,
+          "stableStatus": 500,
+          "finalWrites": 1
+        },
+        {
+          "mode": "alternate",
+          "listTarget": 6,
+          "status": [
+            500,
+            500,
+            500,
+            500,
+            500,
+            500
+          ],
+          "writes": 6,
+          "listStable": 8,
+          "stableStatus": 500,
+          "finalWrites": 7
+        }
+      ]
+    },
+    "quarkus45": {
+      "image": "bf18ce1d76f90753d7cc72397bdcf7d11df168b29d3261892937d13a86773d09",
+      "coreTree": "0bb73135164548fd12defe7926100e8c9921640a",
+      "productionTree": "f5d067559331dddf11cf257274a06511ffcb4f5c",
+      "assessments": [
+        {
+          "mode": "repeated",
+          "listTarget": 0,
+          "status": [
+            400,
+            400,
+            400,
+            400,
+            400,
+            400
+          ],
+          "writes": 0,
+          "listStable": 8,
+          "stableStatus": 200,
+          "finalWrites": 1
+        },
+        {
+          "mode": "removed",
+          "listTarget": 0,
+          "status": [
+            400,
+            400,
+            400,
+            400,
+            400,
+            400
+          ],
+          "writes": 0,
+          "listStable": 8,
+          "stableStatus": 200,
+          "finalWrites": 1
+        },
+        {
+          "mode": "alternate",
+          "listTarget": 6,
+          "status": [
+            200,
+            200,
+            200,
+            200,
+            200,
+            200
+          ],
+          "writes": 6,
+          "listStable": 8,
+          "stableStatus": 200,
+          "finalWrites": 7
+        }
+      ]
+    }
+  },
+  "nativeReports": [
+    {
+      "mode": "repeated",
+      "view": "current",
+      "status": 201,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "repeated",
+      "view": "historical",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "repeated",
+      "view": "current-replay",
+      "status": 200,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "removed",
+      "view": "current",
+      "status": 201,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "removed",
+      "view": "historical",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "removed",
+      "view": "current-replay",
+      "status": 200,
+      "disposition": "ABSTAINED",
+      "claims": [],
+      "explained": true,
+      "digestMatched": true
+    },
+    {
+      "mode": "alternate",
+      "view": "current",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "alternate",
+      "view": "historical",
+      "status": 201,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    },
+    {
+      "mode": "alternate",
+      "view": "current-replay",
+      "status": 200,
+      "disposition": "ANSWERED",
+      "claims": [
+        "target"
+      ],
+      "explained": false,
+      "digestMatched": true
+    }
+  ],
+  "postgresql": [
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP",
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit?neuronId=missing",
+      "status": 200
+    },
+    {
+      "expected": 404,
+      "passed": true,
+      "path": "/api/v1/explain/missing",
+      "status": 404
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "DOWN"
+      },
+      "expected": 503,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 503
+    },
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 200
+    },
+    {
+      "expected": 200,
+      "passed": true,
+      "path": "/api/v1/explain/audit",
+      "status": 200
+    },
+    {
+      "checks": {
+        "Database connections health check": "UP",
+        "Reactive PostgreSQL connections health check": "DOWN"
+      },
+      "expected": 503,
+      "passed": true,
+      "path": "/q/health/ready",
+      "status": 503
+    },
+    {
+      "checks": {
+        "verification": "UP"
+      },
+      "expected": 200,
+      "passed": true,
+      "path": "/q/health/live",
+      "status": 200
+    }
+  ],
+  "runs": {
+    "smoke45": {
+      "files": 4,
+      "tests": 97,
+      "pass": 97,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "b7037fb7d506e5cda14d0eeebc13b636e66c81e20eac2044a5e19cf2ee63b275"
+    },
+    "review45": {
+      "files": 291,
+      "tests": 1853,
+      "pass": 1838,
+      "skips": 15,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "5a73c79d81b023f9450a39db221ee9ebc3b61fe7a66cf0cc1a4050241f051d88"
+    }
+  }
+}

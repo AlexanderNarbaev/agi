@@ -10,6 +10,7 @@ import java.util.List;
  * FALLS and the transition is explained in the note - a regression must be
  * observable, not hidden behind a stale mastery label.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public record LearningState(
         String conceptId,
         LearningDimension dimension,

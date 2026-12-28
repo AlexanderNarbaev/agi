@@ -545,4 +545,182 @@ class RevisionDependencyTest {
             assertThat(bench.workspace("w").derivations()).containsExactlyElementsOf(whole.derivations());
         }
     }
+
+    @Test
+    void retiredAssessmentItemsAreBlockedAtReadAndAtSubmission(@TempDir Path directory) {
+        checkRetiredAssessment(directory.resolve("removed.sqlite"), false);
+    }
+
+    @Test
+    void pendingAssessmentItemsAreBlockedAtReadAndAtSubmission(@TempDir Path directory) {
+        checkRetiredAssessment(directory.resolve("repeated.sqlite"), true);
+    }
+
+    private static void checkRetiredAssessment(Path db, boolean repeated) {
+        // A previous generator could persist both twins before the source changed.
+        var earlier = AssessmentGenerator.generate(beforeReplacement(true, false), Set.of()).items();
+        var affected = earlier.stream().filter(item -> item.conceptId().equals("target")).toList();
+        assertThat(affected).hasSize(6).filteredOn(AssessmentItem::heldOut).hasSize(3);
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(fixture(repeated));
+            store.recordAssessmentItems("w", earlier);
+        }
+        for (boolean restart : List.of(false, true)) {
+            try (var bench = KnowledgeWorkbench.at(db.toString())) {
+                var api = new LearningWorkbenchResource();
+                api.workbench = bench;
+                assertThat(bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY,
+                        Set.of(), "first").answered()).isTrue();
+                assertThat(bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY).answered()).isFalse();
+                var stable = earlier.stream().filter(i -> i.conceptId().equals("stable")).toList();
+                assertThat(bench.dataset("w").items()).containsAll(stable).doesNotContainAnyElementsOf(affected);
+                int history = bench.outcomes("w").size();
+                for (var item : affected) {
+                    try (var reply = api.assess("w", new LearningWorkbenchResource.AssessRequest(
+                            item.id(), TARGET, 0.8, "obsolete"))) {
+                        assertThat(reply.getStatus()).isEqualTo(400);
+                    }
+                }
+                assertThat(bench.outcomes("w")).hasSize(history);
+                var valid = stable.stream().filter(i -> !i.heldOut()).findFirst().orElseThrow();
+                assertThat(bench.assess("w", valid.id(), String.join(" ", valid.keyTerms()), 1, "valid")
+                        .correct()).isTrue();
+                if (!restart) {
+                    var rebuilt = bench.generateAssessment("w");
+                    assertThat(rebuilt.items()).containsAll(stable)
+                            .noneMatch(item -> Set.of("middle", "target", "root").contains(item.conceptId()));
+                }
+                assertThat(api.assessment("w").get("items")).isEqualTo(bench.dataset("w").items());
+                assertThat(bench.dataset("w").items()).containsAll(stable).doesNotContainAnyElementsOf(affected);
+            }
+        }
+        try (var store = new KnowledgeStore(db)) {
+            assertThat(store.assessmentItems("w")).containsAll(affected);
+            assertThat(store.outcomes("w")).hasSize(2);
+        }
+    }
+
+    @Test
+    void aCorrectionCannotKeepGradingAnOldKeyOrEraseItsPriorOutcome(@TempDir Path dir) {
+        Path db = dir.resolve("corrected-assessments.sqlite");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(beforeReplacement(false, false));
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            bench.generateAssessment("w");
+            var prior = bench.dataset("w").items();
+            var old = prior.stream().filter(i -> i.conceptId().equals("root") && !i.heldOut())
+                    .findFirst().orElseThrow();
+            var recorded = bench.assess("w", old.id(), String.join(" ", old.keyTerms()), 1, "first");
+            assertThat(recorded.correct()).isTrue();
+            correctPremise(bench);
+            assertThat(bench.dataset("w").items()).noneMatch(item -> item.conceptId().equals("target")
+                    || item.conceptId().equals("middle") || item.id().equals(old.id()));
+            var replaced = bench.generateAssessment("w").items();
+            assertThat(replaced).anyMatch(item -> item.conceptId().equals("root"))
+                    .noneMatch(item -> item.id().equals(old.id()));
+            org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                    bench.assess("w", old.id(), ROOT, 1, "old")).isInstanceOf(IllegalArgumentException.class);
+            assertThat(bench.outcomes("w")).containsExactly(recorded);
+            assertThat(bench.learningStates("w")).noneMatch(s -> s.evidenceItemIds().contains(old.id()));
+        }
+    }
+
+    @Test
+    void anIndependentProofKeepsBothTwinsEligible(@TempDir Path dir) {
+        Path db = dir.resolve("independent.sqlite");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(beforeReplacement(false, true));
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            var target = bench.generateAssessment("w").items().stream()
+                    .filter(i -> i.conceptId().equals("target")).toList();
+            assertThat(target).hasSize(6);
+            correctPremise(bench);
+            assertThat(bench.dataset("w").items()).containsAll(target);
+            assertThat(bench.generateAssessment("w").items()).containsAll(target);
+        }
+    }
+
+    @Test
+    void packagedItemsRespectTheCurrentViewEvenWithACachedPackage(@TempDir Path dir) throws Exception {
+        var file = Files.writeString(dir.resolve("assessment.json"), """
+                {"dataset":{"id":"local","version":1},"items":[
+                  {"id":"train","dimension":"RECALL","concept":"target","prompt":"Signal?","keyTerms":["violet"]},
+                  {"id":"test","dimension":"RECALL","concept":"target","prompt":"Name it.",
+                   "keyTerms":["violet"],"heldOut":true},
+                  {"id":"ok","dimension":"RECALL","concept":"stable","prompt":"Where?","keyTerms":["garden"]}
+                ]}
+                """);
+        var initial = beforeReplacement(true, false);
+        var cached = AssessmentDataset.load(file, initial);
+        assertThat(cached.available(initial, List.of()).items()).hasSize(3);
+        for (boolean repeated : List.of(false, true)) {
+            var restricted = cached.available(fixture(repeated), List.of());
+            assertThat(restricted.items()).extracting(AssessmentItem::id).containsExactly("ok");
+            assertThat(restricted.skipped()).hasSize(2).allMatch(s -> s.contains("revalidation"));
+        }
+        assertThat(cached.items()).hasSize(3);
+    }
+
+    @Test
+    void selectingAnotherRevisionCannotLeaveAStaleExerciseInThePlanner(@TempDir Path dir) {
+        var db = dir.resolve("change.sqlite");
+        var initial = beforeReplacement(true, false);
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(initial);
+        }
+        try (var workbench = KnowledgeWorkbench.at(db.toString())) {
+            workbench.generateAssessment("w");
+            var earlier = workbench.dataset("w");
+            assertThat(earlier.items()).anyMatch(i -> i.conceptId().equals("target"));
+            workbench.selectSourceRevision(fixture(false).sourceRevisionSelections().getLast());
+            var remaining = workbench.dataset("w");
+            assertThat(remaining.items()).isNotEmpty().allMatch(i -> i.conceptId().equals("stable"));
+            assertThat(workbench.nextExercises("w", earlier.items().size())).isNotEmpty()
+                    .allMatch(s -> s.item().conceptId().equals("stable"));
+        }
+    }
+
+    @Test
+    void teachBackCannotGradeAWithdrawnPackageEvenWithAZeroGainThreshold(@TempDir Path dir) {
+        String workspace = "photosynthesis";
+        try (var bench = KnowledgeWorkbench.at(dir.resolve("teach.sqlite").toString())) {
+            var archive = bench.loadBundledPackage(workspace);
+            String concept = archive.concepts().stream().filter(c -> workspace.equalsIgnoreCase(c.name()))
+                    .findFirst().orElseThrow().id();
+            assertThat(bench.teachBackExperiment(workspace, concept, 0).probes()).isPositive();
+            var replaced = archive.claims().stream().filter(c -> concept.equals(c.conceptId()) && c.isEstablished())
+                    .findFirst().orElseThrow();
+            bench.refine(workspace, new KnowledgeRefiner.Refinement(concept, replaced.id(),
+                    "The observation needs further review.", null, null, ClaimStatus.SUPPORTED, 0.9,
+                    SourceKind.HUMAN_ASSERTION, "Review", "urn:test:review", "Review required.", 90, 90,
+                    RevisionKind.CORRECTION, "Correction.", List.of(), List.of(), List.of(replaced.proposition()),
+                    List.of(), null, null));
+            var after = bench.teachBackExperiment(workspace, concept, 0);
+            assertThat(after.probes()).isZero();
+            assertThat(after.metExpectation()).isFalse();
+            assertThat(after.conclusion()).contains("revalidation");
+        }
+    }
+
+    @Test
+    void aProvisionalCorrectionDoesNotSupplyANewAnswerKey(@TempDir Path dir) {
+        Path db = dir.resolve("review.sqlite");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(beforeReplacement(false, false));
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            bench.generateAssessment("w");
+            bench.refine("w", new KnowledgeRefiner.Refinement("root", "root",
+                    "The glacier might be stationary.", null, null, ClaimStatus.HYPOTHESIS, 0.4,
+                    SourceKind.HUMAN_ASSERTION, "Unconfirmed reading", "urn:test:unconfirmed",
+                    "Pending independent review.", 40, 40, RevisionKind.CORRECTION,
+                    "The observation requires review.", List.of(), List.of(), List.of(ROOT), List.of(), null, null));
+            assertThat(bench.generateAssessment("w").items()).isNotEmpty()
+                    .allMatch(item -> item.conceptId().equals("stable"));
+            assertThat(bench.dataset("w").items()).isNotEmpty()
+                    .allMatch(item -> item.conceptId().equals("stable"));
+        }
+    }
 }

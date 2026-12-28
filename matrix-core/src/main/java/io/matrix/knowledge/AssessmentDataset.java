@@ -10,8 +10,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * A versioned assessment dataset (owner directive §26).
@@ -52,6 +54,41 @@ public final class AssessmentDataset {
         all.addAll(items);
         return new AssessmentDataset(base.id(), base.version(), base.description(), all,
                 base.skipped());
+    }
+
+    /**
+     * Read eligibility from the current proof graph even when the package is cached.
+     * Authored items identify only a concept. Generated items can additionally be
+     * checked against the complete deterministic item for the surviving claims.
+     */
+    AssessmentDataset available(KnowledgeSnapshot archive, List<AssessmentItem> stored) {
+        var current = SourceRevisionView.project(archive, null);
+        var affected = AssessmentGenerator.affectedConcepts(archive, current);
+        if (affected.isEmpty() && stored.isEmpty()) return this;
+        Set<String> covered = new LinkedHashSet<>();
+        Set<String> present = new LinkedHashSet<>();
+        List<String> reasons = new ArrayList<>(skipped);
+        List<AssessmentItem> active = new ArrayList<>();
+        for (var item : items) {
+            covered.add(item.conceptId());
+            present.add(item.id());
+            if (affected.contains(item.conceptId())) {
+                reasons.add(item.id() + " needs revalidation after a change of support");
+            } else {
+                active.add(item);
+            }
+        }
+        Set<AssessmentItem> regenerated = affected.isEmpty() || stored.isEmpty() ? Set.of()
+                : new LinkedHashSet<>(AssessmentGenerator.generateCurrent(current, covered, affected).items());
+        for (var item : stored) {
+            if (!present.add(item.id())) continue;
+            if (affected.contains(item.conceptId()) && !regenerated.contains(item)) {
+                reasons.add(item.id() + " needs revalidation after a change of support");
+            } else {
+                active.add(item);
+            }
+        }
+        return new AssessmentDataset(id, version, description, active, reasons);
     }
 
     private AssessmentDataset(String id, int version, String description, List<AssessmentItem> items) {

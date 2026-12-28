@@ -416,4 +416,53 @@ class MatrixIT {
         assertThat(report.path("testProcedure").asText()).isNotBlank();
         assertThat(report.has("overall") || report.has("intelligence")).isFalse();
     }
+
+    @Test
+    @Order(14)
+    void nativeAssessmentReturnsTheRecordedOutcomeAndLearningState() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String workspace = "/v1/workbench/workspaces/native-practice";
+        String first = "Paleomagnetic measurements of cooling lava reveal the direction of the field "
+                + "at the time the lava hardened.";
+        String multipart = "--matrix-note\r\nContent-Disposition: form-data; name=\"file\"; "
+                + "filename=\"notes.txt\"\r\nContent-Type: text/plain\r\n\r\n" + first
+                + "\r\n--matrix-note\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\nen"
+                + "\r\n--matrix-note--\r\n";
+        var upload = HttpRequest.newBuilder(URI.create(base).resolve(workspace + "/documents"))
+                .timeout(Duration.ofSeconds(20))
+                .header("Content-Type", "multipart/form-data; boundary=matrix-note")
+                .POST(BodyPublishers.ofString(multipart)).build();
+        var assessment = HttpRequest.newBuilder(URI.create(base).resolve(workspace + "/assessment"))
+                .timeout(Duration.ofSeconds(10)).GET().build();
+        var imported = http.send(upload, HttpResponse.BodyHandlers.ofString());
+        assertThat(imported.statusCode()).isEqualTo(200);
+        var ready = http.send(assessment, HttpResponse.BodyHandlers.ofString());
+        assertThat(ready.statusCode()).isEqualTo(200);
+        var item = mapper.readTree(ready.body()).path("items").get(0);
+        var itemId = item.path("id").asText();
+        var words = new java.util.ArrayList<String>();
+        item.path("keyTerms").forEach(term -> words.add(term.asText()));
+        assertThat(words).isNotEmpty();
+        var attempt = java.util.Map.of("itemId", itemId, "answer", String.join(" ", words),
+                "confidence", 0.8, "sessionId", "native-practice");
+        var request = HttpRequest.newBuilder(URI.create(base).resolve(workspace + "/assess"))
+                .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString(mapper.writeValueAsString(attempt))).build();
+        var graded = http.send(request, HttpResponse.BodyHandlers.ofString());
+        var history = HttpRequest.newBuilder(URI.create(base).resolve(workspace + "/outcomes"))
+                .timeout(Duration.ofSeconds(10)).GET().build();
+        var recorded = http.send(history, HttpResponse.BodyHandlers.ofString());
+        assertThat(recorded.statusCode()).isEqualTo(200);
+        var outcomes = mapper.readTree(recorded.body());
+        assertThat(outcomes.size()).isOne();
+        assertThat(outcomes.get(0).path("itemId").asText()).isEqualTo(itemId);
+        assertThat(graded.statusCode()).as("assessment after persistence").isEqualTo(200);
+        var result = mapper.readTree(graded.body());
+        assertThat(result.path("outcome")).isEqualTo(outcomes.get(0));
+        assertThat(result.path("outcome").path("correct").asBoolean()).isTrue();
+        var states = result.path("learningStates");
+        assertThat(states.size()).isPositive();
+        assertThat(states.get(0).path("conceptId").asText()).isEqualTo(item.path("conceptId").asText());
+        assertThat(states.get(0).path("evidenceItemIds").get(0).asText()).isEqualTo(itemId);
+    }
 }

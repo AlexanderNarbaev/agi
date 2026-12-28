@@ -1,5 +1,9 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 · 2026-12-28.** [OD-086](../engineering/CDP-ARCHITECTURE-REVIEW.md#practice-after-withdrawal)
+> extends withdrawal to practice and assessment. [Native checks](../engineering/CDP-NATIVE-STATUS.md#assessments-after-withdrawal)
+> distinguish a refused submission from a saved outcome followed by a serialization failure.
+
 > **Solver and reports · 2026-12-28.** [OD-085](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-no-estimate-fits)
 > preserves advisory cost estimates and records dispatch separately.
 > This decision leaves the evaluation budgets and permission checks in place.

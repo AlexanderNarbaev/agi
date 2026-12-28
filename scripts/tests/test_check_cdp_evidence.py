@@ -385,6 +385,33 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(group=group), self.assertRaises(ValueError):
                 evidence.check_evaluator(data, previous)
 
+    def test_practice_rejects_stale_writes_and_requires_other_proofs_to_work(self):
+        for row, key, value in ((0, "writes", 1), (1, "listTarget", 6), (2, "status", [400] * 6),
+                                (0, "stableStatus", 500), (1, "finalWrites", 2)):
+            data = self.read("cdp-native/practice.json")
+            data["images"]["quarkus45"]["assessments"][row][key] = value
+            with self.subTest(row=row, field=key), self.assertRaisesRegex(ValueError, "response or persistence"):
+                evidence.check_assessment_requests(data["images"])
+
+    def test_full_comparison_cannot_absorb_a_missing_case_or_a_new_skip(self):
+        baseline = self.read("cdp-native/withdrawal.json")
+        launch = self.read("cdp-native/launch.json")
+        for key, value in (("added", []), ("changes", {"missing": ["control"], "unexpected": []})):
+            full = self.read("cdp-native/practice.json")["full"]
+            full[key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "unreconciled"):
+                evidence.check_full_comparison(full, baseline, launch, None)
+        full = self.read("cdp-native/practice.json")["full"]
+        full["added"][0]["result"] = "skips"
+        with self.assertRaisesRegex(ValueError, "unreconciled"):
+            evidence.check_full_comparison(full, baseline, launch, None)
+
+    def test_practice_preserves_the_sources_of_prior_measurements(self):
+        data = self.read("cdp-native/practice.json")
+        for name, digest in data["sourceSha256"].items():
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "practice history"):
+                evidence.after_practice({name: digest}, name)
+
     def test_launch_estimate_is_advisory_and_is_not_a_measurement(self):
         for key, value in (("syntheticLedger", False), ("wallTimeOverrunMeasured", True),
                            ("repetitions", 2), ("sourceSha256", {})):

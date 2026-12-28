@@ -34,6 +34,16 @@ def check_sources(files):
         require(hashlib.sha256(path.read_bytes()).hexdigest() == expected, f"source drift in {name}")
 
 
+def after_practice(files, *replaced):
+    """Follow only the named historical source transitions, checking both revisions."""
+    data = json.loads((EVIDENCE / "cdp-native/practice.json").read_text(encoding="utf-8"))
+    current = dict(files)
+    for path in replaced:
+        require(current.get(path) == data["priorSha256"][path], f"practice history changed for {path}")
+        current[path] = data["sourceSha256"][path]
+    return current
+
+
 def after_withdrawal(files, *replaced):
     """Keep prior results bound to the sources that produced them."""
     data = json.loads((EVIDENCE / "cdp-native/withdrawal.json").read_text(encoding="utf-8"))
@@ -42,7 +52,9 @@ def after_withdrawal(files, *replaced):
         require(path in current and current[path] == data["priorSha256"][path],
                 f"withdrawal source history changed for {path}")
         current[path] = data["sourceSha256"][path]
-    return current
+    successors = [path for path in replaced
+                  if path.endswith(("/KnowledgeWorkbench.java", "/RevisionDependencyTest.java"))]
+    return after_practice(current, *successors) if successors else current
 
 
 def check_prior_sources(files, changed):
@@ -89,7 +101,8 @@ def check_assessment(data):
     prefix, marker, _ = native_test_before_private_directory().partition(b"\n    @Test\n    @Order(12)\n")
     require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == sources.pop(suite),
             "native assessment tests changed")
-    check_sources(after_withdrawal(sources, main + "KnowledgeWorkbench.java"))
+    check_sources(after_practice(after_withdrawal(sources, main + "KnowledgeWorkbench.java"),
+                                 main + "AssessmentDataset.java"))
     for tag, tests, failed, errors in (("nativeImportRed", 1, 1, 0), ("pairRed", 1, 0, 1),
                                        ("pairGreen3", 33, 0, 0), ("smoke27", 11, 0, 0)):
         require(data["runs"][tag] == dict(tests=tests, failures=failed, errors=errors,
@@ -565,8 +578,8 @@ def check_verification(data, original, reports):
     require(sources.pop("matrix-core/src/main/java/io/matrix/api/HuggingFaceFetcher.java") == startup["prior"],
             "startup observer before cache policy changed")
     prefix = "matrix-core/src/main/java/io/matrix/knowledge/"
-    check_native({**data, "sourceSha256": after_withdrawal(
-        sources, prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeRetriever.java")})
+    sources = after_withdrawal(sources, prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeRetriever.java")
+    check_native({**data, "sourceSha256": after_practice(sources, prefix + "AssessmentDataset.java")})
     require(data["nativeReports"] == reports, "native report outcomes changed")
     require(data["chain"] == [
         {"phase": phase, "layers": count, "disabled": count == 0, "live": True}
@@ -769,7 +782,8 @@ def check_matched_probes(directory, data):
 
 
 def check_service(data, previous, retained=None):
-    check_native(data)
+    updated = after_practice(data["sourceSha256"], "matrix-core/src/test/java/io/matrix/MatrixIT.java")
+    check_native({**data, "sourceSha256": updated})
     required_sources = {
         "main/java/io/matrix/knowledge/MetricsReport.java", "test/java/io/matrix/MatrixIT.java",
         "test/java/io/matrix/knowledge/MetricsReportTest.java", "main/java/io/matrix/api/HuggingFaceFetcher.java",
@@ -958,7 +972,8 @@ def check_withdrawal(data, previous, retained=None):
     prior, updated = data["priorSha256"], data["sourceSha256"]
     require(set(prior) == set(updated) == paths and all(prior[k] != updated[k] for k in paths),
             "incomplete proof and promotion sources")
-    check_sources(updated)
+    check_sources(after_practice(updated, main + "knowledge/KnowledgeWorkbench.java",
+                                 tests + "knowledge/RevisionDependencyTest.java"))
     earlier = json.loads((EVIDENCE / "cdp-native/revision-dependencies.json").read_text(encoding="utf-8"))
     check_sources(after_withdrawal(earlier["sha256"], main + "knowledge/SourceRevisionView.java",
                                    tests + "knowledge/RevisionDependencyTest.java"))
@@ -1242,6 +1257,132 @@ def check_launch(data, retained=None):
                         "incorrect PostgreSQL health status")
 
 
+def check_full_comparison(full, withdrawal, launch, retained):
+    require(full["head"] == "acac56fd7f684608782dd1b30360f7248ad57f15"
+            and full["baseCheck"] == "23bcc0c54c82b0468c4c8e79e9735eecec07b6b3"
+            and full["coreTree"] == launch["coreTree"] and full["productionTree"] == launch["productionTree"],
+            "wrong revision for full comparison")
+    baseline = withdrawal["runs"]["confirm40"]
+    require(full["old"] == {k: v for k, v in baseline.items() if k != "gradle"}
+            and full["partial"] == launch["runs"]["review42"], "changed comparison inputs")
+    added = index(full["added"], "case")
+    run = full["run"]
+    require(len(added) == 14 and all(v["result"] == "pass" and v["occurrences"] == 1 for v in added.values())
+            and full["changes"] == {"missing": [], "unexpected": []}
+            and run["tests"] == 10578 and run["pass"] == 10384 and run["skips"] == 194
+            and run["files"] == 1490 and run["failures"] == run["errors"] == run["exit"] == 0,
+            "unreconciled full comparison")
+    if retained is not None:
+        def counts(tag, row):
+            require(int((retained / "logs" / (tag + ".rc")).read_text()) == 0, "failed full comparison")
+            results = check_xml(retained / "xml" / tag, row)
+            return Counter((key, outcome) for key, values in results.items() for outcome in values)
+
+        old = counts("confirm40", baseline)
+        delta = counts("review42", full["partial"]) - old
+        require(delta == Counter((key, "pass") for key in added)
+                and counts("confirm43", run) == old + delta, "changed test identity, result or multiplicity")
+
+
+def check_assessment_requests(images):
+    require(set(images) == {"quarkus42", "quarkus44", "quarkus45"}
+            and len({image["image"] for image in images.values()}) == 3, "missing assessment image")
+    for name, image in images.items():
+        rows = index(image["assessments"], "mode")
+        require(set(rows) == {"repeated", "removed", "alternate"}, "missing assessment scenario")
+        for mode, row in rows.items():
+            eligible = name == "quarkus42" or mode == "alternate"
+            saved = 6 if eligible else 0
+            status = 200 if name == "quarkus45" else 500
+            require(row["listTarget"] == row["writes"] == saved
+                    and row["status"] == [status if eligible else 400] * 6
+                    and row["listStable"] == 8 and row["stableStatus"] == status
+                    and row["finalWrites"] == saved + 1, "incorrect assessment response or persistence")
+
+
+def check_practice(data, service, withdrawal, launch, retained=None):
+    main = "matrix-core/src/main/java/io/matrix/knowledge/"
+    test = "matrix-core/src/test/java/io/matrix/"
+    sources = {main + name + ".java" for name in
+               ("AssessmentDataset", "AssessmentGenerator", "KnowledgeWorkbench", "LearningState")}
+    sources.update({test + "knowledge/RevisionDependencyTest.java", test + "MatrixIT.java"})
+    before, current = data["priorSha256"], data["sourceSha256"]
+    require(data["decision"] == "OD-086" and set(before) == set(current) == sources
+            and all(before[k] != current[k] for k in sources), "missing practice transition")
+    check_native(data)
+    require(data["nativeReports"] == service["nativeReports"] and data["postgresql"] == service["postgresql"],
+            "native report or PostgreSQL regression")
+    check_full_comparison(data["full"], withdrawal, launch, retained)
+    images = data["images"]
+    check_assessment_requests(images)
+    require(images["quarkus42"]["image"] == launch["image"]
+            and all(images[name][key] == record[key] for name, record in
+                    (("quarkus42", launch), ("quarkus45", data)) for key in ("coreTree", "productionTree")),
+            "incorrect assessment image provenance")
+    controls = (("practiceRed", 4, 3, 0), ("practiceAll", 92, 5, 2), ("practiceTeachRed", 1, 1, 0),
+                ("practiceCorrectionRed", 1, 1, 0), ("practiceNativeRed", 1, 1, 0), ("practiceCorrected", 105, 0, 0))
+    failed = set()
+    for tag, total, failures, errors in controls:
+        row = data["focused"][tag]
+        require(row["tests"] == total and row["passed"] == total - failures - errors
+                and len(row["failed"]) == failures and len(row["errors"]) == errors
+                and row["exit"] == int(failures + errors > 0), "missing practice reproduction")
+        if retained is not None:
+            folder = retained / "eval41" / tag
+            xml = (folder / "xml/TEST-junit-jupiter.xml").read_bytes()
+            cases = ET.fromstring(xml).findall("testcase")
+            require(hashlib.sha256(xml).hexdigest() == row["xmlSha256"] and len(cases) == total
+                    and int((folder / "rc").read_text()) == row["exit"]
+                    and not any(c.find("skipped") is not None for c in cases)
+                    and all(sorted(c.attrib["name"] for c in cases if c.find(mark) is not None) == row[key]
+                            for mark, key in (("error", "errors"), ("failure", "failed"))), "changed practice XML")
+            # The console launcher stores method names. Gradle indexes @DisplayName.
+            for case in cases:
+                if case.get("name") in row["failed"] + row["errors"]:
+                    display = next(line for line in case.findtext("system-out", "").splitlines()
+                                   if line.startswith("display-name: "))
+                    failed.add(case.attrib["classname"] + "#" + display.rsplit(" > ", 1)[-1])
+    require(set(data["runs"]) == {"review45", "smoke45"}, "missing practice run")
+    for row in data["runs"].values():
+        require(row["exit"] == row["failures"] == row["errors"] == 0
+                and row["pass"] + row["skips"] == row["tests"], "practice regression")
+    review = data["runs"]["review45"]
+    require(review["files"] == 291 and review["tests"] == 1853 and review["skips"] == 15,
+            "incomplete practice regression")
+    smoke = data["runs"]["smoke45"]
+    require(smoke["tests"] == smoke["pass"] == 97 and smoke["files"] == 4, "incomplete native practice tests")
+    if retained is None:
+        return
+    passed = set()
+    for tag in ("smoke45", "review45"):
+        cases = check_xml(retained / "xml" / tag, data["runs"][tag])
+        require(int((retained / "logs" / (tag + ".rc")).read_text()) == 0, "failed practice run")
+        passed.update(k for k, values in cases.items() if values == ["pass"])
+    require(failed <= passed, "missing corrected practice control")
+    # Compare classes and method multiplicities, including the skipped methods.
+    old = check_xml(retained / "xml/confirm43", data["full"]["run"])
+    prior = Counter((name, label) for name, labels in old.items()
+                    if name.startswith(("io.matrix.knowledge.", "io.matrix.cognitive.")) for label in labels)
+    latest = check_xml(retained / "xml/review45", review)
+    current_cases = Counter((name, label) for name, labels in latest.items() for label in labels)
+    additions = current_cases - prior
+    require(not (prior - current_cases) and sum(additions.values()) == 8
+            and all(label == "pass" and name.startswith("io.matrix.knowledge.RevisionDependencyTest#")
+                    for name, label in additions), "missing, changed or unexpected practice control")
+    for name in ("quarkus42", "quarkus44", "quarkus45"):
+        version = name[7:]
+        reports = retained / "development28" / ("http-native" + version) / "checked.json"
+        postgres = retained / "development28" / ("pg" + version) / "results.json"
+        require(json.loads(reports.read_text()) == data["nativeReports"]
+                and json.loads(postgres.read_text()) == data["postgresql"], "changed native practice controls")
+    for name, entry in images.items():
+        path = retained / "eval41" / "practice" / ("http-native" + name[7:]) / "checked.json"
+        with (retained / "bin" / name).open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        require(digest == entry["image"] and json.loads(path.read_text()) == entry["assessments"],
+                "changed assessment binary or HTTP outcomes")
+
+
 def review(retained=None):
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -1292,8 +1433,11 @@ def review(retained=None):
     corrections = read("cdp-native/withdrawal.json")
     check_withdrawal(corrections, service, retained)
     check_evaluator(read("cdp-native/evaluator.json"), corrections, retained)
-    check_launch(read("cdp-native/launch.json"), retained)
-    full = corrections["runs"]["confirm40"]
+    launch = read("cdp-native/launch.json")
+    check_launch(launch, retained)
+    practice = read("cdp-native/practice.json")
+    check_practice(practice, service, corrections, launch, retained)
+    full = practice["full"]["run"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
@@ -1310,7 +1454,8 @@ def review(retained=None):
         "Models — 14 cases skipped without fixtures and passed in separate provisioned runs.",
         "OD-085 — only the 1000 ms forecast triggered the launch warning at a 250 ms budget.",
         "Evaluator — 93 DEV checks passed. No independent evaluation.",
-        f"Full core at 23bcc0c5 — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
+        "OD-086 — held exercises produced no new outcome. Independent support and unrelated practice survived.",
+        f"Full core at acac56fd — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 

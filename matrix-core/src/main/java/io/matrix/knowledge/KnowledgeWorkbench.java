@@ -486,21 +486,20 @@ public class KnowledgeWorkbench implements AutoCloseable {
     public synchronized AssessmentDataset dataset(String workspaceId) {
         KnowledgeStore.Preparation before = store().preparation(workspaceId);
         if (before.pending()) throw new AssessmentPending();
+        // Selection and correction need not increment the document-import revision.
+        KnowledgeSnapshot archive = workspace(workspaceId);
         CachedPackage cached = datasets.get(workspaceId);
         if (cached == null || cached.revision() != before.revision()) {
             cached = new CachedPackage(before.revision(),
-                    AssessmentDataset.loadResource(assessmentFor(workspaceId), workspace(workspaceId)));
+                    AssessmentDataset.loadResource(assessmentFor(workspaceId), archive));
             datasets.put(workspaceId, cached);
         }
         // Never cache the generated portion. A successful retry can replace
         // an item without changing its deterministic identifier.
         List<AssessmentItem> generated = store().assessmentItems(workspaceId);
+        AssessmentDataset available = cached.dataset().available(archive, generated);
         if (!before.equals(store().preparation(workspaceId))) throw new AssessmentPending();
-        if (generated.isEmpty()) return cached.dataset();
-        Set<String> present = new LinkedHashSet<>();
-        cached.dataset().items().forEach(item -> present.add(item.id()));
-        return AssessmentDataset.withAdditionalItems(cached.dataset(), generated.stream()
-                .filter(item -> present.add(item.id())).toList());
+        return available;
     }
 
     /**
@@ -521,13 +520,13 @@ public class KnowledgeWorkbench implements AutoCloseable {
         // the dataset is loaded - so the generator wrote items for the
         // concepts the package already covers, and the learner would have
         // practised the same concept twice.
-        AssessmentDataset packaged = AssessmentDataset.loadResource(assessmentFor(workspaceId),
-                workspace(workspaceId));
+        KnowledgeSnapshot archive = workspace(workspaceId);
+        AssessmentDataset packaged = AssessmentDataset.loadResource(assessmentFor(workspaceId), archive);
         Set<String> covered = new LinkedHashSet<>();
         for (AssessmentItem item : packaged.items()) {
             covered.add(item.conceptId());
         }
-        AssessmentGenerator.Result result = AssessmentGenerator.generate(workspace(workspaceId),
+        AssessmentGenerator.Result result = AssessmentGenerator.generate(archive,
                 covered);
         // The items of the packaged dataset that this workspace cannot ask
         // are part of the report: a dataset that is partly applied says
@@ -2920,8 +2919,15 @@ public class KnowledgeWorkbench implements AutoCloseable {
     public TeachBackExperiment.Result teachBackExperiment(String workspaceId, String conceptId,
                                                           double expectedGain) {
         KnowledgeSnapshot snapshot = workspace(workspaceId);
-        AssessmentDataset dataset = AssessmentDataset.loadResource(
-                adversarialResource, snapshot);
+        AssessmentDataset dataset = AssessmentDataset.loadResource(adversarialResource, snapshot);
+        // These authored probes are linked to the concept as a whole. A
+        // suspended trial cannot satisfy even a zero expected-gain threshold.
+        if (AssessmentGenerator.affectedConcepts(snapshot, SourceRevisionView.project(snapshot, null))
+                .contains(conceptId)) {
+            return new TeachBackExperiment.Result(conceptId, dataset.id(), dataset.version(),
+                    List.of(), List.of(), Calibration.measure(List.of()), 0, 0, 0, 0, 0, 0,
+                    expectedGain, false, "Assessment suspended pending revalidation of the concept's support.");
+        }
         TeachingPlan plan = new TeachingComposer(snapshot, dataset)
                 .compose(conceptId, AbstractionLevel.INTRODUCTORY);
         List<Claim> taught = snapshot.claims().stream()

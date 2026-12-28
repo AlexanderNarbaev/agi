@@ -511,6 +511,34 @@ a relevant correction replaced the old text in both the answer and citation.
 An unrelated amendment led to explained abstention. Both results survived
 a process restart, and the earlier report retained its original digest.
 
+### Practice after withdrawal
+
+**Owner decision OD-086, 2026-12-28.** A conclusion can lose its only
+premise after the learner has already practised it. In a synthetic
+example the current answer was withheld, yet three practice questions
+and three held-out questions still rewarded the old answer after a
+restart. Regenerating the questions repeated the error.
+
+The workbench now checks the current proof before offering an exercise,
+accepting an answer or running a teach-back experiment. Old outcomes stay
+in the history. If a different complete proof keeps the same claim valid,
+its exercises remain available. A confirmed correction can generate a
+new key. A provisional correction cannot supply that key.
+
+The precision of this check depends on the data. A packaged question
+names a concept without identifying the particular claim. During review
+the whole affected concept is held for that package. An explicit
+counterexample taught as a misconception can still be used when the
+package has a valid explanation and only contrary evidence for the
+counterexample. Generated items must match what can currently be built
+from the remaining claims. Other concepts stay accessible.
+
+The [native comparison](CDP-NATIVE-STATUS.md#assessments-after-withdrawal)
+counts actual writes as well as status codes. The [regression tests](../../matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java)
+also cover a previously cached package, reopening SQLite and changing the
+selected revision without importing a new file. These checks establish
+eligibility on the example. They do not measure learning gains.
+
 ### What crosses a workspace boundary?
 
 A question about a selected revision can reduce `A OR B` to `B`. The

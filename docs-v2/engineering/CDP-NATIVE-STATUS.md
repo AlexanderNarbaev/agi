@@ -9,6 +9,49 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Assessments after withdrawal
+
+At `acac56fd` the full core suite with integration enabled produced 1,490
+JUnit XML files. Of 10,578 cases, 10,384 passed and 194 were skipped.
+There were no failures or errors. The results matched `23bcc0c5` plus
+14 new passing cases by name, outcome and multiplicity. This run predates
+the [change to assessment eligibility](CDP-ARCHITECTURE-REVIEW.md#practice-after-withdrawal).
+
+The [three native builds](evidence/cdp-native/practice.json) used the same
+synthetic inputs. Each row started with a fresh SQLite workspace and six
+previously generated questions for one conclusion. The client tried all
+six saved IDs, then one question on another concept. The table counts
+only submissions for the conclusion. The status applies to every one of
+the six requests in that cell.
+
+| Current evidence | Before, status / writes | Eligibility fix, status / writes | Final, status / writes |
+|---|---|---|---|
+| Premise removed | 500 / 6 | 400 / 0 | 400 / 0 |
+| Same phrase, new revision awaiting validation | 500 / 6 | 400 / 0 | 400 / 0 |
+| Another complete proof | 500 / 6 | 500 / 6 | 200 / 6 |
+
+Every build retained all eight unrelated items and saved the control
+answer once per workspace. The first two builds returned 500 after each
+successful write because the native serializer lacked metadata for
+`LearningState`. The [native test](../../matrix-core/src/test/java/io/matrix/MatrixIT.java)
+now compares the returned outcome with the stored row and checks the
+learning state. An HTTP error in an older installation therefore cannot
+by itself establish that no outcome was saved.
+
+On application tree `f5d067559331dddf11cf257274a06511ffcb4f5c`, 18 native
+server tests and 79 configuration tests passed. All nine report requests
+matched the JVM controls and all twelve PostgreSQL observations matched
+the earlier recovery test. The interrupted intermediate JVM run is
+excluded from the results.
+
+The final JVM run covered `io.matrix.knowledge.*` and
+`io.matrix.cognitive.*` with integration enabled. In 291 XML files,
+1,838 cases passed and 15 were skipped. Every earlier case in those
+packages kept its outcome. The eight additional regression cases passed.
+The first attempt had also blocked legitimate questions about a
+misconception. All seven affected tests passed after distinguishing
+the contrary example from a withdrawn claim.
+
 ### Advisory selection and launch
 
 The [owner decision](CDP-ARCHITECTURE-REVIEW.md#when-no-estimate-fits)
