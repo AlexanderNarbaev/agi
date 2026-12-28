@@ -112,7 +112,7 @@
         <input type="file" id="doc-file" accept=".txt,.md,.markdown,.html,.htm,.xhtml,.pdf,.epub">
         <input type="text" id="doc-language" placeholder="language, if known" style="width:180px">
         <button class="action" id="btn-import">Import</button>
-        <span class="muted" id="doc-note">No document imported yet.</span>
+        <span class="muted" id="doc-note" role="status">No document imported yet.</span>
       </div>
     </div>
     <div class="grid" id="dash-metrics"></div>
@@ -535,7 +535,10 @@ const PARAMS = new URLSearchParams(location.search);
 // W50: the demonstrator workspace is opened by its name, so the owner can point the
 // same Workbench at the corpus it is meant to show.
 let WS = PARAMS.get('workspace') || 'photosynthesis';
-let dataset = null;
+let practiceRevision = 0;
+const preparationWarning = 'ASSESSMENT_PREPARATION_INCOMPLETE';
+const practicePaused = 'Practice is paused because assessment preparation is incomplete. ' +
+  'Retry the same upload after repair to restore practice.';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -794,6 +797,9 @@ async function loadMetrics() {
 
 $('ws-select').addEventListener('change', function () {
   WS = $('ws-select').value;
+  clearPractice('');
+  $('doc-note').textContent = '';
+  $('doc-note').className = 'muted';
   loadStatus();
   loadMetrics();
   loadRules();
@@ -864,7 +870,18 @@ $('btn-load').addEventListener('click', async () => {
   }
 });
 
+function clearPractice(message) {
+  // Ignore outstanding reads that began before an import or workspace switch.
+  practiceRevision++;
+  $('assess-items').innerHTML = '';
+  $('exercise-item').innerHTML = '';
+  $('assess-meta').textContent = message;
+  $('exercise-note').textContent = message;
+}
+
 $('btn-import').addEventListener('click', async () => {
+  const workspace = WS;
+  $('doc-note').className = 'muted';
   const input = $('doc-file');
   if (!input.files || !input.files.length) {
     $('doc-note').textContent = 'Choose a document first.';
@@ -885,13 +902,18 @@ $('btn-import').addEventListener('click', async () => {
       throw new Error(error.error || ('the server answered ' + r.status));
     }
     const report = await r.json();
+    if (workspace !== WS) return;
+    const paused = report.assessmentReady === false || report.assessmentWarning === preparationWarning;
+    clearPractice(paused ? practicePaused : '');
+    $('doc-note').className = paused ? 'warn' : 'muted';
     $('doc-note').textContent = 'Imported ' + report.filename + ' (' + report.format +
       '): ' + report.segments + ' segment(s), ' + report.claimsProposed +
       ' candidate claim(s), ' + report.conceptsCreated + ' new concept(s). Source ' +
-      report.sourceId + ', hash ' + report.contentHash.slice(0, 12) + '…';
+      report.sourceId + ', hash ' + report.contentHash.slice(0, 12) + '…' + (paused ? ' ' + practicePaused : '');
     await loadKnowledge();
     await loadStatus();
   } catch (e) {
+    if (workspace !== WS) return;
     $('doc-note').textContent = 'Could not import the document: ' + e.message;
   } finally {
     $('btn-import').disabled = false;
@@ -1140,8 +1162,10 @@ $('btn-refine').addEventListener('click', async () => {
 });
 
 async function loadAssessment() {
+  const revision = practiceRevision;
   try {
-    dataset = await api('/workspaces/' + WS + '/assessment');
+    const dataset = await api('/workspaces/' + WS + '/assessment');
+    if (revision !== practiceRevision) return;
     $('assess-meta').textContent = 'Dataset ' + dataset.datasetId + ' v' + dataset.version +
       ' · ' + dataset.items.length + ' items (' +
       dataset.items.filter(i => i.heldOut).length + ' held out)';
@@ -1159,11 +1183,14 @@ async function loadAssessment() {
       btn.addEventListener('click', () => submit(btn.dataset.submit));
     });
   } catch (e) {
+    if (revision !== practiceRevision) return;
+    if (e.message === preparationWarning) return clearPractice(practicePaused);
     $('assess-meta').textContent = 'Could not load the dataset: ' + e.message;
   }
 }
 
 async function submit(itemId) {
+  const revision = practiceRevision;
   const answerBox = document.querySelector('[data-item="' + itemId + '"]');
   const confBox = document.querySelector('[data-conf="' + itemId + '"]');
   const resultBox = document.querySelector('[data-result="' + itemId + '"]');
@@ -1174,6 +1201,7 @@ async function submit(itemId) {
       body: JSON.stringify({ itemId, answer: answerBox.value, confidence: parseFloat(confBox.value) || 0,
                              sessionId: 'ui' })
     });
+    if (revision !== practiceRevision) return;
     const o = r.outcome;
     resultBox.className = o.correct ? 'good' : 'bad';
     resultBox.innerHTML = o.correct
@@ -1182,6 +1210,8 @@ async function submit(itemId) {
     await loadProgress();
     await loadStatus();
   } catch (e) {
+    if (revision !== practiceRevision) return;
+    if (e.message === preparationWarning) return clearPractice(practicePaused);
     resultBox.textContent = e.message;
   }
 }
@@ -1419,8 +1449,10 @@ async function loadRules() {
 
 // ── Goals ───────────────────────────────────────────────────────────────
 async function loadNextExercise() {
+  const revision = practiceRevision;
   try {
     const r = await api('/workspaces/' + WS + '/exercises/next');
+    if (revision !== practiceRevision) return;
     if (!r.selection) {
       $('exercise-note').textContent = r.reason || 'there is nothing to practise';
       $('exercise-item').innerHTML = '';
@@ -1434,6 +1466,8 @@ async function loadNextExercise() {
       + '<div style="margin-top:8px">' + esc(item.prompt) + '</div>'
       + '<div class="muted">item ' + esc(item.id) + '</div></div>';
   } catch (error) {
+    if (revision !== practiceRevision) return;
+    if (error.message === preparationWarning) return clearPractice(practicePaused);
     $('exercise-note').textContent = 'Could not read the next exercise: ' + error.message;
   }
 }
