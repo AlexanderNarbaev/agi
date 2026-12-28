@@ -89,10 +89,12 @@ class HardReviewP1DefinitionsTest {
             DocumentImporter.ImportResult again =
                     bench.importDocument(SEED, entries.get(0).path(), entries.get(0).file(),
                             entries.get(0).language());
-            int afterSecond = bench.store().conceptDefinitions(SEED).size();
+            List<ConceptDefinition> reimported = bench.store().conceptDefinitions(SEED);
+            int afterSecond = reimported.size();
             assertThat(first.definitionsWritten()).isEqualTo(afterFirst);
             assertThat(again.definitionsWritten()).isZero();
-            assertThat(bench.store().conceptDefinitions(SEED)).containsExactlyInAnyOrderElementsOf(initially);
+            assertThat(afterSecond).isEqualTo(afterFirst);
+            assertThat(reimported).containsExactlyInAnyOrderElementsOf(initially);
             System.out.println("### P1-b - the re-import");
             System.out.println("  first import: definitionsWritten=" + first.definitionsWritten()
                     + " stored=" + afterFirst);
@@ -100,7 +102,7 @@ class HardReviewP1DefinitionsTest {
                     + " stored=" + afterSecond);
             // the second document: only the concepts IT touched may gain a definition
             Map<String, Integer> before = new HashMap<>();
-            for (ConceptDefinition definition : bench.store().conceptDefinitions(SEED)) {
+            for (ConceptDefinition definition : reimported) {
                 before.merge(definition.conceptId(), 1, Integer::sum);
             }
             DocumentImporter.ImportResult second =
