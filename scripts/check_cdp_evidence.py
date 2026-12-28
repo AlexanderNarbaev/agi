@@ -41,10 +41,16 @@ def check_prior_sources(files, changed):
     check_sources(current)
 
 
+def native_test_before_dashboard():
+    path = ROOT / "matrix-core/src/test/java/io/matrix/MatrixIT.java"
+    prefix, marker, _ = path.read_bytes().partition(b"\n    @Test\n    @Order(13)\n")
+    require(marker, "missing dashboard control")
+    return prefix + b"}\n"
+
+
 def native_test_before_private_directory():
     """Verify earlier measurements against the test fixture used for those runs."""
-    path = ROOT / "matrix-core/src/test/java/io/matrix/MatrixIT.java"
-    source = path.read_bytes()
+    source = native_test_before_dashboard()
     current = b'Files.createTempDirectory(work, "reports-")'
     prior = b'Files.createDirectory(work.resolve("reports"))'
     require(source.count(current) == 1, "missing private native report directory")

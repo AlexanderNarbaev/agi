@@ -397,4 +397,23 @@ class MatrixIT {
                         """.formatted(assignment))).build();
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
+
+    @Test
+    @Order(13)
+    void dashboardShowsCoverageAndUnmeasuredMetricsInTheNativeImage() throws Exception {
+        var request = HttpRequest.newBuilder(URI.create(base).resolve(
+                "/v1/workbench/workspaces/native-report/metrics"))
+                .timeout(Duration.ofSeconds(10)).GET().build();
+        var response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).as("workspace metrics %s", response.body()).isEqualTo(200);
+        var report = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body());
+        assertThat(report.path("workspaceId").asText()).isEqualTo("native-report");
+        assertThat(report.path("coverage").path("sources").asInt()).isPositive();
+        assertThat(report.path("coverage").path("claimsWithEvidence").asInt()).isPositive();
+        assertThat(report.path("asking").path("questionsAsked").isIntegralNumber()).isTrue();
+        assertThat(report.path("dimensions").isArray()).isTrue();
+        assertThat(report.path("unmeasured").size()).isPositive();
+        assertThat(report.path("testProcedure").asText()).isNotBlank();
+        assertThat(report.has("overall") || report.has("intelligence")).isFalse();
+    }
 }

@@ -1,5 +1,6 @@
 package io.matrix.knowledge;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,6 +38,7 @@ public record MetricsReport(
         List<String> notes) {
 
     /** One capability dimension, with the sample it was measured on. */
+    @RegisterForReflection
     public record DimensionMetric(
             String conceptId,
             String dimension,
@@ -50,6 +52,7 @@ public record MetricsReport(
     }
 
     /** What the workspace knows, and how much of it is backed by evidence. */
+    @RegisterForReflection
     public record CoverageMetric(
             int concepts,
             int claims,
@@ -65,6 +68,7 @@ public record MetricsReport(
     }
 
     /** How the workspace behaves when it is asked. */
+    @RegisterForReflection
     public record AskingMetric(
             int questionsAsked,
             int questionsAnswered,
