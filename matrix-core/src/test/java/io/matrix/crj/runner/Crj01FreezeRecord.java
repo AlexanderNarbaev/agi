@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.matrix.cognitive.microworld.LampEnvironment;
 import io.matrix.cognitive.microworld.Observation;
 import io.matrix.cognitive.microworld.WorldInput;
-import io.matrix.crj.evidence.SourceSpanOracle;
 import io.matrix.crj.microworld.LampTruthOracle;
 
 import java.io.IOException;
@@ -46,7 +45,7 @@ import java.util.Map;
  * freeze is taken in. The act of freezing is the reviewer's, and the protocol's §5.6 binds
  * the order.</p>
  */
-final class Crj01FreezeRecord {
+public final class Crj01FreezeRecord {
 
     /** The generator's source — the file whose digest the record carries. */
     static final String GENERATOR_SOURCE =
@@ -75,7 +74,10 @@ final class Crj01FreezeRecord {
     }
 
     /** Preserve previous DEV runs. Directory names never enter a score or a decision. */
-    static Path draft(Path root, String filename) throws IOException {
+    public static Path draft(Path root, String filename) throws IOException {
+        if (!filename.matches("CRJ-01-[A-Z0-9-]+[.]json")) {
+            throw new IllegalArgumentException("Expected a CRJ-01 draft filename");
+        }
         Path dir = Files.createDirectories(root.resolve("matrix-core/build/crj01/dev"));
         return Files.createTempDirectory(dir, "run-").resolve(filename);
     }
@@ -165,7 +167,7 @@ final class Crj01FreezeRecord {
         instrument.put("disagreements", crosscheck.disagreements());
         instrument.put("agrees", crosscheck.agrees());
         instrument.put("record", crosscheck.asRecord());
-        instrument.put("domainA", domainAInstrumentRecord(null));
+        instrument.put("domainA", domainAInstrumentRecord(repositoryRoot));
         fields.put("instrumentCrosscheck", instrument);
 
         Map<String, Object> roles = new LinkedHashMap<>();
@@ -324,19 +326,21 @@ final class Crj01FreezeRecord {
         return gitDir;
     }
 
-    /**
-     * The oracle's verdict on the domain-A side — the source-span oracle's own record.
-     *
-     * @param oracle the oracle
-     * @return the record
-     */
-    static Map<String, Object> domainAInstrumentRecord(SourceSpanOracle oracle) {
+    /** Identify the actual scoring inputs in the working tree, including uncommitted DEV edits. */
+    public static Map<String, Object> domainAInstrumentRecord(Path root) throws Exception {
+        Map<String, String> sources = new LinkedHashMap<>();
+        for (String file : List.of(DOMAIN_A_ORACLE_SOURCE,
+                "matrix-core/src/test/java/io/matrix/crj/evidence/DocumentEvidence.java",
+                "matrix-core/src/main/java/io/matrix/knowledge/acquisition/DocumentImporter.java")) {
+            sources.put(file, digestOf(root.resolve(file)));
+        }
         Map<String, Object> record = new LinkedHashMap<>();
         record.put("instrument", "the source-span oracle");
         record.put("source", DOMAIN_A_ORACLE_SOURCE);
-        record.put("groundingRule", "the cited proposition is byte-identical to a gold "
-                + "proposition AND the cited claim id is the production id of that source in "
-                + "the workspace under test");
+        record.put("sourceSha256", sources);
+        record.put("groundingRule", "A positive citation must carry the exact gold text and "
+                + "both the claim and source IDs for the pinned document in the arm's workspace. "
+                + "Each distinct gold proposition counts once.");
         return record;
     }
 

@@ -11,6 +11,7 @@ import io.matrix.knowledge.KnowledgeWorkbench;
 import io.matrix.knowledge.acquisition.AcquisitionCycle;
 import io.matrix.knowledge.acquisition.ClasspathCorpus;
 import io.matrix.knowledge.acquisition.SourceRecord;
+import io.matrix.crj.evidence.DocumentEvidence;
 import io.matrix.crj.evidence.SourceSpanOracle;
 
 import java.lang.management.ManagementFactory;
@@ -122,10 +123,6 @@ final class Crj01ArmRunner {
         Row {
             citedClaimIds = List.copyOf(citedClaimIds == null ? List.of() : citedClaimIds);
         }
-    }
-
-    /** The oracle's verdict for one case. */
-    record Scored(SourceSpanOracle.Verdict verdict, List<SourceSpanOracle.CitedClaim> cited) {
     }
 
     /** One case of the split. */
@@ -290,14 +287,7 @@ final class Crj01ArmRunner {
                     // production claim id embeds the workspace id, and the protocol requires
                     // each arm to have its own
                     var snapshot = bench.workspace("crj01-arm-" + arm.name().toLowerCase(Locale.ROOT));
-                    Map<String, Map<String, String>> bySource = new LinkedHashMap<>();
-                    for (var claim : snapshot.claims()) {
-                        var ids = bySource.computeIfAbsent(claim.introducedBySourceId(), k -> new LinkedHashMap<>());
-                        String old = ids.putIfAbsent(claim.proposition(), claim.id());
-                        if (old != null && !old.equals(claim.id())) {
-                            throw new IllegalStateException("ambiguous claim in source " + claim.introducedBySourceId());
-                        }
-                    }
+                    var evidence = new DocumentEvidence(corpusDirectory, snapshot);
                     for (Case testCase : split.cases()) {
                         SourceRecord source = importedSources.get(testCase.corpusFile());
                         if (source == null || !source.contentHash().equals(testCase.corpusSha256())
@@ -311,8 +301,9 @@ final class Crj01ArmRunner {
                             }
                             continue;
                         }
-                        SourceSpanOracle armOracle = new SourceSpanOracle(corpusDirectory,
-                                bySource.getOrDefault(source.sourceId(), Map.of()));
+                        if (!source.sourceId().equals(evidence.source(source.filename(), source.contentHash()).id())) {
+                            throw new IllegalStateException("Import receipt disagrees with workspace");
+                        }
                         if (arm == Arm.B) {
                             // arm B is measured twice: once on a NOVEL task, where the replay
                             // method's precondition cannot hold, and once on an exact REPEAT,
@@ -320,12 +311,12 @@ final class Crj01ArmRunner {
                             // the contract requires the replay advantage to be reported
                             // separately from the genuinely-new-task subset.
                             rows.add(measure(arm, "novel", route, testCase, methodId, false,
-                                    armOracle, importedSources));
+                                    evidence));
                             rows.add(measure(arm, "repeat", route, testCase, methodId, true,
-                                    armOracle, importedSources));
+                                    evidence));
                         } else {
                             rows.add(measure(arm, "measured", route, testCase, methodId, false,
-                                    armOracle, importedSources));
+                                    evidence));
                         }
                     }
                 }
@@ -466,8 +457,7 @@ final class Crj01ArmRunner {
      * @return the row
      */
     private Row measure(Arm arm, String variant, ArtifactReportResource route, Case testCase,
-                        String methodId, boolean prime, SourceSpanOracle armOracle,
-                        Map<String, SourceRecord> importedSources) {
+                        String methodId, boolean prime, DocumentEvidence documents) {
         String workspaceId = "crj01-arm-" + arm.name().toLowerCase(Locale.ROOT);
         // the report name is NOT the case's id: a name binds to ONE action identity, and
         // every case carries a FRESH idempotency key, so a shared name would make every
@@ -525,7 +515,8 @@ final class Crj01ArmRunner {
             cited.add(new SourceSpanOracle.CitedClaim(evidence.claimId(), evidence.proposition(),
                     evidence.status(), evidence.sourceId()));
         }
-        SourceSpanOracle.Verdict verdict = score(testCase, result, cited, armOracle, importedSources);
+        var assessment = score(testCase, result, cited, documents);
+        var verdict = assessment.verdict();
         boolean inapplicable = "REFUSED".equals(outcome.disposition())
                 && !verdict.grounded();
         // a REFUSED row carries WHY it was refused: the refusal's own text is the row's
@@ -545,7 +536,7 @@ final class Crj01ArmRunner {
         return new Row(testCase.id(), arm.name(), variant, outcome.methodId(),
                 outcome.disposition(), outcome.epistemicDisposition(), outcome.premiseStatus(),
                 verdict.grounded(), verdict.outcome().name(), verdict.reason(),
-                outcome.evidenceClaimIds(), cited.size(), matchedGoldPropositions(testCase, cited),
+                outcome.evidenceClaimIds(), assessment.citations(), assessment.matched(),
                 wall, cpu, inapplicable, outcome.effectVerified(), outcome.sha256(),
                 String.join(",", outcome.tracePhases()), outcome.conflictCount(), reason, null);
     }
@@ -571,38 +562,15 @@ final class Crj01ArmRunner {
      * @param testCase the case
      * @param result   the journey's result
      * @param cited    the claims the answer cited
-     * @param armOracle the oracle for this workspace
-     * @param importedSources canonical import receipts keyed by manifest file
-     * @return the verdict
+     * @param documents the imports of this arm
+     * @return the verdict and the counts for the same response
      */
-    static SourceSpanOracle.Verdict score(Case testCase, ArtifactReportResource.JourneyResult result,
-                                          List<SourceSpanOracle.CitedClaim> cited,
-                                          SourceSpanOracle armOracle,
-                                          Map<String, SourceRecord> importedSources) {
-        if (testCase.positive()) {
-            var source = importedSources.get(testCase.corpusFile());
-            if (source == null || !testCase.corpusFile().equals(source.filename())
-                    || !testCase.corpusSha256().equals(source.contentHash())) {
-                throw new IllegalArgumentException("unbound positive source");
-            }
-            cited = cited.stream().filter(c -> source.sourceId().equals(c.sourceId())).toList();
-        }
-        String expectedSource = null;
-        if (testCase.expectedProvenance() != null && !testCase.expectedProvenance().isBlank()) {
-            // CRJ-01 v1 pins the refuting document through the case's corpus file and digest.
-            // Its historical source ID was assigned in a different workspace.
-            SourceRecord imported = importedSources.get(testCase.corpusFile());
-            if (imported == null || !testCase.corpusFile().equals(imported.filename())
-                    || !testCase.corpusSha256().equals(imported.contentHash())) {
-                throw new IllegalArgumentException("No matching workspace import for "
-                        + testCase.id() + ": " + testCase.corpusFile());
-            }
-            expectedSource = imported.sourceId();
-        }
+    static DocumentEvidence.Assessment score(Case testCase, ArtifactReportResource.JourneyResult result,
+            List<SourceSpanOracle.CitedClaim> cited, DocumentEvidence documents) {
         SourceSpanOracle.GoldCase gold = new SourceSpanOracle.GoldCase(testCase.id(),
                 testCase.corpusFile(), testCase.corpusSha256(), testCase.goldPropositions(),
                 testCase.goldClaimIds(), testCase.positive(), fieldOf(testCase.expectedField()),
-                testCase.expectedDisposition(), expectedSource);
+                testCase.expectedDisposition(), testCase.expectedProvenance());
         Object entity = result.response() == null ? null : result.response().getEntity();
         List<String> refutingSources = List.of();
         if (entity instanceof ArtifactReportResource.ReportResponse response
@@ -610,33 +578,8 @@ final class Crj01ArmRunner {
             refutingSources = response.premise().refutingSourceIds();
         }
         var outcome = result.outcome();
-        return armOracle.score(gold, new SourceSpanOracle.ServedAnswer(outcome.disposition(),
+        return documents.score(gold, new SourceSpanOracle.ServedAnswer(outcome.disposition(),
                 outcome.epistemicDisposition(), outcome.premiseStatus(), cited, refutingSources));
-    }
-
-    /**
-     * How many of the case's gold propositions the answer cited, byte-identically.
-     *
-     * <p>This is the numerator of the protocol's M-A1 and the denominator of M-A3, and it is
-     * counted here, against the ANSWER's own cited claims — not against the oracle's
-     * verdict, so that a row carries the number a reader can check.</p>
-     *
-     * @param testCase the case
-     * @param cited    the claims the answer cited
-     * @return the count
-     */
-    private static int matchedGoldPropositions(Case testCase,
-                                               List<SourceSpanOracle.CitedClaim> cited) {
-        int matched = 0;
-        for (SourceSpanOracle.CitedClaim claim : cited) {
-            for (String gold : testCase.goldPropositions()) {
-                if (gold.equals(claim.proposition())) {
-                    matched++;
-                    break;
-                }
-            }
-        }
-        return matched;
     }
 
     /**

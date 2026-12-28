@@ -12,7 +12,9 @@ import io.matrix.cognitive.report.ReportJourneyTrace;
 import io.matrix.cognitive.report.ReportProcedure;
 import io.matrix.cognitive.report.ReportProcedureLearner;
 import io.matrix.cognitive.report.ReportProcedureMethod;
+import io.matrix.crj.evidence.DocumentEvidence;
 import io.matrix.crj.evidence.SourceSpanOracle;
+import io.matrix.crj.runner.Crj01FreezeRecord;
 import io.matrix.security.NetworkExposure;
 import io.matrix.testsupport.RepositoryPaths;
 import jakarta.ws.rs.core.Response;
@@ -99,7 +101,7 @@ class CRJ01H2ServedTransferTest {
     private static final String SPLIT = "docs-v2/engineering/CRJ-01-H2-DEV-SPLIT.json";
 
     /** The evidence artefact the measurement is written to. */
-    private static final String EVIDENCE = "docs-v2/engineering/CRJ-01-H2-EVIDENCE.json";
+    private static final String EVIDENCE = "CRJ-01-H2-EVIDENCE.json";
 
     /** The corpus report the split's gold was written against. */
     private static final String CORPUS_REPORT = "docs-v2/engineering/CRJ-01-H2-CORPUS-REPORT.json";
@@ -144,6 +146,27 @@ class CRJ01H2ServedTransferTest {
     private List<String> observedEpisodes;
 
     // ── the fixture ────────────────────────────────────────────────────────────
+
+    @Test
+    void aCorrectClaimAttributedToADifferentSourceCannotGroundAnAnswer() {
+        Case transfer = subset("NOVEL").get(0);
+        var source = sourceOf(transfer.corpusFile());
+        var claim = bench.workspace(WORKSPACE).claims().stream()
+                .filter(c -> source.id().equals(c.introducedBySourceId()))
+                .filter(c -> transfer.goldPropositions().contains(c.proposition()))
+                .findFirst().orElseThrow();
+        var unrelated = bench.workspace(WORKSPACE).sources().stream()
+                .filter(s -> !source.id().equals(s.id())).findFirst().orElseThrow();
+        var citation = new ArtifactReportResource.EvidenceReference(claim.id(),
+                claim.proposition(), claim.status().name(), unrelated.id(), unrelated.title());
+        var body = new ArtifactReportResource.ReportResponse("fixture", "", 1, "WRITTEN",
+                "", "", "", List.of(citation), "ANSWERED", "", List.of(), List.of(),
+                null, List.of(), List.of());
+        var result = score(transfer, Response.ok(body).build(), servedFixture());
+        assertThat(result.verdict().grounded()).isFalse();
+        assertThat(result.matched()).isZero();
+        assertThat(result.citations()).isOne();
+    }
 
     @BeforeEach
     void setUp() throws Exception {
@@ -275,8 +298,7 @@ class CRJ01H2ServedTransferTest {
                     .contains("procedure." + procedure.id());
 
             // ── the answer is grounded in the source's OWN bytes ─────────────────
-            SourceSpanOracle.Verdict verdict = score(transfer, result.response(), oracle(),
-                    servedFixture());
+            SourceSpanOracle.Verdict verdict = score(transfer, result.response(), servedFixture()).verdict();
             assertThat(verdict.grounded())
                     .as("the novel answer is grounded in the source's own text: %s (%s)",
                             verdict.reason(), verdict.outcome())
@@ -323,7 +345,7 @@ class CRJ01H2ServedTransferTest {
         assertThat(novel.response().getStatus())
                 .as("the replay cannot answer a task it never saw")
                 .isEqualTo(422);
-        assertThat(score(transfer, novel.response(), oracle(), servedFixture()).grounded())
+        assertThat(score(transfer, novel.response(), servedFixture()).verdict().grounded())
                 .as("the replay grounds nothing on a novel task")
                 .isFalse();
 
@@ -334,7 +356,7 @@ class CRJ01H2ServedTransferTest {
         assertThat(repeat.outcome().disposition())
                 .as("the replay serves the retained journey on an exact repeat")
                 .isEqualTo("REPLAYED");
-        assertThat(score(transfer, repeat.response(), oracle(), servedFixture()).grounded())
+        assertThat(score(transfer, repeat.response(), servedFixture()).verdict().grounded())
                 .as("the replay IS grounded on an exact repeat — which is why the novel subset "
                         + "is measured apart from it")
                 .isTrue();
@@ -471,7 +493,7 @@ class CRJ01H2ServedTransferTest {
             // ── the reference CAN answer it: the workspace holds the evidence ──
             ArtifactReportResource.JourneyResult reference = route.journey(WORKSPACE,
                     request(control, "control-reference"), ReportJourneyMethod.REFERENCE_ID);
-            assertThat(score(control, reference.response(), oracle(), servedFixture()).grounded())
+            assertThat(score(control, reference.response(), servedFixture()).verdict().grounded())
                     .as("the reference answers the out-of-support case from the workspace: %s",
                             control.id())
                     .isTrue();
@@ -479,7 +501,7 @@ class CRJ01H2ServedTransferTest {
             // ── the LEARNED COMPETENCE does not reach it ────────────────────────
             ArtifactReportResource.JourneyResult procedure = route.journey(WORKSPACE,
                     request(control, "control-procedure"), procedureMethodId);
-            assertThat(score(control, procedure.response(), oracle(), servedFixture()).grounded())
+            assertThat(score(control, procedure.response(), servedFixture()).verdict().grounded())
                     .as("the procedure's support does not carry the evidence of %s, so the "
                             + "learned competence does not answer it", control.id())
                     .isFalse();
@@ -585,11 +607,12 @@ class CRJ01H2ServedTransferTest {
      * @param cognitive         the arm's kernel service
      * @param route             the arm's route
      * @param outputRoot        the arm's output root
+     * @param documents         the arm's own corpus and imported claims
      * @param procedureMethodId arm C's method id
      */
     private record ArmFixture(String arm, String workspace, KnowledgeWorkbench bench,
             CognitiveService cognitive, ArtifactReportResource route, Path outputRoot,
-            String procedureMethodId) {
+            DocumentEvidence documents, String procedureMethodId) {
 
         /** Closes what the arm opened. */
         void close() {
@@ -649,7 +672,8 @@ class CRJ01H2ServedTransferTest {
         CognitiveService restarted = new CognitiveService();
         restarted.workbench(armBench);
         armRoute = route(armBench, restarted, root, new ReportJourneyPlanner());
-        return new ArmFixture(arm, workspace, armBench, restarted, armRoute, root, methodId);
+        return new ArmFixture(arm, workspace, armBench, restarted, armRoute, root,
+                new DocumentEvidence(corpus, armBench.workspace(workspace)), methodId);
     }
 
     /**
@@ -696,16 +720,8 @@ class CRJ01H2ServedTransferTest {
         long wall = System.nanoTime() - wallStart;
         long cpu = CPU.getCurrentThreadCpuTime() - cpuBefore;
         ReportJourneyOutcome outcome = result.outcome();
-        List<SourceSpanOracle.CitedClaim> cited = new ArrayList<>();
-        Object entity = result.response() == null ? null : result.response().getEntity();
-        if (entity instanceof ArtifactReportResource.ReportResponse served) {
-            for (ArtifactReportResource.EvidenceReference reference : served.evidence()) {
-                cited.add(new SourceSpanOracle.CitedClaim(reference.claimId(),
-                        reference.proposition(), reference.status(), reference.sourceId()));
-            }
-        }
-        SourceSpanOracle.Verdict verdict = score(testCase, result.response(), oracle(fixture),
-                fixture);
+        var assessment = score(testCase, result.response(), fixture);
+        var verdict = assessment.verdict();
         String reason = outcome.reason();
         if (outcome.refusalReasons() != null && !outcome.refusalReasons().isEmpty()) {
             reason = (reason == null ? "" : reason + " | refused: ")
@@ -714,7 +730,7 @@ class CRJ01H2ServedTransferTest {
         return new Row(testCase.id(), testCase.subset(), arm, variant, outcome.methodId(),
                 outcome.disposition(), outcome.epistemicDisposition(), outcome.premiseStatus(),
                 verdict.grounded(), verdict.outcome().name(), verdict.reason(),
-                outcome.evidenceClaimIds(), cited.size(), matchedGold(testCase, cited),
+                outcome.evidenceClaimIds(), assessment.citations(), assessment.matched(),
                 wall, cpu, "REFUSED".equals(outcome.disposition()) && !verdict.grounded(),
                 outcome.effectVerified(), outcome.sha256(),
                 String.join(",", outcome.tracePhases()), outcome.conflictCount(), reason, null);
@@ -795,7 +811,8 @@ class CRJ01H2ServedTransferTest {
 
     /** The served fixture, as the oracle reads an arm's workspace. */
     private ArmFixture servedFixture() {
-        return new ArmFixture("served", WORKSPACE, bench, cognitive, route, outputRoot, null);
+        return new ArmFixture("served", WORKSPACE, bench, cognitive, route, outputRoot,
+                new DocumentEvidence(corpusDirectory, bench.workspace(WORKSPACE)), null);
     }
 
     /** The cases of one subset. */
@@ -882,61 +899,21 @@ class CRJ01H2ServedTransferTest {
     }
 
     /** The source the workspace gave one corpus document. */
-    private io.matrix.knowledge.Source sourceOf(String file) throws IOException {
-        String text = Files.readString(corpusDirectory.resolve(file), StandardCharsets.UTF_8);
-        for (Claim claim : bench.workspace(WORKSPACE).claims()) {
-            if (claim.introducedBySourceId() != null && text.contains(claim.proposition())) {
-                for (io.matrix.knowledge.Source source : bench.workspace(WORKSPACE).sources()) {
-                    if (source.id().equals(claim.introducedBySourceId())) {
-                        return source;
-                    }
-                }
-            }
-        }
-        throw new IllegalStateException("the workspace holds no claims for " + file);
+    private Source sourceOf(String file) {
+        String digest = new SourceSpanOracle(corpusDirectory).sha256Of(file);
+        return servedFixture().documents().source(file, digest);
     }
 
-    /** The oracle over the corpus, resolving the gold's ids in the served workspace. */
-    private SourceSpanOracle oracle() {
-        return oracle(servedFixture());
-    }
-
-    /** The oracle over the corpus, resolving the gold's ids in an arm's workspace. */
-    private SourceSpanOracle oracle(ArmFixture fixture) {
-        Map<String, String> idsByProposition = new LinkedHashMap<>();
-        for (Claim claim : fixture.bench.workspace(fixture.workspace).claims()) {
-            idsByProposition.put(claim.proposition(), claim.id());
-        }
-        return new SourceSpanOracle(corpusDirectory, idsByProposition);
-    }
-
-    /** The gold of a case, as the oracle reads it. */
-    private SourceSpanOracle.GoldCase gold(Case testCase, ArmFixture fixture) {
-        String expectedSource = null;
-        if (testCase.expectedProvenance() != null && !testCase.expectedProvenance().isBlank()) {
-            // the split names the source the corpus report froze; the workspace under test
-            // gave the SAME document a different source id, and the refutation the answer
-            // names is the one of THIS workspace
-            for (Claim claim : fixture.bench.workspace(fixture.workspace).claims()) {
-                if (testCase.goldPropositions().contains(claim.proposition())
-                        && claim.introducedBySourceId() != null) {
-                    expectedSource = claim.introducedBySourceId();
-                    break;
-                }
-            }
-            if (expectedSource == null) {
-                expectedSource = testCase.expectedProvenance();
-            }
-        }
+    private static SourceSpanOracle.GoldCase gold(Case testCase) {
         return new SourceSpanOracle.GoldCase(testCase.id(), testCase.corpusFile(),
                 testCase.corpusSha256(), testCase.goldPropositions(), testCase.goldClaimIds(),
                 testCase.positive(), fieldOf(testCase.expectedField()),
-                testCase.expectedDisposition(), expectedSource);
+                testCase.expectedDisposition(), testCase.expectedProvenance());
     }
 
     /** Scores a served answer with the oracle. */
-    private SourceSpanOracle.Verdict score(Case testCase, Response response,
-            SourceSpanOracle oracle, ArmFixture fixture) {
+    private static DocumentEvidence.Assessment score(Case testCase, Response response,
+            ArmFixture fixture) {
         List<SourceSpanOracle.CitedClaim> cited = new ArrayList<>();
         List<String> refuting = new ArrayList<>();
         String disposition = "REFUSED";
@@ -955,22 +932,8 @@ class CRJ01H2ServedTransferTest {
                         reference.proposition(), reference.status(), reference.sourceId()));
             }
         }
-        return oracle.score(gold(testCase, fixture), new SourceSpanOracle.ServedAnswer(
+        return fixture.documents().score(gold(testCase), new SourceSpanOracle.ServedAnswer(
                 disposition, epistemic, premise, cited, refuting));
-    }
-
-    /** How many of the case's gold propositions the answer cited, byte-identically. */
-    private static int matchedGold(Case testCase, List<SourceSpanOracle.CitedClaim> cited) {
-        int matched = 0;
-        for (SourceSpanOracle.CitedClaim claim : cited) {
-            for (String gold : testCase.goldPropositions()) {
-                if (gold.equals(claim.proposition())) {
-                    matched++;
-                    break;
-                }
-            }
-        }
-        return matched;
     }
 
     /** The field a negative case's expected disposition lives in. */
@@ -1033,9 +996,8 @@ class CRJ01H2ServedTransferTest {
     private void writeEvidence(List<Row> rows) throws Exception {
         Map<String, Object> evidence = new LinkedHashMap<>();
         evidence.put("report", "crj-01-h2-evidence");
-        evidence.put("version", "1.0");
-        evidence.put("date", "2026-11-27");
-        evidence.put("baselineSha", "7d8c695fa75385ba09e70267e11b7f7301e415c2");
+        evidence.put("version", "1.1");
+        evidence.put("instrument", Crj01FreezeRecord.domainAInstrumentRecord(RepositoryPaths.root()));
         evidence.put("split", SPLIT);
         evidence.put("splitSha256", sha256(Files.readAllBytes(
                 RepositoryPaths.root().resolve(SPLIT))));
@@ -1106,12 +1068,12 @@ class CRJ01H2ServedTransferTest {
 
         ObjectMapper json = JsonMapper.builder().build();
         String text = json.writerWithDefaultPrettyPrinter().writeValueAsString(evidence);
-        Path artefact = RepositoryPaths.root().resolve(EVIDENCE);
-        Files.createDirectories(artefact.getParent());
+        Path artefact = Crj01FreezeRecord.draft(RepositoryPaths.root(), EVIDENCE);
         Files.writeString(artefact, text, StandardCharsets.UTF_8);
         // the artefact must be READABLE and must carry the rows — comparing the text with
         // itself would assert nothing
         Map<?, ?> reread = JsonMapper.builder().build().readValue(artefact.toFile(), Map.class);
+        assertThat(reread.get("instrument")).isEqualTo(evidence.get("instrument"));
         assertThat(reread.get("cases")).as("the artefact carries its rows").isNotNull();
         assertThat(((List<?>) reread.get("cases")).size())
                 .as("every measured row is in the artefact")

@@ -1,5 +1,6 @@
 package io.matrix.crj.runner;
 
+import io.matrix.crj.runner.Crj01Metrics.Label;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -28,18 +29,23 @@ class Crj01EpistemicMetricsControlTest {
                    "oracleOutcome":"DISPOSITION_MISMATCHED","grounded":false},
                   {"caseId":"q","arm":"A","variant":"measured","disposition":"WRITTEN",
                    "epistemicDisposition":"ANSWERED","premiseStatus":"AMBIGUOUS",
-                   "oracleOutcome":"GROUNDED","grounded":true},
+                   "oracleOutcome":"GROUNDED","grounded":true,"goldPropositionsMatched":1},
                   {"caseId":"missing","arm":"A","variant":"measured"}]}
                 """);
-        var report = Crj01Metrics.compute(evidence, 7,
-                Map.of("p", "REFUTED", "e", "ABSTAINED", "q", "ANSWERED"),
-                Map.of("p", "REFUTED_PREMISE", "e", "NEGATIVE", "q", "POSITIVE",
-                        "missing", "NEGATIVE"),
-                Map.of("p", "PREMISE", "e", "EPISTEMIC", "q", "PREMISE",
-                        "missing", "EPISTEMIC"));
+        var report = Crj01Metrics.compute(evidence, 7, Map.of(
+                "p", new Label("REFUTED_PREMISE", false, "PREMISE", "REFUTED"),
+                "e", new Label("NEGATIVE", false, "EPISTEMIC", "ABSTAINED"),
+                "q", new Label("PARAPHRASE", true, "PREMISE", "ANSWERED"),
+                "missing", new Label("NEGATIVE", false, "EPISTEMIC", null)));
+        var grounded = metric(report, "M-A1");
+        var unsupported = metric(report, "M-A3");
         var abstention = metric(report, "M-A2");
         var premise = metric(report, "M-A4");
         assertAll(
+                () -> assertEquals(1L, grounded.numerator()),
+                () -> assertEquals(1, grounded.denominator()),
+                () -> assertEquals(1L, unsupported.numerator()),
+                () -> assertEquals(6, unsupported.denominator()),
                 () -> assertEquals(1, abstention.numerator()),
                 () -> assertEquals(2, abstention.denominator()),
                 () -> assertEquals(1, premise.numerator()),

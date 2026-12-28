@@ -111,6 +111,7 @@ class Crj01ArmRunnerTest {
         evidence.put("dataset", cases.name());
         evidence.put("datasetVersion", cases.version());
         evidence.put("domain", "A");
+        evidence.put("instrument", Crj01FreezeRecord.domainAInstrumentRecord(RepositoryPaths.root()));
         evidence.put("arms", List.of("A", "B", "C"));
         evidence.put("budget", Map.of("maxWallClockMillis", BUDGET.maxWallClockMillis(),
                 "maxCpuMillis", BUDGET.maxCpuMillis()));

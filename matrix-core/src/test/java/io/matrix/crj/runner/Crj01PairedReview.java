@@ -229,7 +229,9 @@ final class Crj01PairedReview {
         if (blank(row.oracleOutcome()) || blank(row.oracleReason()) || blank(row.disposition())
                 || row.wallNanos() < 0 || row.cpuNanos() < 0 || row.conflictCount() < 0
                 || row.citations() < 0 || row.goldPropositionsMatched() < 0
-                || row.goldPropositionsMatched() > row.citations()
+                || row.citations() != row.citedClaimIds().size()
+                || row.goldPropositionsMatched() > row.citedClaimIds().stream().distinct().count()
+                || row.goldPropositionsMatched() > item.goldPropositions().stream().distinct().count()
                 || row.citedClaimIds().stream().anyMatch(Crj01PairedReview::blank)) return false;
         if ("REFUSED".equals(row.disposition())) {
             if ("ANSWERED".equals(row.epistemicDisposition()) || row.effectVerified()) return false;
@@ -255,7 +257,7 @@ final class Crj01PairedReview {
             return switch (row.oracleOutcome()) {
                 case "GROUNDED" -> row.grounded() && "ANSWERED".equals(row.epistemicDisposition())
                         && row.goldPropositionsMatched() > 0 && !row.citedClaimIds().isEmpty();
-                case "UNGROUNDED" -> !row.grounded();
+                case "UNGROUNDED" -> !row.grounded() && row.goldPropositionsMatched() == 0;
                 default -> false;
             };
         }

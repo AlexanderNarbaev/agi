@@ -127,6 +127,29 @@ class Crj01PairedReviewTest {
     }
 
     @Test
+    void rejectsUnsupportedCreditAndInconsistentCitationCounts() {
+        var split = positives();
+        var rows = schedule(split);
+        for (var row : List.of(
+                observation("UNGROUNDED", false, List.of("id"), 1, 1),
+                observation("GROUNDED", true, List.of("id"), 2, 1),
+                observation("GROUNDED", true, List.of("id", "id"), 2, 2),
+                observation("GROUNDED", true, List.of("id", "other"), 2, 2))) {
+            rows.set(0, row);
+            withheld(split, rows, Status.INVALID_EVIDENCE);
+        }
+        rows.set(0, observation("GROUNDED", true, List.of("id", "id"), 2, 1));
+        assertEquals(Status.DESCRIPTIVE_ONLY, review(split, rows, SEED).status());
+    }
+
+    private static Row observation(String verdict, boolean grounded, List<String> ids,
+                                   int citations, int matched) {
+        return new Row("z", "A", "measured", "report.journey.reference.v1",
+                "WRITTEN", "ANSWERED", "", grounded, verdict, "adjudication",
+                ids, citations, matched, 1, 1, false, true, DIGEST, "VERIFY", 0, "fixture", null);
+    }
+
+    @Test
     void neverIntersectOrOverwriteTheTwoSidesOfAPair() {
         Split split = positives();
         List<Row> rows = schedule(split);

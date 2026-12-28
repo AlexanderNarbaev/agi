@@ -107,6 +107,39 @@ column names a concrete way a stronger assertion could fail.
   native, GPU and FPGA are explicit backend options. Building an executable
   does not measure a cognitive speedup.
 
+### Source identity and scoring in DEV
+
+The [CRJ-01 protocol](CRJ-01-PROTOCOL.md) §4.1 requires the document's own
+claim ID. Two controls failed at `e82f391b`. A second document with the same
+sentence earned one match even though the verdict rejected it. H2 accepted a
+correct claim ID paired with a different source. Both paths now match the
+filename, byte digest, workspace, source, claim ID and literal proposition.
+Repeated citations remain in the raw count and earn credit once. A broken
+instrument or inconsistent paired row withholds the comparison.
+
+Two further controls exposed inconsistent rows and wrong metric populations.
+M-A1 uses the manifest's positive flag, including the positive paraphrase.
+The older two-arm DEV evidence has 12 eligible observations across 18
+questions in the two measured arms. Only an actual answer with no verified
+match counts against M-A3. The historical negative cases have no independently
+verified citation binding, so the historical M-A3 rate remains unavailable.
+The original JSON files, seeds, oracle source and acceptance criteria are unchanged.
+
+The [JUnit XML summary and instrument digests](evidence/cdp-native/dev-scoring.json)
+cover 63 passing tests in 18 classes, no failures, errors or skips. To reproduce,
+run `./gradlew :matrix-core:test --rerun` with one `--tests` filter for each of
+`io.matrix.crj.evidence.*`, `io.matrix.crj.runner.*`,
+`io.matrix.knowledge.CRJ01H2ServedTransferTest` and
+`io.matrix.knowledge.SourceRevisionSelectionTest`. New DEV drafts go under
+`matrix-core/build/crj01/dev/run-*/` on each run, including H2. Historical
+working copies and retained exhibits stay in place.
+
+Across 60 H2 rows, the five novel questions still yield 5/5 grounded answers
+for the reference, 5/5 for forced and normally selected procedures, and 0/5
+for unprimed replay. Primed replay recovers 5/5 on repeats. This is a
+regression check. No comparative advantage, independent evaluation, remote
+authority or change to the serving path follows.
+
 ## Interpreting the inventory
 
 The [registry](../architecture/CAPABILITY-REGISTRY.yml) contains 60 records,

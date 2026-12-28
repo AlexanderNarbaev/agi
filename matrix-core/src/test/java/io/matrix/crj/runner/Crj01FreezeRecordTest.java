@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.matrix.testsupport.RepositoryPaths;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -43,6 +44,19 @@ class Crj01FreezeRecordTest {
 
     /** The repository's root. */
     private static final Path ROOT = RepositoryPaths.root();
+
+    @Test
+    void draftsCannotReplaceEarlierMeasurementsOrEscapeTheBuild(@TempDir Path root) throws Exception {
+        String name = "CRJ-01-H2-EVIDENCE.json";
+        var first = Crj01FreezeRecord.draft(root, name);
+        Files.writeString(first, "retained");
+        var second = Crj01FreezeRecord.draft(root, name);
+        assertThat(second).isNotEqualTo(first);
+        assertThat(Files.readString(first)).isEqualTo("retained");
+        assertThat(second.startsWith(root.resolve("matrix-core/build/crj01/dev"))).isTrue();
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> Crj01FreezeRecord.draft(root, "../" + name));
+    }
 
     @Test
     void aWrongOrMisboundLampMeasurementVoidsTheInstrument() {
@@ -128,6 +142,14 @@ class Crj01FreezeRecordTest {
         // ── the instrument's cross-check: the truth table against the world ──────
         @SuppressWarnings("unchecked")
         Map<String, Object> instrument = (Map<String, Object>) fields.get("instrumentCrosscheck");
+        var scoring = (Map<?, ?>) instrument.get("domainA");
+        var digests = (Map<?, ?>) scoring.get("sourceSha256");
+        assertThat(digests).hasSize(3);
+        assertThat(digests.get(Crj01FreezeRecord.DOMAIN_A_ORACLE_SOURCE)).isEqualTo(oracles.get("domainA"));
+        for (var entry : digests.entrySet()) {
+            byte[] source = Files.readAllBytes(ROOT.resolve(entry.getKey().toString()));
+            assertThat(entry.getValue()).isEqualTo(hex(MessageDigest.getInstance("SHA-256").digest(source)));
+        }
         assertThat(instrument.get("assignments")).isEqualTo(4);
         assertThat(instrument.get("agreements")).isEqualTo(4);
         assertThat(instrument.get("agrees")).isEqualTo(Boolean.TRUE);

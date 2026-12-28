@@ -41,28 +41,21 @@ class Crj01MetricsTest {
         assertThat(evidence).as("the evidence artefact %s is missing", EVIDENCE).exists();
         assertThat(dataset).as("the dev split %s is missing", DATASET).exists();
 
-        var json = com.fasterxml.jackson.databind.json.JsonMapper.builder().build();
-        Map<?, ?> split = json.readValue(Files.readString(dataset), Map.class);
-        Map<String, String> expected = new LinkedHashMap<>();
-        Map<String, String> classes = new LinkedHashMap<>();
-        Map<String, String> fields = new LinkedHashMap<>();
-        for (Object entry : (List<?>) split.get("cases")) {
-            @SuppressWarnings("unchecked")
-            Map<String, Object> row = (Map<String, Object>) entry;
-            expected.put(String.valueOf(row.get("id")), String.valueOf(row.get("expectedDisposition")));
-            fields.put(String.valueOf(row.get("id")), String.valueOf(row.get("expectedField")));
-            classes.put(String.valueOf(row.get("id")), String.valueOf(row.get("class")));
+        var split = Crj01ArmRunner.readSplit(dataset);
+        Map<String, Crj01Metrics.Label> labels = new LinkedHashMap<>();
+        for (var item : split.cases()) {
+            labels.put(item.id(), new Crj01Metrics.Label(item.caseClass(), item.positive(),
+                    item.expectedField(), item.expectedDisposition()));
         }
-
-        Crj01Metrics.Report report = Crj01Metrics.compute(evidence, 20261121L, expected, classes, fields);
+        Crj01Metrics.Report report = Crj01Metrics.compute(evidence, 20261121L, labels);
 
         // ── the metrics artefact: the rows and the verdicts, written so that a
         //    reviewer can read both without running anything ─────────────────────
         Map<String, Object> artefact = new LinkedHashMap<>();
         artefact.put("metrics", "crj-01-metrics");
-        artefact.put("version", "1.1");
-        artefact.put("datasetVersion", split.get("version"));
-        artefact.put("date", "2026-11-21");
+        artefact.put("version", "1.2");
+        artefact.put("datasetVersion", split.version());
+        artefact.put("evidenceDate", "2026-11-21");
         artefact.put("dataset", "crj-01-dev-split");
         artefact.put("evidence", EVIDENCE);
         artefact.put("bootstrapSeed", 20261121L);
@@ -151,7 +144,7 @@ class Crj01MetricsTest {
             assertThat(row.outcome()).isIn("CORRECT", "INCORRECT", "REFUSED", "INAPPLICABLE",
                     "ERROR");
             assertThat(row.oracleVerdict()).isIn("GROUNDED", "REFUSED_CORRECTLY",
-                    "DISPOSITION_MISMATCH", "UNGROUNDED", "N/A");
+                    "DISPOSITION_MATCHED", "DISPOSITION_MISMATCH", "UNGROUNDED", "N/A");
         });
         // the dev run produced 36 rows: A once per case, B twice per case, C once per case
         assertThat(report.pairedRows()).as("every row is kept, including the inapplicable ones")
@@ -166,11 +159,17 @@ class Crj01MetricsTest {
             assertThat(metric.population()).as("the population of %s", metric.id()).isNotBlank();
             assertThat(metric.note()).isNotBlank();
         });
-        // M-A1's denominator is the cases that carried a question, on the measured variant:
-        // arm A's 9 plus arm C's 9
-        Crj01Metrics.Metric mA1 = report.metrics().stream()
+        // Five direct questions and one positive paraphrase, in each measured arm.
+        var mA1 = report.metrics().stream()
                 .filter(metric -> metric.id().equals("M-A1")).findFirst().orElseThrow();
-        assertThat(mA1.denominator()).as("M-A1's denominator").isEqualTo(18);
+        assertThat(mA1.denominator()).isEqualTo(12);
+        assertThat(mA1.numerator()).isEqualTo(mA1.denominator());
+        // The historical negative answers have text counts but no verifiable citation bindings.
+        var mA3 = report.metrics().stream()
+                .filter(metric -> metric.id().equals("M-A3")).findFirst().orElseThrow();
+        assertThat(mA3.denominator()).isEqualTo(18);
+        assertThat(mA3.numerator()).isNull();
+        assertThat(mA3.rate()).isNull();
         // Historical DEV negatives carry premise gold, with no epistemic abstention label.
         Crj01Metrics.Metric mA2 = report.metrics().stream()
                 .filter(metric -> metric.id().equals("M-A2")).findFirst().orElseThrow();
