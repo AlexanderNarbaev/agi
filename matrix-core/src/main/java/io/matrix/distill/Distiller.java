@@ -1,117 +1,157 @@
 package io.matrix.distill;
 
 import io.matrix.bir.Bir;
-import io.matrix.bir.ClauseSetForm;
+import io.matrix.bir.BirForm;
+import io.matrix.bir.BirLimits;
 import io.matrix.bir.TtForm;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Weight Distiller (SPEC-001): converts neural network activations into
- * boolean BIR artifacts.
- *
- * <p>Per SPEC-001: LLM weights are not directly usable in the boolean core.
- * The distiller captures activations from a teacher model and synthesizes
- * boolean functions (TT or CLAUSESET) that approximate the teacher's behavior.
- *
- * <p>Process:
- * <ol>
- *   <li>Capture: run teacher on input corpus, record activations</li>
- *   <li>Binarize: threshold activations to boolean</li>
- *   <li>Synthesize: build TT or CLAUSESET from binarized activations</li>
- *   <li>Validate: measure fidelity of distilled BIR vs teacher</li>
- * </ol>
+ * SPEC-001. One Boolean function per teacher coordinate. A capture is keyed by
+ * the bits visible to the executable table, including when raw samples differ.
  */
 public final class Distiller {
+    private static final int MAX_TABLE_BITS = 20;
+
+    /** Unmeasured candidates retain a structural digest but expose neither a scored table nor a score. */
+    public record Output(int index, String structuralHash, TtForm table, int matches, Double score) {}
+
+    public record Assessment(List<Output> outputs, int trainingKeys, int unseenKeys, String status) {
+        public Assessment {
+            outputs = List.copyOf(outputs);
+        }
+
+        public boolean measured() {
+            return unseenKeys > 0 && "MEASURED".equals(status);
+        }
+
+        /** All coordinates have the same denominator. Per-output counts remain authoritative. */
+        public Double mean() {
+            if (!measured()) return null;
+            return outputs.stream().mapToLong(Output::matches).sum() / ((double) unseenKeys * outputs.size());
+        }
+    }
 
     private final int inputBits;
     private final double threshold;
-    private final List<boolean[]> capturedActivations = new ArrayList<>();
-    private final List<long[]> capturedInputs = new ArrayList<>();
+    private final Map<Integer, boolean[]> samples = new LinkedHashMap<>();
+    private int width;
+    private int captures;
+    private boolean conflict;
 
     public Distiller(int inputBits, double threshold) {
+        if (inputBits < 1 || inputBits > MAX_TABLE_BITS || !Double.isFinite(threshold)) {
+            throw new IllegalArgumentException("invalid table arity or threshold");
+        }
         this.inputBits = inputBits;
         this.threshold = threshold;
     }
 
-    /** Capture activation from teacher model. */
+    private int key(long[] input) {
+        if (input == null || input.length == 0) throw new IllegalArgumentException("missing packed input");
+        return (int) (input[0] & ((1L << inputBits) - 1));
+    }
+
     public void capture(long[] input, float[] activations) {
-        capturedInputs.add(input.clone());
-        boolean[] binarized = new boolean[activations.length];
-        for (int i = 0; i < activations.length; i++) {
-            binarized[i] = activations[i] > threshold;
+        int index = key(input);
+        if (activations == null || activations.length == 0 || activations.length > BirLimits.maxLiterals()
+                || (width != 0 && activations.length != width)) {
+            throw new IllegalArgumentException("inconsistent activation width");
         }
-        capturedActivations.add(binarized);
+        boolean[] labels = new boolean[activations.length];
+        for (int i = 0; i < labels.length; i++) {
+            if (!Float.isFinite(activations[i])) throw new IllegalArgumentException("non-finite activation");
+            labels[i] = activations[i] > threshold;
+        }
+        boolean[] previous = samples.putIfAbsent(index, labels);
+        if (previous != null && !Arrays.equals(previous, labels)) conflict = true;
+        captures++;
+        width = labels.length;
     }
 
-    /** Synthesize BIR from captured activations. */
+    /** Scalar synthesis only. Multiple coordinates require an explicit selection. */
     public Bir synthesize(String provenance) {
-        if (capturedInputs.isEmpty()) {
-            throw new IllegalStateException("no activations captured");
-        }
-
-        int outputBits = capturedActivations.get(0).length;
-        if (outputBits == 1) {
-            return synthesizeTt(provenance);
-        } else {
-            return synthesizeClauseSet(provenance);
-        }
+        if (samples.isEmpty()) throw new IllegalStateException("no activations captured");
+        if (width != 1) throw new IllegalStateException("select a teacher output or use assess");
+        return synthesizeOutput(provenance, 0);
     }
 
-    private TtForm synthesizeTt(String provenance) {
-        int size = 1 << inputBits;
-        long[] table = new long[(size + 63) / 64];
-        for (int i = 0; i < capturedInputs.size(); i++) {
-            long[] input = capturedInputs.get(i);
-            boolean[] act = capturedActivations.get(i);
-            if (act[0]) {
-                int idx = (int) (input[0] & ((1L << inputBits) - 1));
-                table[idx >>> 6] |= (1L << (idx & 63));
+    public TtForm synthesizeOutput(String provenance, int output) {
+        if (conflict) throw new IllegalStateException("conflicting labels for one input");
+        if (output < 0 || output >= width) throw new IllegalArgumentException("unknown output");
+        return table(List.copyOf(samples.keySet()), output, provenance);
+    }
+
+    private TtForm table(List<Integer> keys, int output, String provenance) {
+        long[] words = new long[((1 << inputBits) + Long.SIZE - 1) / Long.SIZE];
+        for (int index : keys) {
+            if (samples.get(index)[output]) words[index / Long.SIZE] |= 1L << (index % Long.SIZE);
+        }
+        return new TtForm(inputBits, words, provenance, 1.0);
+    }
+
+    /**
+     * H-009 split by distinct keys in first-capture order. The entire label vector
+     * stays on one side. No output can train on another output's evaluation key.
+     */
+    public Assessment assess(String provenance) {
+        if (samples.isEmpty()) throw new IllegalStateException("no activations captured");
+        if (conflict) return new Assessment(List.of(), 0, 0, "CONFLICTING_LABELS");
+        var keys = List.copyOf(samples.keySet());
+        int train = Math.max(1, keys.size() * 7 / 10);
+        int unseen = keys.size() - train;
+        String status = unseen > 0 ? "MEASURED" : "INSUFFICIENT";
+        List<Output> outputs = new ArrayList<>(width);
+        for (int channel = 0; channel < width; channel++) {
+            String source = provenance + ",output=" + channel + ",training=" + train
+                    + ",unseen=" + unseen + ",evaluation=" + status;
+            TtForm fitted = table(keys.subList(0, train), channel, source);
+            long[] out = new long[1];
+            int matched = 0;
+            for (int key : keys.subList(train, keys.size())) {
+                fitted.eval(new long[]{key}, out);
+                if ((out[0] != 0) == samples.get(key)[channel]) matched++;
             }
-        }
-        return new TtForm(inputBits, table, provenance, 1.0);
-    }
-
-    private ClauseSetForm synthesizeClauseSet(String provenance) {
-        List<ClauseSetForm.Clause> clauses = new ArrayList<>();
-        int kWords = (inputBits + 63) / 64;
-        for (int i = 0; i < capturedInputs.size(); i++) {
-            long[] input = capturedInputs.get(i);
-            boolean[] act = capturedActivations.get(i);
-            for (int b = 0; b < act.length; b++) {
-                if (act[b]) {
-                    long[] pos = new long[kWords];
-                    long[] neg = new long[kWords];
-                    for (int ib = 0; ib < inputBits; ib++) {
-                        if (((input[ib >>> 6] >>> (ib & 63)) & 1L) == 1L) {
-                            pos[ib >>> 6] |= (1L << (ib & 63));
-                        } else {
-                            neg[ib >>> 6] |= (1L << (ib & 63));
-                        }
-                    }
-                    clauses.add(new ClauseSetForm.Clause(pos, neg));
-                }
+            Double score = unseen == 0 ? null : (double) matched / unseen;
+            if (score != null && score < 1.0) {
+                fitted = TtForm.lossy(inputBits, fitted.table(), source, score);
             }
+            String digest = java.util.HexFormat.of().formatHex(fitted.contentHash());
+            outputs.add(new Output(channel, digest, score == null ? null : fitted, matched, score));
         }
-        return new ClauseSetForm(inputBits, clauses, provenance, 1.0);
+        return new Assessment(outputs, train, unseen, status);
     }
 
-    /** Measure fidelity of distilled BIR vs teacher on test inputs. */
+    /** Explicit holdout for a scalar table. Refuse overlap, aliases and ambiguous labels. */
     public double fidelity(Bir distilled, long[][] testInputs, float[][] expectedActivations) {
-        if (testInputs.length != expectedActivations.length) {
-            throw new IllegalArgumentException("mismatched test sets");
+        if (width != 1 || conflict || !(distilled instanceof BirForm form) || form.inputBits() != inputBits
+                || form.outputBits() != 1 || testInputs == null || expectedActivations == null
+                || testInputs.length == 0 || testInputs.length != expectedActivations.length) {
+            throw new IllegalArgumentException("a scalar model and a non-empty aligned holdout are required");
         }
+        var seen = new HashSet<Integer>();
         int correct = 0;
         for (int i = 0; i < testInputs.length; i++) {
+            int index = key(testInputs[i]);
+            float[] label = expectedActivations[i];
+            if (samples.containsKey(index) || !seen.add(index)) {
+                throw new IllegalArgumentException("overlapping or duplicate evaluation key");
+            }
+            if (label == null || label.length != 1 || !Float.isFinite(label[0])) {
+                throw new IllegalArgumentException("one finite label required");
+            }
             long[] out = new long[1];
-            ((io.matrix.bir.BirForm) distilled).eval(testInputs[i], out);
-            boolean predicted = out[0] == 1;
-            boolean expected = expectedActivations[i][0] > threshold;
-            if (predicted == expected) correct++;
+            form.eval(testInputs[i], out);
+            if ((out[0] != 0) == (label[0] > threshold)) correct++;
         }
         return (double) correct / testInputs.length;
     }
 
-    public int capturedCount() { return capturedInputs.size(); }
+    public int capturedCount() { return captures; }
 }

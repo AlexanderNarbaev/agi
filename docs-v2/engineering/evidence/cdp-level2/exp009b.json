@@ -57,5 +57,56 @@
       "constantFalseMatches": 292
     }
   ],
-  "xmlSha256": "3ce88657dd8ebac9734890fae607826bfc03afdb386c0e2768bd269c5df870f6"
+  "xmlSha256": "3ce88657dd8ebac9734890fae607826bfc03afdb386c0e2768bd269c5df870f6",
+  "recheck": {
+    "sourceSha256": "0be5dba7308e76c58ffd82be378061f3808b74db6874f033da931453d0988cbe",
+    "xmlSha256": "2237277891c3461457065d8335dc435bdf664f9a476879044416aee49d30cc5c",
+    "unseen": [
+      {
+        "seed": 42,
+        "training": 1400,
+        "unseen": 600,
+        "matched": 302,
+        "teacherPositive": 298,
+        "predictedPositive": 0,
+        "constantFalseMatches": 302
+      },
+      {
+        "seed": 43,
+        "training": 1400,
+        "unseen": 600,
+        "matched": 297,
+        "teacherPositive": 303,
+        "predictedPositive": 0,
+        "constantFalseMatches": 297
+      },
+      {
+        "seed": 44,
+        "training": 1400,
+        "unseen": 600,
+        "matched": 300,
+        "teacherPositive": 300,
+        "predictedPositive": 0,
+        "constantFalseMatches": 300
+      },
+      {
+        "seed": 45,
+        "training": 1400,
+        "unseen": 600,
+        "matched": 337,
+        "teacherPositive": 263,
+        "predictedPositive": 0,
+        "constantFalseMatches": 337
+      },
+      {
+        "seed": 46,
+        "training": 1400,
+        "unseen": 600,
+        "matched": 292,
+        "teacherPositive": 308,
+        "predictedPositive": 0,
+        "constantFalseMatches": 292
+      }
+    ]
+  }
 }

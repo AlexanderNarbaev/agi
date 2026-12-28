@@ -9,7 +9,6 @@ import java.io.File;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assumptions.assumeThat;
 
 /**
  * RECON-W14 — Verify the ONNX-distillation pathway is wired end-to-end.
@@ -36,14 +35,21 @@ class RealOnnxDistillationTest {
         assertThat(r.samplesUsed()).isEqualTo(32);
         assertThat(r.fidelity()).isBetween(0.0, 1.0);
         assertThat(r.provenance()).contains("engine=OnnxActivationTeacher")
-            .contains("engine=Distiller.synthesize").contains("engine=BirRegistry.register");
-        // The teacher ONNX should have produced at least 1 registered Bir (or been rejected by KMax)
-        assertThat(reg.size()).isGreaterThanOrEqualTo(r.samplesUsed() - 1);  // at least one rule
+            .contains("engine=Distiller.assess").contains("engine=BirRegistry.register");
+        // A scalar teacher produces one function, independent of the number of samples.
+        assertThat(r.assessment().outputs()).hasSize(1);
+        assertThat(r.assessment().trainingKeys()).isPositive();
+        assertThat(r.assessment().unseenKeys()).isPositive();
+        assertThat(r.assessment().trainingKeys() + r.assessment().unseenKeys()).isLessThanOrEqualTo(32);
+        assertThat(reg.listAll()).singleElement().satisfies(entry -> {
+            assertThat(entry.bir()).isSameAs(r.distilledBir());
+            assertThat(entry.phi()).isEqualTo(r.fidelity());
+            assertThat(entry.provenance()).contains("output=0", "evaluation=MEASURED");
+        });
     }
 
     @Test
     void distill_from_missing_onnx_throws_clean_error() {
-        assumeThat(teacherExists()).as("teacher exists precondition").isTrue();
         BirRegistry reg = new BirRegistry();
         DistillationPipeline pipe = new DistillationPipeline(42L, reg);
         Path fake = Path.of("data/models/does-not-exist.onnx");

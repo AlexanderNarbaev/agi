@@ -96,4 +96,30 @@ class DistillationPipelineTest {
         var result = bridge.tryInfer(probe);
         // result may be null if no rule fires on this probe.
     }
+
+    @Test
+    void datasetKeepsAllRelationshipLabelsAndRejectsDuplicatesBeforePublishing() {
+        var reg = new BirRegistry();
+        var pipe = new DistillationPipeline(42L, reg);
+        var result = pipe.distillFromDataset("kin", DatasetConnectorV2.DatasetType.CLUTRR, 16);
+        var assessment = result.assessment();
+        assertThat(assessment.outputs()).hasSize(4);
+        assertThat(assessment.trainingKeys() + assessment.unseenKeys()).isLessThanOrEqualTo(result.samplesUsed());
+        assertThat(assessment.unseenKeys()).isPositive();
+        assertThat(assessment.mean()).isEqualTo(0.75);
+        assertThat(reg.size()).isEqualTo(4);
+
+        var existing = new BirRegistry();
+        String prefix = "distill-CLUTRR-42-kin";
+        var last = reg.get(prefix + "/split-v2/3");
+        existing.register(prefix, last.bir(), "old", last.phi(), null);
+        existing.register(prefix + "/split-v2/3", last.bir(), "new", last.phi(), null);
+        var next = new DistillationPipeline(42L, existing);
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> next.distillFromDataset("kin", DatasetConnectorV2.DatasetType.CLUTRR, 16))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(existing.get(prefix + "/split-v2/0")).isNull();
+        assertThat(existing.get(prefix).name()).isEqualTo("old");
+        assertThat(existing.size()).isEqualTo(2);
+    }
 }

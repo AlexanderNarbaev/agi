@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
 import java.util.Random;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,23 +29,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ExpMatrix1DistillationTest {
 
     private static final int INPUT_BITS = 4;       // 16 cells manageable
-    private static final int CORPUS_SIZE = 200;
-    private static final int TRAIN_SIZE = 160;     // 80/20 split
+    private static final int CORPUS_SIZE = 1 << INPUT_BITS;
+    private static final int TRAIN_SIZE = 12;      // distinct 4-bit keys
 
     @Test
     void distillFfn16AndMeasureFidelityAndLatency() throws Exception {
         Path modelPath = locateTeacher();
-        if (modelPath == null) {
-            System.out.println("[EXP-MATRIX.1] no teacher model; skipping");
-            return;
-        }
+        org.junit.jupiter.api.Assumptions.assumeTrue(modelPath != null, "FFN16 teacher missing");
         try (OnnxActivationTeacher teacher = new OnnxActivationTeacher(modelPath)) {
             // 1. Build corpus
             long[][] corpus = new long[CORPUS_SIZE][1];
             float[][] teacherOut = new float[CORPUS_SIZE][1];
-            Random rng = new Random(0xDEADBEEF);
+            int[] keys = new Random(0xDEADBEEF).ints(0, CORPUS_SIZE)
+                    .distinct().limit(CORPUS_SIZE).toArray();
             for (int i = 0; i < CORPUS_SIZE; i++) {
-                long val = rng.nextLong() & ((1L << INPUT_BITS) - 1);
+                long val = keys[i];
                 corpus[i][0] = val;
                 // map to 16-bit teacher input (LSB-aligned)
                 float[] expanded = expandTo16Bits(val);
@@ -60,16 +59,10 @@ class ExpMatrix1DistillationTest {
             Bir distilled = distiller.synthesize("EXP-MATRIX.1");
 
             // 3. Measure fidelity on held-out test set
-            int matches = 0;
-            for (int i = TRAIN_SIZE; i < CORPUS_SIZE; i++) {
-                long[] distOut = BooleanRuntime.evaluate(distilled, corpus[i]);
-                float[] teachOut = teacher.inferBatch(new float[][]{expandTo16Bits(corpus[i][0])});
-                boolean teachBit = teachOut[0] >= 0.5f;
-                boolean distBit = (distOut[0] & 1) == 1;
-                if (teachBit == distBit) matches++;
-            }
             int nTest = CORPUS_SIZE - TRAIN_SIZE;
-            double fidelity = (double) matches / nTest;
+            double fidelity = distiller.fidelity(distilled, Arrays.copyOfRange(corpus, TRAIN_SIZE, CORPUS_SIZE),
+                    Arrays.copyOfRange(teacherOut, TRAIN_SIZE, CORPUS_SIZE));
+            assertThat(fidelity).isBetween(0.0, 1.0);
             System.out.printf("[EXP-MATRIX.1] distillation fidelity on %d test points: %.3f%n",
                     nTest, fidelity);
 

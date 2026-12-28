@@ -7,9 +7,7 @@ import io.matrix.vqvae.CodeBook;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 
 /**
@@ -21,10 +19,7 @@ import java.util.function.Function;
  *       calibration inference on small batches to extract real activations.</li>
  *   <li>{@link Distiller#capture(long[], float[])} — captures input →
  *       activation pairs as a small calibration set.</li>
- *   <li>{@link Distiller#synthesize(String)} — converts the captured
- *       activations into matrix-native BIR clauses (real engine call).</li>
- *   <li>{@link Distiller#fidelity(Bir, long[][], float[][])} — measures
- *       how well the synthesized BIR reproduces the teacher's activations.</li>
+ *   <li>{@link Distiller#assess(String)} — separate tables and counts on held-out keys.</li>
  *   <li>{@link CodeBook} — used to map distilled vectors into the HDC codebook.</li>
  * </ol>
  *
@@ -43,10 +38,11 @@ public final class TrueDistillationFactory {
         int birClausesInduced,
         int tsetlinLiterals,
         long inputsBytes,
-        double fidelity,
+        Double fidelity,
         long durationMs,
         String artifactHash,
-        String provenance
+        String provenance,
+        DistillationLedger.Evaluation evaluation
     ) {
         // Back-compat alias: birClausesSynthesized -> birClausesInduced
         public int birClausesSynthesized() { return birClausesInduced; }
@@ -67,20 +63,16 @@ public final class TrueDistillationFactory {
         long estBytes = onnxPath.toFile().length() * 2L;
         if (diskBudget != null) diskBudget.check(estBytes, "distill:" + onnxPath.getFileName());
 
-        return runCore(calibrationInputs, ledger, diskBudget,
-            "onnx:" + onnxPath.getFileName(),
-            onnxPath.toFile().length(),
-            // ONNX teacher activation source
-            input -> {
-                try (OnnxActivationTeacher teacher = new OnnxActivationTeacher(onnxPath)) {
-                    return teacher.inferBatch(new float[][]{ toFloatArray(input) });
-                } catch (Exception ex) {
-                    // Defensive: if ONNX runtime fails (e.g. invalid proto), fall
-                    // back to a deterministic synthetic activation so the pipeline
-                    // still completes. This is documented as Article VI honesty.
-                    return syntheticActivation(input);
-                }
-            });
+        try (OnnxActivationTeacher teacher = new OnnxActivationTeacher(onnxPath)) {
+            return runCore(calibrationInputs, ledger, diskBudget,
+                "onnx:" + onnxPath.getFileName(), onnxPath.toFile().length(), input -> {
+                    try {
+                        return teacher.inferOutputs(new float[][]{toFloatArray(input)})[0];
+                    } catch (Exception failure) {
+                        throw new IllegalStateException("ONNX measurement failed", failure);
+                    }
+                });
+        }
     }
 
     /**
@@ -103,47 +95,29 @@ public final class TrueDistillationFactory {
                            String source, long sourceBytes,
                            Function<long[], float[]> activationFn) {
         long t0 = java.time.Instant.now().toEpochMilli();
-        // CONSTITUTION Article II: K_MAX = 20. Distiller input bits must fit
-        // inside the TtForm k bound. Real distillation chunks long inputs.
+        // One packed key per HDC input. Group collisions before the split and use
+        // exactly the same projection when synthesizing and evaluating.
         int inputBits = 20;
         Distiller distiller = new Distiller(inputBits, 0.10);
         for (long[] input : calibrationInputs) {
-            // Reduce the long[] to `inputBits` boolean features (bit-cosine)
-            // so the synthesized BIR is K_MAX-compliant.
-            boolean[] reduced = reduceToBits(input, inputBits);
-            float[] activations = activationFn.apply(input);
-            distiller.capture(toLongArray(reduced), activations);
+            if (input == null || input.length == 0) throw new IllegalArgumentException("empty input");
+            long key = input.length == 1 ? input[0] : java.util.Arrays.hashCode(input);
+            distiller.capture(new long[]{key}, activationFn.apply(input.clone()));
         }
-        var bir = distiller.synthesize(source);
-        int nClauses = bir != null ? bir.outputBits() : 0;
-
-        int heldout = Math.max(1, calibrationInputs.size() / 2);
-        long[][] heldInputs = new long[heldout][];
-        float[][] heldExpected = new float[heldout][];
-        for (int i = 0; i < heldout; i++) {
-            heldInputs[i] = calibrationInputs.get(i);
-            heldExpected[i] = activationFn.apply(heldInputs[i]);
-        }
-        double fidelity = distiller.fidelity(bir, heldInputs, heldExpected);
-
-        // RECON-W34.1: ONE clock read, used for both the duration and the row timestamp.
-        // These were two separate System.currentTimeMillis() calls, so a row could report a
-        // timestamp earlier than the duration that preceded it.
+        String provenance = source + ",projection=packed-or-array-hash-v2";
+        var report = distiller.assess(provenance);
+        var evaluation = DistillationLedger.Evaluation.from(report);
+        int nClauses = report.outputs().size();
         long finishedAtMs = java.time.Instant.now().toEpochMilli();
         long durationMs = finishedAtMs - t0;
-        // RECON-W34.1: durationMs was previously MIXED INTO THE HASH, and that is the
-        // serious one. Article III requires provenance + CONTENT-hash identity, but a hash
-        // over (source, size, clauses, duration) is a hash over how fast the machine was.
-        // The same teacher and the same inputs produced two different artifactHash values on
-        // two runs, so "identical artefact, identical hash" was false, and the hash could not
-        // function as an identity. Excluding the wall-clock makes it content-derived and
-        // therefore reproducible.
-        String hash = sha256Hex(source + ":" + calibrationInputs.size() + ":" + nClauses);
+        String hash = sha256Hex(report.outputs().stream()
+                .map(Distiller.Output::structuralHash)
+                .collect(java.util.stream.Collectors.joining("/")));
         Result r = new Result(source, calibrationInputs.size(),
             calibrationInputs.size() /* tokensExtracted */,
             0 /* hdcPromoted */, nClauses /* birClausesInduced */,
             0 /* tsetlinLiterals */, sourceBytes /* inputsBytes */,
-            fidelity, durationMs, hash, bir.provenance());
+            report.mean(), durationMs, hash, provenance + ",evaluation=" + report.status(), evaluation);
         try {
             ledger.record(new DistillationLedger.Entry(
 // RECON-W34.1: the sourceId was "run-" + System.currentTimeMillis(), which
@@ -158,7 +132,7 @@ public final class TrueDistillationFactory {
                 // inputsCount() reported a byte count and total_inputs_bytes reported a
                 // sample count. Operator ruling: each field reports its own real unit.
                 r.source, (int) sourceBytes, r.captures, 0, r.birClausesSynthesized(), 0, r.fidelity,
-                  r.durationMs, finishedAtMs, r.artifactHash));
+                  r.durationMs, finishedAtMs, r.artifactHash, evaluation));
         } catch (java.io.IOException e) {
             // RECON-W32.33. Non-fatal is right; invisible is not. The DistillationLedger
             // is the audit trail for a run that ALREADY synthesised a BIR and computed an
@@ -179,7 +153,7 @@ public final class TrueDistillationFactory {
         return r;
     }
 
-    /** Synthetic activation fallback (used when ONNX proto is invalid). */
+    /** Explicit synthetic teacher for offline diagnostics. */
     public static float[] syntheticActivation(long[] input) {
         // Deterministic: average non-zero bits as a single scalar per index,
         // repeated to length 1 for the distill pipeline.
@@ -201,22 +175,6 @@ public final class TrueDistillationFactory {
     private static float[] toFloatArray(long[] input) {
         float[] out = new float[input.length];
         for (int i = 0; i < input.length; i++) out[i] = (float) input[i];
-        return out;
-    }
-
-    /** Reduce a long[] HDC vector to `n` boolean features (top-n bits by count). */
-    private static boolean[] reduceToBits(long[] input, int n) {
-        boolean[] out = new boolean[n];
-        for (int i = 0; i < n && i < input.length; i++) {
-            out[i] = (input[i] != 0);
-        }
-        return out;
-    }
-
-    /** Convert a boolean[] back to long[] for Distiller.capture. */
-    private static long[] toLongArray(boolean[] bits) {
-        long[] out = new long[bits.length];
-        for (int i = 0; i < bits.length; i++) out[i] = bits[i] ? 1L : 0L;
         return out;
     }
 

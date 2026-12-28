@@ -183,4 +183,54 @@ class TrueDistillationFactoryIntegrationTest {
         var samples = conn.generateSamples(DatasetConnectorV2.DatasetType.BOOLQ, 5);
         assertThat(samples).hasSize(5);
     }
+
+    @Test
+    void preservesHistoricalScoresAndOnlyCountsHeldOutQuality(@TempDir Path tmp) throws Exception {
+        var file = tmp.resolve("ledger.ndjson");
+        String history = "{\"sourceId\":\"old\",\"datasetOrPattern\":\"legacy\",\"inputBits\":10,"
+                + "\"samplesUsed\":2,\"hdcPromoted\":1,\"birClausesSynthesized\":1,"
+                + "\"tsetlinLiterals\":0,\"fidelity\":0.9,\"durationMs\":2,"
+                + "\"timestampMs\":42,\"artifactHash\":\"old-hash\"}\n";
+        Files.writeString(file, history);
+        var ledger = new DistillationLedger(file);
+        var factory = new TrueDistillationFactory();
+        var same = factory.distillCustom("one", List.of(new long[]{0}, new long[]{1L << 20}),
+                in -> new float[]{0, 1}, ledger, null);
+        assertThat(same.fidelity()).isNull();
+        assertThat(same.evaluation().status()).isEqualTo("INSUFFICIENT");
+        assertThat(ledger.summary()).doesNotContainKey("held_out_mean");
+        var inputs = List.of(new long[]{0}, new long[]{1}, new long[]{2}, new long[]{3});
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        var result = factory.distillCustom("test", inputs, input -> {
+            calls.incrementAndGet();
+            return new float[]{1, 0};
+        }, ledger, null);
+        assertThat(calls.get()).isEqualTo(inputs.size());
+        assertThat(result.evaluation().trainingKeys()).isEqualTo(2);
+        assertThat(result.evaluation().unseenKeys()).isEqualTo(2);
+        assertThat(result.evaluation().matches()).containsExactly(0, 2);
+        assertThat(result.fidelity()).isEqualTo(0.5);
+        var reader = new DistillationLedger(file);
+        var entries = reader.readAll();
+        assertThat(entries).hasSize(3);
+        assertThat(Files.readString(file)).startsWith(history);
+        assertThat(entries.getFirst().evaluation()).isNull();
+        assertThat(entries.getFirst().fidelity()).isEqualTo(0.9);
+        assertThat(entries.get(1).fidelity()).isNull();
+        assertThat(entries.getLast().evaluation()).isEqualTo(result.evaluation());
+        assertThat(reader.summary()).containsEntry("legacy_runs", 1L)
+                .containsEntry("held_out_runs", 1L).containsEntry("unmeasured_runs", 1L)
+                .containsEntry("held_out_mean", 0.5).containsEntry("mean_eval_delta", 0.9);
+    }
+
+    @Test
+    void failedTeacherCannotBeReplacedWithSyntheticEvidence(@TempDir Path tmp) throws Exception {
+        var file = tmp.resolve("bad.onnx");
+        Files.writeString(file, "no teacher");
+        var ledger = new DistillationLedger(tmp.resolve("bad.ndjson"));
+        var factory = new TrueDistillationFactory();
+        assertThatThrownBy(() -> factory.distill(file, calibrationInputs(2, 1), ledger, null))
+                .isInstanceOf(Exception.class);
+        assertThat(ledger.size()).isZero();
+    }
 }
