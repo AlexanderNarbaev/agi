@@ -16,6 +16,8 @@ The established scientific scope and acceptance criteria are unchanged.
 The [H2 source check](../engineering/CDP-EVALUATION-STATUS.md#can-the-reader-locate-a-cited-sentence)
 separates a matching quotation from a usable location. Keep the original
 observations when evaluating future changes to import or report text.
+The [bundled workspace check](../engineering/CDP-NATIVE-STATUS.md#native-package-loading)
+covers local initialization and replacement consent.
 The [workspace transfer check](../engineering/CDP-NATIVE-STATUS.md#document-transfer-and-replay)
 follows the same quotation through a change of identifiers and a restart.
 [Definition transfer](../engineering/CDP-ARCHITECTURE-REVIEW.md#how-definitions-travel)

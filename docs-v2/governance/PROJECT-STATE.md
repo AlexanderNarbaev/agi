@@ -1,5 +1,9 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 · 2026-12-28.** The [native package check](../engineering/CDP-NATIVE-STATUS.md#native-package-loading)
+> covers initial loading of both curated workspaces and preservation of
+> their contents after an unapproved replacement request and restart.
+
 > **COG-02 · 2026-12-28.** [OD-088](../engineering/CDP-ARCHITECTURE-REVIEW.md#how-definitions-travel)
 > preserves source-bound definitions across workspaces. The [native controls](../engineering/CDP-NATIVE-STATUS.md#transfer-of-source-definitions)
 > distinguish refusal before insertion from rollback. Search still follows OD-060.

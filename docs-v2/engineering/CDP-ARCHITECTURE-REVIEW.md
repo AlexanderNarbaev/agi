@@ -50,6 +50,15 @@ survive as [academic partnerships](../levels/L22.md) and
 [corporate engagement](../levels/L23.md). Their presence documents plans.
 It supplies no evidence of actual partnerships.
 
+### From a package to a lesson
+
+The native workbench now [loads both curated workspaces](CDP-NATIVE-STATUS.md#native-package-loading).
+An attempted replacement without consent preserves their contents after
+restart. This checks the input to the teaching path. Two separate questions
+remain at this point in the review. Can a lesson reuse a claim that the
+answer path has withheld? Can the evaluator report a gain if it never
+measured the learner before the lesson?
+
 ### Can practice look like progress?
 
 In [this executable control](../../matrix-core/src/test/java/io/matrix/devloop/DevLoopTest.java)

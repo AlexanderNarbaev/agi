@@ -9,6 +9,35 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Native package loading
+
+On `eca9fb06`, both bundled workspaces returned HTTP 500 on load. Jackson
+could not construct [KnowledgePack](../../matrix-core/src/main/java/io/matrix/knowledge/KnowledgePack.java)
+in the native executable. Neither attempt left claims in the private test
+database. The fault reproduced after reopening it.
+
+The [repeat test](../../matrix-core/src/test/java/io/matrix/MatrixIT.java)
+uses the same JSON resources as the importer. The only production change
+registers the package and its nested entry types for native reflection.
+
+| Package | Concepts | Claims | Evidence links | Representations | Authored items |
+|---|---:|---:|---:|---:|---:|
+| Photosynthesis | 8 | 17 | 18 | 13 | 22 |
+| Logic | 11 | 28 | 28 | 8 | 14 |
+
+Each first load returned 200. Each second load after restart returned 409
+without replacement consent. The [retained comparison](evidence/cdp-native/bundles.json)
+checked seven responses per package before and after restart, including the
+sources, revisions and assessment items. The contents matched. The separate
+native run passed 20 application tests and 79 configuration checks. Nine
+HTTP controls and 12 PostgreSQL checks matched the earlier run.
+
+Core tree `89d074ca2979163137e4a10e53f0ca422688903a` produced 1,495
+JUnit XML files with 10,431 passes, 197 conditional skips and no errors
+or failures across 10,628 cases. The new package test required a native
+executable and passed in the separate run. All 10,627 prior results
+matched by test name, multiplicity and outcome.
+
 ### Transfer of source definitions
 
 [OD-088](CDP-ARCHITECTURE-REVIEW.md#how-definitions-travel) preserves

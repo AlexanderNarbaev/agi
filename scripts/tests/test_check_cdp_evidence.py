@@ -628,10 +628,26 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 evidence.check_definition_transfer(data, prior)
 
+    def test_bundle_load_requires_both_packages_and_replacement_refusal(self):
+        prior = self.read("cdp-native/definition-transfer.json")
+        for change, reason in (
+            (lambda d: d["former"].update(binary=d["current"]["binary"]), "bundle integration"),
+            (lambda d: d["current"]["status"].__setitem__(16, 200), "replacement response"),
+            (lambda d: d["current"]["counts"]["logic"].update(derivations=0), "incomplete bundled"),
+            (lambda d: d["current"]["counts"]["photosynthesis"].update(revisions=0), "incomplete bundled"),
+            (lambda d: d["focused"]["red"].update(failures=0), "bundle regression"),
+            (lambda d: d["smoke55"].update(skips=1), "bundle run totals"),
+            (lambda d: d["confirm55"].update(skips=prior["confirm54"]["skips"]), "bundle run totals"),
+        ):
+            data = self.read("cdp-native/bundles.json")
+            change(data)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_bundles(data, prior)
+
     def test_checked_in_evidence(self):
         result = "\n".join(evidence.review())
         self.assertIn("Original control 2 remains FAIL", result)
-        self.assertIn("Full core on e49bfaa1", result)
+        self.assertIn("Full core on 89d074ca", result)
 
     def test_history_cannot_substitute_for_current_support(self):
         data = self.read("cdp-native/revision.json")

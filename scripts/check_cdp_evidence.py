@@ -861,6 +861,7 @@ def check_matched_probes(directory, data):
 def check_service(data, previous, retained=None):
     native = "matrix-core/src/test/java/io/matrix/MatrixIT.java"
     updated = transition(after_practice(data["sourceSha256"], native), "document-transfer", [native])
+    updated = transition(updated, "bundles", [native])
     check_native({**data, "sourceSha256": updated})
     required_sources = {
         "main/java/io/matrix/knowledge/MetricsReport.java", "test/java/io/matrix/MatrixIT.java",
@@ -1568,6 +1569,7 @@ def check_practice(data, service, withdrawal, launch, retained=None):
             and all(before[k] != current[k] for k in sources), "missing practice transition")
     updated = transition(current, "inference", [test + "knowledge/RevisionDependencyTest.java"])
     updated = transition(updated, "document-transfer", [test + "MatrixIT.java"])
+    updated = transition(updated, "bundles", [test + "MatrixIT.java"])
     check_native({**data, "sourceSha256": updated})
     require(data["nativeReports"] == service["nativeReports"] and data["postgresql"] == service["postgresql"],
             "native report or PostgreSQL regression")
@@ -1756,7 +1758,8 @@ def check_document_transfer(data, previous, retained=None):
             and set(data["priorSha256"]) == paths
             and set(data["sourceSha256"]) == paths | {test + "knowledge/DocumentTransferTest.java"},
             "wrong document transfer sources")
-    check_sources(transition(data["sourceSha256"], "definition-transfer", [main + "KnowledgeTransfer.java"]))
+    updated = transition(data["sourceSha256"], "definition-transfer", [main + "KnowledgeTransfer.java"])
+    check_sources(transition(updated, "bundles", [test + "MatrixIT.java"]))
     prefix, marker, _ = (ROOT / (test + "MatrixIT.java")).read_bytes().partition(b"\n    @Test\n    @Order(15)\n")
     require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == data["priorSha256"][test + "MatrixIT.java"],
             "native transfer replaced an earlier test")
@@ -1987,6 +1990,101 @@ def check_definition_transfer(data, previous, retained=None):
                             for k, grade in addition), "lost a prior core or native case")
 
 
+def check_bundles(data, previous, retained=None):
+    """Check native package import independently of teaching and scoring."""
+    pack = "matrix-core/src/main/java/io/matrix/knowledge/KnowledgePack.java"
+    suite = "matrix-core/src/test/java/io/matrix/MatrixIT.java"
+    before, after = data["priorSha256"], data["sourceSha256"]
+    require(data["base"] == "eca9fb0648624eb1a2add3e58d9e51d83da41cff"
+            and data["coreTree"] == "89d074ca2979163137e4a10e53f0ca422688903a"
+            and data["productionTree"] == "8985c6c3f6f93966877b2e60f288861eec7cf9bc"
+            and set(before) == set(after) == {pack, suite}, "wrong bundled workspace sources")
+    check_sources(after)
+    prefix, marker, _ = (ROOT / suite).read_bytes().partition(b"\n    @Test\n    @Order(16)\n")
+    annotation = b"@io.quarkus.runtime.annotations.RegisterForReflection\n"
+    source = (ROOT / pack).read_bytes()
+    require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == before[suite]
+            and source.count(annotation) == 1
+            and hashlib.sha256(source.replace(annotation, b"")).hexdigest() == before[pack],
+            "bundle fix changed more than native registration or replaced an earlier test")
+    old, new = data["former"], data["current"]
+    require(old["binary"] == previous["runner"] != new["binary"]
+            and all(data[k] == previous[k] for k in ("postgres", "http")), "changed bundle integration")
+    require(old["status"] == [500, 200] * 4 and not old["counts"]
+            and new["status"] == [200] * 16 + ([409] + [200] * 7) * 2, "wrong load or replacement response")
+    counts = {
+        "photosynthesis": dict(concepts=8, sources=4, claims=17, evidence=18, representations=13,
+                               revisions=1, derivations=0, assessment=22),
+        "logic": dict(concepts=11, sources=2, claims=28, evidence=28, representations=8,
+                      revisions=0, derivations=3, assessment=14),
+    }
+    require(new["counts"] == counts, "incomplete bundled workspace")
+    for tag, failed in (("red", 1), ("green", 0)):
+        result = data["focused"][tag]
+        require(tuple(result[k] for k in ("tests", "pass", "failures", "errors", "skips", "exit"))
+                == (1, 1 - failed, failed, 0, 0, failed), "missing native bundle regression")
+        if retained is not None:
+            folder = retained / "eligibility55/pack" / tag
+            raw = (folder / "xml/TEST-junit-jupiter.xml").read_bytes()
+            require(hashlib.sha256(raw).hexdigest() == result["sha256"]
+                    and int((folder / "rc").read_text()) == failed
+                    and (folder / "sources").read_text().split()[0] == after[suite], "wrong bundle test")
+    case = "io.matrix.MatrixIT#nativeBundledWorkspacesLoadOnceAndRetainTheirContents()"
+    for task, outcome in (("smoke", "pass"), ("confirm", "skips")):
+        prior, latest = previous[task + "54"], data[task + "55"]
+        require(latest["tests"] == prior["tests"] + 1 and latest["files"] == prior["files"]
+                and all(latest[k] == prior[k] + int(k == outcome) for k in ("pass", "skips"))
+                and latest["exit"] == latest["errors"] == latest["failures"] == 0, "wrong bundle run totals")
+        if retained is not None:
+            expected = check_xml(retained / "xml" / (task + "54"), prior)
+            actual = check_xml(retained / "xml" / (task + "55"), latest)
+            require(case not in expected and actual == {**expected, case: [outcome]}
+                    and int((retained / "logs" / (task + "55.rc")).read_text()) == 0,
+                    "changed core or native bundle cases")
+    if retained is None:
+        return
+    for name, row, version in (("former", old, "54"), ("current", new, "55")):
+        with (retained / "bin" / ("quarkus" + version)).open("rb") as runner:
+            require(hashlib.file_digest(runner, "sha256").hexdigest() == row["binary"], "changed bundle image")
+        check_bundle_responses(retained / "eligibility55" / name, row, counts)
+    for key, path in (("http", "http-native55/checked.json"), ("postgres", "pg55/results.json")):
+        require(hashlib.sha256((retained / "development28" / path).read_bytes()).hexdigest() == data[key],
+                "changed bundle controls")
+
+
+def check_bundle_responses(folder, row, counts):
+    raw = (folder / "data.json").read_bytes()
+    trace = json.loads(raw)
+    require(hashlib.sha256(raw).hexdigest() == row["trace"] and trace["binary"] == row["binary"]
+            and trace["counts"] == row["counts"] and [r[2] for r in trace["calls"]] == row["status"],
+            "wrong bundle trace")
+    routes = ["claims"] if not row["counts"] else [
+        "concepts", "sources", "claims", "evidence", "representations", "revisions", "assessment"]
+    requests = [name + "/" + route for name in counts for route in ["load", *routes]]
+    require([r[1] for r in trace["calls"]] == requests * 2, "missing bundle read or restart")
+    saved = {}
+    for i, (filename, endpoint, status, digest) in enumerate(trace["calls"]):
+        raw = (folder / f"{i:02}.json").read_bytes()
+        require(filename == f"{i:02}.json" and hashlib.sha256(raw).hexdigest() == digest, "changed bundle reply")
+        body = json.loads(raw)
+        name, route = endpoint.split("/")
+        if route == "load":
+            if status == 200:
+                require(body["workspace"] == name and body["replaced"] is False and body["snapshotId"] is None
+                        and all(body[k] == v for k, v in counts[name].items() if k != "assessment"),
+                        "wrong bundle receipt")
+            elif status == 409:
+                require(body["refused"] is True, "missing replacement refusal")
+        elif not row["counts"]:
+            require(body == [], "failed load left claims")
+        elif i < len(requests):
+            values = body["items"] if route == "assessment" else body
+            require(len(values) == counts[name][route], "missing bundle contents")
+            saved[endpoint] = body
+        else:
+            require(body == saved[endpoint], "replacement refusal changed workspace data")
+
+
 def check_definition_store(path, row):
     """Read only a closed, disposable transfer database from the retained DEV runs."""
     require(not Path(str(path) + "-wal").exists(), "expected a closed definition fixture")
@@ -2154,7 +2252,9 @@ def review(retained=None):
     check_document_transfer(document_transfer, inference, retained)
     definitions = read("cdp-native/definition-transfer.json")
     check_definition_transfer(definitions, document_transfer, retained)
-    full = definitions["confirm54"]
+    bundles = read("cdp-native/bundles.json")
+    check_bundles(bundles, definitions, retained)
+    full = bundles["confirm55"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
@@ -2179,7 +2279,8 @@ def review(retained=None):
         "OD-086 — held exercises produced no new outcome. Independent support and unrelated practice survived.",
         "OD-087 — an inference needs a checked rule. An alternative proof preserved the answer and exercises.",
         "OD-088 — three definitions survived two transfers. A missing claim returned 400 before any insert.",
-        f"Full core on {definitions['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
+        "Native workspaces — both bundled packages loaded. Reopening and refusing replacement preserved both.",
+        f"Full core on {bundles['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 

@@ -18,6 +18,7 @@ import java.util.List;
  * and import it back.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
+@io.quarkus.runtime.annotations.RegisterForReflection
 public final class KnowledgePack {
 
     @JsonProperty("workspace")

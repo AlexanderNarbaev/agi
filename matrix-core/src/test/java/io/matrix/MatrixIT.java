@@ -504,4 +504,41 @@ class MatrixIT {
         assertThat(local.required("observationClaimId").asText())
                 .isEqualTo(io.matrix.knowledge.acquisition.DocumentImporter.claimId("native-copy", hash, text));
     }
+
+    @Test
+    @Order(16)
+    void nativeBundledWorkspacesLoadOnceAndRetainTheirContents() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        for (String name : java.util.List.of("photosynthesis", "logic")) {
+            var workspace = URI.create(base).resolve("/v1/workbench/workspaces/" + name + "/");
+            var request = HttpRequest.newBuilder(workspace.resolve("load"))
+                    .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                    .POST(BodyPublishers.ofString("{}")).build();
+            var response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).as("load %s", name).isEqualTo(200);
+            var receipt = mapper.readTree(response.body());
+            assertThat(receipt.required("workspace").asText()).isEqualTo(name);
+            assertThat(receipt.required("replaced").asBoolean()).isFalse();
+            try (var resource = MatrixIT.class.getResourceAsStream("/knowledge/" + name + ".pack.json")) {
+                var pack = mapper.readTree(java.util.Objects.requireNonNull(resource));
+                for (String key : java.util.List.of("concepts", "sources", "claims", "representations",
+                        "derivations", "revisions")) {
+                    assertThat(receipt.required(key).asInt()).as("%s %s", name, key).isEqualTo(pack.path(key).size());
+                }
+            }
+            var read = HttpRequest.newBuilder(workspace.resolve("claims"))
+                    .timeout(Duration.ofSeconds(20)).GET().build();
+            var saved = http.send(read, HttpResponse.BodyHandlers.ofString());
+            assertThat(saved.statusCode()).isEqualTo(200);
+            var claims = mapper.readTree(saved.body());
+            assertThat(claims.size()).isPositive().isEqualTo(receipt.required("claims").asInt());
+            assertThat(claims.required(0).required("proposition").asText()).isNotBlank();
+            var refused = http.send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(refused.statusCode()).isEqualTo(409);
+            assertThat(mapper.readTree(refused.body()).required("refused").asBoolean()).isTrue();
+            var after = http.send(read, HttpResponse.BodyHandlers.ofString());
+            assertThat(after.statusCode()).isEqualTo(200);
+            assertThat(mapper.readTree(after.body())).isEqualTo(claims);
+        }
+    }
 }
