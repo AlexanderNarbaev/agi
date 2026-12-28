@@ -42,6 +42,8 @@ The [COG-00 caller comparison](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-r
 distinguishes a chat trace from a kernel observation. For COG-02 the
 [report-key controls](../engineering/CDP-NATIVE-STATUS.md#what-may-reuse-a-report-key)
 cover question, level, file name and a corrected claim. The
+[withdrawal and joint validation controls](../engineering/CDP-NATIVE-STATUS.md#corrections-and-joint-validation)
+cover the report file and its repeated HTTP response. The
 [paired probe controls](../engineering/CDP-NATIVE-STATUS.md#sensitivity-of-the-review-probes)
 cover all 53 runnable methods, with one selected change per method.
 The owner-store migration, other failure modes, independent evaluation

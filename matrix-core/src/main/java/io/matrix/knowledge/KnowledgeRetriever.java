@@ -340,8 +340,8 @@ public final class KnowledgeRetriever {
 
         // A weaker lexical hit or concept bridge must not substitute an
         // answer when the best matching statement awaits a revision review.
-        if (!snapshot.sourceRevisionSelections().isEmpty()) {
-            double best = scored.stream().mapToDouble(ScoredClaim::coverage).max().orElse(0.0);
+        if (unestablished > 0) {
+            double best = scored.getFirst().coverage();
             for (ScoredClaim match : scored) {
                 if (match.coverage() >= minimumCoverage && match.coverage() == best
                         && SourceRevisionView.awaitingRevalidation(match.claim())) {

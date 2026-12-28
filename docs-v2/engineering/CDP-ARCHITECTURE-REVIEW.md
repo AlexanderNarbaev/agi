@@ -25,7 +25,7 @@ keeps the source available and suspends practice until a successful retry.
 
 | Horizon | What has been achieved | Work in progress | Decision or test still needed |
 |---|---|---|---|
-| H1 · coherent local behavior | Packaged report journey with consent, bounded write, independent readback, persisted trace and restart replay. Separate served observation and revision path. | Connecting a verified effect to later evidence and the ordinary solver. | Check withdrawal of earlier evidence across all dependent claims and procedures after restart. |
+| H1 · coherent local behavior | Packaged report journey with consent, bounded write, independent readback, persisted trace and restart replay. Separate served observation and revision path. | Connecting a verified effect to later evidence and the ordinary solver. | Check implicit dependencies and additional callers beyond the explicit proofs and learned report evidence tested here. |
 | H2 · development of competence | Learned procedure selected for a different question. Exact-key replay and forced-method controls are executable. | Source-bound scoring, two-domain preparation, separation of training and evaluation, and revision of a changing world. | Independent freeze and a blind gain on novel tasks against both reference and replay at a declared budget. No comparative win has been established. |
 | H3 · distributed cognition | Signed candidate exchange, local adjudication and bounded task handling. Release and cancellation have regression tests. | Evidence binding across nodes, recovery, revocation and controlled backend comparisons. | Named network authority, isolated peers, authenticated transport and evidence that a specific workload benefits end to end. |
 
@@ -395,6 +395,45 @@ The new H2 draft is written to
 `matrix-core/build/crj01/dev/run-*/CRJ-01-H2-ADMISSION.json`.
 Verify retained records with `python3 -B scripts/check_cdp_evidence.py`.
 
+### What remains valid after a premise is corrected?
+
+One source states that a glacier is retreating. In a synthetic workspace
+two explicit rules lead from that observation to a claim about a lighthouse
+signal. These deliberately unrelated sentences make it easy to tell which
+statement was retrieved. They do not model a real physical relationship.
+
+Correcting the observation without replacing the file left the signal
+in the answer. A preceding reasoning check could also change the status
+of the rules and hide the dependency. The
+[current view](../../matrix-core/src/main/java/io/matrix/knowledge/SourceRevisionView.java)
+now follows recorded dependencies even when a previous check rejected
+a rule. Only valid rules can establish a surviving proof. A second complete
+proof keeps the signal available. Reasoning over a narrowed graph cannot
+overwrite the original premises. This applies to a reader restricted to
+selected documents even when the workspace has no revision log.
+
+### When can a procedure cite another document?
+
+Suppose the procedure reads document B. The owner allows a learned
+statement from A when it belongs to the same concept and its validation
+included A and an actual citation in B. The
+[serving check](../../matrix-core/src/main/java/io/matrix/cognitive/report/LearnedClaims.java)
+matches the workspace, claim, concept, statement and original source.
+Superseded or refuted statements and those awaiting revalidation stay
+out of the evidence. Historical promotions stay in the store.
+
+The report lists both documents. The procedure names the extra claim,
+its source and the shared validation sources in the file and in the HTTP
+limitations. These sources are determined from the initial retrieval.
+Adding A cannot make a statement from C eligible. The statement of the
+answer and its support score stay unchanged. The full reference reader
+lists both sources without the procedure-specific notice.
+
+The [native comparisons](CDP-NATIVE-STATUS.md#corrections-and-joint-validation)
+test this rule on synthetic records. The experiments do not measure how
+often learned claims improve an answer or establish that two sources are
+independent.
+
 ### When a premise disappears
 
 The owner approved this COG-02 rule on 28 December. If a premise disappears
@@ -617,7 +656,7 @@ These permissions have no effect on the developmental scale.
 ## Dependency order for the next review
 
 1. **COG-00/02 · maintainers of Chain A.** Extend the [caller check](#which-requests-reach-the-cognitive-kernel)
-   to additional routes and withdrawal across learned claims and procedures.
+   to additional routes, including withdrawals that have no explicit derivation link.
    Preserve a negative control for each failure.
 2. **COG-01 · evaluation owner.** Freeze independent domains, source spans,
    partitions, budgets, evaluator and an untouched additional corpus. Keep

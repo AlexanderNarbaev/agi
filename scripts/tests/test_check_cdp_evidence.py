@@ -9,6 +9,83 @@ from scripts import check_cdp_evidence as evidence
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_retained_replay_must_match_the_report_and_the_claims(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root) / "plain"
+            (folder / "reports").mkdir(parents=True)
+            file = folder / "reports" / "report.md"
+            reason = "A required premise lost its support."
+            file.write_text(reason, encoding="utf-8")
+            row = {"mode": "plain", "view": "current-replay", "disposition": "ABSTAINED",
+                   "claims": [], "explained": True}
+            replay = {"artifactName": file.name, "sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
+                      "disposition": "REPLAYED", "epistemicDisposition": "ABSTAINED",
+                      "evidence": [], "limitations": [reason]}
+            response = folder / "current-replay.json"
+            response.write_text(json.dumps(replay), encoding="utf-8")
+            evidence.check_report_files(Path(root), [row])
+            for edit, message in (({"disposition": "WRITTEN"}, "response changed"),
+                                  ({"evidence": [{"claimId": "target"}]}, "response changed"),
+                                  ({"limitations": []}, "withdrawn evidence"),
+                                  ({"artifactName": "../report.md"}, "file changed")):
+                with self.subTest(edit=edit):
+                    response.write_text(json.dumps({**replay, **edit}), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, message):
+                        evidence.check_report_files(Path(root), [row])
+            response.write_text(json.dumps(replay), encoding="utf-8")
+            file.write_text(reason + " violet signal", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "file changed"):
+                evidence.check_report_files(Path(root), [row])
+            replay["sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
+            response.write_text(json.dumps(replay), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "withdrawn evidence"):
+                evidence.check_report_files(Path(root), [row])
+
+    def test_joint_reading_requires_precise_source_and_disclosure(self):
+        for phase, mode, change, message in (
+            ("before", "joint", {"sourceListed": True}, "attribution"),
+            ("intermediate", "joint", {"fileNotice": 0}, "disclosure"),
+            ("after", "joint", {"responseNotice": 0}, "disclosure"),
+            ("after", "joint", {"fileNotice": 2}, "disclosure"),
+            ("after", "reference", {"fileNotice": 1, "responseNotice": 1}, "disclosure"),
+            ("after", "reference", {"sourceTitles": ["other", None]}, "attribution"),
+            ("after", "corrected", {"fileClaim": True}, "learned evidence"),
+            ("after", "unrelated", {"claims": ["sibling", "root"]}, "learned evidence"),
+        ):
+            with self.subTest(phase=phase, mode=mode, change=change):
+                rows = self.read("cdp-native/withdrawal.json")["joint"]
+                row = next(r for r in rows[phase] if r["mode"] == mode and r["view"] == "current-replay")
+                row.update(change)
+                with self.assertRaisesRegex(ValueError, message):
+                    evidence.check_joint_reports(rows)
+
+    def test_correction_preserves_alternatives_and_its_negative_controls(self):
+        earlier = self.read("cdp-native/service-verification.json")
+        for change, message in (
+            (lambda d: d["withdrawal"]["after"].pop(), "incomplete native correction"),
+            (lambda d: d["withdrawal"]["after"][2].update(explained=False), "proof withdrawal"),
+            (lambda d: d["withdrawal"]["after"][-1].update(claims=[]), "proof withdrawal"),
+            (lambda d: d["withdrawal"]["before"][0].update(digestMatched=False), "proof withdrawal"),
+            (lambda d: d["focused"]["checkedRed"].update(exit=0), "withdrawal probes"),
+            (lambda d: d["focused"]["referenceRed"].update(failed=[]), "withdrawal probes"),
+            (lambda d: d["runs"]["confirm40"].update(skips=0), "core or native"),
+            (lambda d: d["binaries"].update(quarkus39=d["binaries"]["quarkus38"]), "native image"),
+            (lambda d: d["imageCoreTrees"].update({"39": d["imageCoreTrees"]["38"]}), "source trees"),
+            (lambda d: d["beforeControlIsolation"].update(failures=0), "original closure failure"),
+            (lambda d: d.update(productionTree=""), "source trees"),
+            (lambda d: d["focused"]["closureRed40"].update(exit=0), "withdrawal probes"),
+            (lambda d: d["focused"]["historicalRed40"].update(failed=["other"]), "wrong closure control"),
+            (lambda d: d["diagnostics"].pop("matrix-core"), "diagnostics files"),
+            (lambda d: d["runs"]["confirm40"]["gradle"].update(tests=0), "core or native"),
+            (lambda d: d["runs"].pop("clitests39-nativeBinaryTest"), "core or native"),
+            (lambda d: d["priorSha256"].popitem(), "promotion sources"),
+        ):
+            with self.subTest(message=message):
+                current = self.read("cdp-native/withdrawal.json")
+                change(current)
+                with self.assertRaisesRegex(ValueError, message):
+                    evidence.check_withdrawal(current, earlier)
+
     def test_native_dashboard_and_startup_are_checked_against_the_previous_image(self):
         previous = self.read("cdp-native/verification.json")
         for change, message in (

@@ -36,7 +36,18 @@ public final class SourceRevisionView {
     public static KnowledgeSnapshot project(KnowledgeSnapshot archive, String historicalEventId) {
         List<SourceRevisionSelection> events = archive.sourceRevisionSelections();
         if (events.isEmpty() && historicalEventId == null) {
-            return archive;
+            // A correction can retire a premise without replacing its document.
+            // Preserve the ordinary workspace (including unclaimed concepts)
+            // unless a proof actually depends on a withdrawn statement.
+            if (archive.derivations().isEmpty()) return archive;
+            Set<String> withdrawn = archive.claims().stream()
+                    .filter(claim -> EpistemicPolicy.isWithdrawn(claim.status()))
+                    .map(Claim::id).collect(Collectors.toSet());
+            if (withdrawn.isEmpty() || archive.derivations().stream()
+                    .noneMatch(rule -> rule.premiseClaimIds().stream().anyMatch(withdrawn::contains))) {
+                return archive;
+            }
+            return withCurrentProofs(archive, archive);
         }
         SourceRevisionSelection.validateChainAndSources(archive.workspaceId(), events, archive.sources());
         Set<String> predecessors = events.stream().map(SourceRevisionSelection::previousEventId)
@@ -170,7 +181,8 @@ public final class SourceRevisionView {
             // statement introduced in that view, even in a legacy archive.
             boolean lostSource = origin == null ? withdrawnLinks.contains(claim.id())
                     : !activeSources.contains(origin) && !direct.contains(claim.id());
-            if (awaitingRevalidation(claim) || (lostSource && EpistemicPolicy.isCitable(claim.status()))) {
+            if (EpistemicPolicy.isWithdrawn(claim.status()) || awaitingRevalidation(claim)
+                    || (lostSource && EpistemicPolicy.isCitable(claim.status()))) {
                 affected.add(claim.id());
             }
         }
@@ -179,7 +191,10 @@ public final class SourceRevisionView {
         Map<String, List<Derivation>> dependents = new HashMap<>();
         Map<String, Integer> needed = new HashMap<>();
         for (Derivation rule : archive.derivations()) {
-            if (!rule.valid() || rule.premiseClaimIds().isEmpty()) continue;
+            // A previous reasoning pass can change a rule's verdict. The
+            // dependency still matters for withdrawal. Only valid rules can
+            // prove a surviving path in the second traversal.
+            if (rule.premiseClaimIds().isEmpty()) continue;
             for (String id : rule.premiseClaimIds()) {
                 dependents.computeIfAbsent(id, ignored -> new ArrayList<>()).add(rule);
             }
@@ -196,7 +211,7 @@ public final class SourceRevisionView {
             for (Derivation rule : dependents.getOrDefault(queue.remove(), List.of())) {
                 String id = rule.conclusionClaimId();
                 // Evidence that P holds cannot prove a conclusion requiring NOT P.
-                if (rule.connective() != Derivation.Connective.NOT && eligible.contains(id)
+                if (rule.valid() && rule.connective() != Derivation.Connective.NOT && eligible.contains(id)
                         && needed.merge(rule.id(), -1, Integer::sum) == 0 && proven.add(id)) {
                     queue.add(id);
                 }
@@ -223,6 +238,36 @@ public final class SourceRevisionView {
         return List.copyOf(active);
     }
 
+    private static List<Claim> holdUnsupported(List<Claim> visible, Set<String> lost, Set<String> pending) {
+        if (lost.isEmpty()) return visible;
+        return visible.stream().map(claim -> {
+            if (!lost.contains(claim.id()) || EpistemicPolicy.isWithdrawn(claim.status())
+                    || awaitingRevalidation(claim)) return claim;
+            return pending(claim, pending.contains(claim.id()) ? PENDING : LOST_PREMISE);
+        }).toList();
+    }
+
+    /**
+     * Without a document log the reader has already selected the claims it
+     * may read. Never use another source link to expand that set. Consult
+     * the original graph to catch paths through an excluded intermediate.
+     */
+    static KnowledgeSnapshot withCurrentProofs(KnowledgeSnapshot archive, KnowledgeSnapshot view) {
+        if (archive.derivations().isEmpty()) return view;
+        Set<String> ids = view.claims().stream().map(Claim::id).collect(Collectors.toSet());
+        Set<String> missing = archive.claims().stream().map(Claim::id)
+                .filter(id -> !ids.contains(id)).collect(Collectors.toSet());
+        Set<String> direct = view.evidence().stream()
+                .filter(row -> row.relation() == EvidenceRelation.SUPPORTS)
+                .map(Evidence::claimId).collect(Collectors.toSet());
+        Set<String> active = view.sources().stream().map(Source::id).collect(Collectors.toSet());
+        Set<String> lost = lostSupport(archive, view.claims(), direct, missing, active);
+        return new KnowledgeSnapshot(view.workspaceId(), view.workspaceName(), view.concepts(), view.sources(),
+                holdUnsupported(view.claims(), lost, Set.of()), view.evidence(), view.representations(),
+                view.prerequisites(), view.revisions(), activeRules(archive.derivations(), ids, lost),
+                view.contradictions(), view.goals(), view.sourceRevisionSelections(), view.exportedAt());
+    }
+
     private static KnowledgeSnapshot restrict(KnowledgeSnapshot archive, Set<String> allowed,
             List<SourceRevisionSelection> selected, Set<String> pending, Set<String> retired) {
         List<Source> sources = archive.sources().stream()
@@ -244,10 +289,7 @@ public final class SourceRevisionView {
                             || (claim.warrant() == ClaimWarrant.INFERRED && retired.contains(introducedBy));
                 }).toList();
         Set<String> lost = lostSupport(archive, visible, supported, pending, activeSources);
-        List<Claim> claims = visible.stream().map(claim -> {
-            if (!lost.contains(claim.id()) || awaitingRevalidation(claim)) return claim;
-            return pending(claim, pending.contains(claim.id()) ? PENDING : LOST_PREMISE);
-        }).toList();
+        List<Claim> claims = holdUnsupported(visible, lost, pending);
         Set<String> claimIds = claims.stream().map(Claim::id).collect(Collectors.toSet());
         Set<String> conceptIds = claims.stream().map(Claim::conceptId).collect(Collectors.toSet());
         Set<String> affectedConcepts = archive.claims().stream()

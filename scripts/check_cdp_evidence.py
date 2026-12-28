@@ -34,6 +34,17 @@ def check_sources(files):
         require(hashlib.sha256(path.read_bytes()).hexdigest() == expected, f"source drift in {name}")
 
 
+def after_withdrawal(files, *replaced):
+    """Keep prior results bound to the sources that produced them."""
+    data = json.loads((EVIDENCE / "cdp-native/withdrawal.json").read_text(encoding="utf-8"))
+    current = dict(files)
+    for path in replaced:
+        require(path in current and current[path] == data["priorSha256"][path],
+                f"withdrawal source history changed for {path}")
+        current[path] = data["sourceSha256"][path]
+    return current
+
+
 def check_prior_sources(files, changed):
     """Bind earlier measurements to the exact sources replaced during recovery."""
     recovery = json.loads((EVIDENCE / "cdp-native/assessment-recovery.json").read_text(encoding="utf-8"))
@@ -78,7 +89,7 @@ def check_assessment(data):
     prefix, marker, _ = native_test_before_private_directory().partition(b"\n    @Test\n    @Order(12)\n")
     require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == sources.pop(suite),
             "native assessment tests changed")
-    check_sources(sources)
+    check_sources(after_withdrawal(sources, main + "KnowledgeWorkbench.java"))
     for tag, tests, failed, errors in (("nativeImportRed", 1, 1, 0), ("pairRed", 1, 0, 1),
                                        ("pairGreen3", 33, 0, 0), ("smoke27", 11, 0, 0)):
         require(data["runs"][tag] == dict(tests=tests, failures=failed, errors=errors,
@@ -261,7 +272,7 @@ def check_admission(data):
         b"\n    @Test\n    void aRelevantCorrectionReplacesTheExplanationEvenWhenTheDocumentSurvives()")
     require(marker and hashlib.sha256(old + b"}\n").hexdigest() == sources.pop(test, None),
             "original admission experiment changed")
-    check_sources(sources)
+    check_sources(after_withdrawal(sources, "matrix-core/src/main/java/io/matrix/cognitive/report/ReportProcedureMethod.java"))
     split = ROOT / "docs-v2/engineering/CRJ-01-H2-DEV-SPLIT.json"
     require(hashlib.sha256(split.read_bytes()).hexdigest() == data["splitSha256"], "split changed")
     novel = [c["id"] for c in json.loads(split.read_text(encoding="utf-8"))["cases"] if c["subset"] == "NOVEL"]
@@ -475,7 +486,8 @@ def check_boundaries(imports, chain, transfer, startup):
             and all(after[key] == 0 for key in ("failures", "errors", "skipped", "exit")),
             "incomplete workspace transfer run")
     prefix = "matrix-core/src/main/java/io/matrix/knowledge/"
-    check_prior_sources(after["sources"], [prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeStore.java"])
+    sources = after_withdrawal(after["sources"], "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java")
+    check_prior_sources(sources, [prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeStore.java"])
 
 
 def check_sentiment(data):
@@ -519,7 +531,8 @@ def check_response_source(sentiment, data):
 def check_corrections(data):
     require(data["sealed"] is False, "open H2 correction presented as sealed")
     before, after = data["before"], data["after"]
-    check_sources(after["sourceSha256"])
+    check_sources(after_withdrawal(after["sourceSha256"],
+                                   "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeRetriever.java"))
     test = "matrix-core/src/test/java/io/matrix/knowledge/CRJ01H2ServedTransferTest.java"
     require(before["sourceSha256"][test] == after["sourceSha256"][test]
             and len(set(before["controls"])) == 2 and before["controls"] == after["controls"],
@@ -547,7 +560,9 @@ def check_verification(data, original, reports):
     startup = json.loads((EVIDENCE / "cdp-native/startup-cache.json").read_text(encoding="utf-8"))
     require(sources.pop("matrix-core/src/main/java/io/matrix/api/HuggingFaceFetcher.java") == startup["prior"],
             "startup observer before cache policy changed")
-    check_native({**data, "sourceSha256": sources})
+    prefix = "matrix-core/src/main/java/io/matrix/knowledge/"
+    check_native({**data, "sourceSha256": after_withdrawal(
+        sources, prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeRetriever.java")})
     require(data["nativeReports"] == reports, "native report outcomes changed")
     require(data["chain"] == [
         {"phase": phase, "layers": count, "disabled": count == 0, "live": True}
@@ -871,6 +886,231 @@ def check_service(data, previous, retained=None):
                 and sum(c.find("failure") is not None for c in cases) == run["failures"], "changed focused test")
 
 
+def check_report_files(folder, rows):
+    """Read the original and replay independently of the native probe summary."""
+    notice = ("Learned claim root uses source original outside the procedure's source set. "
+              "Joint validation also covered other.")
+    for row in rows:
+        fixture = folder / row["mode"]
+        report, = (fixture / "reports").glob("*.md")
+        content = report.read_bytes()
+        response = json.loads((fixture / (row["view"] + ".json")).read_text(encoding="utf-8"))
+        require(response["sha256"] == hashlib.sha256(content).hexdigest()
+                and response["artifactName"] == report.name, "report file changed")
+        claims = response["evidence"]
+        require(response["disposition"] == ("WRITTEN" if row["view"] == "current" else "REPLAYED")
+                and response["epistemicDisposition"] == row["disposition"]
+                and [claim["claimId"] for claim in claims] == row["claims"],
+                "report response changed")
+        text = content.decode("utf-8")
+        if "explained" in row:
+            reason = "A required premise lost its support"
+            require((reason in text) == row["explained"]
+                    and any(reason in line for line in response["limitations"]) == row["explained"]
+                    and ("violet signal" in text) == bool(claims), "withdrawn evidence in report")
+        else:
+            require(("glacier is retreating" in text) == row["fileClaim"]
+                    and text.count("original (original)") == int(row["sourceListed"])
+                    and text.count("other (other)") == 1
+                    and [item.get("sourceId") for item in claims] == (["other", "original"] if row["fileClaim"] else ["other"])
+                    and [item.get("sourceTitle") for item in claims] == row["sourceTitles"]
+                    and text.count(notice) == row["fileNotice"]
+                    and response["limitations"].count(notice) == row["responseNotice"],
+                    "changed joint validation evidence or disclosure")
+
+
+def check_joint_reports(comparison):
+    """Disclose a procedure extension without treating reference reading as an extension."""
+    views = {"current": 201, "current-replay": 200}
+    modes = ("joint", "unrelated", "corrected", "reference")
+    require(set(comparison) == {"before", "intermediate", "after"}, "missing shared validation phase")
+    for phase, rows in comparison.items():
+        require(len(rows) == 8 and {(r["mode"], r["view"]) for r in rows} ==
+                {(m, v) for m in modes for v in views}, "missing report or replay")
+        for row in rows:
+            shared = row["mode"] in ("joint", "reference")
+            notice = row["mode"] == "joint" and phase != "before"
+            listed = notice or (row["mode"] == "reference" and phase == "after")
+            require(row["status"] == views[row["view"]] and row["digestMatched"] is True
+                    and row["disposition"] == "ANSWERED" and row["fileClaim"] is shared
+                    and row["claims"] == (["sibling", "root"] if shared else ["sibling"]),
+                    "unsupported or missing learned evidence")
+            require(row["sourceListed"] is listed and row["sourceTitles"] ==
+                    (["other", "original" if listed else None] if shared else ["other"]),
+                    "incomplete source attribution")
+            require(row["fileNotice"] == row["responseNotice"] == int(notice),
+                    "missing or spurious procedure disclosure")
+
+
+def check_withdrawal(data, previous, retained=None):
+    main = "matrix-core/src/main/java/io/matrix/"
+    tests = "matrix-core/src/test/java/io/matrix/"
+    paths = {main + "knowledge/" + item + ".java" for item in
+             ("KnowledgeRetriever", "KnowledgeWorkbench", "SourceRevisionView")}
+    paths.update({main + "cognitive/report/LearnedClaims.java", main + "cognitive/report/ReportProcedureMethod.java",
+                  main + "cognitive/report/ReportJourneyMethod.java",
+                  tests + "knowledge/RevisionDependencyTest.java", tests + "cognitive/report/LearnedClaimScopeTest.java",
+                  tests + "knowledge/EpistemicClosureRedReproduction.java"})
+    prior, updated = data["priorSha256"], data["sourceSha256"]
+    require(set(prior) == set(updated) == paths and all(prior[k] != updated[k] for k in paths),
+            "incomplete proof and promotion sources")
+    check_sources(updated)
+    earlier = json.loads((EVIDENCE / "cdp-native/revision-dependencies.json").read_text(encoding="utf-8"))
+    check_sources(after_withdrawal(earlier["sha256"], main + "knowledge/SourceRevisionView.java",
+                                   tests + "knowledge/RevisionDependencyTest.java"))
+
+    probes = data["focused"]
+    for tag, tests_run, failed in (("correctionRed", 15, 3), ("siblingRed", 1, 1), ("legacyRed", 1, 1),
+                                   ("checkedRed", 1, 1), ("noticeRed", 19, 1), ("referenceRed", 24, 1), ("combined39", 24, 0),
+                                   ("closure40", 1, 0), ("closureRed40", 1, 1), ("historicalRed40", 1, 1)):
+        result = probes[tag]
+        require(result["tests"] == tests_run and result["passed"] == tests_run - failed
+                and len(set(result["failed"])) == len(result["failed"]) == failed
+                and result["exit"] == int(bool(failed)), "incomplete withdrawal probes")
+    require(probes["closureRed40"]["failed"] == probes["historicalRed40"]["failed"] ==
+            ["theScopeIsRefusedOnceThePremiseHasBeenWithdrawn()"], "wrong closure control")
+    for phase in ("before", "after"):
+        outcomes = data["withdrawal"][phase]
+        expected = {(mode, view) for mode in ("plain", "selection", "checked", "control", "alternative")
+                    for view in ("current", "current-replay")}
+        require(len(outcomes) == len(expected) and {(r["mode"], r["view"]) for r in outcomes} == expected,
+                "incomplete native correction comparison")
+        for row in outcomes:
+            positive = phase == "before" or row["mode"] in ("control", "alternative")
+            require(row["status"] == (201 if row["view"] == "current" else 200) and row["digestMatched"] is True
+                    and row["disposition"] == ("ANSWERED" if positive else "ABSTAINED")
+                    and row["claims"] == (["target"] if positive else [])
+                    and row["explained"] is (not positive), "incorrect proof withdrawal or replay")
+    check_joint_reports(data["joint"])
+    runs = data["runs"]
+    baseline = previous["runs"]["confirm34"]
+    latest = runs["confirm40"]
+    native = {"smoke37": 96, "smoke38": 96, "smoke39": 96,
+              "clitests39-nativeBinaryTest": 25, "clitests39-nativeBuildConfigTest": 2}
+    require(set(runs) == {"confirm40", *native}
+            and all(r["exit"] == r["failures"] == r["errors"] == 0 and r["tests"] == r["pass"] + r["skips"]
+                    and r["files"] > 0 for r in runs.values())
+            and all(runs[t]["pass"] == count and runs[t]["skips"] == 0 for t, count in native.items())
+            and latest["gradle"] == {"passed": latest["pass"], "skips": latest["skips"] - 4,
+                                     "tests": latest["tests"] - 4}
+            and latest["pass"] == baseline["pass"] + 9 and latest["skips"] == baseline["skips"],
+            "unexpected core or native results after withdrawal")
+    require(set(data["binaries"]) == {"quarkus34", "quarkus37", "quarkus38", "quarkus39"}
+            and data["binaries"]["quarkus34"] == previous["binaries"]["quarkus"]
+            and len(set(data["binaries"].values())) == 4, "wrong native image")
+    require(set(data["diagnostics"]) == {"matrix-core", "libmanagement_ext.so"}
+            and all(re.fullmatch(r"[0-9a-f]{64}", value) for value in data["diagnostics"].values()),
+            "missing diagnostics files")
+    initial = data["beforeControlIsolation"]
+    require(initial["exit"] == initial["failures"] == 1 and initial["errors"] == 0
+            and initial["tests"] == latest["tests"] and initial["skips"] == latest["skips"]
+            and initial["pass"] + 1 == latest["pass"], "missing original closure failure")
+    require(set(data["imageCoreTrees"]) == {"37", "38", "39"}
+            and data["imageCoreTrees"]["39"] != data["coreTree"]
+            and re.fullmatch(r"[0-9a-f]{40}", data["productionTree"])
+            and len(set(data["imageCoreTrees"].values())) == 3, "unmatched tested source trees")
+    if retained is None:
+        return
+
+    local = retained / "authority37"
+    baseline_hashes = {name: digest for digest, name in
+                       (line.split() for line in (local / "combined40.sha256").read_text().splitlines())}
+    require(baseline_hashes == updated, "current module and snapshot disagree")
+    require((local / "production40.tree").read_text().strip() == data["productionTree"]
+            and (local / "full40.core").read_text().strip() == data["coreTree"],
+            "changed application or final source snapshot")
+    initial_sources = {name: digest for digest, name in
+                       (line.split() for line in (local / "combined39.sha256").read_text().splitlines())}
+    require(initial_sources == {name: digest for name, digest in updated.items()
+                                if name != tests + "knowledge/EpistemicClosureRedReproduction.java"},
+            "unexpected source change after the first full run")
+    total = (local / "confirm40.tsv").read_text(encoding="utf-8").splitlines()[-1].split()
+    counts = latest["gradle"]
+    require(total[:5] == ["TOTAL", str(counts["tests"]), str(counts["passed"]), "0", str(counts["skips"])],
+            "retained Gradle counts changed")
+    require(int((local / "cli39.rc").read_text()) == int((retained / "logs/cli39.rc").read_text()) == 0,
+            "failed native diagnostics")
+    files = {retained / "bin" / key: value for key, value in data["binaries"].items()}
+    files.update({retained / "deliver/cli39" / key: value for key, value in data["diagnostics"].items()})
+    for binary, digest in files.items():
+        with binary.open("rb") as executable:
+            h = hashlib.sha256()
+            for chunk in iter(lambda: executable.read(1024 * 1024), b""):
+                h.update(chunk)
+            require(h.hexdigest() == digest, "changed withdrawal binary")
+    for tag, group, phase in (("before", "withdrawal", "before"), ("after", "withdrawal", "after"),
+                              ("joint", "withdrawal", "after"), ("previous", "joint", "before"),
+                              ("final", "withdrawal", "after"), ("current", "joint", "intermediate"),
+                              ("report", "joint", "after")):
+        path = local / ("http-native-" + tag) / "checked.json"
+        require(json.loads(path.read_text(encoding="utf-8")) == data[group][phase], "changed native evidence")
+        check_report_files(path.parent, data[group][phase])
+    for version in ("37", "38", "39"):
+        require((local / ("native" + version + ".core")).read_text().strip() == data["imageCoreTrees"][version],
+                "changed native source snapshot")
+        source = retained / "development28"
+        require(int((source / ("end-native" + version + ".rc")).read_text()) == 0
+                and int((retained / "logs" / ("image" + version + ".rc")).read_text()) == 0,
+                "failed native controls")
+        for folder, filename, field in (("pg", "results.json", "postgresql"),
+                                        ("http-native", "checked.json", "nativeReports")):
+            raw = (source / (folder + version) / filename).read_text(encoding="utf-8")
+            require(json.loads(raw) == previous[field], "changed database or native replay controls")
+    for tag, result in probes.items():
+        root = local / tag
+        raw = (root / "xml/TEST-junit-jupiter.xml").read_bytes()
+        cases = ET.fromstring(raw).findall("testcase")
+        require(hashlib.sha256(raw).hexdigest() == result["xmlSha256"]
+                and int((root / "rc").read_text()) == result["exit"] and len(cases) == result["tests"]
+                and all(c.find("error") is None and c.find("skipped") is None for c in cases)
+                and sorted(c.attrib["name"] for c in cases if c.find("failure") is not None) == result["failed"],
+                "changed correction controls")
+    test = tests + "knowledge/EpistemicClosureRedReproduction.java"
+    for tag in ("closure40", "closureRed40"):
+        require((local / tag / "sources").read_text().split() == [updated[test], test],
+                "changed closure fixture")
+    # The second negative run moves one assertion so the first refusal cannot mask the second.
+    original = (ROOT / test).read_text(encoding="utf-8")
+    moved = "        assertThat(guardedDependency.applicable()).isFalse();\n"
+    destination = "        assertThat(guardedDependency.reason())"
+    reordered = original.replace(moved, "").replace(destination, moved + destination)
+    require(original != reordered and (local / "reordered" / Path(test).name).read_text() == reordered,
+            "comparison changed more than assertion order")
+    for tag, source, assertion in (("closureRed40", original, moved.strip()),
+                                   ("historicalRed40", reordered, "assertThat(dependency.applicable())")):
+        failure = ET.parse(local / tag / "xml/TEST-junit-jupiter.xml").find(".//testcase/failure")
+        require(failure is not None and "Expecting value to be false but was true" in failure.attrib["message"],
+                "wrong negative control outcome")
+        line = re.search(r"EpistemicClosureRedReproduction.java:(\d+)", failure.text or "")
+        require(line, "missing assertion location")
+        statements = source.splitlines()[:int(line[1])]
+        start = next((s.strip() for s in reversed(statements) if "assertThat(" in s), "")
+        require(start == assertion and statements[-1].strip().endswith(".isFalse();"),
+                "wrong negative control assertion")
+    results = {}
+    for name, counters in runs.items():
+        require(int((retained / "logs" / (name + ".rc")).read_text()) == 0, "failed retained run")
+        results[name] = check_xml(retained / "xml" / name, counters)
+    for name in native:
+        old = "smoke34" if name.startswith("smoke") else name.replace("clitests39", "clitests34")
+        require(results[name] == check_xml(retained / "xml" / old, previous["runs"][old]),
+                "changed native test identities or outcomes")
+    older = check_xml(retained / "xml/confirm34", baseline)
+    current = results["confirm40"]
+    first = check_xml(retained / "xml/confirm39", initial)
+    changed = {k for k in current if current[k] != first.get(k)}
+    require(int((retained / "logs/confirm39.rc").read_text()) == 1 and first.keys() == current.keys()
+            and len(changed) == 1 and all(k.startswith("io.matrix.knowledge.EpistemicClosureRedReproduction#")
+                                         and first[k] == ["failures"] and current[k] == ["pass"] for k in changed),
+            "wrong closure comparison or failure identity")
+    require(all(current.get(key) == marks for key, marks in older.items())
+            and len(current.keys() - older.keys()) == 9
+            and all(key.startswith(("io.matrix.knowledge.RevisionDependencyTest#",
+                                    "io.matrix.cognitive.report.LearnedClaimScopeTest#"))
+                    and current[key] == ["pass"] for key in current.keys() - older.keys()),
+            "changed baseline or unexpected added tests")
+
+
 def review(retained=None):
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -918,11 +1158,14 @@ def review(retained=None):
         check_matched_probes(retained, read("cdp-native/probe-sensitivity.json"))
     service = read("cdp-native/service-verification.json")
     check_service(service, verified, retained)
-    full = service["runs"]["confirm34"]
+    corrections = read("cdp-native/withdrawal.json")
+    check_withdrawal(corrections, service, retained)
+    full = corrections["runs"]["confirm40"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
         "Source replacement preserved the earlier answer and explained both current abstentions.",
+        "Corrections blocked unsupported conclusions. Shared validation named both documents.",
         "Nine native reports preserved the historical and alternative proofs and verified every digest.",
         "H2 admission changed routing. Both reference and procedure met all five novel cases.",
         "Open DEV comparison — " + transfer + ".",

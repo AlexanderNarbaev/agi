@@ -1028,13 +1028,10 @@ public class KnowledgeWorkbench implements AutoCloseable {
     /**
      * The workspace as the named sources read it.
      *
-     * <p>The restriction keeps what a source carries and what a claim needs to be read: the
-     * claims the named sources introduced, the evidence that binds them to their concepts, the
-     * concepts those claims are about, and the representations of those concepts. Everything
-     * else — the prerequisites, the revisions, the derivations, the contradictions and the
-     * goals — is kept as it is, because it describes the workspace rather than the evidence,
-     * and dropping it would change what the asking path reasons with rather than how much it
-     * reads.</p>
+     * <p>Only claims introduced by a selected source are in this view.
+     * Evidence must also belong to a selected source. The original rules
+     * identify dependencies outside the view. Only proofs that still have
+     * their premises may support an answer. The archive is unchanged.</p>
      *
      * <p><b>A claim that no source introduced is in no support set.</b> A claim may name no
      * introducing source at all, and a support set never names it — so the restricted view
@@ -1065,15 +1062,16 @@ public class KnowledgeWorkbench implements AutoCloseable {
                 .filter(concept -> conceptIds.contains(concept.id()))
                 .toList();
         List<Evidence> evidence = snapshot.evidence().stream()
-                .filter(row -> claimIds.contains(row.claimId()))
+                .filter(row -> claimIds.contains(row.claimId()) && sourceIds.contains(row.sourceId()))
                 .toList();
         List<Representation> representations = snapshot.representations().stream()
                 .filter(row -> conceptIds.contains(row.conceptId()))
                 .toList();
-        return new KnowledgeSnapshot(snapshot.workspaceId(), snapshot.workspaceName(),
+        var view = new KnowledgeSnapshot(snapshot.workspaceId(), snapshot.workspaceName(),
                 concepts, sources, claims, evidence, representations,
                 snapshot.prerequisites(), snapshot.revisions(), snapshot.derivations(),
                 snapshot.contradictions(), snapshot.goals(), snapshot.exportedAt());
+        return SourceRevisionView.withCurrentProofs(snapshot, view);
     }
 
     /**
@@ -2832,13 +2830,14 @@ public class KnowledgeWorkbench implements AutoCloseable {
             + "it records WHEN the check ran, and the verdict itself is computed from the claims "
             + "and not from the clock")
     public ReasoningEngine.Result reason(String workspaceId, String question, AbstractionLevel level) {
-        KnowledgeSnapshot snapshot = SourceRevisionView.project(workspace(workspaceId), null);
+        KnowledgeSnapshot archive = workspace(workspaceId);
+        KnowledgeSnapshot snapshot = SourceRevisionView.project(archive, null);
         ReasoningEngine.Result result = new ReasoningEngine().reason(snapshot, question, level);
 
-        // A selected revision can narrow OR(A, B) to OR(B). The projected
-        // verdict belongs to this answer only. Reusing its id in the store
-        // would replace the original rule and erase historical premises.
-        if (!snapshot.sourceRevisionSelections().isEmpty()) {
+        // A selection or an in-place correction can narrow OR(A, B) to OR(B).
+        // Never persist a verdict from a reduced proof graph over its original.
+        if (!snapshot.sourceRevisionSelections().isEmpty()
+                || !snapshot.derivations().equals(archive.derivations())) {
             return result;
         }
 

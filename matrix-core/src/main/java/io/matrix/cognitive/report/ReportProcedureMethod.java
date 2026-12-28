@@ -429,11 +429,7 @@ public final class ReportProcedureMethod
         // the promotion validated.
         Answer answer = input.workbench().askInView(snapshot, snapshot, input.question(), level,
                 support, input.historical());
-        // the learned claims of the workspace join the evidence, exactly as they do on the
-        // reference path: a validated claim is evidence of the question's concept, and the
-        // path that answered does not change that
-        answer = answer.withAdditionalClaims(LearnedClaims.additions(
-                snapshot, answer, input.learnedClaims()));
+        answer = LearnedClaims.applyInScope(snapshot, answer, input.learnedClaims(), support);
         byte[] content = ReportBuilder.markdown(input.workspaceId(), input.question(), answer)
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8);
         var write = input.writer().write(input.identity(), input.reportName(), content);

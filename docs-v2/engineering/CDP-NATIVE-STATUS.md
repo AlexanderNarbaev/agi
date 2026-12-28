@@ -9,6 +9,88 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Corrections and joint validation
+
+The [comparison](evidence/cdp-native/withdrawal.json) starts at `4f414fb1`.
+The native builds and both full runs share the application tree
+`605d29eae135c092eb1d00b6ff8fa6ebdc6d1ada`. The final module tree including tests
+is `3481dcb861f7de6536e3864d6a66141adda96b38`. This run used the same integration
+flags as the preceding one. Its 1,490 JUnit XML files contain
+10,564 cases, 10,370 passes, 194 skips and zero errors or failures.
+The initial service invocation selected a Java runtime without a compiler.
+It stopped before the test task. The repeat pinned the local JDK 25.0.5.1
+and verified the compiler before launch. The nine additional tests passed.
+The previous test identities and
+outcomes were preserved, including the conditional skips.
+The updated Quarkus image passed 17 application and 79 configuration
+checks. It repeated the nine report and twelve PostgreSQL controls below.
+A fresh standalone diagnostics build on the same source tree passed all
+25 binary checks and both configuration checks. The XML case identities
+and outcomes match the preceding native run. The Gradle listener recorded
+10,560 cases with 190 skips. The same four
+additional skips appear in XML as in the earlier run below.
+
+The [evidence checker](../../scripts/check_cdp_evidence.py) also reads the
+saved responses and Markdown files when given the local capture directory
+with `--retained`. It verifies the file name and digest on both requests
+and compares the citations, disclosure and reason for abstention with
+the recorded outcomes. The public record contains the summarized controls.
+Temporary databases and private service logs stay local.
+
+**What the first run caught.** In the first full run one test failed.
+The restricted reader had already removed the unsupported conclusion
+before either rule in [the historical comparison](CRJ-01-EPISTEMIC-CLOSURE.md)
+could judge it. The test now checks both refusals on the current path.
+It also evaluates the original lexical anchor and the dependency rule on
+the same lexical evidence, using prerequisites from the full recorded graph.
+Only this test changed between full runs. With `CRJ01_CLOSURE_RED=true`
+the dependency rule admitted the scope on the ordinary assessment path.
+A second negative run moved only the order of one assertion in a temporary
+copy. It showed that the historical comparison detected the same error.
+This control does not change the historical measurements or the default
+procedure policy.
+
+**Withdrawing a premise.** A temporary SQLite workspace was populated,
+corrected, closed and read by a native HTTP server. Each row was delivered
+twice. The first delivery returned 201, the repeat returned 200 and the
+file matched its SHA-256 on both reads.
+
+| Condition | Earlier result | Current result |
+|---|---|---|
+| No correction | Answer | Answer |
+| Only premise superseded, no document history | Answer | Abstention with reason |
+| Same correction with unchanged document version | Answer | Abstention with reason |
+| Reasoning check before the correction | Answer | Abstention with reason |
+| Independent complete proof remains | Answer | Answer |
+
+**Reporting shared validation.** In the second fixture a question about
+a ridge retrieved document B. A previously learned statement on the same
+concept came from A. A missing statement below means that the file and
+its evidence list omitted it. Each request and its repeat matched the
+file digest.
+
+| Case | Learned statement from A | Sources listed | Scope notice in file and response |
+|---|---|---|---|
+| Procedure reads B, validation covers A and B | Present | B and A | Once in each |
+| Only A in the validation set | Absent | B | None |
+| The learned statement was subsequently corrected | Absent | B | None |
+| Full reference reader, validation covers both | Present | B and A | None |
+
+The first image in this comparison added the claim while listing only B.
+The intermediate image explained the extension on the procedure path.
+A separate control exposed the incomplete reference source list. The
+final image lists both documents whenever it cites both. A forced-method
+JUnit control also checks the selected method ID across restarts.
+The fixtures supply synthetic learned records. They test serving and
+disclosure, with no new promotion or independent evaluation.
+
+Reproduce the JVM controls with
+`./gradlew :matrix-core:test --rerun --tests io.matrix.knowledge.RevisionDependencyTest --tests io.matrix.cognitive.report.LearnedClaimScopeTest --tests io.matrix.knowledge.EpistemicClosureRedReproduction`.
+The [architecture review](CDP-ARCHITECTURE-REVIEW.md#when-can-a-procedure-cite-another-document)
+describes the decision and its limits.
+
+### Earlier verification at `8f82f545`
+
 The [verification record](evidence/cdp-native/service-verification.json)
 links the XML digests, binaries and individual service checks to their source.
 The full run used `-PincludeIntegration :matrix-core:test --rerun-tasks --continue`

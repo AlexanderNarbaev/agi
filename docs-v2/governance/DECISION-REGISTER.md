@@ -259,6 +259,15 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 These are the decisions whose effect is visible in the running system. Each row names the
 contract, not the reasoning.
 
+### COG-02 · citing a jointly validated source · 2026-12-28
+
+The owner permits a report procedure to cite a current learned statement
+from an additional source when the original validation covered both that
+source and one the procedure already cited. The report must disclose the
+extension. [Scope and limits](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-can-a-procedure-cite-another-document)
+and [file and HTTP controls](../engineering/CDP-NATIVE-STATUS.md#corrections-and-joint-validation)
+cover the current and replayed responses.
+
 ### COG-02 · model cache on service startup · 2026-12-28
 
 The owner chose local cache inspection by default. This applies to

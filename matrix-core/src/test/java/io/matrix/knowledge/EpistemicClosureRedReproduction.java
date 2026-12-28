@@ -127,13 +127,35 @@ class EpistemicClosureRedReproduction {
         scope.add(sourceIds.get("hpx-b-fouling.md"));
         scope.add(sourceIds.get("hpx-c-cleaning.md"));
         KnowledgeSnapshot view = bench.workspace(workspace);
-        ScopeAssessment anchored = bench.assessScope(view, view, FOULING_QUESTION,
+        ScopeAssessment guardedAnchor = bench.assessScope(view, view, FOULING_QUESTION,
                 AbstractionLevel.INTRODUCTORY, scope, false, ScopeCriterion.ANCHOR);
-        ScopeAssessment dependency = bench.assessScope(view, view, FOULING_QUESTION,
+        ScopeAssessment guardedDependency = bench.assessScope(view, view, FOULING_QUESTION,
                 AbstractionLevel.INTRODUCTORY, scope, false, ScopeCriterion.ANSWER_DEPENDENCY);
+        assertThat(guardedAnchor.applicable())
+                .as("the current restricted reader must exclude the unsupported inference")
+                .isFalse();
+        assertThat(guardedDependency.applicable()).isFalse();
+
+        // The current reader already blocks the conclusion before either criterion runs.
+        // Reproduce the original lexical comparison on the very same post-withdrawal
+        // claims. Only the lexical reader is given a view without inference rules.
+        // The prerequisite assessment above always sees the complete, original graph.
+        var lexical = new KnowledgeSnapshot(view.workspaceId(), view.workspaceName(),
+                view.concepts(), view.sources(), view.claims(), view.evidence(), view.representations(),
+                view.prerequisites(), view.revisions(), view.exportedAt());
+        double floor = KnowledgeRetriever.configuredMinimumCoverage();
+        var workspaceReading = new KnowledgeRetriever(view, floor).relevance(FOULING_QUESTION);
+        var supportReading = new KnowledgeRetriever(bench.restrictedView(lexical, scope),
+                view, floor, Map.of()).relevance(FOULING_QUESTION);
+        double best = supportReading.coverage().values().stream().mapToDouble(Double::doubleValue)
+                .max().orElse(0.0);
+        var anchored = ScopeCriterion.ANCHOR.judge(workspaceReading, supportReading, best, floor,
+                null, scope);
+        var dependency = ScopeCriterion.ANSWER_DEPENDENCY.judge(workspaceReading, supportReading,
+                best, floor, guardedDependency.taskPrerequisites(), scope);
 
         assertThat(anchored.applicable())
-                .as("the incumbent admits the scope, because the source is still present — that "
+                .as("the historical anchor admits the scope, because the source is still present — that "
                         + "is the defect the correction removes")
                 .isTrue();
         assertThat(dependency.applicable())
@@ -141,6 +163,7 @@ class EpistemicClosureRedReproduction {
                         + "withdrawn, and a known invalid prerequisite must not pass by the "
                         + "anchor fallback")
                 .isFalse();
+        assertThat(guardedDependency.reason()).doesNotContain("the incumbent's verdict stands");
         assertThat(dependency.reason())
                 .as("the refusal is not the incumbent's verdict carried by the fallback")
                 .doesNotContain("the incumbent's verdict stands");

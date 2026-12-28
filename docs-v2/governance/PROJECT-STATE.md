@@ -9,12 +9,17 @@
 > The workspace reports the interruption and blocks use of the incomplete
 > assessment across restarts. A successful retry restores access.
 
+> **COG-02 proof withdrawal · 2026-12-28.** The [native controls](../engineering/CDP-NATIVE-STATUS.md#corrections-and-joint-validation)
+> cover an in-place correction and a surviving alternate proof. A procedure
+> that adds jointly validated evidence names the additional source and why it applies.
+
 > **COG-02 correction · 2026-12-28.** With the document retained, the
 > [current report](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-if-the-document-stays-and-a-claim-changes)
 > uses the matching replacement or abstains. The earlier report remains readable.
 
 > **CDP verification · 2026-12-28.** [Full core, native products and CI](../engineering/CDP-NATIVE-STATUS.md#full-core-and-native-verification)
-> at `8f82f545` recorded 10,361 core passes, 194 skips and zero failures
+> on the [tested module](../engineering/evidence/cdp-native/withdrawal.json)
+> recorded 10,370 core passes, 194 skips and zero failures
 > or errors in JUnit XML. Separate runs preserve the original skip accounting.
 > [Server startup](../engineering/CDP-NATIVE-STATUS.md#model-cache-at-startup)
 > reads the local model cache by default. Download requires its own grant.

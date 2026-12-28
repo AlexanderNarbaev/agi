@@ -941,6 +941,12 @@ evidence is a suspicion, and it is marked as such.
 
 ### R-EPIS-16 — a learned claim is a claim about this workspace, and its applicability is the concept alone
 
+- **Follow-up, 2026-12-28.** The owner permits a learned claim from another source
+  when validation includes that source and a document already cited by the procedure.
+  The [served comparison](../engineering/CDP-NATIVE-STATUS.md#corrections-and-joint-validation)
+  checks source attribution, explicit disclosure, correction and replay. A newly
+  added document cannot authorize the next addition. Independent accuracy remains open.
+
 - **the finding**: the learned claim's serving role is to join the answer's evidence when the question resolved to
   the claim's **concept**. That is the workspace's own semantic anchor rather than the question's tokens — a token
   rule would be the retriever's own rule, and the protocol names that confound exactly (A3: "the gain is retrieval by

@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.matrix.actions.ArtifactActionService;
 import io.matrix.cognitive.CognitiveService;
+import io.matrix.cognitive.report.LearnedClaim;
 import io.matrix.cognitive.report.ReportJourneyPlanner;
+import io.matrix.cognitive.report.ReportProcedure;
+import io.matrix.cognitive.report.ReportProcedureMethod;
 import io.matrix.security.NetworkExposure;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -324,5 +327,222 @@ class RevisionDependencyTest {
         assertThat(citable(SourceRevisionView.project(archive, null), last)).isFalse();
         rules.add(link("stable", "middle"));
         assertThat(citable(SourceRevisionView.project(withRules(archive, rules.reversed()), null), last)).isTrue();
+    }
+
+    private static KnowledgeSnapshot beforeReplacement(boolean selection, boolean otherProof) {
+        var base = fixture(false);
+        var rules = new ArrayList<>(base.derivations());
+        if (otherProof) rules.add(link("stable", "middle"));
+        return new KnowledgeSnapshot(base.workspaceId(), base.workspaceName(), base.concepts(), base.sources(),
+                base.claims(), base.evidence(), base.representations(), base.prerequisites(), base.revisions(),
+                rules, base.contradictions(), base.goals(),
+                selection ? List.of(base.sourceRevisionSelections().getFirst()) : List.of(), AT);
+    }
+
+    private static void correctPremise(KnowledgeWorkbench bench) {
+        bench.refine("w", new KnowledgeRefiner.Refinement("root", "root",
+                "The glacier remains stationary.", null, null, ClaimStatus.SUPPORTED, 0.9,
+                SourceKind.HUMAN_ASSERTION, "Independent reading", "urn:test:reading",
+                "The glacier remains stationary.", 90, 90, RevisionKind.CORRECTION,
+                "Correct the glacier observation.", List.of(), List.of(), List.of(ROOT), List.of(), null, null));
+    }
+
+    @Test
+    void aCorrectionWithdrawsTheOnlyPremiseWithoutDocumentHistory(@TempDir Path directory) {
+        checkCorrection(directory, false, false);
+    }
+
+    @Test
+    void aCorrectionWithdrawsTheOnlyPremiseWithUnchangedDocument(@TempDir Path directory) {
+        checkCorrection(directory, true, false);
+    }
+
+    @Test
+    void aCorrectionKeepsAnotherCompleteProof(@TempDir Path directory) {
+        checkCorrection(directory, false, true);
+    }
+
+    @Test
+    void aPriorReasoningPassMustNotEraseTheDependencyOnAWithdrawnPremise(@TempDir Path directory) {
+        Path db = directory.resolve("prior-check.sqlite");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(beforeReplacement(false, false));
+        }
+        List<Derivation> checked;
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            bench.reason("w", QUESTION, AbstractionLevel.INTRODUCTORY);
+            checked = bench.workspace("w").derivations();
+            assertThat(checked).hasSize(2).noneMatch(Derivation::valid);
+            correctPremise(bench);
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            var answer = bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY);
+            assertThat(answer.answered()).isFalse();
+            assertThat(answer.abstentionReason()).contains("premise");
+            assertThat(bench.workspace("w").derivations()).containsExactlyElementsOf(checked);
+        }
+    }
+
+    private void checkCorrection(Path directory, boolean selection, boolean otherProof) {
+        Path db = directory.resolve("correction.sqlite");
+        var initial = beforeReplacement(selection, otherProof);
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(initial);
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            var old = bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY, Set.of(), null);
+            assertThat(old.claims()).extracting(Claim::id).contains("target");
+            correctPremise(bench);
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            var archive = bench.workspace("w");
+            assertThat(archive.claims()).filteredOn(c -> c.id().equals("root"))
+                    .extracting(Claim::status).containsExactly(ClaimStatus.SUPERSEDED);
+            var now = bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY, Set.of(), null);
+            assertThat(now.answered()).as("current query %s", now).isEqualTo(otherProof);
+            if (otherProof) {
+                assertThat(now.claims()).extracting(Claim::id).contains("target");
+            } else {
+                assertThat(now.claims()).isEmpty();
+                assertThat(now.abstentionReason()).contains("premise");
+            }
+            var reasoning = bench.reason("w", QUESTION, AbstractionLevel.INTRODUCTORY);
+            assertThat(reasoning.answered()).as("reasoning %s", reasoning).isEqualTo(otherProof);
+            if (!otherProof) assertThat(reasoning.abstentionReason()).contains("premise");
+            assertThat(bench.workspace("w").derivations()).containsExactlyInAnyOrderElementsOf(initial.derivations());
+        }
+    }
+
+    @Test
+    void learnedEvidenceCannotReintroduceACorrectedClaimOnTheSameConcept(@TempDir Path directory)
+            throws Exception {
+        checkLearnedEvidence(directory, false);
+    }
+
+    @Test
+    void aJointlyValidatedClaimNamesTheSourceOutsideTheProcedureAfterRestart(@TempDir Path directory)
+            throws Exception {
+        checkLearnedEvidence(directory, true);
+    }
+
+    private void checkLearnedEvidence(Path directory, boolean joint) throws Exception {
+        String anchor = joint ? "other" : "original";
+        Path db = directory.resolve("learned.sqlite");
+        String sibling = "Granite covers the western ridge.";
+        String question = "What covers the western ridge?";
+        var related = new Claim("sibling", "w", "root", sibling, null, null, ClaimStatus.VERIFIED, 1.0, 1,
+                anchor, "fixture", "fixture", ClaimWarrant.TESTIMONY, DerivationStatus.NOT_DERIVED, AT, AT);
+        var root = claim("root", ROOT, "original");
+        var documents = joint ? List.of(source("original", ROOT), source(anchor, sibling))
+                : List.of(source("original", ROOT + " " + sibling));
+        var snapshot = new KnowledgeSnapshot("w", "signals",
+                List.of(new Concept("root", "w", "valley", "Northern valley", "dev", AT)),
+                documents, List.of(root, related),
+                List.of(new Evidence("ev1", "w", "root", "original", EvidenceRelation.SUPPORTS, ROOT, 95, AT),
+                        new Evidence("ev2", "w", "sibling", anchor, EvidenceRelation.SUPPORTS, sibling, 95, AT)),
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), AT);
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(snapshot);
+        }
+        var learned = LearnedClaim.of("w", "root", ROOT, "root", "original",
+                joint ? Set.of("original", anchor) : Set.of("original"), 5, 1.0, "fixture", "Synthetic prior learning", AT);
+        Path output = Files.createDirectory(directory.resolve("reports"),
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        NetworkExposure.configure(NetworkExposure.Mode.LOCAL_ONLY, null);
+        var procedure = ReportProcedure.record(Set.of(anchor), "fixture", 5, 1.0, "ep", "Synthetic procedure", AT);
+        String notice = "Learned claim root uses source original outside the procedure's source set. "
+                + "Joint validation also covered other.";
+        for (var key : List.of("before", "scoped", "reopened", "corrected")) {
+            try (var bench = KnowledgeWorkbench.at(db.toString())) {
+                var service = new CognitiveService();
+                service.workbench(bench);
+                try (var store = service.store()) {
+                    boolean before = key.equals("before");
+                    if (before) {
+                        store.recordLearnedClaim("w", learned);
+                        if (joint) store.recordProcedure("w", procedure);
+                    }
+                    boolean scoped = joint && !before;
+                    String method = scoped ? new ReportProcedureMethod(procedure).capability().id()
+                            : ReportProcedure.REFERENCE_ID;
+                    if (key.equals("corrected")) correctPremise(bench);
+                    var plain = bench.ask("w", question, AbstractionLevel.INTRODUCTORY);
+                    assertThat(plain.claims()).as(key).extracting(Claim::id).containsExactly("sibling");
+                    var route = new ArtifactReportResource();
+                    route.workbench = bench;
+                    route.actions = new ArtifactActionService(true, output.toString());
+                    route.planner = new ReportJourneyPlanner();
+                    route.cognitive = service;
+                    var request = new ArtifactReportResource.ReportRequest(question, null, true, key, null);
+                    var served = route.journey("w", request, method);
+                    assertThat(served.response().getStatus()).as(key).isEqualTo(201);
+                    assertThat(served.outcome().effectVerified()).isTrue();
+                    assertThat(served.outcome().methodId()).isEqualTo(method);
+                    var body = (ArtifactReportResource.ReportResponse) served.response().getEntity();
+                    var text = Files.readString(output.resolve(body.artifactName()));
+                    assertThat(text).contains(sibling);
+                    assertThat(body.evidence()).extracting(ArtifactReportResource.EvidenceReference::claimId)
+                            .contains("sibling");
+                    boolean current = !key.equals("corrected");
+                    assertThat(text.contains(ROOT)).as("file at %s", key).isEqualTo(current);
+                    if (joint && current) {
+                        assertThat(text).contains("**Sources.** 2").containsOnlyOnce("original (original)");
+                        assertThat(body.evidence()).anyMatch(e -> e.claimId().equals("root")
+                                && "original".equals(e.sourceId()) && "original".equals(e.sourceTitle()));
+                    }
+                    if (scoped && current) {
+                        assertThat(text).containsOnlyOnce(notice);
+                        assertThat(body.limitations()).containsOnlyOnce(notice);
+                    } else {
+                        assertThat(text).doesNotContain("outside the procedure's source set");
+                        assertThat(body.limitations()).noneMatch(line -> line.contains("outside the procedure's source set"));
+                    }
+                    assertThat(body.evidence().stream().anyMatch(e -> e.claimId().equals("root")))
+                            .as("learned evidence at %s", key).isEqualTo(current);
+                    assertThat(store.learnedClaims("w")).containsExactly(learned);
+                }
+            }
+        }
+    }
+
+    @Test
+    void aRestrictedReaderMustHaveThePremisesEvenWithoutARevisionLog(@TempDir Path directory) {
+        var base = beforeReplacement(false, false);
+        var claims = new ArrayList<>(base.claims());
+        for (int i : List.of(1, 2)) {
+            var c = claims.get(i);
+            claims.set(i, new Claim(c.id(), "w", c.conceptId(), c.proposition(), null, null, c.status(), 1, 1,
+                    "other", "fixture", "fixture", ClaimWarrant.INFERRED, c.derivationStatus(), AT, AT));
+        }
+        var evidence = new ArrayList<>(base.evidence());
+        evidence.add(new Evidence("other-target", "w", "target", "other", EvidenceRelation.SUPPORTS,
+                TARGET, 95, AT));
+        var initial = new KnowledgeSnapshot("w", "signals", base.concepts(), base.sources(), claims,
+                evidence, List.of(), List.of(), List.of(), base.derivations(), List.of(), List.of(), List.of(), AT);
+        Path db = directory.resolve("restricted.sqlite");
+        try (var store = new KnowledgeStore(db)) {
+            store.importWorkspace(initial);
+        }
+        try (var bench = KnowledgeWorkbench.at(db.toString())) {
+            var whole = bench.workspace("w");
+            assertThat(bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY).answered()).isTrue();
+            var narrow = bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY, Set.of("other"));
+            assertThat(narrow.answered()).as("proof outside the allowed source: %s", narrow).isFalse();
+            assertThat(narrow.abstentionReason()).contains("premise");
+            assertThat(narrow.claims()).isEmpty();
+            var view = bench.restrictedView(whole, Set.of("other"));
+            assertThat(view.derivations()).isEmpty();
+            assertThat(view.evidence()).extracting(Evidence::sourceId).containsOnly("other");
+            assertThat(bench.ask("w", QUESTION, AbstractionLevel.INTRODUCTORY,
+                    Set.of("original", "other")).answered()).isTrue();
+
+            var alternative = new ArrayList<>(whole.derivations());
+            alternative.add(link("stable", "middle"));
+            var supported = bench.restrictedView(withRules(whole, alternative), Set.of("other"));
+            assertThat(citable(supported, "target")).isTrue();
+            assertThat(supported.derivations()).extracting(Derivation::id)
+                    .containsExactlyInAnyOrder("stable-middle", "middle-target");
+            assertThat(bench.workspace("w").derivations()).containsExactlyElementsOf(whole.derivations());
+        }
     }
 }
