@@ -4,6 +4,10 @@
 the three horizons and the next decisions. [Native and skipped-test verification](engineering/CDP-NATIVE-STATUS.md)
 records the follow-up for [PR #112](https://github.com/AlexanderNarbaev/agi/pull/112).
 
+[Practice and transfer](engineering/CDP-ARCHITECTURE-REVIEW.md#can-practice-look-like-progress)
+links the developmental loop to [teacher evaluation](research/DISTILLATION-LEDGER.md).
+Use the [offline evidence reader](../scripts/check_cdp_evidence.py) to check the recorded results.
+
 [Level 2 integration and regression](engineering/CDP-LEVEL2-STATUS.md) covers
 the authorized Bridge and lineage changes, PostgreSQL and the separate control 2 recheck.
 The earlier [local verification and architecture review](engineering/CDP-VERIFY-STATUS.md)

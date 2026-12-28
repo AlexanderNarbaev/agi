@@ -7,6 +7,7 @@
 
 | Скрипт | Назначение | Как запустить |
 |--------|------------|---------------|
+| [check_cdp_evidence.py](check_cdp_evidence.py) | Сверяет сохранённые результаты CDP и отпечатки исходников без запуска системы | `python3 -B scripts/check_cdp_evidence.py` |
 | pretrain_neurons.py | MPDT-нейроны из transformer weights (demo/safetensors) | `python3 pretrain_neurons.py --demo` |
 | pretrain_large.py | Larger pretrain pipeline | `python3 pretrain_large.py --help` |
 | merge_pretrained_neurons.py | Merge multiple pretrain outputs | `python3 merge_pretrained_neurons.py --help` |

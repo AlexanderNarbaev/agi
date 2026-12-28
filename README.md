@@ -4,72 +4,68 @@
 
 [Engineering portfolio](PORTFOLIO.md)
 
-> A deterministic neuro-symbolic core: knowledge is stored as truth tables and their
-> compilable forms, learning is separated from inference, and the serving path executes
-> compiled artefacts only — no LLM calls, no wall-clock, no unseeded randomness.
+**Can a system learn a method from one task, use it on another and show what changed?**
 
-**The project in one line:** MATRIX is an open research project on *inspectable inference* —
-how to build a system whose answer carries the claim it rests on, the evidence behind that
-claim, and the boundary of what it does not know — and it is published with the measurements
-that support each statement, including the ones that came out negative.
+MATRIX is an open research project in Java. It studies how a system can
+interpret a signal, choose a method and act within a person's permission.
+The result becomes a new observation. Before reusing that experience the
+system needs evidence of what happened and where the method still applies.
 
-**Current state:** the canonical snapshot is
-[docs-v2/governance/PROJECT-STATE.md](docs-v2/governance/PROJECT-STATE.md) — read it first;
-this README is a summary of it, not a substitute for it.
+**A working example.** Give the application a document, ask a question and
+authorize a report. It cites its sources, writes a file and checks the
+result. After a restart, repeat the request or ask a different question.
+The first test checks whether a retry created a second file. The second
+asks whether a previously learned procedure helped with the new question.
 
----
+On five new questions in an open development experiment, the reference
+and learned methods each produced five grounded answers. Exact replay
+with fresh keys produced none. A comparative gain remains unproved.
+
+[Check the results](#1-what-matrix-is) · [Design and implementation](docs-v2/engineering/CDP-ARCHITECTURE-REVIEW.md)
+· [Project state](docs-v2/governance/PROJECT-STATE.md) · [Roadmap](docs-v2/governance/ROADMAP.md)
 
 ## 1. What MATRIX is
 
-MATRIX is a **deterministic neuro-symbolic core**. Three properties define it:
+Check the retained evidence from the repository root with Python 3.9 or
+later. This reads local files without a build, service or user workspace.
 
-1. **Knowledge is compiled, not prompted.** A proposition is a claim in an epistemic model
-   (`Source` → `Claim` → `Evidence` → `Derivation`); the executable form is a truth table
-   and its compilable forms (TT / CLAUSESET / BDD). The runtime evaluates compiled
-   artefacts. ([PROJECT-STATE.md §1](docs-v2/governance/PROJECT-STATE.md),
-   [SPEC-002 — the boolean compute layer](docs-v2/specifications/SPEC-002-boolean-compute-layer.md))
-2. **Learning is separated from inference.** The path that acquires and consolidates
-   knowledge is a different path from the one that answers. ([SPEC-000 — the developmental
-   loop](docs-v2/specifications/SPEC-000-developmental-loop.md))
-3. **Determinism is a constraint, not an aspiration.** No LLM call and no unseeded
-   randomness on a decision path; a CI gate enforces the first
-   ([C-01b](docs-v2/architecture/CAPABILITY-REGISTRY.yml), `.github/workflows/ci.yml`).
+```sh
+python3 -B scripts/check_cdp_evidence.py
+```
 
-**What MATRIX is not.** It is not a general LLM agent, it is not one cognitive cycle, and
-it is not a system in which every implemented class is served. The distance between
-*implemented* and *served* is the central fact about this repository, and it is measured
-on four independent axes in the
-[capability registry](docs-v2/architecture/CAPABILITY-REGISTRY.yml) — 36 rows, of which
-**17 are `SERVED`** with a named serving path.
+The command checks consistency across the report journey, source revisions,
+method comparison, epoch changes and skipped tests. See [section 8](#8-building-and-running-a-supported-path)
+to run the application.
 
-**Shape of the tree.** Fourteen Gradle modules, two serving applications, and a large body
-of implemented-but-unserved research subsystems
-([W46-REPOSITORY-TOPOLOGY.md](docs-v2/engineering/W46-REPOSITORY-TOPOLOGY.md)).
+- **Knowledge.** A source, claim, piece of evidence and derivation have
+  separate identities. A reader can check which revision supports a citation.
+- **Computation.** The [Boolean runtime](docs-v2/specifications/SPEC-002-boolean-compute-layer.md)
+  evaluates truth tables, clause sets and decision diagrams. Retrieval,
+  planning and artifact verification have their own mechanisms.
+- **Learning.** A history of successful work can suggest a procedure.
+  Validation is separate from inference. The deterministic decision path
+  excludes language model calls, wall-clock decisions and unseeded randomness.
 
----
+The [development program](docs-v2/governance/COGNITIVE-DEVELOPMENT-PROGRAM.md)
+sets out the research questions. The [capability registry](docs-v2/architecture/CAPABILITY-REGISTRY.yml)
+tracks implementation, integration, verification and operation separately.
 
 ## 2. The problem, and the research questions
 
 ### The problem
 
-A language model's answer is a token sequence. There is no durable object behind it that
-says *this proposition, this evidence, this inference* — and when the answer is wrong, the
-user cannot inspect what was believed, why, or where the belief stopped. Three consequences
-follow, and they are the ones MATRIX is built against:
+A document changes, but the sentence cited yesterday survives. Is yesterday's
+answer still justified?
 
-- **Provenance is reconstructed after the fact.** The explanation is generated, not recorded.
-- **Contradictions are resolved by averaging.** A claim supported by one source and refuted
-  by another collapses into a confidence number, and the uncertainty is lost.
-- **Abstention is indistinguishable from failure.** A system that does not know and a system
-  that guesses produce the same shape of output.
+In the tested case MATRIX retains the earlier revision and its supporting
+evidence. On the new revision it abstains with a reason pending revalidation.
+Forcing the old procedure on the new revision is refused. Authority to lift
+that restriction remains open. See the [revision records](docs-v2/engineering/evidence/cdp-native/revision.json).
 
 ### The research questions
 
-The project states its questions as hypotheses with preregistered gates rather than as
-goals — 38 cards in the register, and 20 preregistration protocols under
-[`docs-v2/research/protocols/`](docs-v2/research/protocols/), in
-[docs-v2/research/HYPOTHESES.md](docs-v2/research/HYPOTHESES.md). A selection, with the
-verdict each one carries today:
+Read each [hypothesis](docs-v2/research/HYPOTHESES.md) alongside its
+[protocol](docs-v2/research/protocols/) to see what could refute it.
 
 | the question | the verdict on record |
 |---|---|
@@ -77,7 +73,7 @@ verdict each one carries today:
 | `H-003` — is no "living" learner (GA, three-factor) justified against Tsetlin? | **refuted** (toy scope) |
 | `H-010` — WiSARD WNN vs. TsetlinTrainer within 2 pp of accuracy at ≥10× the speed | **accepted** on the synthetic scope: median 242×, 9/9 on accuracy |
 | `H-007` — does the knowledge stack reach Recall@5 ≥ 0.85? | running |
-| `H-009` — BIR-classifier parity within ±3 pp of an LLM ≤ 3B at ≥10⁴× less energy | running; preliminary latency ×149 vs. ONNX CPU, fidelity 0.999; the energy gate is pending |
+| `H-009` — parity with a language model at lower energy cost | [EXP-009B](docs-v2/research/reports/EXP-009-report.md) matched 1,528 of 3,000 unseen inputs, tied with always predicting false. The earlier 99.90% measured repetition. Parity and energy savings remain open |
 | `H-006` — does the BIR-composition guardrail hold FPR ≤ 5 % at TPR ≥ 95 %, within 50 ms p99 on the JVM? | running: FPR 0 %, TPR 100 %, p99 0 ms verified on the implementation and its unit tests; the full production traffic is pending |
 | `H-011` — does the SDM M1 read beat a flat top-K Hamming read on precision@5? | running (the SDM reader is implemented) |
 
@@ -100,44 +96,46 @@ The negative evidence is indexed rather than buried:
 
 ## 3. Long-term vision vs. current implementation
 
-**The vision** is a capability ladder — from a reflexive substrate to compositional
-reasoning — written down in
-[DESIGN-58 — the capability-levels roadmap](docs-v2/designs/DESIGN-58-capability-levels-roadmap.md)
-(Levels 0–6, each with a stated behavioural criterion). The project's own rule is that a
-measurement of "the brain can do X" is bound to one of those levels
-(`AGENTS.md`, META-R5).
+The original design links adaptable input and output channels, deliberation,
+working memory and long-term memory. A concrete test starts with a task
+completed with help. The system then tries the method on another task.
+Finally conditions change. Can it recognize when relying on what it learned
+would produce an unjustified answer?
 
-**The current implementation** is much smaller than the vision, and the gap is on the
-record. The honest summary:
+The [architecture review](docs-v2/engineering/CDP-ARCHITECTURE-REVIEW.md)
+maps the working parts of this sequence. [DESIGN-58](docs-v2/designs/DESIGN-58-capability-levels-roadmap.md)
+sets behavioral criteria for capability levels. The table below locates
+the main paths in the current implementation.
 
 | | the state |
 |---|---|
 | the serving surface | two HTTP applications, one of them gated behind an explicit mode flag (§4) |
 | the epistemic model | implemented, served and exercised: claims, evidence, sources, derivations, revisions, with a non-destructive revision history |
 | the cognitive kernel | implemented and served (`POST /v1/cognitive/observe`, `POST /v1/cognitive/solve`) |
-| the research subsystems | a large body of implemented, measured and **unserved** code: hyperdimensional memory, MCTS planning, federation, a Tsetlin machine, a connectome model, a biochemical modulator island |
-| the autonomy layer | a scheduler that accepts an impulse under a budget and a FROZEN gate, and — in this wave — a consumer that records the accepted impulse as a bounded internal proposal and **executes nothing** (§7) |
+| research | Hyperdimensional memory, planning, learning and exchange between nodes have different entry points. See the [registry](docs-v2/architecture/CAPABILITY-REGISTRY.yml) for each path. |
+| initiative | The scheduler checks a budget and frozen restrictions. An accepted proposal remains an internal record (§7). |
 
-The vision is a research programme, not a product plan. It is written down so that a
-future measurement can be bound to a level, not so that the present can be described in
-its vocabulary.
+[One experiment](docs-v2/engineering/CDP-ARCHITECTURE-REVIEW.md#can-practice-look-like-progress)
+shows how to distinguish practice from independent problem solving. A table
+reproduced ten examples. Hints decreased. On six new inputs it gave three
+correct answers, tied with always answering false. The test kept the
+previous maturity level and restored some support. It connects the parts
+in a test. Their joint behavior on an ordinary request remains open.
 
 ---
 
 ## 4. Current architecture: two applications, one governed crossing
 
-MATRIX serves **two applications that own their data separately**: no shared database,
-no shared memory, no class-level cross-chain access — the separation is enforced and
-measured. Since W53 they are no longer silent to each other either: they meet at exactly
-one place, the **governed bridge**, by which chain A assigns a bounded cognitive task to
-chain B and evaluates what comes back as a candidate report.
+The applications have separate stores. Through the governed bridge,
+chain A can assign a bounded task to chain B. Chain A evaluates the returned
+report locally. The peer that proposes an answer cannot approve it.
 
 | | **Chain A — the epistemic application** | **Chain B — the brain runtime** |
 |---|---|---|
 | process | Quarkus, `io.matrix.MatrixApplication` | JDK `HttpServer`, `io.matrix.api.MinimalHttpServer` |
 | address | `127.0.0.1:9091` | `127.0.0.1:8765` |
-| surface | `POST /v1/workbench/**` (57 routes), `POST /v1/cognitive/**`, `POST /v1/chat/completions` | 28 routes: `/v1/analyze`, `/v1/explain`, `/v1/learn`, `/v1/teach`, `/v1/sleep`, `/v1/goals`, health, metrics |
-| the persistent store | one SQLite file, the epistemic and cognitive schemas over it | its own SQLite file, its own NDJSON knowledge base |
+| Example routes | `/v1/workbench/**`, `/v1/cognitive/**`, `/v1/chat/completions` | `/v1/analyze`, `/v1/explain`, `/v1/learn` |
+| Storage | SQLite for knowledge and history, PostgreSQL for audit, events and guardrails, Redis for caching | Separate SQLite database and NDJSON knowledge base |
 | registry rows | `W44-EPISTEMIC`, `W44-COG-KERNEL`, `W44-BRAIN-LOOP`, `W46-CYCLE-CONSCIOUSNESS`, `W44-GOALMGR`, `W45-ATOMIC`, `W45-BUDGET`, `W45-FAILCLOSED`, `W45-SNAPSHOT`, `W46-GPU`, `W44-ALGO-PORTFOLIO` | `W46-CYCLE-TRUEMIND`, `W46-CYCLE-BIR`, `W44-STUB`, `W49-AUTONOMY-PROPOSALS` |
 
 **The isolation is proved over the compiled classes.** The reachability analyser resolves
@@ -180,12 +178,13 @@ connected component is documented rather than hidden
 
 ## 5. What works today, and what is experimental
 
-**Served** — seventeen registry rows, each with a named serving path and its own evidence:
-the epistemic workbench, the cognitive kernel, the nine-stage brain loop behind
-`POST /v1/chat/completions`, the goal manager, the transactional epistemic write, the cycle
-budget, the fail-closed destructive reload, the workspace snapshot, the algorithm selector,
-the chain isolation, the single-writer guard, the two chain-B cycles, and the bounded
-autonomy proposal record (§7).
+On 28 December 2026 the [registry](docs-v2/architecture/CAPABILITY-REGISTRY.yml)
+contained 60 entries, 32 marked `SERVED`. They include user operations and
+safeguards. Their ratio cannot measure project completion.
+
+A user can trace a document through to a verified report. Epoch changes
+have been tested in synthetic worlds. The benefit of sharing experience
+between independent nodes requires a separate experiment.
 
 **Implemented, measured, and not served** — the capability registry keeps these on a
 separate axis. Two examples from the registry's own `DORMANT` rows: the biochemical
@@ -211,10 +210,14 @@ prevent.
 
 ### 6.1 Tests
 
-The full `matrix-core` suite is **not** run routinely here — it needs the owner's
-approval because of the memory cost. What exists is a set of **scopes**, each verified at a
-named commit, in
-[docs-v2/engineering/TEST-CATALOGUE.yml](docs-v2/engineering/TEST-CATALOGUE.yml):
+The full `matrix-core` integration run recorded 10,276 passes out of 10,449
+tests. Of the 173 skips, 163 passed in separate runs and two negative
+controls failed as expected. Eight archived methods expanded to 23 cases
+with seven failures. See the [per-test reconciliation](docs-v2/engineering/evidence/cdp-native/reconciliation.csv).
+Full runs require approval because of their memory cost.
+
+The following [historical results](docs-v2/engineering/TEST-CATALOGUE.yml)
+have separate commits and scopes.
 
 | the scope | the classes | the methods | the failures | the skips | measured at |
 |---|---|---|---|---|---|
@@ -223,22 +226,18 @@ named commit, in
 | `io.matrix.brain.runtime.*` | 120 | 919 | **0** | **2** | `af9ba688`, 2026-11-06 |
 | the API gateway module | 43 | 240 | **0** | 0 | `a6ded233`, 2026-11-04 |
 | the native build configuration | 1 | 2 | **0** | 0 | `31d8f832`, 2026-11-06 |
-| **the native binary** | 8 discovered | **0 executed** | — | — | **25 methods not executed — BLOCKED** |
+| **the native binary** | 8 discovered | **0 executed** | — | — | 25 methods pending at W48, rerun in §7 |
 
-**Two skipped tests are not two passing tests**, and the catalogue says so: the brain-runtime
-scope records 2 skips, and the corpus-dependent classes in the other scopes skip where the
-owner's corpus is absent, with the reason recorded.
+The [5 November report](docs-v2/engineering/W48-TEST-RECONCILIATION.md)
+records 9,051 executions, 23 skips and 25 failures. Its XML was lost.
+The December core run has a different scope and its own [evidence](docs-v2/engineering/CDP-LEVEL2-STATUS.md).
+The totals cannot be added.
 
-**The one full-suite run on record** was authorised once, on 2026-11-05: **1 226 classes,
-9 051 executions, 23 skipped, 25 failures**. Two of those 25 were fixed afterwards; the
-remaining 23 are the native-binary classes, which the default JVM task now excludes and
-reports as a scope of their own. **That run's JUnit XML was not retained**, so those four
-denominators rest on the retained report rather than on a re-readable artefact, and the
-failure breakdown was re-derived from XML separately
-([W48-TEST-RECONCILIATION.md §1](docs-v2/engineering/W48-TEST-RECONCILIATION.md)).
-
-**The evidence is the JUnit XML** under `<module>/build/test-results/test/*.xml`, not the
-Gradle console summary (`AGENTS.md`, §Тестирование).
+The focused teacher checks covered 57 core and 67 brain runtime tests.
+In the wider `brain.runtime` package, 997 of 1,018 tests passed and 21
+required local data or opt-in collection. See the [verification report](docs-v2/engineering/CDP-NATIVE-STATUS.md).
+For a local run inspect the JUnit XML in `<module>/build/test-results/test/`
+and include skips and failures in the count.
 
 ### 6.2 Gates
 
@@ -255,21 +254,10 @@ control proving it can still go red.
 
 ### 6.3 Continuous integration
 
-**The five mandatory CI jobs are GREEN on a clean GitHub runner** — run `42206946030` at
-`f6e2be9f`:
-
-| the job | the verdict |
-|---|---|
-| Build & Test (Java) | success |
-| Web UI Tests | success |
-| Quality gates (can fail) | success — the clean-code gate, the pinned formal tool, the formal gate over **15 specifications**, the build, and the security boundary |
-| Security Scan | success — the secret scan ran for the first time and found nothing; the vulnerable-dependency check ran |
-| Container Images (build + smoke) | success — all three smoke tests |
-
-**The one red job is the release path**, and its cause is external: "Docker Build & Push"
-fails at its first step with "Username and password required", because the repository has no
-secrets configured. The credentials are the owner's to set; no code change substitutes for
-them. ([W48-CI-RECONCILIATION.md §4.11](docs-v2/engineering/W48-CI-RECONCILIATION.md))
+Check the exact revision in [PR #112](https://github.com/AlexanderNarbaev/agi/pull/112/checks).
+In the [earlier W48 verification](docs-v2/engineering/W48-CI-RECONCILIATION.md)
+five required jobs passed at `f6e2be9f`. Container publication stopped at
+registry login. Deployment requires a separate decision.
 
 ### 6.4 Formal verification
 
@@ -286,6 +274,10 @@ coverage, not new failures. ([C-01c](docs-v2/architecture/CAPABILITY-REGISTRY.ym
 [W48-CI-RECONCILIATION.md §4.5](docs-v2/engineering/W48-CI-RECONCILIATION.md))
 
 ### 6.5 The GPU measurement
+
+The measurements below belong to W48. In the December distillation check
+the CUDA runtime could not provide `cudaLibraryGetKernel`. Only the CPU
+path was confirmed in that run.
 
 The GPU is an **optional accelerator**, not part of the default serving path — the owner's
 decision [OD-047](docs-v2/governance/DECISION-REGISTER.md). With the launcher's
@@ -317,16 +309,13 @@ current measurement, not replaced by it. The graph is also **not** fully offload
 
 ## 7. Known limitations and open research problems
 
-This section is the one the project asks a reader to read twice. Each item names the
-artefact that records it.
+1. **Native builds.** On Linux with GraalVM CE 25 the Quarkus executable
+   passed ten smoke cases. The standalone diagnostic CLI passed 25 binary
+   checks. The Quarkus process needed Redis even for help. See the
+   [build report](docs-v2/engineering/CDP-NATIVE-STATUS.md) and
+   [follow-up](docs-v2/engineering/evidence/cdp-level2/control-followups.json).
+   Portability and end-to-end speedup remain open.
 
-1. **The native image is BLOCKED.** The build *configuration* is verified; the *artefact*
-   is not. No native executable exists on the development host, and the most recent
-   native-image CI run installed its toolchain successfully and then died with an
-   `OutOfMemoryError`. The 25 native-binary test methods are **not executed** — they are
-   excluded from the default JVM task and reported as a scope that refuses to pretend.
-   ([`W48-NATIVE-IMAGE`](docs-v2/architecture/CAPABILITY-REGISTRY.yml),
-   [OD-046](docs-v2/governance/DECISION-REGISTER.md))
 2. **The autonomy layer records intentions and executes nothing.**
    `ImpulseScheduler.fire(...)` returns `FIRED`, which means the impulse passed the FROZEN
    ethical gate and the budget was allocated — **not** that any work was dispatched or
@@ -362,9 +351,9 @@ artefact that records it.
    unless `LD_LIBRARY_PATH` is set (§6.5).
 9. **Two class-level cycles exist inside `matrix-core`**, one of them in the FROZEN
    `ethics/frozen/` zone, plus a 42-package strongly connected component (§4).
-10. **A single full-suite run exists**, and its XML was not retained (§6.1). There is no
-    standing total for the whole repository, and the published figures that claim one
-    correspond to no current run ([`C-01`](docs-v2/architecture/CAPABILITY-REGISTRY.yml)).
+10. **Results depend on scope.** Core, native and research runs have
+    separate [evidence and denominators](docs-v2/engineering/CDP-NATIVE-STATUS.md).
+
 11. **The open owner decisions are named and tracked** — the GPU's place in the serving
     path, the shape of the destructive reload's consent parameter, a preview mode for it,
     what a replacement may erase, and the retention policy for the append-only histories
@@ -374,16 +363,27 @@ artefact that records it.
 
 ## 8. Building and running a supported path
 
-**Requirements.** JDK 25, and nothing else for the epistemic application. Check before
-you build: `java -version` and `javac -version` — on many systems the `java` on `PATH` is a
-JRE with no `javac` beside it, and some JDKs are older than 25. Set `JAVA_HOME` to a JDK 25
-installation and put it on `PATH`.
+Build with JDK 25. Check both `java -version` and `javac -version`.
+For an isolated readiness test use Python 3, Docker and cached images
+`postgres:17-alpine` and `redis:7-alpine`. The test starts disposable
+services, checks the effect of losing PostgreSQL and removes its containers.
+It saves results in a new directory.
+
+```sh
+./gradlew :matrix-core:quarkusBuild --max-workers=1 --no-daemon --console=plain
+python3 scripts/verify-postgres.py "$(mktemp -d)/readiness"
+```
 
 ### The epistemic application (chain A)
 
-```bash
-./gradlew :matrix-core:quarkusBuild --no-daemon --console=plain
-java -jar matrix-core/build/quarkus-app/quarkus-run.jar
+For interactive use, provision a separate `matrix` database and Redis.
+Supply `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS` and `REDIS_URI` in the
+environment. Packaged PostgreSQL access defaults to port 5433. Use a fresh
+workspace for the following examples because they write data.
+
+```sh
+MATRIX_SECURITY_MODE=LOCAL_ONLY QUARKUS_HTTP_HOST=127.0.0.1 \
+  java -jar matrix-core/build/quarkus-app/quarkus-run.jar
 ```
 
 It binds `127.0.0.1:9091` by default (`quarkus.http.host` / `quarkus.http.port` in
@@ -517,10 +517,7 @@ questions in
 **Contributing.** [CONTRIBUTING.md](CONTRIBUTING.md) states the acceptance conditions.
 [CODE_OF_CONDUCT](CODE_OF_CONDUCT) and [SECURITY](SECURITY) are in the repository root.
 
-**No channels are invented here.** This project does not operate a forum, a chat, or a
-support queue, and this README does not promise a response time — see
-[OD-048](docs-v2/governance/DECISION-REGISTER.md), which records the deliberate
-non-actions.
+See [OD-048](docs-v2/governance/DECISION-REGISTER.md) for the available channels. There is no guaranteed response time.
 
 ---
 

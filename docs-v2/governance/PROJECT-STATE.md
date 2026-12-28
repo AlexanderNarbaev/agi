@@ -1,6 +1,12 @@
 # MATRIX — PROJECT STATE
 
-> **Verification on `29684c9f` · 2026-12-28.** Branch `feat/cdp-verification-20261227`
+> **Proposal through `52b73090` · 2026-12-28.** The [developmental control](../engineering/CDP-ARCHITECTURE-REVIEW.md#can-practice-look-like-progress)
+> distinguishes rehearsal from transfer. [Teacher evaluation](../research/DISTILLATION-LEDGER.md)
+> now holds out distinct inputs for each output and preserves the previous scores.
+> A single key supplies no evidence of transfer. The [CPU recheck](../research/reports/EXP-009-report.md)
+> tied a constant predictor. This does not advance a capability level.
+>
+> **Earlier verification on `29684c9f` · 2026-12-28.** Branch `feat/cdp-verification-20261227`
 > tracks the verified GitHub branch in [PR #112](https://github.com/AlexanderNarbaev/agi/pull/112).
 > See the [architecture review](../engineering/CDP-ARCHITECTURE-REVIEW.md) for the program and
 > [native verification](../engineering/CDP-NATIVE-STATUS.md) for the conditional tests and CI.
