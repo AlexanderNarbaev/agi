@@ -356,4 +356,45 @@ class MatrixIT {
         String markdown = Files.readString(reports.resolve(report.get("artifactName").asText()));
         assertThat(markdown.split("## Supported claims", 2)[0]).contains(next).doesNotContain(first);
     }
+
+    @Test
+    @Order(12)
+    void nativeObservationReplaysTheCompleteOutcomeAndRejectsAChangedPayload() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var summary = HttpRequest.newBuilder(URI.create(base).resolve("/v1/cognitive/summary"))
+                .timeout(Duration.ofSeconds(10)).GET().build();
+        var initial = http.send(summary, HttpResponse.BodyHandlers.ofString());
+        assertThat(initial.statusCode()).isEqualTo(200);
+        var first = observe("power=1,switch=0");
+        assertThat(first.statusCode()).as("observe %s", first.body()).isEqualTo(200);
+        var outcome = mapper.readTree(first.body());
+        assertThat(outcome.path("status").asText()).isEqualTo("COMPLETED");
+        assertThat(outcome.path("episodeId").asText()).isNotBlank();
+        assertThat(outcome.path("trace").size()).isPositive();
+        var recorded = http.send(summary, HttpResponse.BodyHandlers.ofString());
+        assertThat(recorded.statusCode()).isEqualTo(200);
+        var counts = mapper.readTree(recorded.body());
+        assertThat(counts.path("predictions").asInt()).isGreaterThan(
+                mapper.readTree(initial.body()).path("predictions").asInt());
+
+        var repeat = observe("power=1,switch=0");
+        assertThat(repeat.statusCode()).isEqualTo(200);
+        assertThat(mapper.readTree(repeat.body())).isEqualTo(outcome);
+        assertThat(observe("power=0,switch=1").statusCode()).isEqualTo(409);
+        var retained = observe("power=1,switch=0");
+        assertThat(retained.statusCode()).isEqualTo(200);
+        assertThat(mapper.readTree(retained.body())).isEqualTo(outcome);
+        var finalSummary = http.send(summary, HttpResponse.BodyHandlers.ofString());
+        assertThat(finalSummary.statusCode()).isEqualTo(200);
+        assertThat(mapper.readTree(finalSummary.body())).isEqualTo(counts);
+    }
+
+    private static HttpResponse<String> observe(String assignment) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create(base).resolve("/v1/cognitive/observe"))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString("""
+                        {"assignment":"%s","idempotencyKey":"native-cognitive-delivery"}
+                        """.formatted(assignment))).build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
+    }
 }

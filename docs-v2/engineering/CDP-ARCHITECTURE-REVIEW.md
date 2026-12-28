@@ -87,6 +87,27 @@ database. The gateway in `matrix-api-gateway` is the explicit exchange boundary.
 Sharing a store would invalidate that isolation. See the [caller analysis](CRJ-01-REACHABILITY.md)
 and the [initial map](CDP-LOCAL-STATUS.md).
 
+### Which requests reach the cognitive kernel?
+
+We traced four paths in Chain A and checked their effects on the native
+service. [The caller probe](evidence/cdp-native/observation-replay.json)
+read `GET /v1/cognitive/summary` in a fresh database after each request.
+It counted claims, evidence, predictions, errors, procedures and tasks in
+the kernel workspace. A workbench document and report were stored in a
+separate workspace in that same local database.
+
+| Request | Path under `matrix-core/src/main/java/io/matrix/` | Observation |
+|---|---|---|
+| POST `/api/v1/agent/infer` with sensor bits 6 | `api/MatrixResource.java:263` calls `agent/AgentBrainService.java:479`, which invokes `decide` | No counter changed. |
+| POST `/v1/chat/completions` with `Hello` | `api/OpenAIChatResource.java:264` invokes `reasoning/BrainLoopService.tick` when available. The trace supplies a response header at line 454. The streaming branch returns at line 230. | The ordinary reply came from `pure-bir` and included a trace. The stream came from `brain-decision` without that trace. Neither changed the six counters. |
+| Workbench import and authorized report | `knowledge/ArtifactReportResource.java:556` asks the planner for a method and executes it at line 593. It consults the cognitive store for the journey. | The answered report matched its file digest. All six counters were still zero. |
+| POST `/v1/cognitive/observe` with `power=1,switch=0` | `cognitive/CognitiveResource.java:80` calls `CognitiveService.observe`. For a new cycle `cognitive/CognitiveService.java:702` calls `kernel().process`. | One claim, one evidence record, two predictions and one task appeared. Replaying the same key across a restart preserved them. |
+
+These counters cover one workspace and six record kinds. They cannot rule
+out other state changes. The positive observation control shows that the
+probe can detect a new episode here. A chat trace alone cannot establish
+kernel delegation, learning from the report or transfer of a learned procedure.
+
 ## Seven outcome contracts
 
 Paths in the first six rows start in Chain A unless qualified. The last
@@ -576,13 +597,14 @@ completion percentage. [DESIGN-58](../designs/DESIGN-58-capability-levels-roadma
 lines 5–15 records historical L0–L6 experiments in substrate, conditioning,
 core knowledge, cross-modal binding, sensorimotor interaction, grounding and
 composition. Their individual tests do not establish integrated general competence.
-The engineering approvals include Bridge, lineage and report response handling. It has no effect on
-the developmental scale.
+The engineering approvals cover Bridge, lineage and report handling.
+These permissions have no effect on the developmental scale.
 
 ## Dependency order for the next review
 
-1. **COG-00/02 · maintainers of Chain A.** Trace ordinary inference and kernel
-   delegation, then check withdrawal across learned claims and procedures. Preserve a negative control for each failure.
+1. **COG-00/02 · maintainers of Chain A.** Extend the [caller check](#which-requests-reach-the-cognitive-kernel)
+   to additional routes and withdrawal across learned claims and procedures.
+   Preserve a negative control for each failure.
 2. **COG-01 · evaluation owner.** Freeze independent domains, source spans,
    partitions, budgets, evaluator and an untouched additional corpus. Keep
    development evidence separate. No freeze has been performed here.

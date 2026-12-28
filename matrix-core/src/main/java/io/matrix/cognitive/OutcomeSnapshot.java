@@ -1,6 +1,7 @@
 package io.matrix.cognitive;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 
 /**
  * W45.0 — the durable form of the outcome of a cycle.
@@ -20,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * never a silently empty outcome. A caller that receives a replayed outcome must be able to
  * trust it as much as the original.</p>
  */
+@RegisterForReflection(targets = CognitiveOutcome.class, registerFullHierarchy = true)
 public final class OutcomeSnapshot {
 
     private static final ObjectMapper JSON = new ObjectMapper();

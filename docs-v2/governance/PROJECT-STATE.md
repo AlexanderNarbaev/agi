@@ -1,5 +1,9 @@
 # MATRIX — PROJECT STATE
 
+> **Native observation · 2026-12-28.** The [caller probe](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-requests-reach-the-cognitive-kernel)
+> separates chat traces from explicit observations. The [native replay check](../engineering/CDP-NATIVE-STATUS.md#replaying-a-native-observation)
+> covers identical delivery and changed content across a restart.
+
 > **Document intake · 2026-12-28.** A committed source remains readable if
 > [exercise generation fails](../engineering/CDP-NATIVE-STATUS.md#when-exercise-preparation-fails).
 > The workspace reports the interruption and blocks use of the incomplete

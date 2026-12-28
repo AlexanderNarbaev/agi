@@ -7,6 +7,27 @@ The owner authorized commit, push, PR, CI and corrective work. Approval for
 the wizard template was limited to the unused `RED` binding. This PR leaves owner
 configuration, release permissions and evaluation rules unchanged.
 
+## Replaying a native observation
+
+The native service at `fca4d2aa` committed a valid observation, then returned
+500 when `OutcomeSnapshot.encode` tried to serialize `CognitiveOutcome`.
+The next delivery returned 409. The JVM handled that request correctly.
+The new image registers the outcome and its nested record types for
+reflection. The JSON format and admission rules are unchanged.
+
+[The regression and restart controls](evidence/cdp-native/observation-replay.json)
+use a fresh private database and one key. With `power=1,switch=0`, the first
+delivery and the repeat return 200. Changing the assignment to
+`power=0,switch=1` returns 409. After a process restart the original
+episode ID still resolves, and the same conflict is refused. The native
+integration test also compares the full JSON result before and after a
+conflicting delivery. An input from a different domain
+(`alpha=0,beta=1,gamma=0`) produced a repeatable 409 with status `REFUSED`
+and no new claim. A changed assignment under that key returned a conflict
+without the earlier episode. Historical interrupted requests remain subject to
+the existing recovery policy. A client cannot infer from a 500 alone that
+the first attempt had no effect.
+
 ## When exercise preparation fails
 
 A native multipart upload returned HTTP 500 after SQLite had committed the

@@ -158,6 +158,21 @@ class EvidenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, reason):
                 evidence.check_assessment(data)
 
+    def test_native_observation_replay_needs_the_same_episode_and_a_conflict(self):
+        for index, change, reason in (
+            (3, {"sameEpisode": False}, "did not replay"),
+            (4, {"status": 500}, "did not replay"),
+            (5, {"status": 200}, "lost payload conflict"),
+        ):
+            data = self.read("cdp-native/observation-replay.json")
+            data["after"]["switch"][index].update(change)
+            with self.assertRaisesRegex(ValueError, reason):
+                evidence.check_observations(data)
+        data = self.read("cdp-native/observation-replay.json")
+        data["after"]["streamTrace"] = True
+        with self.assertRaisesRegex(ValueError, "chat trace"):
+            evidence.check_observations(data)
+
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))
 

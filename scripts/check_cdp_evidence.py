@@ -55,7 +55,11 @@ def check_assessment(data):
         test + "knowledge/DocumentAssessmentRecoveryTest.java", main + "AssessmentDataset.java",
         main + "AssessmentItem.java", main + "LearningWorkbenchResource.java"},
         "missing assessment implementation")
-    check_sources(data["sourceSha256"])
+    sources = dict(data["sourceSha256"])
+    prefix, marker, _ = (ROOT / suite).read_bytes().partition(b"\n    @Test\n    @Order(12)\n")
+    require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == sources.pop(suite),
+            "native assessment tests changed")
+    check_sources(sources)
     for tag, tests, failed, errors in (("nativeImportRed", 1, 1, 0), ("pairRed", 1, 0, 1),
                                        ("pairGreen3", 33, 0, 0), ("smoke27", 11, 0, 0)):
         require(data["runs"][tag] == dict(tests=tests, failures=failed, errors=errors,
@@ -79,6 +83,47 @@ def check_assessment(data):
                         and (row["disposition"], row["references"]) ==
                         (("ANSWERED", 1) if direct else ("ABSTAINED", 0))
                         and (direct or row["explained"] is True), "unsupported native answer")
+
+
+def check_observations(data):
+    expected = {"matrix-core/src/main/java/io/matrix/cognitive/OutcomeSnapshot.java",
+                "matrix-core/src/test/java/io/matrix/MatrixIT.java"}
+    require(set(data["sourceSha256"]) == expected, "missing native observation sources")
+    check_sources(data["sourceSha256"])
+    for tag, count, failures in (("observeRed", 1, 1), ("registry28", 22, 0), ("smoke28", 12, 0)):
+        require(data["runs"][tag] == dict(tests=count, failures=failures, errors=0, skipped=0, exit=failures),
+                f"missing observation test {tag}")
+    before, after = data["before"], data["after"]
+    require(before["binary"] != after["binary"]
+            and [r["status"] for r in before["switch"]] == [500, 409, 409, 409, 409, 409],
+            "missing native serialization failure")
+    actions = ["first", "repeat", "changed", "reopen", "repeat", "changed"]
+    require(data["sequence"] == actions, "unmatched restart control")
+    for run in (before, after):
+        require(run["steps"] == ["start", "infer", "ordinary", "stream", "document", "report",
+                                  "observe", "repeat", "changed", "start", "infer", "ordinary", "stream",
+                                  "observe", "repeat", "changed"], "incomplete caller check")
+        require((run["ordinary"], run["stream"]) == ("pure-bir", "brain-decision")
+                and run["ordinaryTrace"] is True and run["streamTrace"] is False,
+                "chat trace confused with kernel observation")
+        fields = {"claims", "evidence", "predictions", "errors", "procedures", "tasks"}
+        require(run["before"] == dict.fromkeys(fields, 0) and set(run["observed"]) == fields
+                and all(run["observed"][key] > 0 for key in ("claims", "evidence", "predictions"))
+                and run["unchangedThroughRestart"] is True, "unverified kernel summary")
+    require(before["observed"] == after["observed"], "observation counts changed")
+    require(len(after["switch"]) == len(after["otherDomain"]) == len(actions),
+            "missing observation retry")
+    for step, row in zip(actions, after["otherDomain"]):
+        conflict = step == "changed"
+        require(row["status"] == 409 and row["sameEpisode"] is (not conflict)
+                and row["outcome"] == (None if conflict else "REFUSED"),
+                "unsupported observation was admitted or lost on replay")
+    for step, row in zip(actions, after["switch"]):
+        if step == "changed":
+            require(row["status"] == 409 and row["sameEpisode"] is False, "lost payload conflict")
+        else:
+            require(row["status"] == 200 and row["sameEpisode"] is True and row["outcome"] == "COMPLETED",
+                    "keyed outcome did not replay")
 
 
 def check_revision(rows):
@@ -418,6 +463,7 @@ def review():
     check_admission(read("cdp-native/admission.json"))
     check_corrections(read("cdp-native/claim-corrections.json"))
     check_assessment(read("cdp-native/assessment-recovery.json"))
+    check_observations(read("cdp-native/observation-replay.json"))
     check_native(read("cdp-level2/teacher-verification.json"))
     transfer = check_transfer(read("cdp-native/dev-scoring.json"))
     check_change(read("cdp-level2/control-followups.json"))
