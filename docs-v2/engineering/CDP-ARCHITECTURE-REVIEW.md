@@ -16,7 +16,8 @@ anchors below use the proposed tree. No new capability level, release, network
 authorization or evaluation freeze follows from this review.
 
 The [full regression](CDP-NATIVE-STATUS.md#full-core-and-native-verification)
-covers two local operating boundaries. [Server startup](CDP-NATIVE-STATUS.md#model-cache-at-startup)
+covers local operation. A [workspace transfer](#what-crosses-a-workspace-boundary)
+keeps an imported observation usable under the recipient's identifiers. [Server startup](CDP-NATIVE-STATUS.md#model-cache-at-startup)
 can use a cached model. Permission to fetch a missing model does not authorize
 training. If exercise preparation fails, the [native Workbench](CDP-NATIVE-STATUS.md#native-workbench-dashboard)
 keeps the source available and suspends practice until a successful retry.
@@ -628,6 +629,34 @@ updated suite checks the historical answer and current hold after transfer,
 an independent proof, collisions, unresolved links and two competing writers.
 All 37 checks passed in a local Jupiter run with disposable databases.
 This establishes a local store contract. Cross-node authority remains open.
+
+A transferred row can still lose its meaning. On the public H2 document
+about magnetic anomalies, the recipient stored all 18 claims and links.
+The observation resolver recognized **0 of 18**. The report rejected the
+premise but lost its supporting quotation. Importing the same bytes at the
+destination then created a second source and 18 more claims.
+
+The importer, resolver and transfer now agree on how to identify an
+observation. The transfer checks the sender's document and claim keys
+before deriving their equivalents for the recipient. Matching text alone
+cannot turn a manual claim into a document observation. An occupied key
+that must remain reproducible causes refusal before insertion.
+
+In the [new controls](CDP-NATIVE-STATUS.md#document-transfer-and-replay)
+the recipient resolved all 18 observations. Its own evidence refuted the
+premise in H2-A11. Reimport kept the identifiers and row counts, while
+updating timestamps on claims, links and representations. The existing
+[location defect](CDP-EVALUATION-STATUS.md#can-the-reader-locate-a-cited-sentence)
+travels with this evidence. The recorded end is 2,108 in a normalized text
+of 2,107 code points. A working link does not establish an exact range.
+
+A separate JVM probe imported all four H2 documents in both orders.
+All 59 observations and four source selections remained accessible across
+two transfers. The three source-bound definitions in `concept_definition`
+sit outside the snapshot. Neither recipient received these records.
+Reimport restored three definitions at the second destination. The
+importer reads this separate table. The counts do not show a change in
+search or the quality of answers.
 
 ### When no estimate fits
 

@@ -290,7 +290,7 @@ public final class DocumentImporter {
                     ClaimStatus.CANDIDATE, 0.0, 1, record.sourceId(),
                     "document extraction", "not validated", null, null,
                     record.importedAt(), record.importedAt()));
-            evidence.add(new Evidence(Ids.digest(claimId + "|evidence|" + record.sourceId()),
+            evidence.add(new Evidence(Ids.documentEvidence(claimId, record.sourceId()),
                     workspaceId, claimId, record.sourceId(), EvidenceRelation.SUPPORTS,
                     proposal.proposition(), qualityOf(document), record.importedAt()));
         }
@@ -487,7 +487,7 @@ public final class DocumentImporter {
      * @param name the concept's name
      * @return the id
      */
-    static String conceptId(String workspaceId, String name) {
+    public static String conceptId(String workspaceId, String name) {
         return io.matrix.knowledge.Ids.digest(workspaceId + "|concept|"
                 + name.strip().toLowerCase(java.util.Locale.ROOT));
     }

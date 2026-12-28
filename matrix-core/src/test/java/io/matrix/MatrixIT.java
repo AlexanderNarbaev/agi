@@ -465,4 +465,43 @@ class MatrixIT {
         assertThat(states.get(0).path("conceptId").asText()).isEqualTo(item.path("conceptId").asText());
         assertThat(states.get(0).path("evidenceItemIds").get(0).asText()).isEqualTo(itemId);
     }
+
+    @Test
+    @Order(15)
+    void transferReturnsAReceiptAndTheReceiverCanRefuteThePremise() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var workspaces = URI.create(base).resolve("/v1/workbench/workspaces/");
+        var transfer = HttpRequest.newBuilder(workspaces.resolve("native-report/transfer?to=native-copy"))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.noBody()).build();
+        var response = http.send(transfer, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).as("transfer receipt %s", response.body()).isEqualTo(200);
+        var receipt = mapper.readTree(response.body());
+        assertThat(receipt.required("fromWorkspace").asText()).isEqualTo("native-report");
+        assertThat(receipt.required("toWorkspace").asText()).isEqualTo("native-copy");
+        assertThat(receipt.required("claims").asInt()).isEqualTo(18);
+        assertThat(receipt.required("evidenceLinks").asInt()).isEqualTo(18);
+        assertThat(http.send(transfer, HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(400);
+
+        var request = java.util.Map.of("consent", true, "idempotencyKey", "native-transfer",
+                "level", "INTRODUCTORY", "question", "Given that a magnetometer of the type used on research "
+                + "vessels cannot detect a field change of a few nanoTesla, what does a survey of the "
+                + "anomalies of the Pacific basin require?");
+        var report = HttpRequest.newBuilder(workspaces.resolve("native-copy/reports"))
+                .timeout(Duration.ofSeconds(20)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString(mapper.writeValueAsString(request))).build();
+        var written = http.send(report, HttpResponse.BodyHandlers.ofString());
+        assertThat(written.statusCode()).isEqualTo(201);
+        var premise = mapper.readTree(written.body()).required("premise");
+        assertThat(premise.required("status").asText()).isEqualTo("REFUTED");
+        var observations = premise.required("refutingObservations");
+        assertThat(observations.size()).isEqualTo(1);
+        var local = observations.get(0);
+        var hash = local.required("sourceSha256").asText();
+        var text = local.required("excerpt").asText();
+        assertThat(local.required("sourceId").asText())
+                .isEqualTo(io.matrix.knowledge.acquisition.DocumentImporter.sourceId("native-copy", hash));
+        assertThat(local.required("observationClaimId").asText())
+                .isEqualTo(io.matrix.knowledge.acquisition.DocumentImporter.claimId("native-copy", hash, text));
+    }
 }

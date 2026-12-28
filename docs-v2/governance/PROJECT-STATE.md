@@ -1,5 +1,10 @@
 # MATRIX — PROJECT STATE
 
+> **COG-02 · 2026-12-28.** [Local document transfer](../engineering/CDP-NATIVE-STATUS.md#document-transfer-and-replay)
+> now preserves the observation behind a refutation and returns a native
+> receipt. Reimport keeps the recipient's keys. The separate question
+> of exact citation ranges remains open.
+
 > **COG-02 · 2026-12-28.** [OD-087](../engineering/CDP-ARCHITECTURE-REVIEW.md#inference-without-a-rule)
 > preserves an inference in the archive while withholding it from active use
 > if it lacks a checked rule. The [controls](../engineering/CDP-NATIVE-STATUS.md#missing-inference-rules)

@@ -1,5 +1,7 @@
 package io.matrix.knowledge;
 
+import io.matrix.knowledge.acquisition.DocumentImporter;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -50,6 +52,7 @@ import java.util.function.Function;
 public final class KnowledgeTransfer {
 
     /** What a transfer produced. */
+    @io.quarkus.runtime.annotations.RegisterForReflection
     public record TransferResult(
             String fromWorkspace,
             String toWorkspace,
@@ -114,18 +117,34 @@ public final class KnowledgeTransfer {
      */
     private record Keys(Map<String, String> moved) {
         static <T> Keys allocate(List<T> rows, Function<T, String> original, Function<T, String> natural) {
+            return allocate(rows, original, natural, ignored -> null);
+        }
+
+        // A document key is also used by the importer and the observation resolver.
+        // A suffix would preserve a row but sever both lookups.
+        static <T> Keys allocate(List<T> rows, Function<T, String> original,
+                                Function<T, String> natural, Function<T, String> documentKey) {
             Map<String, String> ids = new HashMap<>();
+            Set<String> fixed = new HashSet<>();
             Set<String> seen = new HashSet<>();
             Set<String> shared = new HashSet<>();
             for (T row : rows) {
                 String id = original.apply(row);
-                String key = natural.apply(row);
+                String key = documentKey.apply(row);
+                if (key == null) {
+                    key = natural.apply(row);
+                } else {
+                    fixed.add(key);
+                }
                 if (id == null || id.isBlank() || ids.putIfAbsent(id, key) != null) {
                     throw new IllegalArgumentException("transfer needs unique source identifiers");
                 }
                 if (!seen.add(key)) shared.add(key);
             }
             if (!shared.isEmpty()) {
+                if (shared.stream().anyMatch(fixed::contains)) {
+                    throw new IllegalArgumentException("transfer cannot preserve a document identifier");
+                }
                 ids.replaceAll((id, key) -> shared.contains(key) ? key + "-" + Ids.digest(id) : key);
                 if (new HashSet<>(ids.values()).size() != ids.size()) {
                     throw new IllegalArgumentException("transfer cannot distinguish all destination identifiers");
@@ -165,15 +184,38 @@ public final class KnowledgeTransfer {
     /** Re-key the complete knowledge graph. Learner goals and assessment history stay local. */
     static KnowledgeSnapshot rekey(KnowledgeSnapshot source, String toWorkspace) {
         KnowledgeStore.validate(source);
-        Keys concepts = Keys.allocate(source.concepts(), Concept::id, c -> Ids.concept(toWorkspace, c.name()));
+        // Verify the sender's actual keys. A matching quotation or a source with
+        // a digest alone must never turn a manual claim into a document observation.
+        String from = source.workspaceId();
+        Map<String, String> documents = new HashMap<>();
+        for (Source row : source.sources()) {
+            String hash = row.contentHash();
+            if (hash != null && DocumentImporter.sourceId(from, hash).equals(row.id())) {
+                documents.put(row.id(), hash);
+            }
+        }
+        Keys concepts = Keys.allocate(source.concepts(), Concept::id, c -> Ids.concept(toWorkspace, c.name()),
+                c -> DocumentImporter.conceptId(from, c.name()).equals(c.id())
+                        ? DocumentImporter.conceptId(toWorkspace, c.name()) : null);
         Keys sources = Keys.allocate(source.sources(), Source::id,
-                s -> Ids.source(toWorkspace, s.kind(), s.locator()));
+                s -> Ids.source(toWorkspace, s.kind(), s.locator()),
+                s -> documents.containsKey(s.id()) ? DocumentImporter.sourceId(toWorkspace, s.contentHash()) : null);
         Keys claims = Keys.allocate(source.claims(), Claim::id,
-                c -> Ids.claim(toWorkspace, concepts.require(c.conceptId()), c.proposition()));
+                c -> Ids.claim(toWorkspace, concepts.require(c.conceptId()), c.proposition()), c -> {
+                    String hash = documents.get(c.introducedBySourceId());
+                    return hash != null && DocumentImporter.claimId(from, hash, c.proposition()).equals(c.id())
+                            ? DocumentImporter.claimId(toWorkspace, hash, c.proposition()) : null;
+                });
         Keys links = Keys.allocate(source.evidence(), Evidence::id,
-                e -> Ids.evidence(toWorkspace, claims.require(e.claimId()), sources.require(e.sourceId())));
+                e -> Ids.evidence(toWorkspace, claims.require(e.claimId()), sources.require(e.sourceId())),
+                e -> documents.containsKey(e.sourceId()) && Ids.documentEvidence(e.claimId(), e.sourceId()).equals(e.id())
+                        ? Ids.documentEvidence(claims.require(e.claimId()), sources.require(e.sourceId())) : null);
         Keys representations = Keys.allocate(source.representations(), Representation::id,
-                r -> Ids.representation(toWorkspace, concepts.require(r.conceptId()), r.level(), r.statement()));
+                r -> Ids.representation(toWorkspace, concepts.require(r.conceptId()), r.level(), r.statement()),
+                r -> documents.containsKey(r.scope())
+                        && Ids.documentRepresentation(from, r.conceptId(), r.level(), r.scope()).equals(r.id())
+                        ? Ids.documentRepresentation(toWorkspace, concepts.require(r.conceptId()), r.level(),
+                                sources.require(r.scope())) : null);
         Keys events = Keys.allocate(source.sourceRevisionSelections(), SourceRevisionSelection::eventId,
                 e -> "event-" + Ids.digest(toWorkspace + "|" + e.eventId()));
         Keys derivations = Keys.allocate(source.derivations(), Derivation::id,

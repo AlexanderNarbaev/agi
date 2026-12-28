@@ -498,8 +498,58 @@ class EvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "selector admission history changed"):
             evidence.check_admission(data)
 
+    def test_document_transfer_keeps_both_failed_builds_and_the_conditional_skip(self):
+        prior = self.read("cdp-native/inference.json")
+        for change, reason in (
+            (lambda d: d["priorSha256"].clear(), "transfer sources"),
+            (lambda d: d["focused"]["previous"].update(errors=0), "transfer comparison"),
+            (lambda d: d["focused"]["nativeRed"].update(exit=0), "transfer comparison"),
+            (lambda d: d["runs"].pop("confirm52"), "missing transfer run"),
+            (lambda d: d["runs"]["confirm53"].update(skips=195, **{"pass": 10422}), "transfer totals"),
+            (lambda d: d["runs"]["smoke53"].update(exit=1), "transfer totals"),
+            (lambda d: d["added"].pop(), "transfer cases"),
+        ):
+            data = self.read("cdp-native/document-transfer.json")
+            change(data)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_document_transfer(data, prior)
+
+    def test_committed_transfer_requires_a_receipt_and_replayable_observation(self):
+        prior = self.read("cdp-native/inference.json")
+        for build, change, reason in (
+            ("47", lambda r: r["calls"][-1].__setitem__(1, 200), "transfer observation"),
+            ("52", lambda r: r["rows"]["receiver"].clear(), "transfer observation"),
+            ("53", lambda r: r["calls"][3].__setitem__(1, 500), "transfer observation"),
+            ("53", lambda r: r["calls"][8].__setitem__(1, 200), "transfer observation"),
+            ("53", lambda r: r["sourceIds"].update(receiver=r["sourceIds"]["sender"]), "transfer observation"),
+            ("53", lambda r: r.update(stable=False), "receiver evidence"),
+            ("53", lambda r: r["reports"][1].__setitem__(2, 0), "receiver evidence"),
+            ("53", lambda r: r["reports"][2].__setitem__(3, r["reports"][0][3]), "receiver evidence"),
+        ):
+            data = self.read("cdp-native/document-transfer.json")
+            change(data["images"][build])
+            with self.subTest(build=build, reason=reason), self.assertRaisesRegex(ValueError, reason):
+                evidence.check_transfer_receipts(data, prior)
+
+    def test_transferred_proofs_preserve_local_practice_and_isolate_history(self):
+        prior = self.read("cdp-native/inference.json")
+        for mode, change in (
+            ("missing", {"questions": 6}), ("dependent", {"writes": 7}), ("alternate", {"questions": 0}),
+            ("alternate", {"oldIdsRejected": 5}), ("missing", {"original": 0}), ("dependent", {"other": 0}),
+        ):
+            data = self.read("cdp-native/document-transfer.json")
+            evidence.index(data["proofs"], "mode")[mode].update(change)
+            with self.subTest(mode=mode, change=change), self.assertRaisesRegex(ValueError, "learner history"):
+                evidence.check_transfer_receipts(data, prior)
+        data = self.read("cdp-native/document-transfer.json")
+        data["proofRuns"] = 1
+        with self.assertRaisesRegex(ValueError, "proof control"):
+            evidence.check_transfer_receipts(data, prior)
+
     def test_checked_in_evidence(self):
-        self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))
+        result = "\n".join(evidence.review())
+        self.assertIn("Original control 2 remains FAIL", result)
+        self.assertIn("Full core on 8fe95098", result)
 
     def test_history_cannot_substitute_for_current_support(self):
         data = self.read("cdp-native/revision.json")

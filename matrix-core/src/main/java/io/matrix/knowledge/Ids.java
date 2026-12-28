@@ -62,6 +62,17 @@ public final class Ids {
                 + digest(workspaceId + "|" + kind + "|" + refinedSourceId + "|" + proposition);
     }
 
+    /** Document links use workspace-bound endpoints, including corroboration added by validation. */
+    public static String documentEvidence(String claimId, String sourceId) {
+        return digest(claimId + "|evidence|" + sourceId);
+    }
+
+    /** A document can have one representation for each concept and level. */
+    public static String documentRepresentation(String workspaceId, String conceptId,
+                                                AbstractionLevel level, String sourceId) {
+        return digest(workspaceId + "|representation|" + conceptId + "|" + level.name() + "|" + sourceId);
+    }
+
     public static String evidence(String workspaceId, String claimId, String sourceId) {
         return "e-" + digest(workspaceId + "|" + claimId + "|" + sourceId);
     }

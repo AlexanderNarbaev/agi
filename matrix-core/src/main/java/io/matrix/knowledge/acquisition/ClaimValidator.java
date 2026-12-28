@@ -226,7 +226,7 @@ public final class ClaimValidator {
                         continue;
                     }
                     addedEvidence.add(new Evidence(
-                            Ids.digest(canonical.id() + "|evidence|" + item.sourceId()),
+                            Ids.documentEvidence(canonical.id(), item.sourceId()),
                             item.workspaceId(), canonical.id(), item.sourceId(),
                             item.relation(), item.excerpt(), item.quality(),
                             item.recordedAt()));

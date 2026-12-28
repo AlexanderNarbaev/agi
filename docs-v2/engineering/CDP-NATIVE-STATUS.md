@@ -9,6 +9,50 @@ configuration, release permissions and evaluation rules unchanged.
 
 ## Full core and native verification
 
+### Document transfer and replay
+
+The [transfer controls](evidence/cdp-native/document-transfer.json)
+use an imported document, a correction and alternative proof paths.
+Of nine direct cases on `be8a6afb`, two passed, six failed assertions and
+one could not find the expected observation. All nine passed after the
+[change to document keys](CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary).
+
+The native endpoint exposed a second failure. Both the earlier binary
+and the first build with corrected keys committed the graph to SQLite
+and returned HTTP 500. The serializer lacked metadata for
+`KnowledgeTransfer.TransferResult`. The new native test reproduced that
+failure. After registering the record, the endpoint returned 200 and a
+receipt for one source, 18 claims and 18 links. The recipient's report
+cited its own refuting observation. Replay after restart returned the
+same file digest. A second transfer to the occupied workspace returned
+400. Reimport of the same bytes preserved the keys.
+
+Two separate runs each made 66 native HTTP requests across three fresh
+workspaces. Each recipient began with an empty assessment and no outcomes.
+A JVM fixture generated local items with the service stopped. On restart
+the native service rejected all six sender keys in every case. With a
+missing rule on the conclusion or on its premise, both current and named
+views abstained and no target items were available. A complete alternative
+preserved both answers and all six local items, split equally between
+practice and assessment. Each workspace retained eight items for an
+unrelated concept. One such submission succeeded in each case. A further
+restart confirmed the recipient's one, one and seven outcomes respectively.
+The sender kept its single outcome. Submissions used known key terms.
+This checks eligibility and persistence, without measuring learning.
+
+The final core tree `8fe9509848986fb83b56440da563ca574bb390ca` produced
+**10,421 passes and 196 skips** across 10,617 cases in 1,494 JUnit XML
+files with integration enabled. There were no failures or errors.
+All outcomes from `cdf26c44` matched by name and multiplicity. The
+first build added 25 passes. The final build added one conditional skip
+for the new native receipt test.
+
+That case passed in the separate native run with the binary supplied.
+All 19 server tests and 79 configuration checks passed. The nine HTTP
+report checks and 12 PostgreSQL checks matched the earlier results.
+The additional two JVM probes over four H2 files are recorded separately
+in the [architecture review](CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary).
+
 ### Missing inference rules
 
 The [owner decision](CDP-ARCHITECTURE-REVIEW.md#inference-without-a-rule)

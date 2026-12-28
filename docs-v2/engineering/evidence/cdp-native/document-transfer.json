@@ -1,0 +1,499 @@
+{
+  "base": "be8a6afb35b7ebe9a38dc69bd8eaf665b7db450e",
+  "sourceSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/Ids.java": "e1e9e7ea2180c81923c4a2ad80baf1cdd399ab280e63bdc0ca1334baae7f00b8",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeTransfer.java": "5643b9341995cedcb129010003702dccc16da55a330525a3a2bf28eafb024880",
+    "matrix-core/src/main/java/io/matrix/knowledge/RepresentationComposer.java": "7dfbae586e54d19c777fa7be33abb7ec40226172a1eaeb01e0537ba4a5f9f01b",
+    "matrix-core/src/main/java/io/matrix/knowledge/acquisition/ClaimValidator.java": "26768042a7d6cfe33db42509c38792d02f090061f973a347046313ff0f89c20b",
+    "matrix-core/src/main/java/io/matrix/knowledge/acquisition/DocumentImporter.java": "cd5f7921a8c08b5f773d83d624e2049557fc216f38b5cb08d8dad955cd0f1057",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "40b4a592edc91cd42a9630906f5cdd5b98ca4c9c76185b28794afd26f924ea9f",
+    "matrix-core/src/test/java/io/matrix/knowledge/DocumentTransferTest.java": "cc2d4a2583ecec1829a0eca46864c218cad0e443172443df4473345e9b610caa"
+  },
+  "priorSha256": {
+    "matrix-core/src/main/java/io/matrix/knowledge/Ids.java": "76a659697ff6870856fc3a56ea6e28cae7524c8a42f9efd8fdc3822973438092",
+    "matrix-core/src/main/java/io/matrix/knowledge/KnowledgeTransfer.java": "7beeee45ae5eaca7d803c5001ce0f13b3310dc8f5f653d6ab9410e3548aac49b",
+    "matrix-core/src/main/java/io/matrix/knowledge/RepresentationComposer.java": "82097da77d6a135aef1e7e6a6f0bb4bb035163e897a0f8073ca777dafe86142a",
+    "matrix-core/src/main/java/io/matrix/knowledge/acquisition/ClaimValidator.java": "de1c6f1838914da19ac113e30790b20eaaa06c64d56a5e57d1c50d9f467f6e99",
+    "matrix-core/src/main/java/io/matrix/knowledge/acquisition/DocumentImporter.java": "22550514147e07652aed4438110ac5a6ee9f7677b8f308c269e04c170b4bafee",
+    "matrix-core/src/test/java/io/matrix/MatrixIT.java": "d1f480bda0def43ef5a94005810b708283f3f61042e309a036c4a5f00c5a0069"
+  },
+  "coreTree": "8fe9509848986fb83b56440da563ca574bb390ca",
+  "productionTree": "c66bd550d197610b4abab51a5579134cec0171e8",
+  "firstBuild": "0323ac525c0c187848727e561dea84e0af1fb751",
+  "focused": {
+    "previous": {
+      "tests": 9,
+      "pass": 2,
+      "failures": 6,
+      "errors": 1,
+      "skips": 0,
+      "exit": 1,
+      "sha256": "943f2e2c2c99dd3a8f50bd8338067119bf866b7d942fe57cf0bfdbc73054fd1c"
+    },
+    "after": {
+      "tests": 9,
+      "pass": 9,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit": 0,
+      "sha256": "dac687d63ee571e8044fdbfe3131b077abe636eb7b335b75b0f5c813f705cc4a"
+    },
+    "nativeRed": {
+      "tests": 1,
+      "pass": 0,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0,
+      "exit": 1,
+      "sha256": "b153206cdad2da25de55825b3cfb0ea4e36cd095eab3ce630d8cc09bcd276823"
+    }
+  },
+  "images": {
+    "47": {
+      "binary": "cb123830fb31b03c4b545857ec95e91fcc5cda1d663e70a1bde6d14c581dfb1a",
+      "calls": [
+        [
+          "sender/documents",
+          200
+        ],
+        [
+          "sender/export",
+          200
+        ],
+        [
+          "sender/reports",
+          201
+        ],
+        [
+          "sender/transfer?to=receiver",
+          500
+        ]
+      ],
+      "sourceIds": {
+        "sender": "src-c34af0d4",
+        "receiver": "s-human-assertion-3d5541f8"
+      },
+      "rows": {
+        "sender": [
+          1,
+          18,
+          18,
+          18,
+          18
+        ],
+        "receiver": [
+          1,
+          18,
+          18,
+          18,
+          18
+        ]
+      },
+      "reports": [
+        [
+          "sender",
+          "WRITTEN",
+          1,
+          "edab0dba90988518c3082c3d1b33950587d3f7b1c858351533260b9aca073b4a"
+        ]
+      ],
+      "sha256": "a0692f496e1f1ecfc68642144a9195b9945b4c90e4b4f3f94f2053ea51277702",
+      "database": "9647c023df5998d250d70a7b6c38af88a1210c35e72cedb097f80b48974f0454"
+    },
+    "52": {
+      "binary": "0ca7ffa359a73d2d3a694e007592e2b82cca758ced256c3838ac24bcb589f113",
+      "calls": [
+        [
+          "sender/documents",
+          200
+        ],
+        [
+          "sender/export",
+          200
+        ],
+        [
+          "sender/reports",
+          201
+        ],
+        [
+          "sender/transfer?to=receiver",
+          500
+        ]
+      ],
+      "sourceIds": {
+        "sender": "src-c34af0d4",
+        "receiver": "src-512f9fa0"
+      },
+      "rows": {
+        "sender": [
+          1,
+          18,
+          18,
+          18,
+          18
+        ],
+        "receiver": [
+          1,
+          18,
+          18,
+          18,
+          18
+        ]
+      },
+      "reports": [
+        [
+          "sender",
+          "WRITTEN",
+          1,
+          "edab0dba90988518c3082c3d1b33950587d3f7b1c858351533260b9aca073b4a"
+        ]
+      ],
+      "sha256": "650c9ec1cfb735b8032c263921bda782afa80dfbc354204f530c780f6e745bd1",
+      "database": "9e924d67dd3842774ebed8f860443a21d25038ede9a896145b86ccd25447786a"
+    },
+    "53": {
+      "binary": "25e636dc7b4f9191eed99798b849dde878504304c22d2df86515ca50511ffba3",
+      "calls": [
+        [
+          "sender/documents",
+          200
+        ],
+        [
+          "sender/export",
+          200
+        ],
+        [
+          "sender/reports",
+          201
+        ],
+        [
+          "sender/transfer?to=receiver",
+          200
+        ],
+        [
+          "receiver/export",
+          200
+        ],
+        [
+          "receiver/reports",
+          201
+        ],
+        [
+          "receiver/export",
+          200
+        ],
+        [
+          "receiver/reports",
+          200
+        ],
+        [
+          "sender/transfer?to=receiver",
+          400
+        ],
+        [
+          "receiver/export",
+          200
+        ],
+        [
+          "receiver/documents",
+          200
+        ],
+        [
+          "receiver/export",
+          200
+        ],
+        [
+          "sender/export",
+          200
+        ]
+      ],
+      "sourceIds": {
+        "sender": "src-c34af0d4",
+        "receiver": "src-512f9fa0"
+      },
+      "rows": {
+        "sender": [
+          1,
+          18,
+          18,
+          18,
+          18
+        ],
+        "receiver": [
+          1,
+          18,
+          18,
+          18,
+          18
+        ]
+      },
+      "reports": [
+        [
+          "sender",
+          "WRITTEN",
+          1,
+          "edab0dba90988518c3082c3d1b33950587d3f7b1c858351533260b9aca073b4a"
+        ],
+        [
+          "receiver",
+          "WRITTEN",
+          1,
+          "aa72c8fe8d8088788530245b3afd1b2f7654f6619904a69afc74a789e5710e95"
+        ],
+        [
+          "receiver",
+          "REPLAYED",
+          1,
+          "aa72c8fe8d8088788530245b3afd1b2f7654f6619904a69afc74a789e5710e95"
+        ]
+      ],
+      "sha256": "77d7f09fa14c625a16308076bafdfb5f54b5dd19eae8647031788106ac6cc355",
+      "stable": true,
+      "database": "2e3d820e6bc6ae71f664013c4324700a5515db7354de262e2f73e0005ffc15e1"
+    }
+  },
+  "runs": {
+    "confirm52": {
+      "files": 1494,
+      "tests": 10616,
+      "pass": 10421,
+      "skips": 195,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "7b38ad8a64d91d8e662e32480d7d3adf51b153ede7920ea3785d46d3b25aa439"
+    },
+    "smoke52": {
+      "files": 4,
+      "tests": 97,
+      "pass": 97,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "8a73472386e115942b4294c432e69aa3ece34a66b02d25fa83a249ec949c3a2c"
+    },
+    "smoke53": {
+      "files": 4,
+      "tests": 98,
+      "pass": 98,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "b747ae2b1387d98f4858f4992b8c325d6969e6454a7a3795ae459ed0516cb0dc"
+    },
+    "confirm53": {
+      "files": 1494,
+      "tests": 10617,
+      "pass": 10421,
+      "skips": 196,
+      "failures": 0,
+      "errors": 0,
+      "exit": 0,
+      "xmlManifest": "1aa8832520c48276bbeadddab0f7fc6b30c96c75b1051cf6702ba30410fe4cad"
+    }
+  },
+  "added": [
+    [
+      "io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest#aLostDecisionCannotRefundAnIssuedAuthority()",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest#competingKeysReplayTheirOwnDecisionWithoutAnotherGrant()",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.cognitive.HypothesisFormationStage2ControlsFollowupTest#twoServicesCannotSpendTheLastGrantTwice()",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.CRJ01H2ClaimLocationsTest#reopensAndChecksEveryPublicClaim(Path)",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#[1] \"[characters 1-1]\"",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#[2] \"[characters 1-0]\"",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#[3] \"[characters -1-3]\"",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#[4] \"[characters 0-3] heading [characters 2-3]\"",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#[5] \"[characters 0-3] [the whole document]\"",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#[6] \"[characters 0-3] trailing\"",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#[7] \"[characters 0-3\"",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#[8] \"[characters 0-x]\"",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#checksCodePointsAfterNormalizationIncludingTheLastCharacter()",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#doesNotGuessWhichOccurrenceOrNormalizeTheQuote()",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.crj.evidence.ClaimLocationReviewTest#requiresTwoBoundsForAnExactLocation()",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.knowledge.CRJ01H2IsolatedTransferTest#aFirstRequestAfterRestartHasNoMeasuredPredecessor()",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.knowledge.DocumentTransferTest#[1] false",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.knowledge.DocumentTransferTest#[1] true",
+      "pass",
+      2
+    ],
+    [
+      "io.matrix.knowledge.DocumentTransferTest#[2] false",
+      "pass",
+      2
+    ],
+    [
+      "io.matrix.knowledge.DocumentTransferTest#[2] true",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.knowledge.DocumentTransferTest#anOccupiedDocumentKeyRefusesTheTransferBeforeCreatingTheReceiver()",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.knowledge.DocumentTransferTest#reimportOfTheSameBytesPreservesEveryDocumentKey()",
+      "pass",
+      1
+    ],
+    [
+      "io.matrix.knowledge.DocumentTransferTest#versionsWithTheSameFileNameKeepBothOfTheirLocalObservations()",
+      "pass",
+      1
+    ]
+  ],
+  "proofs": [
+    {
+      "mode": "missing",
+      "before": 0,
+      "requests": [
+        [
+          "current",
+          "ABSTAINED",
+          "5aeb977eac0c31dd23aa068bdb44826e5cba92ff50737aaf6cfc3c1fea9bc59b"
+        ],
+        [
+          "named",
+          "ABSTAINED",
+          "5aeb977eac0c31dd23aa068bdb44826e5cba92ff50737aaf6cfc3c1fea9bc59b"
+        ]
+      ],
+      "questions": 0,
+      "other": 8,
+      "writes": 1,
+      "original": 1,
+      "oldIdsRejected": 6,
+      "http": 20
+    },
+    {
+      "mode": "dependent",
+      "before": 0,
+      "requests": [
+        [
+          "current",
+          "ABSTAINED",
+          "496d3c1449d0bb7fd9776cd7f014d88c4db27c16980f8bfbedd68172338b8493"
+        ],
+        [
+          "named",
+          "ABSTAINED",
+          "496d3c1449d0bb7fd9776cd7f014d88c4db27c16980f8bfbedd68172338b8493"
+        ]
+      ],
+      "questions": 0,
+      "other": 8,
+      "writes": 1,
+      "original": 1,
+      "oldIdsRejected": 6,
+      "http": 20
+    },
+    {
+      "mode": "alternate",
+      "before": 0,
+      "requests": [
+        [
+          "current",
+          "ANSWERED",
+          "dcab6be2fe186cedd37f11a2c791441c72cb1d79852af39a6410733207705ccc"
+        ],
+        [
+          "named",
+          "ANSWERED",
+          "dcab6be2fe186cedd37f11a2c791441c72cb1d79852af39a6410733207705ccc"
+        ]
+      ],
+      "questions": 6,
+      "other": 8,
+      "writes": 7,
+      "original": 1,
+      "oldIdsRejected": 6,
+      "http": 26
+    }
+  ],
+  "proofRuns": 2,
+  "bundle": {
+    "probe": "9554739ebea5eba394f755137dc9a3203159e27d4ccc5933e303a3bcbc363fd1",
+    "result": {
+      "tests": 2,
+      "pass": 2,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit": 0,
+      "sha256": "5c242d8806a5188d650050e3fe732fa8e8a2e9e946fe859363f16cfa604df16b"
+    },
+    "trace": "a2625dfa740a2fe5a9162084fda9c1d21743fc609190c3e643e977cfbb77fe13"
+  },
+  "postgres": "66106d158a36c777e1375524c408ea520d30ae13a47166004b8eb1696d6d07aa",
+  "http": "4e6bf6eb727454a96af9800f426813b9612c8caf70dc57c705d76cd4cdbd0a3a"
+}

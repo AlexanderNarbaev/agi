@@ -105,8 +105,9 @@ def check_assessment(data):
     prefix, marker, _ = native_test_before_private_directory().partition(b"\n    @Test\n    @Order(12)\n")
     require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == sources.pop(suite),
             "native assessment tests changed")
-    check_sources(after_practice(after_withdrawal(sources, main + "KnowledgeWorkbench.java"),
-                                 main + "AssessmentDataset.java"))
+    current = after_practice(after_withdrawal(sources, main + "KnowledgeWorkbench.java"),
+                             main + "AssessmentDataset.java")
+    check_sources(transition(current, "document-transfer", [main + "acquisition/DocumentImporter.java"]))
     for tag, tests, failed, errors in (("nativeImportRed", 1, 1, 0), ("pairRed", 1, 0, 1),
                                        ("pairGreen3", 33, 0, 0), ("smoke27", 11, 0, 0)):
         require(data["runs"][tag] == dict(tests=tests, failures=failed, errors=errors,
@@ -571,7 +572,8 @@ def check_boundaries(imports, chain, transfer, startup):
             "incomplete workspace transfer run")
     prefix = "matrix-core/src/main/java/io/matrix/knowledge/"
     sources = after_withdrawal(after["sources"], "matrix-core/src/test/java/io/matrix/knowledge/RevisionDependencyTest.java")
-    check_prior_sources(sources, [prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeStore.java"])
+    current = transition(sources, "document-transfer", [prefix + "KnowledgeTransfer.java"])
+    check_prior_sources(current, [prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeStore.java"])
 
 
 def check_sentiment(data):
@@ -646,7 +648,9 @@ def check_verification(data, original, reports):
             "startup observer before cache policy changed")
     prefix = "matrix-core/src/main/java/io/matrix/knowledge/"
     sources = after_withdrawal(sources, prefix + "KnowledgeWorkbench.java", prefix + "KnowledgeRetriever.java")
-    check_native({**data, "sourceSha256": after_practice(sources, prefix + "AssessmentDataset.java")})
+    current = transition(sources, "document-transfer",
+                         [prefix + "KnowledgeTransfer.java", prefix + "acquisition/DocumentImporter.java"])
+    check_native({**data, "sourceSha256": after_practice(current, prefix + "AssessmentDataset.java")})
     require(data["nativeReports"] == reports, "native report outcomes changed")
     require(data["chain"] == [
         {"phase": phase, "layers": count, "disabled": count == 0, "live": True}
@@ -849,7 +853,8 @@ def check_matched_probes(directory, data):
 
 
 def check_service(data, previous, retained=None):
-    updated = after_practice(data["sourceSha256"], "matrix-core/src/test/java/io/matrix/MatrixIT.java")
+    native = "matrix-core/src/test/java/io/matrix/MatrixIT.java"
+    updated = transition(after_practice(data["sourceSha256"], native), "document-transfer", [native])
     check_native({**data, "sourceSha256": updated})
     required_sources = {
         "main/java/io/matrix/knowledge/MetricsReport.java", "test/java/io/matrix/MatrixIT.java",
@@ -1556,6 +1561,7 @@ def check_practice(data, service, withdrawal, launch, retained=None):
     require(data["decision"] == "OD-086" and set(before) == set(current) == sources
             and all(before[k] != current[k] for k in sources), "missing practice transition")
     updated = transition(current, "inference", [test + "knowledge/RevisionDependencyTest.java"])
+    updated = transition(updated, "document-transfer", [test + "MatrixIT.java"])
     check_native({**data, "sourceSha256": updated})
     require(data["nativeReports"] == service["nativeReports"] and data["postgresql"] == service["postgresql"],
             "native report or PostgreSQL regression")
@@ -1729,6 +1735,211 @@ def check_inference(data, practice, launch, retained=None):
                 "changed rule integration controls")
 
 
+def check_document_transfer(data, previous, retained=None):
+    """Compare the graph, native receipt and replay. A committed write alone is insufficient."""
+    main = "matrix-core/src/main/java/io/matrix/knowledge/"
+    test = "matrix-core/src/test/java/io/matrix/"
+    paths = {main + name + ".java" for name in (
+        "Ids", "KnowledgeTransfer", "RepresentationComposer", "acquisition/DocumentImporter",
+        "acquisition/ClaimValidator")}
+    paths.add(test + "MatrixIT.java")
+    require(data["base"] == "be8a6afb35b7ebe9a38dc69bd8eaf665b7db450e"
+            and data["coreTree"] == "8fe9509848986fb83b56440da563ca574bb390ca"
+            and data["productionTree"] == "c66bd550d197610b4abab51a5579134cec0171e8"
+            and data["firstBuild"] == "0323ac525c0c187848727e561dea84e0af1fb751"
+            and set(data["priorSha256"]) == paths
+            and set(data["sourceSha256"]) == paths | {test + "knowledge/DocumentTransferTest.java"},
+            "wrong document transfer sources")
+    check_sources(data["sourceSha256"])
+    prefix, marker, _ = (ROOT / (test + "MatrixIT.java")).read_bytes().partition(b"\n    @Test\n    @Order(15)\n")
+    require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == data["priorSha256"][test + "MatrixIT.java"],
+            "native transfer replaced an earlier test")
+    for name, scope, expected in (("previous", "delivery53", (9, 2, 6, 1, 0, 1)),
+                                  ("after", "delivery53", (9, 9, 0, 0, 0, 0)),
+                                  ("nativeRed", "transfer52", (1, 0, 1, 0, 0, 1))):
+        row = data["focused"][name]
+        require(tuple(row[k] for k in ("tests", "pass", "failures", "errors", "skips", "exit")) == expected,
+                "missing transfer comparison")
+        if retained is not None:
+            root = retained / scope / name
+            raw = (root / "xml/TEST-junit-jupiter.xml").read_bytes()
+            require(hashlib.sha256(raw).hexdigest() == row["sha256"]
+                    and int((root / "rc").read_text()) == row["exit"], "different direct transfer run")
+    runs = data["runs"]
+    expected = {"confirm52": (1494, 10616, 195), "confirm53": (1494, 10617, 196),
+                "smoke52": (4, 97, 0), "smoke53": (4, 98, 0)}
+    require(set(runs) == set(expected), "missing transfer run")
+    for key, (files, tests, skips) in expected.items():
+        r = runs[key]
+        require((r["files"], r["tests"], r["skips"], r["pass"]) == (files, tests, skips, tests - skips)
+                and r["exit"] == r["errors"] == r["failures"] == 0, "different transfer totals")
+    additions = Counter()
+    for case, grade, count in data["added"]:
+        require(grade == "pass" and count in (1, 2) and (case, grade) not in additions,
+                "invalid extra transfer case")
+        additions[case, grade] = count
+    require(additions.total() == 25 and sum(n for (case, _), n in additions.items()
+            if case.startswith("io.matrix.knowledge.DocumentTransferTest#")) == 9, "different transfer cases")
+    if retained is not None:
+        def cases(tag, record):
+            require(int((retained / "logs" / (tag + ".rc")).read_text()) == 0, "different transfer exit")
+            index = check_xml(retained / "xml" / tag, record)
+            return Counter((case, grade) for case, grades in index.items() for grade in grades)
+
+        baseline = cases("confirm48", previous["full"]) + additions
+        native = cases("smoke47", previous["smoke47"])
+        require(cases("confirm52", runs["confirm52"]) == baseline and cases("smoke52", runs["smoke52"]) == native,
+                "lost a prior core or smoke outcome")
+        check = "io.matrix.MatrixIT#transferReturnsAReceiptAndTheReceiverCanRefuteThePremise()"
+        baseline[check, "skips"] += 1
+        native[check, "pass"] += 1
+        require(cases("confirm53", runs["confirm53"]) == baseline and cases("smoke53", runs["smoke53"]) == native,
+                "native transfer not exercised separately")
+    bundle = data["bundle"]
+    require([bundle["result"][k] for k in ("tests", "pass", "skips", "errors", "failures", "exit")] ==
+            [2, 2, 0, 0, 0, 0], "incomplete two-hop document check")
+    if retained is not None:
+        probe = retained / "delivery53"
+        trace = (probe / "bundle/junit").read_bytes()
+        require(hashlib.sha256(trace).hexdigest() == bundle["trace"]
+                and hashlib.sha256((probe / "BundleProbe.java").read_bytes()).hexdigest() == bundle["probe"]
+                and hashlib.sha256((probe / "bundle/xml/TEST-junit-jupiter.xml").read_bytes()).hexdigest()
+                == bundle["result"]["sha256"], "different document probe")
+        require([line for line in trace.decode().splitlines() if line.startswith("BUNDLE ")] == [
+            f"BUNDLE phase={phase} space={space} rows=[4, 57, 59, 59, 58] found=59 definitions={count} selections=4"
+            for phase, space, count in (("source", "sender", 3), ("transfer", "receiver", 0),
+                                        ("second", "next", 0), ("reimport", "next", 3),
+                                        ("comparison", "sender", 3))] * 2, "changed two-hop observations")
+    check_transfer_receipts(data, previous, retained)
+
+
+def check_transfer_receipts(data, previous, retained=None):
+    images = data["images"]
+    require(set(images) == {"47", "52", "53"} and images["47"]["binary"] == previous["quarkus47"]["image"]
+            and len({r["binary"] for r in images.values()}) == 3
+            and all(data[k] == previous[k] for k in ("http", "postgres")), "wrong transfer builds")
+    initial = [["sender/documents", 200], ["sender/export", 200], ["sender/reports", 201]]
+    transfer = "sender/transfer?to=receiver"
+    success = [[transfer, 200], ["receiver/export", 200], ["receiver/reports", 201],
+               ["receiver/export", 200], ["receiver/reports", 200], [transfer, 400],
+               ["receiver/export", 200], ["receiver/documents", 200], ["receiver/export", 200],
+               ["sender/export", 200]]
+    for key, name in (("47", "prior52"), ("52", "beforeMeta52"), ("53", "native53")):
+        row = images[key]
+        require(row["calls"] == initial + (success if key == "53" else [[transfer, 500]])
+                and row["rows"] == {w: [1, 18, 18, 18, 18] for w in ("sender", "receiver")}
+                and row["sourceIds"] == {"sender": "src-c34af0d4", "receiver":
+                    "s-human-assertion-3d5541f8" if key == "47" else "src-512f9fa0"}, "lost transfer observation")
+        if retained is not None:
+            folder = retained / "transfer52" / name
+            raw = (folder / "data.json").read_bytes()
+            trace = json.loads(raw)
+            require(hashlib.sha256((folder / "bench.sqlite").read_bytes()).hexdigest() == row["database"],
+                    "wrong retained transfer store")
+            require(hashlib.sha256(raw).hexdigest() == row["sha256"]
+                    and trace["binary"] == row["binary"] and trace["reports"] == row["reports"]
+                    and [call[1:3] for call in trace["calls"]] == row["calls"], "changed transfer trace")
+            with (retained / "bin" / ("quarkus" + key)).open("rb") as stream:
+                require(hashlib.file_digest(stream, "sha256").hexdigest() == row["binary"], "different runner")
+            for i, call in enumerate(trace["calls"]):
+                require(hashlib.sha256((folder / f"{i:02}.json").read_bytes()).hexdigest() == call[3],
+                        "transfer response changed")
+            if key != "47":
+                for field, path in (("http", f"http-native{key}/checked.json"), ("postgres", f"pg{key}/results.json")):
+                    require(hashlib.sha256((retained / "development28" / path).read_bytes()).hexdigest()
+                            == data[field], "different native integration outcome")
+    final = images["53"]
+    require(final["stable"] is True and [r[:3] for r in final["reports"]] ==
+            [["sender", "WRITTEN", 1], ["receiver", "WRITTEN", 1], ["receiver", "REPLAYED", 1]]
+            and final["reports"][1][3] == final["reports"][2][3] != final["reports"][0][3]
+            and images["47"]["reports"] == images["52"]["reports"] == final["reports"][:1],
+            "missing receiver evidence or wrong replay")
+    proofs = index(data["proofs"], "mode")
+    require(data["proofRuns"] == 2 and set(proofs) == {"missing", "dependent", "alternate"},
+            "missing transferred proof control")
+    for mode, row in proofs.items():
+        count = 6 if mode == "alternate" else 0
+        require(row["before"] == 0 and row["original"] == 1 and row["oldIdsRejected"] == 6 and row["other"] == 8
+                and row["questions"] == count and row["writes"] == count + 1 and row["http"] == count + 20
+                and [r[:2] for r in row["requests"]] == [[view, "ANSWERED" if count else "ABSTAINED"]
+                                                        for view in ("current", "named")]
+                and row["requests"][0][2] == row["requests"][1][2], "changed transfer proof or learner history")
+    if retained is not None:
+        check_retained_transfers(retained, data)
+
+
+def check_retained_transfers(retained, data):
+    folder = retained / "transfer52/native53"
+    receipt = json.loads((folder / "03.json").read_bytes())
+    require([receipt[k] for k in ("fromWorkspace", "toWorkspace", "sources", "claims", "evidenceLinks")]
+            == ["sender", "receiver", 1, 18, 18], "invalid transfer receipt")
+
+    def keys(i):
+        export = json.loads((folder / f"{i:02}.json").read_bytes())
+        return {k: sorted(v["id"] for v in export[k])
+                for k in ("sources", "claims", "evidence", "concepts", "representations")}
+
+    sender, copied = keys(1), keys(4)
+    require(all(set(sender[k]).isdisjoint(copied[k]) for k in copied) and sender == keys(12)
+            and copied == keys(6) == keys(9) == keys(11), "changed transferred keys")
+    for i, row in zip((2, 5, 7), data["images"]["53"]["reports"]):
+        body = json.loads((folder / f"{i:02}.json").read_bytes())
+        ids = sender if i == 2 else copied
+        observation, = body["premise"]["refutingObservations"]
+        export = json.loads((folder / f"{i - 1:02}.json").read_bytes())
+        source, = export["sources"]
+        link = index(export["evidence"], "id")[observation["evidenceId"]]
+        require(link["sourceId"] == source["id"] == observation["sourceId"]
+                and link["claimId"] == observation["observationClaimId"]
+                and link["excerpt"] == observation["excerpt"] and link["excerpt"] in source["excerpt"]
+                and source["contentHash"] == observation["sourceSha256"], "broken quotation link")
+        report = folder / "reports" / body["artifactName"]
+        require(report.resolve().parent == (folder / "reports").resolve()
+                and hashlib.sha256(report.read_bytes()).hexdigest() == body["sha256"] == row[3]
+                and body["premise"]["status"] == "REFUTED" and observation["sourceId"] in ids["sources"]
+                and observation["observationClaimId"] in ids["claims"] and observation["evidenceId"] in ids["evidence"],
+                "unbound native refutation")
+    for run in ("proofs1", "proofs2"):
+        base = retained / "delivery53" / run
+        require(json.loads((base / "checked.json").read_bytes()) == data["proofs"], "transferred proof drift")
+        for row in data["proofs"]:
+            root = base / row["mode"]
+            calls = json.loads((root / "data.json").read_bytes())["calls"]
+            require(len(calls) == row["http"] and [r[2] for r in calls] ==
+                    [200] * 8 + [201] * 2 + [400] * 6 + [200] * (4 + row["questions"]),
+                    "wrong transferred submission sequence")
+            replies = []
+            for i, call in enumerate(calls):
+                raw = (root / f"{i:02}.json").read_bytes()
+                require(hashlib.sha256(raw).hexdigest() == call[3], "changed transferred proof response")
+                replies.append(json.loads(raw))
+            check_transferred_outcomes(root, row, replies)
+
+
+def check_transferred_outcomes(root, row, replies):
+    require(replies[3]["toWorkspace"] == "receiver" and replies[3]["claims"] == 4
+            and replies[4]["items"] == replies[5] == replies[16] == []
+            and replies[2] == replies[6] == replies[-1] == [replies[1]["outcome"]], "learner history crossed workspaces")
+    items = index(replies[7]["items"], "id")
+    target = {key for key, item in items.items() if item["conceptId"] == "c-target-6046b5cd"}
+    other = {key for key, item in items.items() if item["conceptId"] == "c-stable-b98a038f"}
+    written = [response["outcome"] for response in replies[17:-2]]
+    keys = {answer["itemId"] for answer in written}
+    require(len(other) == row["other"] and len(target) == row["questions"]
+            and sum(items[k]["heldOut"] for k in target) * 2 == len(target)
+            and len(keys) == row["writes"] and target <= keys and len(keys & other) == 1
+            and all(answer["correct"] for answer in written)
+            and index(written, "itemId") == index(replies[-2], "itemId"), "wrong receiver practice")
+    for body, (_, disposition, digest) in zip(replies[8:10], row["requests"]):
+        path = root / "reports" / body["artifactName"]
+        require(path.resolve().parent == (root / "reports").resolve(), "wrong transferred report path")
+        raw = path.read_bytes()
+        require(body["epistemicDisposition"] == disposition
+                and hashlib.sha256(raw).hexdigest() == digest == body["sha256"]
+                and bool(body["evidence"]) == (b"violet signal" in raw) == bool(target),
+                "wrong transferred answer")
+
+
 def review(retained=None):
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -1790,7 +2001,9 @@ def review(retained=None):
     check_practice(practice, service, corrections, launch, retained)
     inference = read("cdp-native/inference.json")
     check_inference(inference, practice, launch, retained)
-    full = inference["full"]
+    document_transfer = read("cdp-native/document-transfer.json")
+    check_document_transfer(document_transfer, inference, retained)
+    full = document_transfer["runs"]["confirm53"]
     return [
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
@@ -1805,6 +2018,8 @@ def review(retained=None):
         "Original control 2 remains FAIL. Separate P3 follow-up reached e2 only with three admissions.",
         f"EXP-009B — {matches}/{unseen} on unseen keys, tied with always predicting false.",
         "Native PostgreSQL — readiness tracked loss and recovery, liveness stayed up.",
+        "Native document transfer — HTTP 500 after commit on two images, then 200 with a replayable refutation.",
+        "Transferred proofs — missing rules kept questions on hold. An independent proof restored six local items.",
         "Local transfer kept historical proofs. The application CLI checked separate permissions.",
         "Archived sentiment table — all 65,536 cells encode odd parity. Sentiment remains unknown.",
         "Models — 14 cases skipped without fixtures and passed in separate provisioned runs.",
@@ -1812,7 +2027,7 @@ def review(retained=None):
         "Evaluator — 93 DEV checks passed. No independent evaluation.",
         "OD-086 — held exercises produced no new outcome. Independent support and unrelated practice survived.",
         "OD-087 — an inference needs a checked rule. An alternative proof preserved the answer and exercises.",
-        f"Full core on {inference['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
+        f"Full core on {document_transfer['coreTree'][:8]} — {full['pass']} passed and {full['skips']} skipped. Separate reruns stay separate.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]
 

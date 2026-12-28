@@ -172,8 +172,7 @@ public final class RepresentationComposer {
         }
         double confidence = chosen.stream().mapToDouble(Claim::confidence).average().orElse(0.0);
         return new Representation(
-                Ids.digest(workspaceId + "|representation|" + concept.id() + "|"
-                        + level.name() + "|" + sourceId),
+                Ids.documentRepresentation(workspaceId, concept.id(), level, sourceId),
                 workspaceId, concept.id(), level,
                 "a reader who asks what this is", statement.toString(), sourceId,
                 List.of(), facts, omitted, List.of(), List.of(), null,
