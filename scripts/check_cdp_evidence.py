@@ -41,6 +41,16 @@ def check_prior_sources(files, changed):
     check_sources(current)
 
 
+def native_test_before_private_directory():
+    """Verify earlier measurements against the test fixture used for those runs."""
+    path = ROOT / "matrix-core/src/test/java/io/matrix/MatrixIT.java"
+    source = path.read_bytes()
+    current = b'Files.createTempDirectory(work, "reports-")'
+    prior = b'Files.createDirectory(work.resolve("reports"))'
+    require(source.count(current) == 1, "missing private native report directory")
+    return source.replace(current, prior)
+
+
 def check_assessment(data):
     main = "matrix-core/src/main/java/io/matrix/knowledge/"
     test = "matrix-core/src/test/java/io/matrix/"
@@ -48,7 +58,7 @@ def check_assessment(data):
     prior = data["priorSha256"]
     require(set(prior) == {suite, main + "KnowledgeWorkbench.java", main + "KnowledgeStore.java",
                            main + "acquisition/DocumentImporter.java"}, "missing assessment history")
-    prefix, marker, _ = (ROOT / suite).read_bytes().partition(b"\n    @Test\n    @Order(11)\n")
+    prefix, marker, _ = native_test_before_private_directory().partition(b"\n    @Test\n    @Order(11)\n")
     require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == prior[suite],
             "earlier native tests changed")
     require(set(data["sourceSha256"]) == set(prior) | {
@@ -56,7 +66,7 @@ def check_assessment(data):
         main + "AssessmentItem.java", main + "LearningWorkbenchResource.java"},
         "missing assessment implementation")
     sources = dict(data["sourceSha256"])
-    prefix, marker, _ = (ROOT / suite).read_bytes().partition(b"\n    @Test\n    @Order(12)\n")
+    prefix, marker, _ = native_test_before_private_directory().partition(b"\n    @Test\n    @Order(12)\n")
     require(marker and hashlib.sha256(prefix + b"}\n").hexdigest() == sources.pop(suite),
             "native assessment tests changed")
     check_sources(sources)
@@ -89,7 +99,10 @@ def check_observations(data):
     expected = {"matrix-core/src/main/java/io/matrix/cognitive/OutcomeSnapshot.java",
                 "matrix-core/src/test/java/io/matrix/MatrixIT.java"}
     require(set(data["sourceSha256"]) == expected, "missing native observation sources")
-    check_sources(data["sourceSha256"])
+    sources = dict(data["sourceSha256"])
+    require(hashlib.sha256(native_test_before_private_directory()).hexdigest()
+            == sources.pop("matrix-core/src/test/java/io/matrix/MatrixIT.java"), "native replay tests changed")
+    check_sources(sources)
     for tag, count, failures in (("observeRed", 1, 1), ("registry28", 22, 0), ("smoke28", 12, 0)):
         require(data["runs"][tag] == dict(tests=count, failures=failures, errors=0, skipped=0, exit=failures),
                 f"missing observation test {tag}")
@@ -144,7 +157,7 @@ def check_proof_reports(data):
     # the current file, including both appended tests.
     sources = dict(data["after"]["sourceSha256"])
     test = "matrix-core/src/test/java/io/matrix/MatrixIT.java"
-    first_eight, marker, _ = (ROOT / test).read_bytes().partition(b"\n    @Test\n    @Order(9)\n")
+    first_eight, marker, _ = native_test_before_private_directory().partition(b"\n    @Test\n    @Order(9)\n")
     require(marker and hashlib.sha256(first_eight + b"}\n").hexdigest() == sources.pop(test, None),
             "historical native controls changed")
     check_sources(sources)

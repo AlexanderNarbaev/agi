@@ -47,7 +47,7 @@ class MatrixIT {
         try (var bench = io.matrix.knowledge.KnowledgeWorkbench.at(work.resolve("knowledge.sqlite").toString())) {
             bench.importDocument("native-report", document, file, "en");
         }
-        reports = Files.createDirectory(work.resolve("reports"));
+        reports = Files.createTempDirectory(work, "reports-");
         var server = NativeSmokeTest.runner(work, port);
         server.environment().put("MATRIX_ACTIONS_ARTIFACT_ENABLED", "true");
         server.environment().put("MATRIX_ACTIONS_ARTIFACT_ROOT", reports.toString());
