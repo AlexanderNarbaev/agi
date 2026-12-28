@@ -20,6 +20,9 @@
 > **COG-01 · 2026-12-28.** [Rechecking saved observations](../engineering/CDP-EVALUATION-STATUS.md)
 > rejected 54 substitutions on copies of public evidence. The offline input check
 > used synthetic cases. No sealed comparison has run in this work.
+> The [public H2 reimport](../engineering/CDP-EVALUATION-STATUS.md#can-the-reader-locate-a-cited-sentence)
+> found 22 of 59 stored ranges beyond the text. The original four files
+> contain all 59 phrases. The location issue remains open.
 
 > **Native observation · 2026-12-28.** The [caller probe](../engineering/CDP-ARCHITECTURE-REVIEW.md#which-requests-reach-the-cognitive-kernel)
 > separates chat traces from explicit observations. The [native replay check](../engineering/CDP-NATIVE-STATUS.md#replaying-a-native-observation)

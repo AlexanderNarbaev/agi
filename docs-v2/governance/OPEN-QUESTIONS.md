@@ -525,6 +525,12 @@ decisions and to leave the code to W47. Every closed question names the task tha
 
 ### Q-W50-02 — The import stores the source text as the source excerpt, and the audit trace of an imported claim does not carry the byte offset of the quoted span
 
+**Follow-up, 28 December 2026.** The [H2 reimport](../engineering/CDP-EVALUATION-STATUS.md#can-the-reader-locate-a-cited-sentence)
+found segment coordinates in `claim.context`. These refer to code points
+in extracted text. The original question about byte positions remains open.
+The four public documents each contain unique matches for their imported claims.
+A repeated sentence can have more than one match.
+
 - **type**: missing-implementation
 - **why it matters**: an imported claim's evidence is a **quote**. The quote is verifiable by reading the document, but it cannot be *located* in it by the record that carries it — and the excerpt the import stores is not the excerpt that was quoted.
 - **what is known**: the import writes the **source text** into `source.excerpt`: the demonstration's database holds the first **8 000 characters** of each imported document under the locator "the whole document", while the **evidence** row carries the quoted span itself as its own excerpt. Nothing carries a byte offset — the `evidence` table has no position column, and neither has `claim`. The manifest pins the *document* (its sha256); the *span* is not pinned.

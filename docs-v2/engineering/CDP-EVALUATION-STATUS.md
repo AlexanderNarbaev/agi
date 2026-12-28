@@ -137,3 +137,67 @@ Gradle invocation. All 94 cases in 29 JUnit XML files passed. The
 retains the synthetic Markdown files beside `CRJ-01-H2-ISOLATED.json` in a
 new directory under `matrix-core/build/crj01/dev/`. The independent
 two-domain study remains open.
+
+## Can the reader locate a cited sentence?
+
+**Public H2 · 28 December 2026.** All 59 imported claims had a supporting
+excerpt and a unique literal match in their own file. Following the stored
+location gave a different result. **22 ranges ended one code point beyond
+the extracted text.** The other 37 identified a larger passage containing
+the sentence. None identified just the sentence.
+
+| Document | Claims | Within a larger passage | End past the text |
+|---|---:|---:|---:|
+| Magnetic anomalies | 18 | 13 | 5 |
+| Spreading rate | 18 | 12 | 6 |
+| Deep trenches | 11 | 6 | 5 |
+| Hydrothermal vents | 12 | 6 | 6 |
+
+The [reimport test](../../matrix-core/src/test/java/io/matrix/crj/evidence/CRJ01H2ClaimLocationsTest.java)
+checked the four public file digests, used the same workspace name in a
+separate SQLite database and reopened it. Every reading survived reopening.
+The [record](evidence/cdp-native/h2-locations.json) associates each claim
+with a source, its stored interval and the unique interval found by reading
+the normalized text. The latter is a diagnostic. It never replaces a stored
+value. A missing phrase or multiple occurrences yield no unique interval.
+
+We joined these records to the [42 requests](#first-request-after-restart)
+by claim ID, source ID, proposition and standing. The 87 citations referred
+to 17 distinct claims. Four claims accounted for **23 references** with
+an out-of-bounds interval. The ordinary planner had **5 such references
+among 19**. Two occurred in H2-A11 and one each in H2-A12, A13 and A14.
+These counts concern stored locations in a separate reimport. The Markdown
+lists claims and source names. It does not expose these numerical offsets.
+
+### How to reproduce the check
+
+Run the same Gradle command as for the first request after restart. The
+evidence filter includes the new test. It writes `CRJ-01-H2-LOCATIONS.json`
+in a separate DEV directory. On the recorded run all 106 tests in 31 JUnit
+XML files passed. The reimport draft matched a separate direct JUnit run
+byte for byte. The 42 readings matched the previous run after excluding
+timing. All 33 Markdown files matched byte for byte.
+
+Run `python3 -B scripts/check_cdp_evidence.py` to check the compact record
+against the public files. The verifier reconstructs the workspace IDs and
+reads each sentence at the recorded literal interval. With retained local
+artifacts it also checks the XML, the original and repeated drafts and the
+reimport. The earlier scores and the criteria of CRJ-01 stay unchanged.
+
+### Why the units matter
+
+The pilot's `startByte` addresses the original UTF-8 file. The stored
+[character contract](../../matrix-core/src/main/java/io/matrix/contract/Provenance.java)
+counts Unicode code points after text extraction with an exclusive end.
+For example, after normalizing a heading with a tower emoji, blank lines
+and CRLF, the [Unicode control](../../matrix-core/src/test/java/io/matrix/crj/evidence/ClaimLocationReviewTest.java)
+puts its sentence at [5, 10). Counting UTF-16 units instead gives [6, 12).
+These four public documents alone cannot distinguish those conventions.
+
+The [extractor](../../matrix-core/src/main/java/io/matrix/knowledge/acquisition/TextDocumentExtractor.java)
+counts an extra newline after the final line. It also counts Java string
+units. The [claim extractor](../../matrix-core/src/main/java/io/matrix/knowledge/acquisition/ClaimExtractor.java)
+passes the enclosing segment to each sentence. Correcting future coordinates,
+interpreting old records and verifying the source for each paragraph remain
+separate tasks. The open [audit question](../governance/OPEN-QUESTIONS.md#q-w50-02--the-import-stores-the-source-text-as-the-source-excerpt-and-the-audit-trace-of-an-imported-claim-does-not-carry-the-byte-offset-of-the-quoted-span)
+also asks whether to retain original byte positions.

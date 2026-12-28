@@ -399,6 +399,32 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 evidence.check_isolated_h2(data)
 
+    def test_locations_require_the_original_source_and_literal_bounds(self):
+        isolated = self.read("cdp-native/isolated-h2.json")
+        for index, value in ((1, "src-dd0fc3d"), (2, -1), (3, 569.0), (4, 416), (5, 482)):
+            with self.subTest(index=index):
+                data = self.read("cdp-native/h2-locations.json")
+                data["locations"][0][index] = value
+                with self.assertRaises(ValueError):
+                    evidence.check_h2_locations(data, isolated)
+
+    def test_location_summary_cannot_obscure_substitutions_with_the_same_totals(self):
+        isolated = self.read("cdp-native/isolated-h2.json")
+        for field in ("interval", "citation", "workspace", "independent", "skips"):
+            with self.subTest(field=field):
+                data = self.read("cdp-native/h2-locations.json")
+                if field == "interval":
+                    data["locations"][0][2] += 1
+                elif field == "citation":
+                    refs = next(row for row in data["citationsByCell"] if len(row) > 1)
+                    refs.reverse()
+                elif field == "skips":
+                    data["run"]["skips"] = 1
+                else:
+                    data[field] = True
+                with self.assertRaises(ValueError):
+                    evidence.check_h2_locations(data, isolated)
+
     def test_an_unsupported_inference_cannot_reappear_in_replay_or_practice(self):
         for mode, section, key, value in ((0, 0, "claims", ["target"]), (1, 1, "explained", False),
                                           (0, 2, "disposition", "ANSWERED"), (1, None, "writes", 1),

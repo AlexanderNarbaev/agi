@@ -416,6 +416,12 @@ separately. The next review should trace each displayed assertion to its
 current evidence, including when the source has never been corrected.
 Preserve the original DEV readings when comparing changes in rendering.
 
+**Can a reader follow the citation?** The [location audit](CDP-EVALUATION-STATUS.md#can-the-reader-locate-a-cited-sentence)
+found the literal text of all 59 claims. Stored ranges for 22 of them extended
+past the source. Four of those claims appeared in the measured reports.
+Exact wording, a usable location and relevance to the question require
+separate checks. The audit leaves the original comparison intact.
+
 ### What remains valid after a premise is corrected?
 
 One source states that a glacier is retreating. In a synthetic workspace

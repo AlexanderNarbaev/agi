@@ -1332,6 +1332,104 @@ def check_isolated_h2(data, retained=None):
                     "unreproducible H2 paragraph count")
 
 
+def check_h2_locations(data, isolated, retained=None):
+    """Read the public coordinates in code points, separately from raw gold bytes."""
+    prefix = "matrix-core/src/test/java/io/matrix/crj/evidence/"
+    require(data["base"] == "56ab52c9edc1e0d7c685e15809c76cbff73f6306"
+            and data["productionTree"] == isolated["productionTree"]
+            and data["coreTree"] == "87068d749a7fa7c34ff030a4af36d5896036b32c"
+            and data["sealed"] is False and data["independent"] is False and data["workspace"] == "h2-isolated"
+            and set(data["sourceSha256"]) == {prefix + name + ".java" for name in
+                ("CRJ01H2ClaimLocationsTest", "ClaimLocationReview", "ClaimLocationReviewTest")}
+            and data["columns"] == "claim source start end literalStart literalEnd".split(), "wrong location scope")
+    check_sources(data["sourceSha256"])
+    split = (EVIDENCE.parent / "CRJ-01-H2-DEV-SPLIT.json").read_bytes()
+    require(data["splitSha256"] == isolated["splitSha256"] == hashlib.sha256(split).hexdigest(), "H2 split drift")
+    pins = {c["corpusFile"]: c["corpusSha256"] for c in json.loads(split)["cases"]}
+
+    def identifier(key):
+        # The short workspace IDs from Ids.digest are lookup keys. Pin the file separately.
+        value = 0xcbf29ce484222325
+        for byte in ("h2-isolated|" + key).encode():
+            value = ((value ^ byte) * 0x100000001b3) & 0xffffffff
+        return f"{value:x}"
+
+    docs = {}
+    for file, digest in pins.items():
+        raw = (ROOT / "matrix-core/src/test/resources/crj01-h2" / file).read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == digest, "changed public H2 document")
+        # These four pinned Markdown files have LF endings and one trailing newline.
+        docs["src-" + identifier("document|" + digest)] = (file, digest, raw.decode().strip(), raw)
+    require(len(docs) == 4, "ambiguous sources")
+    readings = {}
+    outside = set()
+    for claim, source, start, end, left, right in data["locations"]:
+        require(claim not in readings and source in docs, "duplicate claim or unknown source")
+        file, digest, text, raw = docs[source]
+        require(all(type(n) is int for n in (start, end, left, right))
+                and 0 <= start <= left < right <= end <= len(text) + 1, "invalid location")
+        phrase = text[left:right]
+        require(claim == "clm-" + identifier(digest + "|" + phrase.strip().lower())
+                and text.find(phrase) == text.rfind(phrase) == left
+                and raw.find(phrase.encode()) == raw.rfind(phrase.encode()) >= 0, "unbound literal")
+        if end > len(text):
+            outside.add(claim)
+        else:
+            require(phrase in text[start:end] and phrase != text[start:end], "expected a wider passage")
+        location = dict(stored=dict(start=start, end=end, unit="CHARACTERS"),
+                        coverage="OUT_OF_BOUNDS" if claim in outside else "CONTAINS",
+                        uniqueLiteral=dict(start=left, end=right, unit="CHARACTERS"))
+        readings[claim] = dict(file=file, sourceId=source, proposition=phrase, status="SUPPORTED", location=location)
+    require(len(readings) == 59 and len(outside) == 22, "changed location counts")
+    citations = data["citationsByCell"]
+    require(len(citations) == len(isolated["cells"]) == 42, "missing H2 cells")
+    cited, served = [], []
+    for refs, cell in zip(citations, isolated["cells"]):
+        require(len(refs) == cell[8] and all(c in readings for c in refs), "wrong citation binding")
+        cited.extend(refs)
+        if cell[1] == "SERVED":
+            served.extend(refs)
+    require((len(cited), len(set(cited)), len(outside.intersection(cited)), sum(c in outside for c in cited),
+             len(served), sum(c in outside for c in served)) == (87, 17, 4, 23, 19, 5), "changed H2 coverage")
+    rows = json.dumps([data["locations"], citations], separators=(",", ":")).encode()
+    require(hashlib.sha256(rows).hexdigest() == "a48d5e2ab6f1af78b3a379da2d2f53367d3594fd9595344dadfc374eebd008f9",
+            "changed H2 intervals or citation order")
+    run = data["run"]
+    require(run["files"] == 31 and run["pass"] == run["tests"] == 106
+            and run["errors"] == run["failures"] == run["exit"] == run["skips"] == 0, "incomplete location run")
+    if retained is None:
+        return
+    cases = check_xml(retained / "xml/review51", run)
+    require(int((retained / "logs/review51.rc").read_text()) == 0
+            and cases.get("io.matrix.crj.evidence.CRJ01H2ClaimLocationsTest#reopensAndChecksEveryPublicClaim(Path)")
+            == ["pass"], "missing H2 reimport")
+    folder = retained / "coordinates51/review51"
+    raw = (folder / "CRJ-01-H2-LOCATIONS.json").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == data["locationsSha256"]
+            and json.loads(raw) == dict(claims=readings, documents=pins, workspace="h2-isolated",
+                                        sealed=False, splitSha256=data["splitSha256"]), "different reimport")
+    file = "CRJ-01-H2-ISOLATED.json"
+    new = (folder / file).read_bytes()
+    old = (retained / "transfer49/review49" / file).read_bytes()
+    require(hashlib.sha256(new).hexdigest() == data["draftSha256"]
+            and hashlib.sha256(old).hexdigest() == isolated["draftSha256"], "H2 drafts changed")
+    before, after = json.loads(old), json.loads(new)
+    for draft in (before, after):
+        require(len(draft["rows"]) == 42, "incomplete H2 schedule")
+        for refs, row in zip(citations, draft["rows"]):
+            row.pop("threadNanos")
+            row.pop("wallNanos")
+            require(row["citations"] == [dict(claimId=c, **{k: readings[c][k] for k in
+                    ("sourceId", "proposition", "status")}) for c in refs], "citation changed")
+    require(before == after, "H2 changes beyond timing")
+    for row in after["rows"]:
+        report = folder / (row["id"] + "-" + row["arm"] + ".md")
+        if row["action"] == "REFUSED":
+            require(not report.exists(), "unexpected repeat report")
+        else:
+            require(hashlib.sha256(report.read_bytes()).hexdigest() == row["digest"], "repeat report changed")
+
+
 def check_launch(data, retained=None):
     """OD-085 separates a selection forecast, a dispatch and the result."""
     require(data["base"] == "1cad8f58cfaeab5a7d16067da9bf4ca7de4f74e5"
@@ -1683,7 +1781,9 @@ def review(retained=None):
     corrections = read("cdp-native/withdrawal.json")
     check_withdrawal(corrections, service, retained)
     check_evaluator(read("cdp-native/evaluator.json"), corrections, retained)
-    check_isolated_h2(read("cdp-native/isolated-h2.json"), retained)
+    isolated = read("cdp-native/isolated-h2.json")
+    check_isolated_h2(isolated, retained)
+    check_h2_locations(read("cdp-native/h2-locations.json"), isolated, retained)
     launch = read("cdp-native/launch.json")
     check_launch(launch, retained)
     practice = read("cdp-native/practice.json")
@@ -1699,6 +1799,7 @@ def review(retained=None):
         "Nine native reports preserved the historical and alternative proofs and verified every digest.",
         "H2 admission changed routing. Both reference and procedure met all five novel cases.",
         "H2 isolated DEV — 42 requests, 33 files. In served answers 68 of 83 paragraphs lack an exact citation.",
+        "H2 reimport — 22 of 59 locations exceed the text, affecting 23 of 87 citation occurrences.",
         "Open DEV comparison — " + transfer + ".",
         "Control 10 DEV — overlapping requests used eight probes. An interrupted grant left seven observations.",
         "Original control 2 remains FAIL. Separate P3 follow-up reached e2 only with three admissions.",

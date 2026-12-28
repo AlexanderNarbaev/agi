@@ -13,6 +13,9 @@ here.
 reports evidence and gaps for each contract. The [core and native verification](../engineering/CDP-NATIVE-STATUS.md#full-core-and-native-verification)
 tracks actual executions, unresolved controls and CI in [PR #112](https://github.com/AlexanderNarbaev/agi/pull/112).
 The established scientific scope and acceptance criteria are unchanged.
+The [H2 source check](../engineering/CDP-EVALUATION-STATUS.md#can-the-reader-locate-a-cited-sentence)
+separates a matching quotation from a usable location. Keep the original
+observations when evaluating future changes to import or report text.
 
 **Earlier local verification, 2026-12-27.** The [CDP review](../engineering/CDP-VERIFY-STATUS.md)
 maps the scoped results and remaining dependencies to the tasks below.
