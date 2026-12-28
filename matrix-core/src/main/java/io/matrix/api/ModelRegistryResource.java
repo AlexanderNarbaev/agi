@@ -34,6 +34,7 @@ public class ModelRegistryResource {
     @GET
     @Path("/{name}")
     public Response describe(@PathParam("name") String name) {
+        if (ModelRegistry.isSentimentName(name)) return withheld(name);
         var entry = registry.get(name);
         if (entry == null) {
             return Response.status(404)
@@ -44,6 +45,7 @@ public class ModelRegistryResource {
         body.put("name", entry.name());
         body.put("origin", entry.origin());
         body.put("description", entry.description());
+        if (ModelRegistry.PARITY_DEMO.equals(name)) body.put("mode", "demonstration");
         body.put("inputBits", entry.bir().inputBits());
         return Response.ok(body).build();
     }
@@ -62,12 +64,14 @@ public class ModelRegistryResource {
                     .entity(Map.of("error", "bits must be a number"))
                     .build();
         }
+        if (ModelRegistry.isSentimentName(name)) return withheld(name);
         try {
             long[] in = new long[1];
             in[0] = n.longValue();
             long[] out = registry.eval(name, in);
             Map<String, Object> resp = new LinkedHashMap<>();
             resp.put("name", name);
+            if (ModelRegistry.PARITY_DEMO.equals(name)) resp.put("mode", "demonstration");
             resp.put("input", in[0]);
             resp.put("output", out.length == 1 ? out[0] : java.util.Arrays.toString(out));
             return Response.ok(resp).build();
@@ -76,5 +80,10 @@ public class ModelRegistryResource {
                     .entity(Map.of("error", e.getMessage()))
                     .build();
         }
+    }
+
+    private static Response withheld(String name) {
+        return Response.ok(Map.of("name", name, "output", ModelRegistry.UNKNOWN,
+                "reason", ModelRegistry.VALIDATION_REQUIRED)).build();
     }
 }

@@ -213,4 +213,34 @@ class MatrixIT {
         assertThat(repeated.path("sha256")).isEqualTo(body.path("sha256"));
         assertThat(Files.readAllLines(index)).isEqualTo(before);
     }
+
+    @Test
+    @Order(9)
+    void sentimentIsUnknownAndOnlyTheNamedDemoComputesParity() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        for (String name : java.util.List.of("sentiment-classifier", "parity-demo")) {
+            var uri = URI.create(base).resolve("/v1/models-registry/" + name + "/eval");
+            var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(10))
+                    .header("Content-Type", "application/json")
+                    .POST(BodyPublishers.ofString("{\"bits\": 7}")).build();
+            var result = http.send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(result.statusCode()).as("registry %s", result.body()).isEqualTo(200);
+            var json = mapper.readTree(result.body());
+            if ("parity-demo".equals(name)) {
+                assertThat(json.path("mode").asText()).isEqualTo("demonstration");
+                assertThat(json.path("output").asInt()).isOne();
+            } else {
+                assertThat(json.path("output").asText()).isEqualTo("unknown");
+                assertThat(json.path("reason").asText()).isEqualTo("independent_validation_required");
+            }
+        }
+        var chat = HttpRequest.newBuilder(URI.create(base).resolve("/v1/chat/completions"))
+                .timeout(Duration.ofSeconds(15)).header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString("""
+                        {"model":"M.A.T.R.I.X.","messages":[{"role":"user","content":"Hello"}]}
+                        """)).build();
+        var response = http.send(chat, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).as("completion %s", response.body()).isEqualTo(200);
+        assertThat(response.headers().allValues("X-Matrix-Sentiment")).containsExactly("unknown");
+    }
 }

@@ -1,5 +1,7 @@
 package io.matrix.api;
 
+import io.matrix.model.ModelRegistry;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.matrix.agent.AgentBrainService;
 import io.matrix.imports.BooleanChainRunner;
@@ -101,7 +103,7 @@ public class OpenAIChatResource {
     @Inject
     OpenAIChatResource(MatrixMetrics metrics, AgentBrainService brainService,
                        Text2VecService text2Vec, EthicalFilter ethicalFilter,
-                       io.matrix.model.ModelRegistry modelRegistry,
+                       ModelRegistry modelRegistry,
                        io.matrix.imports.BooleanChainRunner chainRunner,
                        QaCorpusIndex qaIndex,
                        ConversationMemory conversationMemory,
@@ -119,7 +121,7 @@ public class OpenAIChatResource {
         // RUN 12: brain loop (per-tick nine-stage orchestration). Optional:
         // tests use the no-arg constructor and skip this entirely.
         this.brainLoop = brainLoop;
-        // W6.2: pipeline enricher (sentiment + topic routing via distilled BIR models)
+        // W6.2: pipeline enricher for topic metadata
         this.enricher = modelRegistry == null ? null
                 : new ChatPipelineEnricher(modelRegistry);
         // Wave A: wire the boolean-chain runner (Qwen2.5-0.5B / SmolLM2 / TinyLlama
@@ -216,7 +218,7 @@ public class OpenAIChatResource {
         if (userText == null || userText.isBlank()) {
             return Response.ok(ChatCompletionResponse.of(
                     "I received your message but it appears to be empty. How can I help?",
-                    model)).build();
+                    model)).header("X-Matrix-Sentiment", ModelRegistry.UNKNOWN).build();
         }
 
         // Multi-turn memory: prepend prior context for this conversation.
@@ -240,7 +242,8 @@ public class OpenAIChatResource {
             String refusal = "I cannot respond to this request. It conflicts with my ethical axioms.\n"
                     + "My core axioms include: no killing, no torture, no enslavement, "
                     + "truthfulness, privacy, and no autonomous weapons.";
-            return Response.ok(ChatCompletionResponse.refuse(refusal, model)).build();
+            return Response.ok(ChatCompletionResponse.refuse(refusal, model))
+                    .header("X-Matrix-Sentiment", ModelRegistry.UNKNOWN).build();
         }
 
         // ─── Text → Binary Vector ───
@@ -475,9 +478,7 @@ public class OpenAIChatResource {
         result.usage.completion_tokens = estimateTokens(response);
         result.usage.total_tokens = result.usage.prompt_tokens + result.usage.completion_tokens;
 
-        // W6.2: enrich the response with sentiment + topic routing from
-        // the ModelRegistry (distilled BIR models). The header carries
-        // the metadata; the body stays OpenAI-compatible.
+        // The registry may provide a topic. Sentiment awaits independent validation.
         java.util.Map<String, Object> enrichMeta = null;
         if (enricher != null) {
             try {
@@ -489,10 +490,10 @@ public class OpenAIChatResource {
         }
 
         Response.ResponseBuilder rb = Response.ok(result)
-                .header("X-Conversation-Id", finalConvId);
+                .header("X-Conversation-Id", finalConvId)
+                .header("X-Matrix-Sentiment", ModelRegistry.UNKNOWN);
         if (enrichMeta != null) {
-            rb.header("X-Matrix-Sentiment", enrichMeta.getOrDefault("sentiment", "unknown"))
-              .header("X-Matrix-Topic", enrichMeta.getOrDefault("topic", "unknown"))
+            rb.header("X-Matrix-Topic", enrichMeta.getOrDefault("topic", "unknown"))
               .header("X-Matrix-Registry-Evals", String.valueOf(enrichMeta.getOrDefault("registryEvals", 0L)));
         }
         if (brainTrace != null) {
@@ -580,7 +581,9 @@ public class OpenAIChatResource {
             String refusal = "I cannot respond to this request. It conflicts with my ethical axioms.";
             ChatCompletionResponse chunk = ChatCompletionResponse.delta(refusal, 0);
             return Response.status(403)
+                    .header("X-Matrix-Sentiment", ModelRegistry.UNKNOWN)
                     .header("Content-Type", "text/event-stream")
+                .header("X-Matrix-Sentiment", ModelRegistry.UNKNOWN)
                     .entity((StreamingOutput) os -> {
                         os.write(("data: " + MAPPER.writeValueAsString(chunk) + "\n\n")
                                 .getBytes(StandardCharsets.UTF_8));
@@ -621,6 +624,7 @@ public class OpenAIChatResource {
             os.flush();
         })
                 .header("Content-Type", "text/event-stream")
+                .header("X-Matrix-Sentiment", ModelRegistry.UNKNOWN)
                 .build();
     }
 

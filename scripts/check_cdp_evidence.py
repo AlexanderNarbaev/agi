@@ -44,7 +44,15 @@ def check_revision(rows):
 
 
 def check_proof_reports(data):
-    check_sources(data["after"]["sourceSha256"])
+    # The eight original tests ran on an earlier revision. Reconstruct that
+    # exact file from the unchanged prefix. check_sentiment verifies the
+    # entire current file, including the appended ninth test.
+    sources = dict(data["after"]["sourceSha256"])
+    test = "matrix-core/src/test/java/io/matrix/MatrixIT.java"
+    first_eight, marker, _ = (ROOT / test).read_bytes().partition(b"\n    @Test\n    @Order(9)\n")
+    require(marker and hashlib.sha256(first_eight + b"}\n").hexdigest() == sources.pop(test, None),
+            "historical native controls changed")
+    check_sources(sources)
     require((data["before"]["status"], data["before"]["error"]) == (500, "REFUSED_WRITE_FAILED"),
             "missing native failure control")
     rows = data["after"]["requests"]
@@ -266,6 +274,27 @@ def check_boundaries(imports, chain, transfer, startup):
     check_sources(after["sources"])
 
 
+def check_sentiment(data):
+    require("matrix-core/src/test/java/io/matrix/MatrixIT.java" in data["sourceSha256"],
+            "missing current native controls")
+    check_sources(data["sourceSha256"])
+    archive = "matrix-core/src/main/resources/distilled-models/sentiment-classifier.json"
+    require(data["archive"] == archive, "unknown archived table")
+    content = (ROOT / archive).read_bytes()
+    require(hashlib.sha256(content).hexdigest() == data["archiveSha256"], "archived table changed")
+    table = json.loads(content)["tableHex"]
+    require(data["parityMatches"] == len(table) == 65536
+            and all(cell == str(i.bit_count() & 1) for i, cell in enumerate(table)),
+            "parity audit does not cover the table")
+    require((data["mode"], data["approval"], data["sentiment"]) == ("parity-demo", "WITHHELD", "unknown"),
+            "demonstration cannot certify sentiment")
+    for tag, total, failures in (("sentRed", 4, 4), ("sentFinal", 29, 0), ("smoke24", 9, 0)):
+        run = data["runs"][tag]
+        require(run["tests"] == total and run["exit"] == int(failures > 0)
+                and run["failures"] == failures and run["errors"] == run["skips"] == 0,
+                f"missing sentiment control {tag}")
+
+
 def review():
     def read(name):
         return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
@@ -281,6 +310,7 @@ def review():
     check_imports(imports)
     check_boundaries(imports, read("cdp-native/chain-and-cli.json"), read("cdp-native/revision-boundaries.json"),
                      read("cdp-native/training-startup.json"))
+    check_sentiment(read("cdp-native/sentiment.json"))
     check_revision(read("cdp-native/revision.json"))
     check_proof_reports(read("cdp-native/native-report.json"))
     check_admission(read("cdp-native/admission.json"))
@@ -305,6 +335,7 @@ def review():
         f"EXP-009B — {matches}/{unseen} on unseen keys, tied with always predicting false.",
         "Native PostgreSQL — readiness tracked loss and recovery, liveness stayed up.",
         "Local transfer kept historical proofs. The application CLI checked separate permissions.",
+        "Archived sentiment table — all 65,536 cells encode odd parity. Sentiment remains unknown.",
         "Models — 14 cases skipped without fixtures and passed in separate provisioned runs.",
         "Original skips — 163 passed later, 2 negative controls failed, 8 archived methods.",
     ]

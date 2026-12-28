@@ -266,6 +266,12 @@ identifiers. Refuse before writing if links would be lost. A question about
 a selected revision cannot overwrite historical premises.
 [Transfer and assessment controls](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary).
 
+### Sentiment and parity · 2026-12-28
+
+The owner withheld sentiment pending independent validation. Retain the
+archived table and expose parity only through an explicit demonstration.
+[Scope and verification](../engineering/CDP-ARCHITECTURE-REVIEW.md#can-a-bit-label-a-conversation).
+
 ### Model loading and command permissions · 2026-12-28
 
 The owner chose to disable only the affected chain on a tensor name

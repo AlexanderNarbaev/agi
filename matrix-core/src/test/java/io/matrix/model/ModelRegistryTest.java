@@ -16,17 +16,17 @@ class ModelRegistryTest {
     @Test
     void defaultsAreRegistered() {
         ModelRegistry reg = new ModelRegistry();
-        assertThat(reg.names()).contains("sentiment-classifier", "topic-router");
+        assertThat(reg.names()).containsExactlyInAnyOrder("parity-demo", "topic-router");
     }
 
     @Test
-    void sentimentClassifierProducesBit() {
+    void sentimentWithholdsPredictionWithoutRunningTheDemo() {
         ModelRegistry reg = new ModelRegistry();
         long[] input = new long[1];
         input[0] = 0b1010_1010_1010_1010_1010L;
         int sentiment = reg.predictSentiment(input);
-        assertThat(sentiment).isIn(0, 1);
-        assertThat(reg.totalEvaluations()).isEqualTo(1L);
+        assertThat(sentiment).isEqualTo(ModelRegistry.UNKNOWN_SENTIMENT);
+        assertThat(reg.totalEvaluations()).isZero();
     }
 
     @Test

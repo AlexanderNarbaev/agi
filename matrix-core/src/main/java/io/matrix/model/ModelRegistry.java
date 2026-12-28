@@ -1,6 +1,5 @@
 package io.matrix.model;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.matrix.bir.Bir;
 import io.matrix.bir.TtForm;
 import jakarta.annotation.PostConstruct;
@@ -8,28 +7,20 @@ import jakarta.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.InputStream;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * MATRIX Model Registry (M-A.T.R.I.X.6, this wave): a Java-side store of
- * distilled BIR models that the Quarkus app uses directly.
- *
- * <p>The current entries:
- * <ul>
- *   <li><b>sentiment-classifier</b> — TtForm distilled from
- *       DistilBERT SST-2 (loaded from
- *       {@code distilled-models/sentiment-classifier.json} if present;
- *       otherwise the synthetic parity-rule placeholder).</li>
- *   <li><b>topic-router</b> — a 4-input TtForm for backend routing.</li>
- * </ul>
- */
+/** Explicitly executable models. Archived evaluations cannot authorize a semantic label. */
 @Singleton
 public final class ModelRegistry {
+
+    public static final String PARITY_DEMO = "parity-demo";
+    public static final String UNKNOWN = "unknown";
+    public static final String VALIDATION_REQUIRED = "independent_validation_required";
+    public static final int UNKNOWN_SENTIMENT = -1;
+    private static final int DEMO_BITS = 16;
 
     private static final Logger log = LoggerFactory.getLogger(ModelRegistry.class);
 
@@ -41,7 +32,7 @@ public final class ModelRegistry {
         }
     }
 
-    private final Map<String, Entry> entries = new HashMap<>();
+    private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final AtomicLong evalCount = new AtomicLong();
 
     public ModelRegistry() {
@@ -50,18 +41,13 @@ public final class ModelRegistry {
 
     @PostConstruct
     public void init() {
-        // load any persisted distilled models from the resource path
-        loadDistilledFromResources();
         log.info("ModelRegistry initialised with {} models: {}",
                 entries.size(), entries.keySet());
     }
 
-    /** Alias a distilled model under the canonical short name. */
-    private void alias(String alias, String canonical) {
-        Entry src = entries.get(canonical);
-        if (src != null) {
-            entries.put(alias, new Entry(alias, src.origin(), src.bir(), src.description()));
-        }
+    public static boolean isSentimentName(String name) {
+        return "sentiment-classifier".equals(name) || "distilbert-sst2".equals(name)
+                || (name != null && name.startsWith("sentiment-classifier/"));
     }
 
     private void registerDefaults() {
@@ -77,82 +63,24 @@ public final class ModelRegistry {
                 router,
                 "Routes text → generation backend. Codes: 0=chat, 1=qa, 2=command, 3=none."));
 
-        // RECON-W32.30: this entry was documented in the class javadoc and required by
-        // ModelRegistryTest.defaultsAreRegistered, but was never registered — so
-        // predictSentiment() threw "no model registered: sentiment-classifier" and the
-        // javadoc described a default that did not exist. A documented default that is
-        // absent is worse than an undocumented one, because a reader reasonably concludes
-        // the feature works.
-        //
-        // The javadoc already specified the fallback: "loaded from
-        // distilled-models/sentiment-classifier.json if present; otherwise the synthetic
-        // parity-rule placeholder". The file is absent (there is no distilled-models
-        // directory at all), so the placeholder is what registers, and the description says
-        // so plainly — a reader must be able to tell a real distilled model from the
-        // stand-in without reading this comment.
-        long[] sentimentTable = new long[16];
-        for (int i = 0; i < sentimentTable.length; i++) {
-            // Parity placeholder: positive when an even number of input bits is set.
-            // It is deterministic and it is NOT a sentiment model. The origin string
-            // says "placeholder" so nothing downstream can mistake it for the real thing.
-            sentimentTable[i] = (Long.bitCount((long) i) % 2 == 0) ? 1L : 0L;
-        }
-        TtForm sentiment = new TtForm(4, sentimentTable, "sentiment-classifier/placeholder", 1.0);
-        entries.put("sentiment-classifier", new Entry(
-                "sentiment-classifier",
-                "Synthetic placeholder — distilled-models/sentiment-classifier.json is ABSENT",
-                sentiment,
-                "PARITY PLACEHOLDER, not a sentiment model: returns 1 for an even bit count. "
-                    + "Replace with the distilled DistilBERT SST-2 model to make "
-                    + "predictSentiment meaningful."));
-    }
-
-    /** Load a distilled model from the classpath. Used at startup. */
-    private void loadDistilledFromResources() {
-        String[] candidates = {
-                "distilled-models/sentiment-classifier.json",
-                "distilled-models/distilbert-sst2.json",
-        };
-        for (String path : candidates) {
-            Optional<Entry> loaded = loadOne(path);
-            if (loaded.isPresent()) {
-                Entry e = loaded.get();
-                entries.put(e.name(), e);
-                // alias under the short name so the chat pipeline can
-                // call predictSentiment() without knowing the artifact's
-                // long identifier
-                if (!e.name().equals("sentiment-classifier")) {
-                    entries.put("sentiment-classifier", e);
-                }
-                log.info("loaded distilled model {} from classpath:{}",
-                        e.name(), path);
+        // Exact truth table for the demonstration. The historical classpath
+        // artifact remains available for auditing, outside the execution path.
+        var parity = new long[(1 << DEMO_BITS) / Long.SIZE];
+        for (int i = 0; i < (1 << DEMO_BITS); i++) {
+            if ((Integer.bitCount(i) & 1) != 0) {
+                parity[i / Long.SIZE] |= 1L << (i % Long.SIZE);
             }
         }
-    }
-
-    private Optional<Entry> loadOne(String classpathPath) {
-        try (InputStream is = ModelRegistry.class.getResourceAsStream(
-                "/" + classpathPath)) {
-            if (is == null) {
-                return Optional.empty();
-            }
-            ObjectMapper m = new ObjectMapper();
-            BirDef def = m.readValue(is, BirDef.class);
-            TtForm tt = def.toTtForm();
-            String desc = String.format("Distilled %d→%d BIR (fidelity=%.3f).",
-                    def.inputBits, def.outputBits, def.fidelity);
-            return Optional.of(new Entry(
-                    def.name,
-                    def.provenance == null ? "unknown" : String.valueOf(def.provenance),
-                    tt, desc));
-        } catch (Exception e) {
-            log.warn("could not load {}: {}", classpathPath, e.getMessage());
-            return Optional.empty();
-        }
+        entries.put(PARITY_DEMO, new Entry(PARITY_DEMO, "16-bit odd parity",
+                new TtForm(DEMO_BITS, parity, PARITY_DEMO, 1.0),
+                "Demonstration only. Returns 1 for an odd number of set bits in the low 16 bits."));
     }
 
     /** Register a new model entry. */
     public void register(Entry entry) {
+        if (isSentimentName(entry.name()) || PARITY_DEMO.equals(entry.name())) {
+            throw new IllegalArgumentException("Reserved model name");
+        }
         entries.put(entry.name(), entry);
         log.info("ModelRegistry: registered {} (origin={})", entry.name(), entry.origin());
     }
@@ -174,10 +102,9 @@ public final class ModelRegistry {
         return io.matrix.bir.BooleanRuntime.evaluate(e.bir(), input);
     }
 
-    /** Convenience: predict sentiment (1 = positive, 0 = negative). */
+    /** Preserves the integer API. Neither 0 nor 1 is justified by the archived parity table. */
     public int predictSentiment(long[] input20bit) {
-        long[] out = eval("sentiment-classifier", input20bit);
-        return (out.length > 0 && out[0] != 0) ? 1 : 0;
+        return UNKNOWN_SENTIMENT;
     }
 
     public int routeTopic(long[] input4bit) {
@@ -192,11 +119,13 @@ public final class ModelRegistry {
     public java.util.Map<String, Object> describe() {
         java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
         out.put("totalEvaluations", totalEvaluations());
+        out.put("sentiment", Map.of("output", UNKNOWN, "reason", VALIDATION_REQUIRED));
         java.util.List<java.util.Map<String, Object>> list = new java.util.ArrayList<>();
         for (String name : entries.keySet()) {
             Entry e = entries.get(name);
             java.util.Map<String, Object> entry = new java.util.LinkedHashMap<>();
             entry.put("name", e.name());
+            if (PARITY_DEMO.equals(name)) entry.put("mode", "demonstration");
             entry.put("origin", e.origin());
             entry.put("description", e.description());
             entry.put("inputBits", e.bir().inputBits());
@@ -208,8 +137,8 @@ public final class ModelRegistry {
 
     /**
      * JSON schema for a distilled BIR saved by
-     * {@code scripts/distill_distilbert_sentiment.py}. Used at startup
-     * to load the saved artifact.
+     * {@code scripts/distill_distilbert_sentiment.py}. This historical
+     * format carries no permission to register an inference model.
      */
     public static class BirDef {
         public String name;

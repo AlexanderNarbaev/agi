@@ -8,6 +8,16 @@ class EvidenceTest(unittest.TestCase):
     def read(self, name):
         return json.loads((evidence.EVIDENCE / name).read_text(encoding="utf-8"))
 
+    def test_native_controls_cover_both_revisions(self):
+        test = "matrix-core/src/test/java/io/matrix/MatrixIT.java"
+        original = self.read("cdp-native/native-report.json")
+        current = self.read("cdp-native/sentiment.json")
+        original["after"]["sourceSha256"][test] = current["sourceSha256"].pop(test)
+        with self.assertRaisesRegex(ValueError, "historical native controls"):
+            evidence.check_proof_reports(original)
+        with self.assertRaisesRegex(ValueError, "current native controls"):
+            evidence.check_sentiment(current)
+
     def test_proof_report_requires_an_explanation_and_the_independent_path(self):
         for mode, field, value in (("repeated", "explained", False), ("alternate", "claims", [])):
             data = self.read("cdp-native/native-report.json")
@@ -97,6 +107,13 @@ class EvidenceTest(unittest.TestCase):
             evidence.check_boundaries(self.read("cdp-native/imports.json"),
                                       self.read("cdp-native/chain-and-cli.json"),
                                       self.read("cdp-native/revision-boundaries.json"), startup)
+
+    def test_parity_is_neither_a_sentiment_label_nor_independent_validation(self):
+        for key, value in (("sentiment", "positive"), ("approval", "CERTIFIED"), ("parityMatches", 65535)):
+            data = self.read("cdp-native/sentiment.json")
+            data[key] = value
+            with self.assertRaisesRegex(ValueError, "certify sentiment|parity audit"):
+                evidence.check_sentiment(data)
 
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))

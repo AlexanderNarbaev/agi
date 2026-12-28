@@ -1,5 +1,8 @@
 # MATRIX — PROJECT STATE
 
+> **Sentiment · 2026-12-28.** The [archived table](../engineering/CDP-ARCHITECTURE-REVIEW.md#can-a-bit-label-a-conversation)
+> encodes parity. Chat returns `unknown` until independent validation.
+
 > **COG-02 · 2026-12-28.** [Local workspace transfer](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-crosses-a-workspace-boundary)
 > keeps the proof graph and source history. Assessments use the selected
 > sources. The recipient acquires no new external authority.

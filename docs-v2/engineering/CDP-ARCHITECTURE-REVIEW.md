@@ -214,6 +214,33 @@ The first standalone invocation without services failed. Running with
 disposable Redis and PostgreSQL succeeded. Earlier full-suite counts
 remain attached to their original snapshot.
 
+### Can a bit label a conversation?
+
+The bundled [historical table](../../matrix-core/src/main/resources/distilled-models/sentiment-classifier.json)
+has 65,536 entries. For every index the output equals the parity of its
+set bits. In the previous JVM application, changing a single bit changed
+the label for the same text from negative to positive. The native application
+failed to read the classpath definition and retained another placeholder.
+Neither route had independent evidence that its label described the text.
+
+The owner chose to withhold sentiment pending an independent assessment.
+The chat header `X-Matrix-Sentiment` now reports `unknown`. The registry
+returns `unknown` and `independent_validation_required` for the old classifier
+name. The integer convenience method returns −1. Direct bit evaluation and
+dynamic registration under that name are refused. Topic routing is separate.
+
+For a demonstration, explicitly evaluate `parity-demo` at
+`POST /v1/models-registry/parity-demo/eval` with `{"bits":7}`. Its value is 1
+because the low 16 bits contain three ones. The response identifies the
+demonstration. No demonstration runs on an ordinary chat request.
+
+[Evidence and source digests](evidence/cdp-native/sentiment.json) preserve the
+original table hash and the failing controls. The corrected JVM tests compare
+the demonstration to every archived cell and exercise both ordinary and
+streaming responses. The native HTTP test checks a completion, a withheld
+prediction and the explicit demonstration. The archive was left intact.
+Agreement with a parity table supplies no estimate of sentiment accuracy.
+
 ### Which tensor did the projection come from?
 
 At `fcb4626d` the loader returned `F32` as both the name and the type of
