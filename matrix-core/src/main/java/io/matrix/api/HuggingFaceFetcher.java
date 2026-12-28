@@ -1,8 +1,8 @@
 package io.matrix.api;
 
 import io.quarkus.runtime.StartupEvent;
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,32 +13,10 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * RUN 54 — HuggingFace model fetcher.
- *
- * <p>Wraps the `hf` CLI to download Qwen2.5-0.5B (and other models)
- * into a local cache directory. Used at startup to ensure the
- * boolean chain distillation source is available.
- *
- * <p>Why this class exists:
- * <ul>
- *   <li>The boolean chain is DISTILLED from Qwen2.5-0.5B (per the
- *       CONSTITUTION principle "Matrix just distill data and forget
- *       which model it came from").</li>
- *   <li>The distillation process needs access to the source model
- *       weights, tokenizer, and config.</li>
- *   <li>The HuggingFace CLI (`hf`) provides authenticated access to
- *       these artifacts.</li>
- * </ul>
- *
- * <p>Honest caveats:
- * <ul>
- *   <li>This is a thin wrapper around the `hf` CLI — the actual
- *       download is delegated to the CLI process.</li>
- *   <li>If `hf` is not on PATH, the fetch is a no-op and the caller
- *       must provide the model artifacts via some other means.</li>
- *   <li>For production, a Java HTTP client + HF Hub library would be
- *       more robust than shelling out to the CLI.</li>
- * </ul>
+ * Reads the local model cache at server startup. A missing model may be
+ * downloaded via the authenticated hf CLI only when the operator explicitly
+ * enables matrix.hf.download-on-startup. CLI commands manage their own grants.
+ * Cache presence alone does not certify the contents or the model's quality.
  */
 public class HuggingFaceFetcher {
 
@@ -55,17 +33,24 @@ public class HuggingFaceFetcher {
     private final AtomicReference<String> lastOutput = new AtomicReference<>();
     private final AtomicLong downloadCount = new AtomicLong();
     private final AtomicLong fetchFailureCount = new AtomicLong();
-    private volatile boolean available = false;
+    private final String executable;
+
+    @ConfigProperty(name = "matrix.hf.download-on-startup", defaultValue = "false")
+    boolean downloadOnStartup;
 
     public HuggingFaceFetcher() {
         this(DEFAULT_MODEL, DEFAULT_CACHE);
     }
 
     public HuggingFaceFetcher(String modelId, Path cacheDir) {
+        this(modelId, cacheDir, "hf");
+    }
+
+    HuggingFaceFetcher(String modelId, Path cacheDir, String executable) {
+        this.executable = executable;
         this.modelId = modelId;
         this.cacheDir = cacheDir;
     }
-
 
     /**
      * Check whether the local cache has the model artifacts.
@@ -74,14 +59,12 @@ public class HuggingFaceFetcher {
      *         are present
      */
     public synchronized boolean isAvailable() {
-        if (available) return true;
         Path config = cacheDir.resolve("config.json");
         Path safetensors = cacheDir.resolve("model.safetensors");
         Path bin = cacheDir.resolve("model.bin");
         boolean hasConfig = Files.isRegularFile(config);
         boolean hasWeights = Files.isRegularFile(safetensors) || Files.isRegularFile(bin);
-        available = hasConfig && hasWeights;
-        return available;
+        return hasConfig && hasWeights;
     }
 
     /**
@@ -91,64 +74,60 @@ public class HuggingFaceFetcher {
      * stored credentials (login token, etc.).
      */
     public synchronized boolean fetch() {
+        Process process = null;
         try {
             Files.createDirectories(cacheDir);
-        } catch (IOException e) {
-            lastOutput.set("mkdir failed: " + e.getMessage());
-            fetchFailureCount.incrementAndGet();
-            return false;
+            // Child output may contain private paths or credentials. Do not
+            // pipe it through the application, even when the command fails.
+            process = new ProcessBuilder(executable, "download", modelId, "--local-dir", cacheDir.toString())
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start();
+            process.getOutputStream().close();
+            int exit = process.waitFor();
+            if (exit != 0) return failed("CLI_EXIT_" + exit);
+            if (!isAvailable()) return failed("CACHE_INCOMPLETE");
+            lastOutput.set("CACHE_READY");
+            downloadCount.incrementAndGet();
+            return true;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return failed("INTERRUPTED");
+        } catch (IOException unavailable) {
+            return failed("FETCH_UNAVAILABLE");
+        } finally {
+            if (process != null && process.isAlive()) process.destroyForcibly();
         }
+    }
 
-        ProcessBuilder pb = new ProcessBuilder(
-                "hf", "download", modelId,
-                "--local-dir", cacheDir.toString());
-        pb.redirectErrorStream(true);
-        try {
-            Process proc = pb.start();
-            String output = new String(proc.getInputStream().readAllBytes());
-            int exitCode = proc.waitFor();
-            lastOutput.set(output);
-            if (exitCode == 0) {
-                downloadCount.incrementAndGet();
-                available = isAvailable();
-                return available;
-            }
-            fetchFailureCount.incrementAndGet();
-            return false;
-        } catch (IOException | InterruptedException e) {
-            lastOutput.set("fetch failed: " + e.getMessage());
-            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
-            fetchFailureCount.incrementAndGet();
-            return false;
-        }
+    private boolean failed(String reason) {
+        lastOutput.set(reason);
+        fetchFailureCount.incrementAndGet();
+        return false;
     }
 
     public Path cacheDir() { return cacheDir; }
     public String modelId() { return modelId; }
+    /** A status code only. No child output is retained. */
     public String lastOutput() { return lastOutput.get(); }
     public long downloadCount() { return downloadCount.get(); }
     public long fetchFailureCount() { return fetchFailureCount.get(); }
 
-    /** RUN 56 — startup hook: ensure model is downloaded before serving requests. */
     @jakarta.inject.Inject
     @io.quarkus.runtime.annotations.CommandLineArguments
     String[] launchArguments;
 
     void onStart(@Observes StartupEvent ev) {
-        if (io.matrix.MatrixTopCommand.isTrainingCommand(launchArguments)) return;
+        // MatrixApplication enters HTTP mode only with an empty argument list.
+        if (launchArguments == null || launchArguments.length != 0) return;
         if (isAvailable()) {
-            log.info("HuggingFaceFetcher: model already cached at {}", cacheDir);
-            return;
-        }
-        log.info("HuggingFaceFetcher: model not cached, attempting fetch of {} → {}",
-                modelId, cacheDir);
-        boolean ok = fetch();
-        if (ok) {
-            log.info("HuggingFaceFetcher: download successful");
+            log.info("Local Hugging Face cache is available");
+        } else if (!downloadOnStartup) {
+            log.info("Local Hugging Face cache is incomplete. Startup downloads are disabled.");
+        } else if (fetch()) {
+            log.info("Hugging Face startup download completed");
         } else {
-            log.warn("HuggingFaceFetcher: download failed (output={})",
-                    lastOutput() == null ? "<none>" : lastOutput().substring(
-                            0, Math.min(200, lastOutput().length())));
+            log.warn("Hugging Face startup download failed ({})", lastOutput());
         }
     }
 }

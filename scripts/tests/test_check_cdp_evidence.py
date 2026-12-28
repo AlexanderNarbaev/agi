@@ -5,6 +5,16 @@ from scripts import check_cdp_evidence as evidence
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_local_startup_preserves_previous_training_grants_and_requires_the_new_controls(self):
+        prior = self.read("cdp-native/training-startup.json")["sources"]
+        data = self.read("cdp-native/startup-cache.json")
+        data["startupGreen34"]["skips"] = 1
+        with self.assertRaisesRegex(ValueError, "incomplete startup"):
+            evidence.check_fetch_policy(data, prior)
+        data["prior"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "missing prior startup"):
+            evidence.check_fetch_policy(data, prior)
+
     def read(self, name):
         return json.loads((evidence.EVIDENCE / name).read_text(encoding="utf-8"))
 

@@ -57,6 +57,25 @@ restore. The native HTTP test installs an aborting trigger in its private
 database, checks the warning and refusal, removes the trigger and retries.
 A refusal before the document commit does not start a new preparation.
 
+## Model cache at startup
+
+With no application arguments, the HTTP server checks
+`models/hf_cache/qwen05b` for `config.json` and either `model.safetensors`
+or `model.bin`. A missing model leaves this cache unavailable. By default
+this observer neither creates a cache directory nor starts a downloader.
+
+Set `MATRIX_HF_DOWNLOAD_ON_STARTUP=true` or
+`-Dmatrix.hf.download-on-startup=true` on the server process to authorize
+an attempt on a cache miss. With this option the external `hf` executable
+can use its own credentials. The observer discards both output streams,
+records a status code and checks the files even after exit 0. Presence of
+those files establishes neither tensor validity nor model quality.
+
+The setting has no effect on command invocations. In particular it cannot
+grant `train-all` permission to download or write examples. The two
+[regressions and 13 focused JVM tests](evidence/cdp-native/startup-cache.json)
+used a local stand-in for the downloader. No live download is required.
+
 ## What train-all can do
 
 The Quarkus application now registers `train-all` in its Picocli command tree.

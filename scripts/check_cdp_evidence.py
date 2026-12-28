@@ -357,6 +357,18 @@ def check_imports(data):
     require(data["cuda"] == "registered", "unsupported GPU claim")
 
 
+def check_fetch_policy(data, startup):
+    fetcher = "matrix-core/src/main/java/io/matrix/api/HuggingFaceFetcher.java"
+    test = "matrix-core/src/test/java/io/matrix/api/HuggingFaceFetcherTest.java"
+    require(startup[fetcher] == data["prior"] and set(data["sourceSha256"]) == {fetcher, test},
+            "missing prior startup source")
+    for tag, count, failed in (("startupRed34", 2, 2), ("startupGreen34", 13, 0)):
+        run = data[tag]
+        require(run["tests"] == count and run["failures"] == failed and run["exit"] == int(failed > 0)
+                and run["errors"] == run["skips"] == 0, "incomplete startup controls")
+    return data["sourceSha256"]
+
+
 def check_boundaries(imports, chain, transfer, startup):
     # A later change replaced four files. Bind both versions to their own run.
     before = imports["sources"]
@@ -369,7 +381,8 @@ def check_boundaries(imports, chain, transfer, startup):
     previous = {k: v for k, v in current.items() if k in overrides}
     require(len(previous) == 7 and previous == startup["previous"] and len(overrides) == 12,
             "lost original CLI command sources")
-    check_sources({**before, **current, **overrides})
+    cache = json.loads((EVIDENCE / "cdp-native/startup-cache.json").read_text(encoding="utf-8"))
+    check_sources({**before, **current, **overrides, **check_fetch_policy(cache, overrides)})
     red, green = startup["before"], startup["after"]
     require(red["failures"] == 1 and red["exit"] != 0 and red["image"] != green["image"]
             and green["tests"] == red["tests"] == 4

@@ -259,6 +259,14 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 These are the decisions whose effect is visible in the running system. Each row names the
 contract, not the reasoning.
 
+### COG-02 · model cache on service startup · 2026-12-28
+
+The owner chose local cache inspection by default. This applies to
+`HuggingFaceFetcher` on HTTP server startup. An explicit server setting
+may authorize a missing-model download. Child output stays out of logs.
+Command invocations retain their independent grants.
+[Configuration and limits](../engineering/CDP-NATIVE-STATUS.md#model-cache-at-startup).
+
 ### COG-02 · incomplete exercise generation · 2026-12-28
 
 The owner requires the workbench to preserve a committed document when

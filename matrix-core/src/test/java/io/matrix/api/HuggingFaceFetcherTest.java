@@ -70,22 +70,74 @@ class HuggingFaceFetcherTest {
         assertThat(fetcher.downloadCount()).isZero();
     }
 
-    @Test
-    void fetchReportsLastOutputOnFailure() {
-        boolean result = fetcher.fetch();  // Will likely fail if hf CLI isn't fully usable in tests.
-        // Even on failure, lastOutput should be set.
-        assertThat(fetcher.lastOutput()).isNotNull();
-        // The result may be true or false depending on environment.
-        // Just verify the counter consistency.
-        if (result) {
-            assertThat(fetcher.downloadCount()).isEqualTo(1);
-        } else {
-            assertThat(fetcher.fetchFailureCount()).isEqualTo(1);
-        }
+    private HuggingFaceFetcher withFixture(String command) throws IOException {
+        Path executable = tmp.resolve("hf-fixture");
+        Files.writeString(executable, """
+                #!/bin/sh
+                echo synthetic-stdout
+                echo synthetic-stderr >&2
+                test "$1" = download && test "$2" = fixture/model && test "$3" = --local-dir || exit 91
+                echo invoked >> "$4/attempts"
+                """ + command);
+        assertThat(executable.toFile().setExecutable(true, true)).isTrue();
+        var candidate = new HuggingFaceFetcher("fixture/model", tmp.resolve("cache"), executable.toString());
+        candidate.launchArguments = new String[0];
+        return candidate;
     }
 
-    @org.junit.jupiter.api.io.TempDir
-    Path tmp2;
+    @Test
+    void fetchReportsLastOutputOnFailure() throws IOException {
+        var candidate = withFixture("exit 17");
+        candidate.downloadOnStartup = true;
+        candidate.onStart(null);
+        assertThat(candidate.lastOutput()).isEqualTo("CLI_EXIT_17");
+        assertThat(candidate.downloadCount()).isZero();
+        assertThat(candidate.fetchFailureCount()).isOne();
+        assertThat(candidate.isAvailable()).isFalse();
+    }
+
+    @Test
+    void startupIsReadOnlyByDefaultEvenWhenTheCacheIsMissing() throws IOException {
+        var candidate = withFixture("exit 1");
+        candidate.onStart(null);
+        assertThat(candidate.cacheDir()).doesNotExist();
+        assertThat(candidate.lastOutput()).isNull();
+        assertThat(candidate.fetchFailureCount()).isZero();
+    }
+
+    @Test
+    void serverGrantDoesNotAuthorizeAnyCliCommand() throws IOException {
+        var candidate = withFixture("exit 1");
+        candidate.downloadOnStartup = true;
+        for (String command : new String[]{"train-all", "simulate", "--help"}) {
+            candidate.launchArguments = new String[]{command};
+            candidate.onStart(null);
+        }
+        assertThat(candidate.cacheDir()).doesNotExist();
+    }
+
+    @Test
+    void approvedStartupChecksBothFilesAndReusesTheCache() throws IOException {
+        var candidate = withFixture("touch \"$4/config.json\" \"$4/model.safetensors\"");
+        candidate.downloadOnStartup = true;
+        candidate.onStart(null);
+        candidate.onStart(null);
+        assertThat(candidate.lastOutput()).isEqualTo("CACHE_READY");
+        assertThat(candidate.downloadCount()).isOne();
+        assertThat(Files.readAllLines(candidate.cacheDir().resolve("attempts"))).containsExactly("invoked");
+        Files.delete(candidate.cacheDir().resolve("model.safetensors"));
+        assertThat(candidate.isAvailable()).isFalse();
+    }
+
+    @Test
+    void successfulProcessWithoutWeightsIsStillAFailure() throws IOException {
+        var candidate = withFixture("exit 0");
+        candidate.downloadOnStartup = true;
+        candidate.onStart(null);
+        assertThat(candidate.lastOutput()).isEqualTo("CACHE_INCOMPLETE");
+        assertThat(candidate.downloadCount()).isZero();
+        assertThat(candidate.fetchFailureCount()).isOne();
+    }
 
     @Test
     void isAvailableDetectsAlreadyDownloadedModel() throws IOException {
