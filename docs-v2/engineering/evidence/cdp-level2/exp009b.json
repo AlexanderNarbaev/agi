@@ -1,0 +1,61 @@
+{
+  "scope": "EXP-009B CPU DEV. Five within-seed disjoint splits. Keys can recur across seeds.",
+  "teacherSha256": "7378d5d7aa9d7ced30a5e62f6c51ce75b93d186c7ee650eac4d16025c3026cc9",
+  "testSha256": "df6d29f8c974d33acbe03809fe2554a6f6ab2e4ad0ce94c19ba88ec67a2f8f72",
+  "sourceSha256": "3edde28ad4cebabce38dbc510965043dadbad23386043b360685865fb5fc4985",
+  "legacy": {
+    "parent": "fb33649be5a375a2a09bb4fab4de05aad1b2721e",
+    "seen": 2000,
+    "scored": 1000,
+    "historicalInSampleAgreement": 0.999,
+    "xmlSha256": "2b5e54345cfe838425dc4cb855e1093304e0b9077a1b2466236d2f4356cc0a64"
+  },
+  "unseen": [
+    {
+      "seed": 42,
+      "training": 1400,
+      "unseen": 600,
+      "matched": 302,
+      "teacherPositive": 298,
+      "predictedPositive": 0,
+      "constantFalseMatches": 302
+    },
+    {
+      "seed": 43,
+      "training": 1400,
+      "unseen": 600,
+      "matched": 297,
+      "teacherPositive": 303,
+      "predictedPositive": 0,
+      "constantFalseMatches": 297
+    },
+    {
+      "seed": 44,
+      "training": 1400,
+      "unseen": 600,
+      "matched": 300,
+      "teacherPositive": 300,
+      "predictedPositive": 0,
+      "constantFalseMatches": 300
+    },
+    {
+      "seed": 45,
+      "training": 1400,
+      "unseen": 600,
+      "matched": 337,
+      "teacherPositive": 263,
+      "predictedPositive": 0,
+      "constantFalseMatches": 337
+    },
+    {
+      "seed": 46,
+      "training": 1400,
+      "unseen": 600,
+      "matched": 292,
+      "teacherPositive": 308,
+      "predictedPositive": 0,
+      "constantFalseMatches": 292
+    }
+  ],
+  "xmlSha256": "3ce88657dd8ebac9734890fae607826bfc03afdb386c0e2768bd269c5df870f6"
+}

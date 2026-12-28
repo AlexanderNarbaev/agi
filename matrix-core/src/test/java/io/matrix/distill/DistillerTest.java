@@ -54,6 +54,22 @@ class DistillerTest {
     }
 
     @Test
+    void agreementOnCapturedInputsCannotDistinguishTwoTeachersThatDifferElsewhere() {
+        var d = new Distiller(2, 0.5);
+        d.capture(new long[]{0}, new float[]{0.5f});
+        d.capture(new long[]{1}, new float[]{1.0f});
+        var table = d.synthesize("two-samples");
+        assertEquals(1.0, d.fidelity(table, new long[][]{{0}, {1}}, new float[][]{{0.5f}, {1.0f}}));
+
+        // Both teachers gave the readings above. Their unseen labels are complements.
+        long[][] unseen = {{2}, {3}};
+        double first = d.fidelity(table, unseen, new float[][]{{0.0f}, {0.0f}});
+        double second = d.fidelity(table, unseen, new float[][]{{1.0f}, {1.0f}});
+        assertEquals(1.0, first + second);
+        assertEquals(2, d.capturedCount());
+    }
+
+    @Test
     void emptyCaptureThrows() {
         var d = new Distiller(2, 0.5);
         assertThrows(IllegalStateException.class, () -> d.synthesize("empty"));

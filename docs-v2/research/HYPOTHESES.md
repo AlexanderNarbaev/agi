@@ -21,7 +21,7 @@
 | H-001 — LLM→boolean distillation fidelity ≥0.9, k≤12 | running (этап A) | <!-- no-id: a family prefix, not an identifier -->
 | H-005 — Developmental Loop сокращает solve-time ≥30% | running (LearnedMinecraftPilot реализован) | <!-- no-id: a family prefix, not an identifier -->
 | H-007 — Knowledge Stack Recall@5 ≥0.85 | running | <!-- no-id: a family prefix, not an identifier -->
-| H-009 — BIR-classifier parity ±3 п.п. с LLM ≤3B при ≥10⁴× меньше энергии | running — preliminary EXP-009B/C: latency ×149 vs ORT-CPU, fidelity.999; energy/full gate pending | <!-- no-id: a family prefix, not an identifier -->
+| H-009 — BIR-classifier parity ±3 п.п. с LLM ≤3B при ≥10⁴× меньше энергии | running — [EXP-009B](reports/EXP-009-report.md) matched 1,528/3,000 unseen inputs, tied with constant false. The earlier 0.999 was in-sample. Energy remains open. | <!-- no-id: a family prefix, not an identifier -->
 | H-011 — SDM M1 read beats flat top-K Hamming precision@5 | running (SdmReader реализован) | <!-- no-id: a family prefix, not an identifier -->
 | H-015 — Binary intESN reservoir within 3 п.п. of float-ESN at ≥10× less energy | running (IntEsNetwork реализован) | <!-- no-id: a family prefix, not an identifier -->
 | H-017 — LTL+model checking finds ≥1 violation class not covered by AT-* tests | running (LtlModelChecker реализован) | <!-- no-id: a family prefix, not an identifier -->
