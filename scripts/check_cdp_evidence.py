@@ -43,6 +43,80 @@ def check_revision(rows):
     require(all(row["digestMatched"] is True for row in rows), "revision digest mismatch")
 
 
+def check_proof_reports(data):
+    check_sources(data["after"]["sourceSha256"])
+    require((data["before"]["status"], data["before"]["error"]) == (500, "REFUSED_WRITE_FAILED"),
+            "missing native failure control")
+    rows = data["after"]["requests"]
+    required = {(mode, view) for mode in ("removed", "repeated", "alternate")
+                for view in ("current", "historical", "current-replay")}
+    require(len(rows) == len(required) and {(r["mode"], r["view"]) for r in rows} == required,
+            "incomplete native comparison")
+    for row in rows:
+        require(row["status"] == (200 if row["view"] == "current-replay" else 201)
+                and row["digestMatched"] is True, "unverified native report")
+        if row["view"] == "historical" or row["mode"] == "alternate":
+            require(row["disposition"] == "ANSWERED" and row["claims"] == ["target"], "lost complete proof")
+        else:
+            require(row["disposition"] == "ABSTAINED" and not row["claims"] and row["explained"] is True,
+                    "unsupported dependency")
+
+
+def check_admission(data):
+    require(data["sealed"] is False, "public comparison presented as sealed")
+    check_sources(data["sourceSha256"])
+    split = ROOT / "docs-v2/engineering/CRJ-01-H2-DEV-SPLIT.json"
+    require(hashlib.sha256(split.read_bytes()).hexdigest() == data["splitSha256"], "split changed")
+    novel = [c["id"] for c in json.loads(split.read_text(encoding="utf-8"))["cases"] if c["subset"] == "NOVEL"]
+    observations = index(data["observations"], "episodeId")
+    require(len(observations) == 2 and len(novel) == 5, "incomplete intervention")
+    first, second = observations
+    require(set(observations[second]["sourceIds"]) < set(observations[first]["sourceIds"]),
+            "unexpected exposure")
+    arms = index(data["runs"], "mode")
+    admitted = {"NONE": [], "FIRST": [first], "SECOND": [second], "BOTH": [first, second],
+                "REFERENCE": [], "REPLAY_COLD": [], "REPLAY_PRIMED": []}
+    require(set(arms) == set(admitted), "unmatched admission modes")
+    procedure = arms["BOTH"]["procedureId"]
+    require(procedure and procedure.startswith("procedure."), "missing promoted procedure")
+    for mode, arm in arms.items():
+        require(arm["admitted"] == admitted[mode], "observation substitution")
+        learned = mode in ("FIRST", "BOTH")
+        require(arm["promoted"] is learned and arm["procedureId"] == (procedure if learned else None),
+                "promotion disagrees with recorded support")
+        require([r["caseId"] for r in arm["rows"]] == novel, "mismatched novel cases")
+        for row in arm["rows"]:
+            if mode == "REPLAY_COLD":
+                require(row["disposition"] == "REFUSED" and row["grounded"] is False
+                        and row["effectVerified"] is False and row["citations"] == 0
+                        and row["goldPropositionsMatched"] == 0, "unprimed replay credited")
+                continue
+            replay = mode == "REPLAY_PRIMED"
+            expected = procedure if learned else "report.journey.reference.v1"
+            require(row["methodId"] == ("report.journey.replay.v1" if replay else expected)
+                    and row["disposition"] == ("REPLAYED" if replay else "WRITTEN"),
+                    "wrong method or replay")
+            require(row["grounded"] is True and row["effectVerified"] is True
+                    and 0 < row["goldPropositionsMatched"] <= row["citations"], "unverified admission outcome")
+
+    baseline = data["before"]
+    reference = "report.journey.reference.v1"
+    require([b["methods"] for b in baseline] == [[procedure] * 5, [procedure] * 5, [procedure] + [reference] * 4],
+            "historical routing changed")
+    runs = index(data["replications"], "run")
+    require(set(runs) == {"local-pinned.json", "cost18.json", "route18.json"}, "missing replication")
+    sources = [r["sha256"] for r in [*baseline, *runs.values()]]
+    require(len(set(sources)) == len(sources), "reused run")
+    projection = json.dumps(data["runs"], sort_keys=True, separators=(",", ":")).encode()
+    digest = hashlib.sha256(projection).hexdigest()
+    require(all(r["selectionSha256"] == digest for r in runs.values()), "replication mismatch")
+    for name, classes, tests in (("cost18", 50, 319), ("route18", 7, 43)):
+        result = data["xml"][name]
+        require((result["classes"], result["tests"]) == (classes, tests)
+                and all(result[key] == 0 for key in ("skipped", "failures", "errors")),
+                "incomplete regression in " + name)
+
+
 def check_change(data):
     check_sources(data["runtime_sources"])
     original = index(data["historical_rows"], "control")
@@ -134,6 +208,8 @@ def review():
     require(abort["status"] == 201 and abort["warning"] is True and abort["digestMatched"] is True,
             "history failure did not preserve a verified result with warning")
     check_revision(read("cdp-native/revision.json"))
+    check_proof_reports(read("cdp-native/native-report.json"))
+    check_admission(read("cdp-native/admission.json"))
     check_native(read("cdp-level2/teacher-verification.json"))
     transfer = check_transfer(read("cdp-native/dev-scoring.json"))
     check_change(read("cdp-level2/control-followups.json"))
@@ -148,6 +224,8 @@ def review():
         "Retained DEV records only. No application or benchmark was run.",
         f"Report journey at {run['githubCommit'][:8]} passed {len(checks)} checks. History failure warned.",
         "Source replacement preserved the earlier answer and explained both current abstentions.",
+        "Nine native reports preserved the historical and alternative proofs and verified every digest.",
+        "H2 admission changed routing. Both reference and procedure met all five novel cases.",
         "Open DEV comparison — " + transfer + ".",
         "Original control 2 remains FAIL. Separate P3 follow-up reached e2 only with three admissions.",
         f"EXP-009B — {matches}/{unseen} on unseen keys, tied with always predicting false.",

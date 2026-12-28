@@ -214,6 +214,66 @@ The first standalone invocation without services failed. Running with
 disposable Redis and PostgreSQL succeeded. Earlier full-suite counts
 remain attached to their original snapshot.
 
+### What did each episode contribute?
+
+We kept the same two successful report journeys in seven isolated copies
+of one logical H2 workspace. The first observation cited both relevant
+documents. The second cited one of those documents. Withholding an episode
+from the learner leaves it in the archive. Five other cases check agreement
+before promotion. The five novel cases enter only after both stores reopen.
+All arms use the same questions and keys. Only primed replay has an earlier
+report under the evaluation key.
+
+| Admitted observations or control | Promotion | Route on H2-A08 through H2-A12 | Grounded |
+|---|---|---|---|
+| Neither | No proposal | Reference | 5/5 |
+| H2-A01 | Accepted | Learned procedure | 5/5 |
+| H2-A02 | Rejected on H2-A03 | Reference | 5/5 |
+| Both | Accepted | Same procedure as H2-A01 | 5/5 |
+| Forced reference | None | Reference | 5/5 |
+| Forced replay, fresh key | None | Refused | 0/5 |
+| Forced replay, primed key | None | Exact replay | 5/5 |
+
+The prediction that either single observation would be insufficient failed.
+The first already provided the entire source set. Withholding it changed
+the selected method. The fallback recovered the same five grounded outcomes.
+This comparison isolates admission to the learner. It does not remove memory
+from the system. There is no observed gain over the reference in this sample.
+
+**Why the method varied across runs.** Before the correction, one Gradle run
+selected the procedure once in five requests with both episodes admitted.
+Two local runs selected it five times each. A controlled reproduction then
+changed the duration of one successful call. The selector had substituted
+a whole-journey measurement pooled by method ID for the cost of the
+version's restricted reading.
+
+On 28 December the owner pinned the selection cost to the procedure version.
+The workbench reads the stored median for that workspace, ID and version.
+A legacy procedure without a calibration keeps its declared estimate.
+Ordinary calls still record timings and outcomes. The reference and replay
+retain their existing cost rules. A separate validation can calibrate a
+successor after retirement. A quarantined validation case blocks promotion.
+Reopening the store preserves both measurements and the old retirement.
+This does not authorize lifting a source review hold.
+
+[Case results, source digests and the earlier variation](evidence/cdp-native/admission.json)
+cover public development data. A direct run and two Gradle runs agreed on
+all 35 routing and outcome records per run after excluding timings. The
+first Gradle run passed 319 tests across 50 classes. After adding the
+successor calibration test the focused rerun passed 43 across seven classes.
+The suites overlap. The regression uses matched outcomes and
+different durations to check the selection against the same calibration.
+A new calibration or a change in eligibility can still change the decision.
+The experiment supplies no speed claim and no evidence on unseen domains.
+
+Run `./gradlew :matrix-core:test --rerun` with separate `--tests` filters for
+`io.matrix.knowledge.CRJ01H2ServedTransferTest`,
+`io.matrix.cognitive.report.ReportProcedureCostBasisTest` and
+`io.matrix.cognitive.report.ReportProcedureMeasuredCostTest`.
+The new H2 draft is written to
+`matrix-core/build/crj01/dev/run-*/CRJ-01-H2-ADMISSION.json`.
+Verify retained records with `python3 -B scripts/check_cdp_evidence.py`.
+
 ### When a premise disappears
 
 The owner approved this COG-02 rule on 28 December. If a premise disappears

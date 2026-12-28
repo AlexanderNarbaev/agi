@@ -1180,9 +1180,8 @@ public class ArtifactReportResource {
         List<ReportJourneyPlanner.JourneyMethod> methods = new ArrayList<>();
         CognitiveStore store = traceStore();
         for (Procedure procedure : procedures) {
-            // the cost the promotion MEASURED, when it measured one: a procedure's first
-            // selection is made before it has ever run, and a declaration is a promise. The
-            // promotion's own measurement is what makes that first decision a measurement.
+            // Read this version's calibration on every selection, including
+            // after restart. Journey timings are recorded separately.
             Long measuredCost = store == null ? null
                     : store.procedureMeasuredCostNanos(workspaceId, procedure.id(),
                             procedure.version());

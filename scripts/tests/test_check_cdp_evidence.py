@@ -8,6 +8,47 @@ class EvidenceTest(unittest.TestCase):
     def read(self, name):
         return json.loads((evidence.EVIDENCE / name).read_text(encoding="utf-8"))
 
+    def test_proof_report_requires_an_explanation_and_the_independent_path(self):
+        for mode, field, value in (("repeated", "explained", False), ("alternate", "claims", [])):
+            data = self.read("cdp-native/native-report.json")
+            row = next(r for r in data["after"]["requests"] if r["mode"] == mode and r["view"] == "current")
+            row[field] = value
+            with self.assertRaisesRegex(ValueError, "unsupported dependency|lost complete proof"):
+                evidence.check_proof_reports(data)
+
+    def test_preserve_the_unstable_route_and_each_independent_run(self):
+        for field in ("before", "replications", "xml"):
+            with self.subTest(field=field):
+                data = self.read("cdp-native/admission.json")
+                if field == "before":
+                    data[field][-1]["methods"] = data[field][0]["methods"]
+                elif field == "replications":
+                    data[field][-1]["selectionSha256"] = "0" * 64
+                else:
+                    data[field]["route18"]["skipped"] = 1
+                with self.assertRaises(ValueError):
+                    evidence.check_admission(data)
+
+    def test_retained_history_is_not_permission_to_learn_from_every_episode(self):
+        data = self.read("cdp-native/admission.json")
+        data["runs"][0]["admitted"] = data["runs"][1]["admitted"]
+        with self.assertRaisesRegex(ValueError, "observation substitution"):
+            evidence.check_admission(data)
+
+    def test_unprimed_replay_must_not_receive_credit(self):
+        data = self.read("cdp-native/admission.json")
+        cold = next(a for a in data["runs"] if a["mode"] == "REPLAY_COLD")
+        cold["rows"][0]["grounded"] = True
+        with self.assertRaisesRegex(ValueError, "unprimed replay credited"):
+            evidence.check_admission(data)
+
+    def test_same_cases_and_actual_method_are_required(self):
+        for field, value in (("caseId", "H2-A01"), ("methodId", "report.journey.replay.v1")):
+            data = self.read("cdp-native/admission.json")
+            data["runs"][0]["rows"][0][field] = value
+            with self.assertRaisesRegex(ValueError, "mismatched novel cases|wrong method"):
+                evidence.check_admission(data)
+
     def test_checked_in_evidence(self):
         self.assertIn("Original control 2 remains FAIL", "\n".join(evidence.review()))
 

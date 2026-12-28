@@ -12,6 +12,7 @@ import io.matrix.cognitive.report.ReportJourneyTrace;
 import io.matrix.cognitive.report.ReportProcedure;
 import io.matrix.cognitive.report.ReportProcedureLearner;
 import io.matrix.cognitive.report.ReportProcedureMethod;
+import io.matrix.cognitive.report.ScopeStrategy;
 import io.matrix.crj.evidence.DocumentEvidence;
 import io.matrix.crj.evidence.SourceSpanOracle;
 import io.matrix.crj.runner.Crj01FreezeRecord;
@@ -697,6 +698,11 @@ class CRJ01H2ServedTransferTest {
         String key = methodId == null
                 ? testCase.idempotencyKey() + "-served"
                 : testCase.idempotencyKey();
+        return measure(fixture, arm, variant, testCase, methodId, prime, key);
+    }
+
+    private Row measure(ArmFixture fixture, String arm, String variant, Case testCase,
+            String methodId, boolean prime, String key) {
         ArtifactReportResource.ReportRequest request = new ArtifactReportResource.ReportRequest(
                 testCase.question(), null, Boolean.TRUE, key, testCase.level());
         if (prime) {
@@ -807,6 +813,192 @@ class CRJ01H2ServedTransferTest {
         String armVariant() {
             return arm + "/" + variant;
         }
+    }
+
+    @Test
+    void aSeparateCalibrationHasToValidateANewVersion() {
+        var store = cognitive.store();
+        Long oldCost = store.procedureMeasuredCostNanos(WORKSPACE, procedure.id(), procedure.version());
+        assertThat(oldCost).isPositive();
+        assertThat(store.retireProcedure(WORKSPACE, procedure.id(), procedure.version(),
+                "2026-12-28T00:00:00Z", "DEV calibration control", "test")).isTrue();
+        var learner = new ReportProcedureLearner(bench, store);
+        var observations = ReportProcedureLearner.observationsFrom(store, observedEpisodes);
+        var held = validationCases();
+        String at = "2026-12-28T00:00:01Z";
+        var blocked = learner.learn(WORKSPACE, observations, held, Set.of(held.getFirst().caseId()),
+                at, ScopeStrategy.CITATION_DERIVED, null, null, procedure.version());
+        assertThat(blocked.promoted()).isFalse();
+        assertThat(blocked.reason()).contains("quarantined");
+        assertThat(store.procedures(WORKSPACE)).noneMatch(Procedure::active);
+        var quarantine = measured().stream().filter(c -> !"VALIDATION".equals(c.subset()))
+                .map(Case::id).collect(java.util.stream.Collectors.toSet());
+        var approved = learner.learn(WORKSPACE, observations, held, quarantine,
+                at, ScopeStrategy.CITATION_DERIVED, null, null, procedure.version());
+        assertThat(approved.promoted()).as(approved.reason()).isTrue();
+        var successor = approved.procedure();
+        assertThat(successor.id()).isEqualTo(procedure.id());
+        assertThat(successor.version()).isNotEqualTo(procedure.version());
+        assertThat(ReportProcedure.revalidatesOf(successor)).isEqualTo(procedure.version());
+        Long calibrated = store.procedureMeasuredCostNanos(WORKSPACE, successor.id(), successor.version());
+        assertThat(calibrated).isPositive();
+        store.close();
+        cognitive = new CognitiveService();
+        cognitive.workbench(bench);
+        assertThat(cognitive.store().procedureMeasuredCostNanos(WORKSPACE, procedure.id(), procedure.version()))
+                .isEqualTo(oldCost);
+        assertThat(cognitive.store().procedureMeasuredCostNanos(WORKSPACE, successor.id(), successor.version()))
+                .isEqualTo(calibrated);
+        assertThat(cognitive.store().procedures(WORKSPACE)).filteredOn(Procedure::active)
+                .extracting(Procedure::version).containsExactly(successor.version());
+    }
+
+    // A separate DEV intervention. The archive and the requests stay the
+    // same. Only the observations admitted to the proposal change.
+    private enum Admission {
+        NONE, FIRST, SECOND, BOTH, REFERENCE, REPLAY_COLD, REPLAY_PRIMED;
+
+        List<String> admit(List<String> episodes) {
+            return switch (this) {
+                case BOTH -> List.copyOf(episodes);
+                case FIRST -> List.of(episodes.getFirst());
+                case SECOND -> List.of(episodes.getLast());
+                default -> List.of();
+            };
+        }
+
+        String forcedMethod() {
+            return switch (this) {
+                case REFERENCE -> ReportJourneyMethod.REFERENCE_ID;
+                case REPLAY_COLD, REPLAY_PRIMED -> ReportJourneyMethod.REPLAY_ID;
+                default -> null;
+            };
+        }
+    }
+
+    private record Intervention(Admission mode, List<ReportProcedureLearner.Observation> retained,
+            List<String> admitted, boolean promoted, String decision, String procedureId, List<Row> rows) {
+    }
+
+    @Test
+    void admissionChangesTheProcedureOnMatchedHistories() throws Exception {
+        var novel = subset("NOVEL");
+        var quarantine = cases.stream().filter(c -> !Set.of("OBSERVED", "VALIDATION").contains(c.subset()))
+                .map(Case::id).collect(java.util.stream.Collectors.toSet());
+        assertThat(subset("OBSERVED")).hasSize(2);
+        assertThat(novel).hasSize(5);
+        assertThat(cases).extracting(Case::id).doesNotHaveDuplicates();
+        assertThat(cases).extracting(Case::question).doesNotHaveDuplicates();
+        assertThat(cases).extracting(Case::idempotencyKey).doesNotHaveDuplicates();
+        var runs = new ArrayList<Intervention>();
+        for (var mode : Admission.values()) {
+            runs.add(intervene(mode, quarantine, novel));
+        }
+
+        // Preserve negative observations too, before asserting a contract.
+        Path draft = Crj01FreezeRecord.draft(RepositoryPaths.root(), "CRJ-01-H2-ADMISSION.json");
+        var json = JsonMapper.builder().build();
+        json.writerWithDefaultPrettyPrinter().writeValue(draft.toFile(), Map.of(
+                "split", SPLIT, "sealed", false, "runs", runs));
+        assertThat(json.readTree(draft.toFile()).get("runs").size()).isEqualTo(Admission.values().length);
+        var none = runs.get(Admission.NONE.ordinal());
+        var both = runs.get(Admission.BOTH.ordinal());
+        assertThat(none.promoted()).isFalse();
+        assertThat(both.promoted()).isTrue();
+        // A single observation may already cite both sources. Compare
+        // actual support, without assuming one document per episode.
+        var fullScope = both.retained().stream().flatMap(obs -> obs.sourceIds().stream())
+                .collect(java.util.stream.Collectors.toSet());
+        for (var run : runs) {
+            assertThat(run.retained()).as("%s observed history", run.mode()).isEqualTo(runs.getFirst().retained());
+            assertThat(run.rows()).extracting(Row::caseId)
+                    .containsExactlyElementsOf(novel.stream().map(Case::id).toList());
+            var admittedSources = run.retained().stream().filter(obs -> run.admitted().contains(obs.episodeId()))
+                    .flatMap(obs -> obs.sourceIds().stream()).collect(java.util.stream.Collectors.toSet());
+            if (admittedSources.equals(fullScope)) {
+                assertThat(run.procedureId()).as("same validated support").isEqualTo(both.procedureId());
+            }
+            if (!run.promoted()) {
+                assertThat(run.decision()).isNotBlank();
+                assertThat(run.procedureId()).isNull();
+            }
+            for (var row : run.rows()) {
+                assertThat(row.error()).as("%s %s", run.mode(), row.caseId()).isNull();
+                if (run.mode() == Admission.REPLAY_COLD) {
+                    assertThat(row.inapplicable()).isTrue();
+                    assertThat(row.grounded()).isFalse();
+                    assertThat(row.effectVerified()).isFalse();
+                } else {
+                    assertThat(row.effectVerified()).as("%s %s", run.mode(), row.caseId()).isTrue();
+                    assertThat(row.grounded()).as("%s %s", run.mode(), row.caseId()).isTrue();
+                    String expected = run.mode().forcedMethod();
+                    if (expected == null) {
+                        expected = run.promoted() ? run.procedureId() : ReportJourneyMethod.REFERENCE_ID;
+                    }
+                    assertThat(row.methodId()).isEqualTo(expected);
+                    if (run.promoted()) assertThat(row.reason()).contains("MEASURED_COMPLEXITY");
+                }
+            }
+        }
+    }
+
+    private Intervention intervene(Admission mode, Set<String> quarantine, List<Case> novel) throws Exception {
+        String workspace = "h2-intervention";
+        Path root = Files.createDirectory(directory.resolve(mode.name()));
+        Path database = Files.createDirectory(root.resolve("db")).resolve("w.sqlite");
+        Path output = Files.createDirectory(root.resolve("output"),
+                java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                        java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")));
+        var episodes = new ArrayList<String>();
+        ReportProcedureLearner.Outcome outcome;
+        List<ReportProcedureLearner.Observation> history;
+        try (var workbench = KnowledgeWorkbench.at(database.toString())) {
+            for (String file : CORPUS_FILES) {
+                workbench.importDocument(workspace, corpusDirectory.resolve(file), file, "en");
+            }
+            var service = new CognitiveService();
+            service.workbench(workbench);
+            try (var store = service.store()) {
+                var before = route(workbench, service, output, new ReportJourneyPlanner());
+                for (var c : subset("OBSERVED")) {
+                    var event = before.journey(workspace, request(c, "observed"), ReportJourneyMethod.REFERENCE_ID);
+                    assertThat(event.response().getStatus()).isEqualTo(201);
+                    assertThat(event.outcome().effectVerified()).isTrue();
+                    episodes.add(ReportJourneyTrace.episodeId(event.outcome().taskId()));
+                }
+                history = ReportProcedureLearner.observationsFrom(store, episodes);
+                assertThat(history).extracting(ReportProcedureLearner.Observation::episodeId)
+                        .containsExactlyElementsOf(episodes);
+                var observed = ReportProcedureLearner.observationsFrom(store, mode.admit(episodes));
+                assertThat(observed).extracting(ReportProcedureLearner.Observation::episodeId)
+                        .containsExactlyElementsOf(mode.admit(episodes));
+                outcome = new ReportProcedureLearner(workbench, store)
+                        .learn(workspace, observed, validationCases(), quarantine, PROMOTED_AT);
+                if (outcome.promoted()) {
+                    var support = observed.stream().flatMap(o -> o.sourceIds().stream())
+                            .collect(java.util.stream.Collectors.toSet());
+                    assertThat(ReportProcedure.supportOf(outcome.procedure())).isEqualTo(support);
+                }
+            }
+        }
+        String method = outcome.promoted() ? new ReportProcedureMethod(outcome.procedure()).capability().id() : null;
+        var rows = new ArrayList<Row>();
+        try (var workbench = KnowledgeWorkbench.at(database.toString())) {
+            var service = new CognitiveService();
+            service.workbench(workbench);
+            try (var store = service.store()) {
+                assertThat(ReportProcedureLearner.observationsFrom(store, episodes)).isEqualTo(history);
+                assertThat(store.procedures(workspace)).filteredOn(Procedure::active).hasSize(outcome.promoted() ? 1 : 0);
+                var after = route(workbench, service, output, new ReportJourneyPlanner());
+                var fixture = new ArmFixture(mode.name(), workspace, workbench, service, after, output,
+                        new DocumentEvidence(corpusDirectory, workbench.workspace(workspace)), method);
+                for (var c : novel) {
+                    rows.add(measure(fixture, mode.name(), "admission", c, mode.forcedMethod(),
+                            mode == Admission.REPLAY_PRIMED, c.idempotencyKey() + "-fresh"));
+                }
+            }
+        }
+        return new Intervention(mode, history, mode.admit(episodes), outcome.promoted(), outcome.reason(), method, rows);
     }
 
     /** The served fixture, as the oracle reads an arm's workspace. */

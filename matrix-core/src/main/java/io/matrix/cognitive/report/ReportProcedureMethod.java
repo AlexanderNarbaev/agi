@@ -54,13 +54,7 @@ public final class ReportProcedureMethod
     /** The prefix that marks a capability id as a procedure rather than an algorithm. */
     public static final String ID_PREFIX = "procedure.";
 
-    /**
-     * The cost of replaying a validated procedure, in milliseconds.
-     *
-     * <p>CONVENTION: a procedure is a cheap path by construction — it was promoted precisely
-     * because it was cheaper than the reference — so its declared cost is the smallest the
-     * portfolio declares. The MEASURED cost replaces it in the planner's ledger.</p>
-     */
+    /** Fixed fallback for a legacy version with no stored calibration. */
     public static final long MEASURED_COST_MILLIS = 1L;
 
     private final Procedure procedure;
@@ -99,16 +93,10 @@ public final class ReportProcedureMethod
     /**
      * The method, with the cost its promotion measured.
      *
-     * <p><b>Why the measured cost changes what the method declares.</b> A procedure's FIRST
-     * selection is made before it has ever run, so the selector weighs it by its declared
-     * cost — and a declared cost is a promise. The promotion has already run the restricted
-     * reading on its held-out cases, so it knows what that reading actually costs, and a
-     * method that declares the MEASUREMENT makes the first decision rest on a measurement
-     * rather than on a promise.</p>
-     *
-     * <p><b>What the label says.</b> The label names what was measured and over how many
-     * cases, so a reader can see that the number is a reading's cost and not the journey's:
-     * the artifact write is common to both paths and is not part of the difference.</p>
+     * The held-out reading measures retrieval. Report creation and index
+     * writes are shared work. Timing the entire journey again cannot
+     * recalibrate this version. A separate validation records its own
+     * measurement on the successor version.
      *
      * @param procedure        the validated procedure this method replays
      * @param measuredCostNanos the cost the promotion measured, in nanoseconds; null when
@@ -197,6 +185,11 @@ public final class ReportProcedureMethod
         return DeclaredCost.declareMeasured("the reading of the support set, measured over "
                 + procedure.validationCases() + " held-out case(s), against the reference's "
                 + "O(claims of the workspace)", measuredCostNanos);
+    }
+
+    @Override
+    public boolean costPinnedToVersion() {
+        return true;
     }
 
     /** The support set the procedure answers from. */

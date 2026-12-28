@@ -21,6 +21,11 @@ On five new questions in an open development experiment, the reference
 and learned methods each produced five grounded answers. Exact replay
 with fresh keys produced none. A comparative gain remains unproved.
 
+[Withholding one observation](docs-v2/engineering/CDP-ARCHITECTURE-REVIEW.md#what-did-each-episode-contribute)
+showed why counting episodes can mislead. The first report already cited
+both relevant documents. The second alone was insufficient to learn the
+procedure. In that case the reference still answered all five questions.
+
 [Check the results](#1-what-matrix-is) · [Design and implementation](docs-v2/engineering/CDP-ARCHITECTURE-REVIEW.md)
 · [Project state](docs-v2/governance/PROJECT-STATE.md) · [Roadmap](docs-v2/governance/ROADMAP.md)
 
@@ -61,6 +66,10 @@ In the tested case MATRIX retains the earlier revision and its supporting
 evidence. On the new revision it abstains with a reason pending revalidation.
 Forcing the old procedure on the new revision is refused. Authority to lift
 that restriction remains open. See the [revision records](docs-v2/engineering/evidence/cdp-native/revision.json).
+
+For [recorded chains of inference](docs-v2/engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears),
+losing the only premise also withholds downstream answers with an explanation.
+A conclusion remains available when another complete proof still holds.
 
 ### The research questions
 

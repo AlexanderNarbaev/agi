@@ -259,6 +259,12 @@ decisions, then the proposals. Within a kind the newest wave comes first.
 These are the decisions whose effect is visible in the running system. Each row names the
 contract, not the reasoning.
 
+### COG-04 · report procedure cost · 2026-12-28
+
+The owner chose [a fixed cost per procedure version](../engineering/CDP-ARCHITECTURE-REVIEW.md#what-did-each-episode-contribute).
+A separate calibration is required to change it. Routine timings remain
+available for observation.
+
 ### COG-02 · source revision and dependent answers · 2026-12-28
 
 The owner approved [withholding a conclusion when its proof fails](../engineering/CDP-ARCHITECTURE-REVIEW.md#when-a-premise-disappears).
